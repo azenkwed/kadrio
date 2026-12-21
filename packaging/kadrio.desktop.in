@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=@product_name@
+Comment=Play local audio and video
+Exec=@product_name@
+Icon=@product_name@
+Terminal=false
+Categories=AudioVideo;Player;
+MimeType=audio/mpeg;audio/wav;video/mp4;video/x-matroska;video/webm;

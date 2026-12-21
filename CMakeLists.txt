@@ -77,6 +77,11 @@ elseif(WIN32)
 else()
     install(FILES packaging/icons/kadrio.png DESTINATION share/icons/hicolor/512x512/apps
         RENAME "${product_name}.png")
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/packaging")
+    configure_file(packaging/kadrio.desktop.in
+        "${CMAKE_CURRENT_BINARY_DIR}/packaging/kadrio.desktop" @ONLY)
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/packaging/kadrio.desktop"
+        DESTINATION share/applications)
 endif()
 target_link_libraries(kadrio_app PRIVATE kadrio_uiplugin Qt6::Quick Qt6::QuickControls2)
 target_compile_definitions(kadrio_app PRIVATE
