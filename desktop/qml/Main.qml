@@ -1,0 +1,286 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Dialogs
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: window
+
+    width: 1040
+    height: 660
+    minimumWidth: 720
+    minimumHeight: 450
+    visible: true
+    title: hasItem ? player.playlist[player.currentIndex] + " — " + Qt.application.name
+                   : Qt.application.name
+    color: "#14151e"
+    palette.window: "#1d1e29"
+    palette.windowText: "#f4f3fa"
+    palette.button: "#30313f"
+    palette.buttonText: "#f4f3fa"
+    palette.light: "#3d3f51"
+    palette.midlight: "#444557"
+    palette.base: "#181923"
+    palette.text: "#f4f3fa"
+    palette.highlight: "#664940"
+    palette.highlightedText: "white"
+
+    property list<Action> extraMediaActions
+    readonly property bool hasItem: player.currentIndex >= 0
+    readonly property bool fullScreen: visibility === Window.FullScreen
+    readonly property bool showControls: !fullScreen || !player.playing || reveal.running
+                                         || controls.activeFocus || controlsHover.hovered
+
+    function timeLabel(ms: real): string {
+        const seconds = Math.floor(ms / 1000)
+        return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
+    }
+
+    PlayerController {
+        id: player
+        objectName: "player"
+    }
+    FileDialog {
+        id: picker
+        title: qsTr("Open files")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Media files (*.mp4 *.mkv *.webm *.mp3 *.wav)"), qsTr("All files (*)")]
+        onAccepted: player.openFiles(selectedFiles)
+    }
+
+    Action {
+        id: openAction
+        text: qsTr("Open files…")
+        shortcut: StandardKey.Open
+        onTriggered: picker.open()
+    }
+    Action {
+        id: demoAction
+        text: qsTr("Play demo")
+        onTriggered: player.playDemo()
+    }
+    Action {
+        id: playAction
+        text: !window.hasItem ? demoAction.text : player.playing ? qsTr("Pause") : qsTr("Play")
+        shortcut: "Space"
+        onTriggered: player.togglePlayback()
+    }
+    Action {
+        id: stopAction
+        text: qsTr("Stop")
+        enabled: window.hasItem
+        onTriggered: player.stop()
+    }
+    Action {
+        id: backAction
+        text: qsTr("Back 5 seconds")
+        shortcut: "Left"
+        enabled: window.hasItem
+        onTriggered: player.seek(player.positionMs - 5000)
+    }
+    Action {
+        id: forwardAction
+        text: qsTr("Forward 5 seconds")
+        shortcut: "Right"
+        enabled: window.hasItem
+        onTriggered: player.seek(player.positionMs + 5000)
+    }
+    Action {
+        id: muteAction
+        text: checked ? qsTr("Unmute") : qsTr("Mute")
+        shortcut: "M"
+        checkable: true
+    }
+    Action {
+        id: fullScreenAction
+        text: window.fullScreen ? qsTr("Exit fullscreen") : qsTr("Fullscreen")
+        shortcut: "F"
+        onTriggered: window.fullScreen ? window.showNormal() : window.showFullScreen()
+    }
+    Shortcut {
+        sequence: "Escape"
+        enabled: window.fullScreen
+        onActivated: window.showNormal()
+    }
+    Action {
+        id: playlistAction
+        text: qsTr("Playlist")
+        checkable: true
+        shortcut: "Ctrl+L"
+    }
+    menuBar: MenuBar {
+        visible: !window.fullScreen
+        Menu {
+            id: mediaMenu
+            objectName: "mediaMenu"
+            title: qsTr("Media")
+            MenuItem { action: openAction }
+            MenuItem { action: demoAction }
+            Component.onCompleted: {
+                for (const action of window.extraMediaActions)
+                    addAction(action)
+            }
+        }
+        Menu {
+            title: qsTr("Playback")
+            MenuItem { action: playAction }
+            MenuItem { action: stopAction }
+            MenuSeparator {}
+            MenuItem { action: backAction }
+            MenuItem { action: forwardAction }
+        }
+        Menu {
+            title: qsTr("Audio")
+            MenuItem { action: muteAction }
+        }
+        Menu {
+            title: qsTr("Video")
+            MenuItem { action: fullScreenAction }
+        }
+        Menu {
+            title: qsTr("View")
+            MenuItem { action: playlistAction }
+        }
+    }
+
+    Timer { id: reveal; interval: 2600 }
+    onFullScreenChanged: reveal.restart()
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
+            PlayerSurface {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                controller: player
+                openFilesAction: openAction
+                playDemoAction: demoAction
+                toggleAction: playAction
+                progress: timeline.position
+                showTitle: window.showControls
+                HoverHandler {
+                    onPointChanged: if (window.fullScreen) reveal.restart()
+                }
+            }
+
+            FocusScope {
+                id: controls
+                Layout.fillWidth: true
+                implicitHeight: 108
+                visible: window.showControls
+                HoverHandler { id: controlsHover }
+                ColumnLayout {
+                    anchors { fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 8; bottomMargin: 16 }
+                    spacing: 4
+                    RowLayout {
+                        spacing: 10
+                        Label { text: window.timeLabel(timeline.position * timeline.to); color: "#eeedf3" }
+                        TrackSlider {
+                            id: timeline
+                            objectName: "timeline"
+                            Layout.fillWidth: true
+                            enabled: window.hasItem
+                            Accessible.name: qsTr("Playback position")
+                            to: Math.max(1, player.durationMs)
+                            live: false
+                            onPressedChanged: if (!pressed) player.seek(value)
+                            Connections {
+                                target: player
+                                function onPlaybackChanged() {
+                                    if (!timeline.pressed)
+                                        timeline.value = player.positionMs
+                                }
+                            }
+                        }
+                        Label { text: window.timeLabel(player.durationMs); color: "#b9bac7" }
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+                            IconButton {
+                                action: openAction
+                                path: "M3 19V5H10L12 8H21V10 M3 19L6 11H22L19 19Z"
+                            }
+                            IconButton {
+                                action: playlistAction
+                                objectName: "playlistButton"
+                                path: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
+                            }
+                            IconButton {
+                                action: stopAction
+                                path: "M6 6H18V18H6Z"
+                                filled: true
+                            }
+                        }
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 12
+                            IconButton {
+                                action: backAction
+                                anchors.verticalCenter: parent.verticalCenter
+                                path: "M12 5L3 12L12 19Z M21 5L12 12L21 19Z"
+                                filled: true
+                            }
+                            IconButton {
+                                objectName: "playButton"
+                                action: playAction
+                                primary: true
+                                path: player.playing ? "M6 5H10V19H6Z M14 5H18V19H14Z" : "M7 4L20 12L7 20Z"
+                                filled: true
+                            }
+                            IconButton {
+                                action: forwardAction
+                                anchors.verticalCenter: parent.verticalCenter
+                                path: "M3 5L12 12L3 19Z M12 5L21 12L12 19Z"
+                                filled: true
+                            }
+                        }
+                        Row {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+                            IconButton {
+                                action: muteAction
+                                path: "M3 9H7L12 5V19L7 15H3Z " + (muteAction.checked || volume.value === 0
+                                      ? "M16 10L21 15 M21 10L16 15" : "M16 9Q19 12 16 15 M19 6Q25 12 19 18")
+                            }
+                            TrackSlider {
+                                id: volume
+                                visible: controls.width >= 610
+                                width: 90
+                                anchors.verticalCenter: parent.verticalCenter
+                                Accessible.name: qsTr("Volume")
+                                value: 0.75
+                                opacity: muteAction.checked ? 0.45 : 1
+                                onMoved: muteAction.checked = false
+                            }
+                            IconButton {
+                                action: fullScreenAction
+                                path: window.fullScreen ? "M4 9H9V4 M15 4V9H20 M4 15H9V20 M15 20V15H20"
+                                                       : "M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        PlaylistPane {
+            controller: player
+            openFilesAction: openAction
+            onCloseRequested: playlistAction.trigger()
+            visible: playlistAction.checked
+            Layout.preferredWidth: Math.min(288, window.width * 0.31)
+            Layout.fillHeight: true
+        }
+    }
+}

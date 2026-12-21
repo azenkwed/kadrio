@@ -1,0 +1,35 @@
+{
+    "version": 5,
+    "configurePresets": [
+        {
+            "name": "desktop",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "installDir": "${sourceDir}/install/${presetName}",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "BUILD_TESTING": "ON"
+            }
+        },
+        {
+            "name": "basic",
+            "inherits": "desktop",
+            "cacheVariables": { "KADRIO_PRO": "OFF" }
+        },
+        {
+            "name": "pro",
+            "inherits": "desktop",
+            "cacheVariables": { "KADRIO_PRO": "ON" }
+        }
+    ],
+    "buildPresets": [
+        { "name": "basic", "configurePreset": "basic" },
+        { "name": "pro", "configurePreset": "pro" }
+    ],
+    "testPresets": [
+        { "name": "basic", "configurePreset": "basic", "output": { "outputOnFailure": true } },
+        { "name": "pro", "configurePreset": "pro", "output": { "outputOnFailure": true } }
+    ]
+}

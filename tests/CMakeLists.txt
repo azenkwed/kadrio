@@ -1,0 +1,19 @@
+find_package(Qt6 6.8 REQUIRED COMPONENTS Test QuickTest)
+
+add_executable(test_session test_session.c)
+set_target_properties(test_session PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_link_libraries(test_session PRIVATE kadrio)
+add_test(NAME session COMMAND test_session)
+
+qt_add_executable(test_controller test_controller.cpp)
+target_link_libraries(test_controller PRIVATE kadrio_ui Qt6::Test)
+add_test(NAME controller COMMAND test_controller)
+
+qt_add_executable(test_window test_window.cpp)
+target_link_libraries(test_window PRIVATE kadrio_uiplugin Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(test_window PRIVATE KADRIO_ENTRY="${entry_point}")
+add_test(NAME window COMMAND test_window -input "${CMAKE_CURRENT_SOURCE_DIR}/qml")
+set_tests_properties(window PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic"
+    TIMEOUT 30
+)

@@ -1,0 +1,149 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+
+Item {
+    id: stage
+
+    required property PlayerController controller
+    required property Action openFilesAction
+    required property Action playDemoAction
+    required property Action toggleAction
+    required property real progress
+    required property bool showTitle
+    readonly property bool hasItem: controller.currentIndex >= 0
+
+    clip: true
+    Landscape {
+        anchors.fill: parent
+        progress: stage.progress
+    }
+    TapHandler {
+        enabled: stage.hasItem
+        onTapped: stage.toggleAction.trigger()
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: !stage.hasItem
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: "#ca121426" }
+            GradientStop { position: 0.75; color: "transparent" }
+        }
+    }
+    Column {
+        anchors.left: parent.left
+        anchors.leftMargin: parent.width * 0.075
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width * 0.83
+        visible: !stage.hasItem
+        spacing: 12
+
+        Label {
+            text: Qt.application.name
+            font.pixelSize: Math.min(60, stage.width * 0.09)
+            font.weight: Font.DemiBold
+            font.letterSpacing: -1.6
+            color: "white"
+        }
+        Label {
+            width: parent.width
+            text: qsTr("Drop files here to try the controls.\nPlayback is simulated and silent.")
+            color: "#efeaf4"
+            lineHeight: 1.3
+            font.pixelSize: 16
+        }
+        Row {
+            topPadding: 10
+            spacing: 12
+            Button {
+                id: openButton
+                action: stage.openFilesAction
+                horizontalPadding: 20
+                implicitHeight: 42
+                palette.buttonText: "#201d28"
+                font.weight: Font.DemiBold
+                background: Rectangle {
+                    radius: 8
+                    color: openButton.hovered ? "#ffc19d" : "#ffad83"
+                    border.width: openButton.visualFocus ? 2 : 0
+                    border.color: "white"
+                }
+            }
+            Button {
+                id: demoButton
+                objectName: "demoButton"
+                action: stage.playDemoAction
+                horizontalPadding: 20
+                implicitHeight: 42
+                background: Rectangle {
+                    radius: 8
+                    color: demoButton.hovered ? "#60485567" : "#40111423"
+                    border.width: demoButton.visualFocus ? 2 : 1
+                    border.color: demoButton.visualFocus ? "white" : "#8affffff"
+                }
+            }
+        }
+    }
+
+    Column {
+        anchors { left: parent.left; top: parent.top; margins: 24 }
+        width: parent.width - 48
+        spacing: 5
+        visible: stage.hasItem && stage.showTitle
+        Label {
+            text: qsTr("SIMULATED PLAYBACK")
+            color: "#ffbd9d"
+            font.pixelSize: 11
+            font.letterSpacing: 1.8
+            font.weight: Font.DemiBold
+        }
+        Label {
+            width: parent.width
+            text: stage.hasItem ? stage.controller.playlist[stage.controller.currentIndex] : ""
+            textFormat: Text.PlainText
+            elide: Text.ElideMiddle
+            color: "white"
+            font.pixelSize: 22
+            font.weight: Font.Medium
+        }
+    }
+    Rectangle {
+        anchors.fill: parent
+        visible: dropZone.containsDrag
+        color: "#33121328"
+        border.width: 3
+        border.color: "#ffad83"
+    }
+    DropArea {
+        id: dropZone
+        anchors.fill: parent
+        onEntered: drag => drag.accepted = drag.hasUrls
+        onDropped: drop => {
+            stage.controller.openFiles(drop.urls)
+            drop.acceptProposedAction()
+        }
+    }
+    Rectangle {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
+        height: 48
+        radius: 8
+        color: "#36242b"
+        visible: stage.controller.error.length > 0
+        RowLayout {
+            anchors { fill: parent; margins: 6; leftMargin: 14 }
+            Label {
+                Layout.fillWidth: true
+                elide: Text.ElideMiddle
+                textFormat: Text.PlainText
+                text: stage.controller.error
+                color: "#ffcab7"
+            }
+            IconButton {
+                text: qsTr("Dismiss")
+                path: "M6 6L18 18 M6 18L18 6"
+                onClicked: stage.controller.dismissError()
+            }
+        }
+    }
+}

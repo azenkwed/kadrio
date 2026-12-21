@@ -1,0 +1,70 @@
+import QtQuick
+import QtTest
+import Kadrio
+
+TestCase {
+    name: "Player"
+    when: windowShown
+
+    function launch() {
+        const component = Qt.createComponent("Kadrio", entryPoint)
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        verify(window)
+        tryCompare(window, "visible", true)
+        window.requestActivate()
+        tryCompare(window, "active", true)
+        return window
+    }
+
+    function test_editionAndLocalFiles() {
+        const window = launch()
+        compare(window.extraMediaActions.length, entryPoint === "Pro" ? 1 : 0)
+        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 3 : 2)
+        const player = findChild(window, "player")
+        player.openFiles([Qt.resolvedUrl("tst_Player.qml")])
+        compare(player.playlist[0], "tst_Player.qml")
+        verify(player.playing)
+        player.openFiles(["https://example.org/remote.mp4"])
+        verify(player.error.length > 0)
+        compare(player.playlist.length, 1)
+        window.close()
+    }
+
+    function test_transportAndPlaylist() {
+        const window = launch()
+        const player = findChild(window, "player")
+        const timeline = findChild(window, "timeline")
+        verify(!timeline.enabled)
+        mouseClick(findChild(window, "demoButton"))
+        verify(player.playing)
+        verify(timeline.enabled)
+        mouseClick(findChild(window, "playButton"))
+        verify(!player.playing)
+        mousePress(timeline, 8, timeline.height / 2)
+        mouseMove(timeline, timeline.width * 0.6, timeline.height / 2)
+        verify(player.positionMs < 5000)
+        mouseRelease(timeline, timeline.width * 0.6, timeline.height / 2)
+        verify(Math.abs(player.positionMs - 54000) < 1500)
+        verify(!player.playing)
+        const pausedPosition = player.positionMs
+        keyClick(Qt.Key_Right)
+        compare(player.positionMs, pausedPosition + 5000)
+        keyClick(Qt.Key_Space)
+        verify(player.playing)
+
+        // Playback updates must leave the drag preview alone until release.
+        mousePress(timeline, timeline.width * timeline.position, timeline.height / 2)
+        mouseMove(timeline, timeline.width * 0.3, timeline.height / 2)
+        tryVerify(() => player.positionMs > pausedPosition + 5000)
+        verify(Math.abs(timeline.position - 0.3) < 0.02)
+        mouseRelease(timeline, timeline.width * 0.3, timeline.height / 2)
+        verify(Math.abs(player.positionMs - 27000) < 1500)
+        verify(player.playing)
+        mouseClick(findChild(window, "playlistButton"))
+        const list = findChild(window, "playlist")
+        verify(list.visible)
+        compare(list.count, 1)
+        window.close()
+    }
+}

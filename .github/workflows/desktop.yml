@@ -1,0 +1,31 @@
+name: Desktop
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+        edition: [basic, pro]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Exclude Pro sources from Basic
+        if: matrix.edition == 'basic'
+        run: cmake -E rename features/convert "${{ runner.temp }}/convert"
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          cache: true
+      - run: cmake --preset ${{ matrix.edition }}
+      - run: cmake --build --preset ${{ matrix.edition }}
+      - run: ctest --preset ${{ matrix.edition }}
+      - run: cmake --install build/${{ matrix.edition }}
