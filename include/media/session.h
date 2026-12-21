@@ -35,6 +35,7 @@ void kadrio_session_play(kadrio_session *session);
 void kadrio_session_pause(kadrio_session *session);
 void kadrio_session_seek(kadrio_session *session, int64_t position_us);
 void kadrio_session_stop(kadrio_session *session);
+void kadrio_session_close(kadrio_session *session);
 
 #ifdef __cplusplus
 }

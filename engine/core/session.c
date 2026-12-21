@@ -80,3 +80,8 @@ void kadrio_session_stop(kadrio_session *session)
     session->playback.position_us = 0;
     session->playback.state = KADRIO_IDLE;
 }
+
+void kadrio_session_close(kadrio_session *session)
+{
+    session->playback = (kadrio_snapshot){0};
+}

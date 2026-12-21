@@ -1,0 +1,170 @@
+#define _POSIX_C_SOURCE 200809L
+#define _FILE_OFFSET_BITS 64
+#include "reader_internal.h"
+
+#include <libavcodec/avcodec.h>
+#include <libavutil/avstring.h>
+#include <libavutil/error.h>
+
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+static int file_identity(const char *path, kadrio_media_info *info)
+{
+    if (!path || !*path || !strncmp(path, "//", 2) || !strncmp(path, "\\\\", 2)) {
+        return AVERROR(EINVAL);
+    }
+#ifdef _WIN32
+    int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
+    if (!count) {
+        return AVERROR(EINVAL);
+    }
+    wchar_t *wide = av_malloc_array(count, sizeof(*wide));
+    if (!wide) {
+        return AVERROR(ENOMEM);
+    }
+    struct _stat64 st;
+    int result = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, count)
+        ? _wstat64(wide, &st) : -1;
+    av_free(wide);
+    if (result != 0 || (st.st_mode & _S_IFMT) != _S_IFREG) {
+        return AVERROR(EINVAL);
+    }
+#else
+    struct stat st;
+    if (stat(path, &st) < 0) {
+        return AVERROR(errno);
+    }
+    if (!S_ISREG(st.st_mode)) {
+        return AVERROR(EINVAL);
+    }
+#endif
+    info->size_bytes = st.st_size;
+    info->modified_seconds = st.st_mtime;
+    return 0;
+}
+
+// Only the caller-supplied file may be read, even if a demuxer requests a
+// second local resource (for instance, a reference movie or a playlist).
+static int reject_nested_input(AVFormatContext *ctx, AVIOContext **io, const char *url,
+                               int flags, AVDictionary **options)
+{
+    (void)ctx;
+    (void)io;
+    (void)url;
+    (void)flags;
+    (void)options;
+    return AVERROR(EPERM);
+}
+
+static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
+{
+    info->duration_us = input->duration == AV_NOPTS_VALUE ? KADRIO_TIME_UNKNOWN : input->duration;
+    info->audio_index = -1;
+    info->video_index = -1;
+    av_strlcpy(info->container, input->iformat->name, sizeof(info->container));
+    if (input->nb_streams > KADRIO_MAX_TRACKS) {
+        return AVERROR_INVALIDDATA;
+    }
+    info->track_count = (int)input->nb_streams;
+    for (int i = 0; i < info->track_count; ++i) {
+        AVStream *stream = input->streams[i];
+        const AVCodecParameters *par = stream->codecpar;
+        kadrio_track *track = &info->tracks[i];
+        track->index = i;
+        track->kind = par->codec_type == AVMEDIA_TYPE_VIDEO ? KADRIO_VIDEO
+            : par->codec_type == AVMEDIA_TYPE_AUDIO ? KADRIO_AUDIO : KADRIO_OTHER;
+        track->is_default = (stream->disposition & AV_DISPOSITION_DEFAULT) != 0;
+        track->attached_picture = (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) != 0;
+        track->decoder_available = avcodec_find_decoder(par->codec_id) != NULL;
+        track->width = par->width;
+        track->height = par->height;
+        track->channels = par->ch_layout.nb_channels;
+        track->sample_rate = par->sample_rate;
+        av_strlcpy(track->codec, avcodec_get_name(par->codec_id), sizeof(track->codec));
+        const AVDictionaryEntry *language = av_dict_get(stream->metadata, "language", NULL, 0);
+        if (language) {
+            av_strlcpy(track->language, language->value, sizeof(track->language));
+        }
+        if (!track->decoder_available || track->attached_picture || track->kind == KADRIO_OTHER) {
+            continue;
+        }
+        if (track->kind == KADRIO_VIDEO && (par->width <= 0 || par->height <= 0
+            || (int64_t)par->width * par->height > KADRIO_MAX_PIXELS)) {
+            continue;
+        }
+        int *selected = track->kind == KADRIO_VIDEO ? &info->video_index : &info->audio_index;
+        if (*selected < 0 || (track->is_default && !info->tracks[*selected].is_default)) {
+            *selected = i;
+        }
+    }
+    return info->video_index < 0 && info->audio_index < 0 ? AVERROR_DECODER_NOT_FOUND : 0;
+}
+
+bool kadrio_read_file(const char *path, kadrio_media_info *info,
+                      kadrio_frame_sink sink, void *user, kadrio_error *error)
+{
+    AVFormatContext *input = NULL;
+    AVIOContext *io = NULL;
+    AVDictionary *options = NULL;
+    char *url = NULL;
+    int result = AVERROR(EINVAL);
+    if (!info) {
+        goto done;
+    }
+    memset(info, 0, sizeof(*info));
+    result = file_identity(path, info);
+    if (result < 0) {
+        goto done;
+    }
+    input = avformat_alloc_context();
+    url = av_asprintf("file:%s", path);
+    if (!input || !url) {
+        result = AVERROR(ENOMEM);
+        goto done;
+    }
+    result = avio_open2(&io, url, AVIO_FLAG_READ, NULL, NULL);
+    if (result < 0) {
+        goto done;
+    }
+    input->pb = io;
+    input->flags |= AVFMT_FLAG_CUSTOM_IO;
+    input->io_open = reject_nested_input;
+    input->max_streams = KADRIO_MAX_TRACKS;
+    result = av_dict_set(&options, "protocol_whitelist", "file", 0);
+    if (result >= 0) {
+        result = av_dict_set(&options, "format_whitelist",
+                             "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav", 0);
+    }
+    if (result >= 0) {
+        result = avformat_open_input(&input, NULL, NULL, &options);
+    }
+    if (result >= 0) {
+        result = avformat_find_stream_info(input, NULL);
+    }
+    if (result >= 0) {
+        result = inspect_tracks(input, info);
+    }
+    if (result >= 0 && sink) {
+        result = kadrio_decode_streams(input, info, sink, user);
+    }
+
+done:
+    av_dict_free(&options);
+    avformat_close_input(&input);
+    avio_closep(&io);
+    av_free(url);
+    if (error) {
+        error->message[0] = '\0';
+        if (result < 0) {
+            av_strerror(result, error->message, sizeof(error->message));
+        }
+    }
+    return result >= 0;
+}

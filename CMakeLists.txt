@@ -16,7 +16,15 @@ target_include_directories(kadrio PUBLIC include)
 # Keep kadrio.lib separate from the Kadrio.exe import library on Windows.
 set_target_properties(kadrio PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/lib")
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
+add_library(kadrio_ffmpeg STATIC engine/ffmpeg/reader.c engine/ffmpeg/decode.c)
+find_path(FFMPEG_INCLUDE_DIR libavformat/avformat.h HINTS "$ENV{FFMPEG_ROOT}/include" REQUIRED)
+target_include_directories(kadrio_ffmpeg PUBLIC include PRIVATE "${FFMPEG_INCLUDE_DIR}")
+foreach(component IN ITEMS avformat avcodec swscale avutil)
+    find_library(FFMPEG_${component}_LIBRARY NAMES ${component} HINTS "$ENV{FFMPEG_ROOT}/lib" REQUIRED)
+    target_link_libraries(kadrio_ffmpeg PRIVATE "${FFMPEG_${component}_LIBRARY}")
+endforeach()
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Concurrent Quick QuickControls2)
 qt_standard_project_setup(REQUIRES 6.8)
 
 set(player_qml
@@ -45,11 +53,27 @@ qt_add_qml_module(kadrio_ui STATIC
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"
     QML_FILES ${player_qml}
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
+            desktop/qt/PosterFrame.h
 )
 target_include_directories(kadrio_ui PUBLIC desktop/qt)
-target_link_libraries(kadrio_ui PUBLIC kadrio Qt6::Quick Qt6::QuickControls2)
+target_link_libraries(kadrio_ui PUBLIC kadrio Qt6::Quick Qt6::QuickControls2
+    PRIVATE kadrio_ffmpeg Qt6::Concurrent)
 
 qt_add_executable(kadrio_app WIN32 MACOSX_BUNDLE app/main.cpp)
+qt_add_resources(kadrio_app icons PREFIX "/icons" BASE packaging/icons
+    FILES packaging/icons/kadrio.png)
+if(APPLE)
+    target_sources(kadrio_app PRIVATE packaging/icons/Kadrio.icns)
+    set_source_files_properties(packaging/icons/Kadrio.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    set_target_properties(kadrio_app PROPERTIES MACOSX_BUNDLE_ICON_FILE Kadrio.icns)
+elseif(WIN32)
+    enable_language(RC)
+    target_sources(kadrio_app PRIVATE packaging/icons/kadrio.rc)
+    target_include_directories(kadrio_app PRIVATE packaging/icons)
+else()
+    install(FILES packaging/icons/kadrio.png DESTINATION share/icons/hicolor/512x512/apps
+        RENAME "${product_name}.png")
+endif()
 target_link_libraries(kadrio_app PRIVATE kadrio_uiplugin Qt6::Quick Qt6::QuickControls2)
 target_compile_definitions(kadrio_app PRIVATE
     KADRIO_PRODUCT="${product_name}"

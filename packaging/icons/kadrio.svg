@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Kadrio</title>
+  <defs>
+    <linearGradient id="case" x2="0.35" y2="1">
+      <stop stop-color="#47436f"/>
+      <stop offset=".48" stop-color="#262641"/>
+      <stop offset="1" stop-color="#121527"/>
+    </linearGradient>
+    <radialGradient id="dusk" cx=".76" cy=".52" r=".7">
+      <stop stop-color="#984f74" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#39284d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x2=".28" y2="1">
+      <stop stop-color="#908bbe"/>
+      <stop offset=".45" stop-color="#514b6d"/>
+      <stop offset="1" stop-color="#161726"/>
+    </linearGradient>
+    <linearGradient id="stem" x2=".1" y2="1">
+      <stop stop-color="#ffe2a6"/>
+      <stop offset=".53" stop-color="#ffa371"/>
+      <stop offset="1" stop-color="#fa657b"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1=".1" x2=".8" y2="1">
+      <stop stop-color="#ba345e"/>
+      <stop offset=".56" stop-color="#fd6175"/>
+      <stop offset="1" stop-color="#ff9072"/>
+    </linearGradient>
+    <linearGradient id="arm" x1=".92" y1="0" x2=".08" y2="1">
+      <stop stop-color="#ffe8aa"/>
+      <stop offset=".48" stop-color="#ffac70"/>
+      <stop offset="1" stop-color="#fd7268"/>
+    </linearGradient>
+    <linearGradient id="play" x2=".28" y2="1">
+      <stop stop-color="#fff8d7"/>
+      <stop offset="1" stop-color="#ffcb8c"/>
+    </linearGradient>
+    <path id="tile" d="M512 76c141 0 216 0 276 21 65 23 112 70 135 135 21 60 21 135 21 280s0 220-21 280c-23 65-70 112-135 135-60 21-135 21-276 21s-216 0-276-21c-65-23-112-70-135-135-21-60-21-135-21-280s0-220 21-280c23-65 70-112 135-135C296 76 371 76 512 76Z"/>
+  </defs>
+  <use href="#tile" fill="#14142b" opacity=".22" transform="translate(0 10)"/>
+  <use href="#tile" fill="url(#case)" stroke="url(#edge)" stroke-width="6"/>
+  <use href="#tile" fill="url(#dusk)"/>
+  <path fill="url(#stem)" d="M248 310a69 69 0 0 1 138 0v404a69 69 0 0 1-138 0Z"/>
+  <path fill="url(#fold)" d="M303 530L365 463 642 667a67 67 0 0 1-81 107L300 568Z"/>
+  <path fill="url(#arm)" d="M276 457l285-207a67 67 0 0 1 81 107L357 565a68 68 0 0 1-81-108Z"/>
+  <path fill="url(#play)" d="M599 439c0-25 26-40 48-28l141 78c19 10 19 36 0 46l-141 78c-22 12-48-3-48-28Z"/>
+</svg>

@@ -1,0 +1,73 @@
+#ifndef KADRIO_MEDIA_READER_H
+#define KADRIO_MEDIA_READER_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define KADRIO_MAX_TRACKS 64
+#define KADRIO_TIME_UNKNOWN INT64_MIN
+
+typedef enum {
+    KADRIO_VIDEO,
+    KADRIO_AUDIO,
+    KADRIO_OTHER
+} kadrio_track_kind;
+
+typedef struct {
+    int index;
+    kadrio_track_kind kind;
+    char codec[48];
+    char language[32];
+    bool is_default;
+    bool attached_picture;
+    bool decoder_available;
+    int width, height;
+    int sample_rate, channels;
+} kadrio_track;
+
+typedef struct {
+    char container[64];
+    int64_t size_bytes;
+    int64_t modified_seconds;
+    int64_t duration_us;
+    int audio_index, video_index; // -1 when absent
+    int track_count;
+    kadrio_track tracks[KADRIO_MAX_TRACKS];
+} kadrio_media_info;
+
+typedef struct {
+    char message[256];
+} kadrio_error;
+
+// Pointers are borrowed until the sink returns. Copy data needed after that.
+// Video is RGBA8888. Audio keeps the decoder's sample format and channel layout.
+typedef struct {
+    kadrio_track_kind kind;
+    int stream_index;
+    int64_t start_us, duration_us;
+    const uint8_t *rgba;
+    int width, height, stride;
+    const uint8_t *const *audio_planes;
+    const char *sample_format;
+    char channel_layout[128];
+    int plane_count, sample_rate, sample_count;
+} kadrio_frame;
+
+// Return false to finish successfully after this frame (e.g. a poster image).
+typedef bool (*kadrio_frame_sink)(const kadrio_frame *frame, void *user);
+
+// Inspect one local UTF-8 path. With a sink, decode the selected streams in
+// presentation order per track. The snapshot is populated before callbacks.
+// This is synchronous. Run it on a worker when called from a desktop app.
+bool kadrio_read_file(const char *path, kadrio_media_info *info,
+                      kadrio_frame_sink sink, void *user, kadrio_error *error);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

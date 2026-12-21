@@ -16,7 +16,22 @@ Item {
     clip: true
     Landscape {
         anchors.fill: parent
+        visible: !stage.controller.hasPoster
         progress: stage.progress
+    }
+    PosterFrame {
+        anchors.fill: parent
+        visible: stage.controller.hasPoster
+        image: stage.controller.poster
+    }
+    Rectangle {
+        width: parent.width
+        height: 165
+        visible: stage.controller.hasPoster && stage.showTitle
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#ec0b0d1a" }
+            GradientStop { position: 1; color: "transparent" }
+        }
     }
     TapHandler {
         enabled: stage.hasItem
@@ -48,7 +63,7 @@ Item {
         }
         Label {
             width: parent.width
-            text: qsTr("Drop files here to try the controls.\nPlayback is simulated and silent.")
+            text: qsTr("Drop a file to preview it.\nPlayback is simulated and silent.")
             color: "#efeaf4"
             lineHeight: 1.3
             font.pixelSize: 16
@@ -92,7 +107,9 @@ Item {
         spacing: 5
         visible: stage.hasItem && stage.showTitle
         Label {
-            text: qsTr("SIMULATED PLAYBACK")
+            text: stage.controller.opening ? qsTr("OPENING…")
+                  : stage.controller.hasPoster ? qsTr("FIRST FRAME · SIMULATED PLAYBACK")
+                  : stage.controller.durationMs > 0 ? qsTr("SIMULATED PLAYBACK") : qsTr("PREVIEW")
             color: "#ffbd9d"
             font.pixelSize: 11
             font.letterSpacing: 1.8
@@ -106,6 +123,14 @@ Item {
             color: "white"
             font.pixelSize: 22
             font.weight: Font.Medium
+        }
+        Label {
+            width: parent.width
+            text: stage.controller.details
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: "#f1eff9"
+            font.pixelSize: 14
         }
     }
     Rectangle {

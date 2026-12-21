@@ -21,9 +21,29 @@ jobs:
         run: cmake -E rename features/convert "${{ runner.temp }}/convert"
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
-      - name: Install Qt for the current macOS SDK
+      - name: Install macOS dependencies
         if: runner.os == 'macOS'
-        run: brew install qtdeclarative
+        run: brew install qtdeclarative ffmpeg
+      - name: Install Linux FFmpeg libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev
+      - name: Install Windows FFmpeg libraries
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $release = gh api repos/FFmpeg-Builds/FFmpeg-Builds/releases/latest | ConvertFrom-Json
+          $asset = $release.assets | Where-Object name -eq 'ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip'
+          $archive = "$env:RUNNER_TEMP/ffmpeg.zip"
+          Invoke-WebRequest $asset.browser_download_url -OutFile $archive
+          if ("sha256:$((Get-FileHash $archive).Hash)" -ne $asset.digest) { throw 'FFmpeg checksum mismatch' }
+          Expand-Archive $archive "$env:RUNNER_TEMP/ffmpeg"
+          $sdk = (Get-ChildItem "$env:RUNNER_TEMP/ffmpeg" -Directory).FullName
+          "$sdk/bin" >> $env:GITHUB_PATH
+          "FFMPEG_ROOT=$sdk" >> $env:GITHUB_ENV
       - uses: jurplel/install-qt-action@v4
         if: runner.os != 'macOS'
         with:

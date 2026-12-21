@@ -33,7 +33,10 @@ ApplicationWindow {
 
     function timeLabel(ms: real): string {
         const seconds = Math.floor(ms / 1000)
-        return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0")
+        const hours = Math.floor(seconds / 3600)
+        const minutes = Math.floor(seconds / 60) % 60
+        const prefix = hours ? hours + ":" + String(minutes).padStart(2, "0") : String(minutes)
+        return prefix + ":" + String(seconds % 60).padStart(2, "0")
     }
 
     PlayerController {
@@ -61,7 +64,9 @@ ApplicationWindow {
     }
     Action {
         id: playAction
-        text: !window.hasItem ? demoAction.text : player.playing ? qsTr("Pause") : qsTr("Play")
+        text: !window.hasItem ? demoAction.text : player.durationMs === 0 ? qsTr("Retry")
+              : player.playing ? qsTr("Pause") : qsTr("Play")
+        enabled: !player.opening
         shortcut: "Space"
         onTriggered: player.togglePlayback()
     }
@@ -75,14 +80,14 @@ ApplicationWindow {
         id: backAction
         text: qsTr("Back 5 seconds")
         shortcut: "Left"
-        enabled: window.hasItem
+        enabled: player.durationMs > 0
         onTriggered: player.seek(player.positionMs - 5000)
     }
     Action {
         id: forwardAction
         text: qsTr("Forward 5 seconds")
         shortcut: "Right"
-        enabled: window.hasItem
+        enabled: player.durationMs > 0
         onTriggered: player.seek(player.positionMs + 5000)
     }
     Action {
@@ -184,7 +189,7 @@ ApplicationWindow {
                             id: timeline
                             objectName: "timeline"
                             Layout.fillWidth: true
-                            enabled: window.hasItem
+                            enabled: player.durationMs > 0
                             Accessible.name: qsTr("Playback position")
                             to: Math.max(1, player.durationMs)
                             live: false

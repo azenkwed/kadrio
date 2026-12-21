@@ -49,6 +49,10 @@ int main(void)
     CHECK(kadrio_session_snapshot(session).position_us == 0);
     CHECK(kadrio_session_snapshot(session).state == KADRIO_IDLE);
     CHECK(kadrio_session_snapshot(session).duration_us == 1000000);
+    kadrio_session_close(session);
+    kadrio_session_play(session);
+    CHECK(kadrio_session_snapshot(session).state == KADRIO_IDLE);
+    CHECK(kadrio_session_snapshot(session).duration_us == 0);
     kadrio_session_destroy(session);
     return EXIT_SUCCESS;
 }
