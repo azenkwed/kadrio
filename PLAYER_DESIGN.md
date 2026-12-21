@@ -2,7 +2,7 @@
 
 *Play. Convert. Enjoy.*
 
-Build one desktop player in a new repository and ship two editions. **Kadrio** (Basic) plays local media. **Kadrio Pro** adds a video conversion queue. Both editions use the same C playback engine, `libkadrio`. The first demo should let someone drop a movie into a Qt window, hear and see it in sync, seek while paused, then resume without hearing audio from the old position.
+Build one desktop player in a new repository and ship two editions. **Kadrio** (Basic) plays local media. **Kadrio Pro** adds a video conversion queue. Both editions use the same C playback engine, `libkadrio`. The current milestone includes local playback, pause, seek and stop in both editions. The first demo lets someone drop a movie into a Qt window, hear and see it in sync, seek while paused, then resume without hearing audio from the old position.
 
 Use **C17 and FFmpeg libraries** for playback, **C++20 and Qt 6 Quick/QML** for the interface and device adapters, and a **bundled ffmpeg executable** for Pro jobs. The separate process keeps an encoder crash from taking down the player and lets Pro use FFmpeg filters and muxers without building a second media engine.
 
@@ -10,7 +10,7 @@ Use [ffplay](https://ffmpeg.org/ffplay.html) as a reference player during develo
 
 ## 1. What ships
 
-The proposed first target is a macOS desktop build playing local 1080p SDR files at 30 fps in software. Keep Windows and Linux builds in continuous integration from the start. Qualify each platform separately on real audio and video hardware.
+The first implemented target is a macOS desktop build playing local SDR files in software. Keep Windows and Linux builds in continuous integration from the start. Qualify each platform separately on real audio and video hardware.
 
 | Capability | Kadrio (Basic) | Kadrio Pro |
 | --- | --- | --- |
@@ -47,13 +47,13 @@ Use CMake targets with explicit dependencies and Qt's CMake support for QML pack
 
 **Build the editions separately.** Use two clean CMake presets, `basic` and `pro`. Only the Pro preset includes the conversion target and its QML resources, actions, profiles, tests and tool installation. The shared menu renders registered actions so Basic never imports a missing QML module. Installing ffmpeg on the machine cannot enable conversion in Basic. This boundary excludes conversion features from the product even if shared codec libraries contain encoder symbols.
 
-**Dependencies.** Select Qt 6.8 or newer for the [image-backed video frame](https://doc.qt.io/qt-6/qvideoframe.html) path. Record exact Qt, FFmpeg and compiler versions, build options and checksums for each release. Use a compatible set of FFmpeg shared libraries for both the player and the [Qt Multimedia backend](https://doc.qt.io/qt-6/qtmultimedia-building-from-source.html). Check the libraries actually loaded from each package on a clean machine.
+**Dependencies.** Select Qt 6.8 or newer for Qt Multimedia audio and the [image-backed video frame](https://doc.qt.io/qt-6/qvideoframe.html) path. Record exact Qt, FFmpeg and compiler versions, build options and checksums for each release. Use a compatible set of FFmpeg shared libraries for both the player and the [Qt Multimedia backend](https://doc.qt.io/qt-6/qtmultimedia-building-from-source.html). Check the libraries actually loaded from each package on a clean machine.
 
 ## 3. Player window and control flow
 
 Give the window a familiar desktop layout. Put **Media**, **Playback**, **Audio**, **Video** and **View** above a resizable video surface. Place elapsed time, the seek bar and duration above the transport buttons. Keep volume on the right and a collapsible playlist beside the video. Audio files show artwork or the filename. In fullscreen, reveal controls on pointer movement or keyboard focus.
 
-Use the platform Open shortcut, Space for play or pause, arrow keys for short seeks, F for fullscreen and Escape to leave it. Route menu items, buttons and shortcuts through the same actions. Give controls accessible names and visible focus. Leave text entry shortcuts alone while a field has focus.
+Use the platform Open shortcut, Space for play or pause, arrow keys for short seeks, M to mute, F for fullscreen and Escape to leave it. Route menu items, buttons and shortcuts through the same actions. Give controls accessible names and visible focus. Leave text entry shortcuts alone while a field has focus.
 
 ### What Qt sends and receives
 
@@ -126,7 +126,7 @@ Each milestone should produce something a developer can run and inspect. Use CTe
 
 | Milestone | Build next | Ready to move on when |
 | --- | --- | --- |
-| 1. Empty project | Both CMake presets, separate install trees, player shell and fake session | Both launch. Basic builds with the entire conversion directory absent. |
+| 1. Empty project | Both CMake presets, separate install trees, player shell and fake session | Both launch and play the local A/V fixture. Basic builds with the entire conversion directory absent. |
 | 2. First file | Inspector, real reader, one audio and one video decoder, fake sinks | A short MP4 yields the expected tracks, ordered frame timestamps and complete final samples. A corrupt file fails cleanly. |
 | 3. First player | Qt audio and video adapters, clock, pause, seek and stop | The opening demo works. A paused seek stays silent. Rapid seeks never show an old frame afterward. |
 | 4. Basic release | Playlist, audio selection, file details, keyboard access and packaging | Audio-only, silent, rotated, variable-rate and multi-track fixtures work. Basic plays on a machine without command line tools. |

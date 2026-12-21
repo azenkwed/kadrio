@@ -1,16 +1,18 @@
 #pragma once
 
+#include "AudioOutput.h"
 #include "media/session.h"
 
 #include <QElapsedTimer>
-#include <QImage>
 #include <QObject>
+#include <QPointer>
 #include <QStringList>
 #include <QTimer>
 #include <QUrl>
+#include <QVideoSink>
 #include <QtQml/qqmlregistration.h>
 
-#include <memory>
+class MediaPlayback;
 
 class PlayerController : public QObject
 {
@@ -19,30 +21,48 @@ class PlayerController : public QObject
     Q_PROPERTY(QStringList playlist READ playlist NOTIFY playlistChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY playbackChanged)
+    Q_PROPERTY(bool paused READ paused NOTIFY playbackChanged)
+    Q_PROPERTY(bool ended READ ended NOTIFY playbackChanged)
     Q_PROPERTY(qint64 positionMs READ positionMs NOTIFY playbackChanged)
     Q_PROPERTY(qint64 durationMs READ durationMs NOTIFY playbackChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
-    Q_PROPERTY(bool opening READ opening NOTIFY previewChanged)
-    Q_PROPERTY(bool hasPoster READ hasPoster NOTIFY previewChanged)
-    Q_PROPERTY(QImage poster READ poster NOTIFY previewChanged)
-    Q_PROPERTY(QString details READ details NOTIFY previewChanged)
+    Q_PROPERTY(bool opening READ opening NOTIFY mediaChanged)
+    Q_PROPERTY(bool loaded READ loaded NOTIFY mediaChanged)
+    Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY mediaChanged)
+    Q_PROPERTY(bool audioUnavailable READ audioUnavailable NOTIFY mediaChanged)
+    Q_PROPERTY(QString details READ details NOTIFY mediaChanged)
+    Q_PROPERTY(QVideoSink *videoSink READ videoSink WRITE setVideoSink NOTIFY videoSinkChanged)
+    Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
+    Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
 
 public:
     explicit PlayerController(QObject *parent = nullptr);
+    PlayerController(std::unique_ptr<AudioOutput> audio, QObject *parent);
+    ~PlayerController() override;
 
     QStringList playlist() const;
     int currentIndex() const { return m_currentIndex; }
-    bool playing() const { return m_playback.state == KADRIO_PLAYING; }
+    bool playing() const { return !m_opening && m_playback.state == KADRIO_PLAYING; }
+    bool paused() const { return m_playback.state == KADRIO_PAUSED; }
+    bool ended() const { return m_playback.state == KADRIO_ENDED; }
     qint64 positionMs() const { return m_playback.position_us / 1000; }
     qint64 durationMs() const { return m_playback.duration_us / 1000; }
     QString error() const { return m_error; }
     bool opening() const { return m_opening; }
-    bool hasPoster() const { return !m_poster.isNull(); }
-    QImage poster() const { return m_poster; }
+    bool loaded() const { return m_loaded; }
+    bool hasVideo() const { return m_hasVideo; }
+    bool audioUnavailable() const { return m_audioUnavailable; }
     QString details() const { return m_details; }
+    QVideoSink *videoSink() const { return m_videoSink; }
+    void setVideoSink(QVideoSink *sink);
+    qreal volume() const { return m_volume; }
+    void setVolume(qreal volume);
+    bool muted() const { return m_muted; }
+    void setMuted(bool muted);
 
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void playDemo();
+    Q_INVOKABLE void playSilently();
     Q_INVOKABLE void select(int index);
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void stop();
@@ -53,19 +73,27 @@ signals:
     void playlistChanged();
     void currentIndexChanged();
     void playbackChanged();
-    void previewChanged();
+    void mediaChanged();
     void errorChanged();
+    void videoSinkChanged();
+    void volumeChanged();
+    void mutedChanged();
 
 private:
     void tick();
     void publish();
-    void startTimeline(qint64 durationUs);
+    void startStreams();
+    void clearOutput();
+    void fail(const QString &reason);
 
     std::unique_ptr<kadrio_session, decltype(&kadrio_session_destroy)> m_session{
         kadrio_session_create(), kadrio_session_destroy};
     kadrio_snapshot m_playback{};
     QElapsedTimer m_clock;
     QTimer m_timer;
+    std::unique_ptr<AudioOutput> m_audio;
+    std::unique_ptr<MediaPlayback> m_streams;
+    QPointer<QVideoSink> m_videoSink;
     struct PlaylistItem {
         QString name;
         QString path; // Empty for the built-in demo.
@@ -74,7 +102,14 @@ private:
     int m_currentIndex = -1;
     quint64 m_request = 0;
     bool m_opening = false;
-    QImage m_poster;
+    bool m_loaded = false;
+    bool m_hasAudio = false;
+    bool m_hasVideo = false;
+    bool m_audioUnavailable = false;
+    bool m_silent = false;
+    bool m_waitingForFrame = false;
+    bool m_muted = false;
+    qreal m_volume = 0.75;
     QString m_details;
     QString m_error;
 };

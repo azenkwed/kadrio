@@ -5,11 +5,23 @@ set_target_properties(test_session PROPERTIES AUTOMOC OFF AUTOUIC OFF)
 target_link_libraries(test_session PRIVATE kadrio)
 add_test(NAME session COMMAND test_session)
 
+add_executable(test_output test_output.cpp)
+set_target_properties(test_output PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_link_libraries(test_output PRIVATE kadrio Threads::Threads)
+add_test(NAME output COMMAND test_output)
+set_tests_properties(output PROPERTIES TIMEOUT 15)
+
 add_executable(test_reader test_reader.c)
 set_target_properties(test_reader PROPERTIES AUTOMOC OFF AUTOUIC OFF)
 target_link_libraries(test_reader PRIVATE kadrio_ffmpeg)
 add_test(NAME reader COMMAND test_reader
     "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/av.mp4" "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/corrupt.mp4")
+
+add_executable(test_stream test_stream.c)
+set_target_properties(test_stream PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_link_libraries(test_stream PRIVATE kadrio_ffmpeg)
+add_test(NAME stream COMMAND test_stream
+    "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/av.mp4" "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tone.wav")
 
 qt_add_executable(test_controller test_controller.cpp)
 target_compile_definitions(test_controller PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/")

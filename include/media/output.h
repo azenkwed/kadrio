@@ -1,0 +1,51 @@
+#ifndef KADRIO_MEDIA_OUTPUT_H
+#define KADRIO_MEDIA_OUTPUT_H
+
+#include "media/reader.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// One output belongs to exactly one open/seek generation. Each track has
+// one producer. A single consumer presents video and writes audio.
+typedef struct kadrio_output kadrio_output;
+
+typedef struct {
+    int audio_bytes, video_frames;
+    bool audio_done, video_done;
+    kadrio_error error;
+} kadrio_output_status;
+
+typedef struct {
+    int64_t start_us, duration_us;
+    int width, height;
+    uint8_t *rgba;
+} kadrio_picture;
+
+// Use zero rate and channels to disable audio. The owner must cancel before
+// releasing its reference, and destroy only after both producers return.
+kadrio_output *kadrio_output_create(int64_t start_us, int rate, int channels, bool video);
+void kadrio_output_destroy(kadrio_output *output);
+void kadrio_output_cancel(kadrio_output *output);
+bool kadrio_output_cancelled(void *output);
+
+// Pass directly to kadrio_read_stream. Waits for room or cancellation.
+// Call finish once on return, passing NULL for a successful decode.
+bool kadrio_output_push(const kadrio_frame *frame, void *output);
+void kadrio_output_finish(kadrio_output *output, kadrio_track_kind kind, const kadrio_error *error);
+
+kadrio_output_status kadrio_output_snapshot(kadrio_output *output);
+// Borrow the contiguous head of the PCM ring until consume. Only consume
+// the number of bytes accepted by the audio device.
+int kadrio_output_audio(kadrio_output *output, const uint8_t **data);
+void kadrio_output_consume(kadrio_output *output, int bytes);
+// Take the latest due picture. Release its packed RGBA pixels exactly once.
+bool kadrio_output_video(kadrio_output *output, int64_t position_us, kadrio_picture *picture);
+void kadrio_picture_release(void *rgba);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

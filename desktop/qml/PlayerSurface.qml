@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import QtMultimedia
 
 Item {
     id: stage
@@ -12,22 +13,32 @@ Item {
     required property real progress
     required property bool showTitle
     readonly property bool hasItem: controller.currentIndex >= 0
+    readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
+    readonly property QtObject videoSink: softwareRendering ? software.videoSink : video.videoSink
 
     clip: true
     Landscape {
         anchors.fill: parent
-        visible: !stage.controller.hasPoster
+        visible: !stage.controller.hasVideo
         progress: stage.progress
     }
-    PosterFrame {
+    VideoOutput {
+        id: video
+        objectName: "videoOutput"
         anchors.fill: parent
-        visible: stage.controller.hasPoster
-        image: stage.controller.poster
+        visible: stage.controller.hasVideo && !stage.softwareRendering
+        fillMode: VideoOutput.PreserveAspectFit
+    }
+    SoftwareVideo {
+        id: software
+        objectName: "softwareVideo"
+        anchors.fill: parent
+        visible: stage.controller.hasVideo && stage.softwareRendering
     }
     Rectangle {
         width: parent.width
         height: 165
-        visible: stage.controller.hasPoster && stage.showTitle
+        visible: stage.controller.hasVideo && stage.showTitle
         gradient: Gradient {
             GradientStop { position: 0; color: "#ec0b0d1a" }
             GradientStop { position: 1; color: "transparent" }
@@ -63,7 +74,7 @@ Item {
         }
         Label {
             width: parent.width
-            text: qsTr("Drop a file to preview it.\nPlayback is simulated and silent.")
+            text: qsTr("Drop a video or audio file here to play it.")
             color: "#efeaf4"
             lineHeight: 1.3
             font.pixelSize: 16
@@ -108,8 +119,9 @@ Item {
         visible: stage.hasItem && stage.showTitle
         Label {
             text: stage.controller.opening ? qsTr("OPENING…")
-                  : stage.controller.hasPoster ? qsTr("FIRST FRAME · SIMULATED PLAYBACK")
-                  : stage.controller.durationMs > 0 ? qsTr("SIMULATED PLAYBACK") : qsTr("PREVIEW")
+                  : stage.controller.playing ? qsTr("NOW PLAYING")
+                  : stage.controller.paused ? qsTr("PAUSED")
+                  : stage.controller.ended ? qsTr("FINISHED") : qsTr("STOPPED")
             color: "#ffbd9d"
             font.pixelSize: 11
             font.letterSpacing: 1.8
@@ -163,6 +175,11 @@ Item {
                 textFormat: Text.PlainText
                 text: stage.controller.error
                 color: "#ffcab7"
+            }
+            Button {
+                visible: stage.controller.audioUnavailable
+                text: qsTr("Play without audio")
+                onClicked: stage.controller.playSilently()
             }
             IconButton {
                 text: qsTr("Dismiss")

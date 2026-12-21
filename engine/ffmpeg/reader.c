@@ -107,15 +107,31 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
     return info->video_index < 0 && info->audio_index < 0 ? AVERROR_DECODER_NOT_FOUND : 0;
 }
 
-bool kadrio_read_file(const char *path, kadrio_media_info *info,
-                      kadrio_frame_sink sink, void *user, kadrio_error *error)
+typedef struct {
+    const kadrio_stream_request *request;
+    void *user;
+} interrupt_context;
+
+static int interrupted(void *opaque)
 {
+    const interrupt_context *ctx = opaque;
+    return ctx->request && ctx->request->cancelled && ctx->request->cancelled(ctx->user);
+}
+
+static bool read_input(const char *path, kadrio_media_info *info,
+                       const kadrio_stream_request *request, kadrio_frame_sink sink,
+                       void *user, kadrio_error *error)
+{
+    interrupt_context interrupt = {request, user};
     AVFormatContext *input = NULL;
     AVIOContext *io = NULL;
     AVDictionary *options = NULL;
     char *url = NULL;
     int result = AVERROR(EINVAL);
-    if (!info) {
+    if (!info || (request && (request->start_us < 0 || !sink
+        || (request->kind != KADRIO_VIDEO && request->kind != KADRIO_AUDIO)
+        || (request->kind == KADRIO_AUDIO && (request->sample_rate < 8000
+            || request->sample_rate > 384000 || request->channels < 1 || request->channels > 2))))) {
         goto done;
     }
     memset(info, 0, sizeof(*info));
@@ -129,7 +145,8 @@ bool kadrio_read_file(const char *path, kadrio_media_info *info,
         result = AVERROR(ENOMEM);
         goto done;
     }
-    result = avio_open2(&io, url, AVIO_FLAG_READ, NULL, NULL);
+    input->interrupt_callback = (AVIOInterruptCB){interrupted, &interrupt};
+    result = avio_open2(&io, url, AVIO_FLAG_READ, &input->interrupt_callback, NULL);
     if (result < 0) {
         goto done;
     }
@@ -152,7 +169,7 @@ bool kadrio_read_file(const char *path, kadrio_media_info *info,
         result = inspect_tracks(input, info);
     }
     if (result >= 0 && sink) {
-        result = kadrio_decode_streams(input, info, sink, user);
+        result = kadrio_decode_streams(input, info, request, sink, user);
     }
 
 done:
@@ -167,4 +184,17 @@ done:
         }
     }
     return result >= 0;
+}
+
+bool kadrio_read_file(const char *path, kadrio_media_info *info,
+                      kadrio_frame_sink sink, void *user, kadrio_error *error)
+{
+    return read_input(path, info, NULL, sink, user, error);
+}
+
+bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
+                        kadrio_frame_sink sink, void *user, kadrio_error *error)
+{
+    kadrio_media_info info;
+    return read_input(path, request ? &info : NULL, request, sink, user, error);
 }

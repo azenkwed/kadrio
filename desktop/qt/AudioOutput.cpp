@@ -1,0 +1,88 @@
+#include "AudioOutput.h"
+
+#include <QAudioSink>
+#include <QMediaDevices>
+
+#include <algorithm>
+
+namespace {
+class DeviceOutput final : public AudioOutput
+{
+public:
+    QAudioFormat configure() override
+    {
+        m_device = QMediaDevices::defaultAudioOutput();
+        if (m_device.isNull()) {
+            return {};
+        }
+        QAudioFormat format;
+        format.setSampleFormat(QAudioFormat::Int16);
+        for (int rate : {m_device.preferredFormat().sampleRate(), 48000, 44100}) {
+            format.setSampleRate(rate);
+            for (int channels : {2, 1}) {
+                format.setChannelCount(channels);
+                if (m_device.isFormatSupported(format)) {
+                    m_format = format;
+                    return format;
+                }
+            }
+        }
+        return {};
+    }
+
+    qint64 write(const char *data, int bytes) override
+    {
+        if (!m_sink) {
+            m_sink = std::make_unique<QAudioSink>(m_device, m_format);
+            m_sink->setBufferSize(m_format.bytesForDuration(60000));
+            m_sink->setVolume(m_volume);
+            m_io = m_sink->start();
+        }
+        if (!m_io || failed()) {
+            return -1;
+        }
+        const auto available = std::min<qsizetype>(bytes, m_sink->bytesFree());
+        return available > 0 ? m_io->write(data, available) : 0;
+    }
+
+    qint64 processedUs() const override { return m_sink ? m_sink->processedUSecs() : 0; }
+    bool drained() const override { return !m_sink || m_sink->state() == QAudio::IdleState; }
+    bool failed() const override { return m_sink && m_sink->state() == QAudio::StoppedState; }
+
+    void setPaused(bool paused) override
+    {
+        if (m_sink) {
+            paused ? m_sink->suspend() : m_sink->resume();
+        }
+    }
+
+    void setVolume(qreal volume) override
+    {
+        m_volume = volume;
+        if (m_sink) {
+            m_sink->setVolume(volume);
+        }
+    }
+
+    void reset() override
+    {
+        if (m_sink) {
+            m_io = nullptr;
+            m_sink->reset();
+            m_sink.reset();
+        }
+    }
+
+private:
+    QAudioDevice m_device;
+    QAudioFormat m_format;
+    std::unique_ptr<QAudioSink> m_sink;
+    QIODevice *m_io = nullptr;
+    qreal m_volume = 1;
+};
+} // namespace
+
+std::unique_ptr<AudioOutput> makeAudioOutput()
+{
+    return std::make_unique<DeviceOutput>();
+}

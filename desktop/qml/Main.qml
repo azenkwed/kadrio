@@ -42,6 +42,7 @@ ApplicationWindow {
     PlayerController {
         id: player
         objectName: "player"
+        videoSink: surface.videoSink
     }
     FileDialog {
         id: picker
@@ -64,7 +65,7 @@ ApplicationWindow {
     }
     Action {
         id: playAction
-        text: !window.hasItem ? demoAction.text : player.durationMs === 0 ? qsTr("Retry")
+        text: !window.hasItem ? demoAction.text : !player.loaded ? qsTr("Retry")
               : player.playing ? qsTr("Pause") : qsTr("Play")
         enabled: !player.opening
         shortcut: "Space"
@@ -95,6 +96,8 @@ ApplicationWindow {
         text: checked ? qsTr("Unmute") : qsTr("Mute")
         shortcut: "M"
         checkable: true
+        checked: player.muted
+        onTriggered: player.muted = checked
     }
     Action {
         id: fullScreenAction
@@ -160,6 +163,7 @@ ApplicationWindow {
             spacing: 0
 
             PlayerSurface {
+                id: surface
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 controller: player
@@ -167,7 +171,7 @@ ApplicationWindow {
                 playDemoAction: demoAction
                 toggleAction: playAction
                 progress: timeline.position
-                showTitle: window.showControls
+                showTitle: window.showControls && (!player.hasVideo || !player.playing)
                 HoverHandler {
                     onPointChanged: if (window.fullScreen) reveal.restart()
                 }
@@ -184,7 +188,10 @@ ApplicationWindow {
                     spacing: 4
                     RowLayout {
                         spacing: 10
-                        Label { text: window.timeLabel(timeline.position * timeline.to); color: "#eeedf3" }
+                        Label {
+                            text: window.timeLabel(timeline.pressed ? timeline.position * timeline.to : player.positionMs)
+                            color: "#eeedf3"
+                        }
                         TrackSlider {
                             id: timeline
                             objectName: "timeline"
@@ -202,7 +209,11 @@ ApplicationWindow {
                                 }
                             }
                         }
-                        Label { text: window.timeLabel(player.durationMs); color: "#b9bac7" }
+                        Label {
+                            visible: player.durationMs > 0
+                            text: window.timeLabel(player.durationMs)
+                            color: "#b9bac7"
+                        }
                     }
                     Item {
                         Layout.fillWidth: true
@@ -254,19 +265,24 @@ ApplicationWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
                             IconButton {
+                                objectName: "muteButton"
                                 action: muteAction
                                 path: "M3 9H7L12 5V19L7 15H3Z " + (muteAction.checked || volume.value === 0
                                       ? "M16 10L21 15 M21 10L16 15" : "M16 9Q19 12 16 15 M19 6Q25 12 19 18")
                             }
                             TrackSlider {
                                 id: volume
+                                objectName: "volume"
                                 visible: controls.width >= 610
                                 width: 90
                                 anchors.verticalCenter: parent.verticalCenter
                                 Accessible.name: qsTr("Volume")
-                                value: 0.75
+                                value: player.volume
                                 opacity: muteAction.checked ? 0.45 : 1
-                                onMoved: muteAction.checked = false
+                                onMoved: {
+                                    player.volume = value
+                                    player.muted = false
+                                }
                             }
                             IconButton {
                                 action: fullScreenAction

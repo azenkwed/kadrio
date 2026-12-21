@@ -1,4 +1,5 @@
 #include "reader_internal.h"
+#include "pcm.h"
 
 #include <libavcodec/avcodec.h>
 #include <libavutil/channel_layout.h>
@@ -19,6 +20,10 @@ typedef struct {
 typedef struct {
     AVFrame *frame;
     AVFrame *rgba;
+    AVFrame *pending;
+    kadrio_frame previous;
+    kadrio_pcm pcm;
+    const kadrio_stream_request *request;
     struct SwsContext *scaler;
     int64_t origin_us;
     kadrio_frame_sink sink;
@@ -48,9 +53,8 @@ static int open_decoder(AVFormatContext *input, int index, decoder *dec)
     return avcodec_open2(dec->codec, codec, NULL);
 }
 
-static int convert_video(output *out, kadrio_frame *frame)
+static int convert_video(output *out, const AVFrame *src, kadrio_frame *frame)
 {
-    const AVFrame *src = out->frame;
     AVFrame *dst = out->rgba;
     if (src->width <= 0 || src->height <= 0
         || (int64_t)src->width * src->height > KADRIO_MAX_PIXELS) {
@@ -84,6 +88,26 @@ static int convert_video(output *out, kadrio_frame *frame)
     return 0;
 }
 
+static int present_previous(output *out, int64_t next_us)
+{
+    if (!out->pending->buf[0]) {
+        return 0;
+    }
+    kadrio_frame *frame = &out->previous;
+    int result = 0;
+    if (next_us > frame->start_us) {
+        frame->duration_us = av_sat_sub64(next_us, frame->start_us);
+    }
+    if (next_us == KADRIO_TIME_UNKNOWN || next_us > out->request->start_us) {
+        result = convert_video(out, out->pending, frame);
+        if (result == 0 && !out->sink(frame, out->user)) {
+            result = 1;
+        }
+    }
+    av_frame_unref(out->pending);
+    return result;
+}
+
 static int deliver(decoder *dec, output *out)
 {
     const AVFrame *src = out->frame;
@@ -103,6 +127,7 @@ static int deliver(decoder *dec, output *out)
             return AVERROR_INVALIDDATA;
         }
         frame.kind = KADRIO_AUDIO;
+        frame.channels = src->ch_layout.nb_channels;
         frame.sample_rate = src->sample_rate;
         frame.sample_count = src->nb_samples;
         frame.audio_planes = (const uint8_t *const *)src->extended_data;
@@ -112,10 +137,6 @@ static int deliver(decoder *dec, output *out)
         frame.duration_us = av_rescale(src->nb_samples, AV_TIME_BASE, src->sample_rate);
     } else {
         frame.kind = KADRIO_VIDEO;
-        int result = convert_video(out, &frame);
-        if (result < 0) {
-            return result;
-        }
         if (src->duration > 0) {
             frame.duration_us = av_rescale_q(src->duration, base, AV_TIME_BASE_Q);
         } else if (dec->stream->avg_frame_rate.num > 0) {
@@ -124,6 +145,26 @@ static int deliver(decoder *dec, output *out)
     }
     dec->produced = true;
     dec->next_us = av_sat_add64(frame.start_us, frame.duration_us);
+    if (frame.kind == KADRIO_AUDIO && out->request) {
+        return kadrio_convert_pcm(&out->pcm, out->request, src, &frame, out->sink, out->user);
+    }
+    if (frame.kind == KADRIO_VIDEO) {
+        if (out->request) {
+            // Look ahead one timestamp so a paused seek displays the frame
+            // covering the target even when the frame rate varies.
+            int result = present_previous(out, frame.start_us);
+            if (result != 0) {
+                return result;
+            }
+            out->previous = frame;
+            av_frame_move_ref(out->pending, out->frame);
+            return 0;
+        }
+        int result = convert_video(out, src, &frame);
+        if (result < 0) {
+            return result;
+        }
+    }
     return out->sink(&frame, out->user) ? 0 : 1;
 }
 
@@ -159,31 +200,54 @@ static int submit(decoder *dec, const AVPacket *packet, output *out)
 }
 
 int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
-                          kadrio_frame_sink sink, void *user)
+                          const kadrio_stream_request *request, kadrio_frame_sink sink, void *user)
 {
     decoder video = {0}, audio = {0};
     AVPacket *packet = av_packet_alloc();
     output out = {0};
     out.frame = av_frame_alloc();
     out.rgba = av_frame_alloc();
+    out.pending = av_frame_alloc();
+    out.request = request;
     out.origin_us = input->start_time == AV_NOPTS_VALUE ? 0 : input->start_time;
     out.sink = sink;
     out.user = user;
     int result = AVERROR(ENOMEM);
-    if (!packet || !out.frame || !out.rgba) {
+    if (!packet || !out.frame || !out.rgba || !out.pending) {
         goto done;
     }
-    result = open_decoder(input, info->video_index, &video);
+    const int video_index = request && request->kind != KADRIO_VIDEO ? -1 : info->video_index;
+    const int audio_index = request && request->kind != KADRIO_AUDIO ? -1 : info->audio_index;
+    if (video_index < 0 && audio_index < 0) {
+        result = AVERROR_STREAM_NOT_FOUND;
+        goto done;
+    }
+    if (request && request->start_us > 0) {
+        int index = video_index >= 0 ? video_index : audio_index;
+        int64_t preroll = request->kind == KADRIO_AUDIO ? 200000 : 0;
+        int64_t start = av_sat_add64(out.origin_us, FFMAX(0, request->start_us - preroll));
+        int64_t timestamp = av_rescale_q_rnd(start, AV_TIME_BASE_Q,
+            input->streams[index]->time_base, AV_ROUND_DOWN);
+        result = av_seek_frame(input, index, timestamp, AVSEEK_FLAG_BACKWARD);
+        if (result < 0) {
+            goto done;
+        }
+    }
+    result = open_decoder(input, video_index, &video);
     if (result >= 0) {
-        result = open_decoder(input, info->audio_index, &audio);
+        result = open_decoder(input, audio_index, &audio);
     }
     if (result < 0) {
         goto done;
     }
 
     while ((result = av_read_frame(input, packet)) >= 0) {
-        decoder *dec = packet->stream_index == info->video_index ? &video
-            : packet->stream_index == info->audio_index ? &audio : NULL;
+        if (request && request->cancelled && request->cancelled(user)) {
+            result = AVERROR_EXIT;
+            goto done;
+        }
+        decoder *dec = packet->stream_index == video_index ? &video
+            : packet->stream_index == audio_index ? &audio : NULL;
         if (dec) {
             result = packet->flags & AV_PKT_FLAG_CORRUPT
                 ? AVERROR_INVALIDDATA : submit(dec, packet, &out);
@@ -201,6 +265,14 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
         if (result == 0 && audio.codec) {
             result = submit(&audio, NULL, &out);
         }
+        if (result == 0 && request && video.codec) {
+            result = present_previous(&out, KADRIO_TIME_UNKNOWN);
+        }
+        if (result == 0 && request && audio.codec) {
+            kadrio_frame tail = {0};
+            tail.stream_index = audio_index;
+            result = kadrio_convert_pcm(&out.pcm, request, NULL, &tail, sink, user);
+        }
         if (result == 0 && ((video.codec && !video.produced) || (audio.codec && !audio.produced))) {
             result = AVERROR_INVALIDDATA;
         }
@@ -212,6 +284,8 @@ done:
     av_packet_free(&packet);
     av_frame_free(&out.frame);
     av_frame_free(&out.rgba);
+    av_frame_free(&out.pending);
+    kadrio_free_pcm(&out.pcm);
     sws_freeContext(out.scaler);
     return result;
 }

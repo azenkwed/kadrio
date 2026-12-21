@@ -23,12 +23,12 @@ jobs:
         if: runner.os == 'Windows'
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
-        run: brew install qtdeclarative ffmpeg
+        run: brew install qtdeclarative qtmultimedia ffmpeg
       - name: Install Linux FFmpeg libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev
+          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
       - name: Install Windows FFmpeg libraries
         if: runner.os == 'Windows'
         shell: pwsh
@@ -48,6 +48,7 @@ jobs:
         if: runner.os != 'macOS'
         with:
           version: '6.8.3'
+          modules: 'qtmultimedia'
           cache: true
       - run: cmake --preset ${{ matrix.edition }}
       - run: cmake --build --preset ${{ matrix.edition }}

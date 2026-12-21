@@ -11,20 +11,22 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(kadrio STATIC engine/core/session.c)
+find_package(Threads REQUIRED)
+add_library(kadrio STATIC engine/core/session.c engine/core/output.c)
+target_link_libraries(kadrio PRIVATE Threads::Threads)
 target_include_directories(kadrio PUBLIC include)
 # Keep kadrio.lib separate from the Kadrio.exe import library on Windows.
 set_target_properties(kadrio PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/lib")
 
-add_library(kadrio_ffmpeg STATIC engine/ffmpeg/reader.c engine/ffmpeg/decode.c)
+add_library(kadrio_ffmpeg STATIC engine/ffmpeg/reader.c engine/ffmpeg/decode.c engine/ffmpeg/pcm.c)
 find_path(FFMPEG_INCLUDE_DIR libavformat/avformat.h HINTS "$ENV{FFMPEG_ROOT}/include" REQUIRED)
 target_include_directories(kadrio_ffmpeg PUBLIC include PRIVATE "${FFMPEG_INCLUDE_DIR}")
-foreach(component IN ITEMS avformat avcodec swscale avutil)
+foreach(component IN ITEMS avformat avcodec swscale swresample avutil)
     find_library(FFMPEG_${component}_LIBRARY NAMES ${component} HINTS "$ENV{FFMPEG_ROOT}/lib" REQUIRED)
     target_link_libraries(kadrio_ffmpeg PRIVATE "${FFMPEG_${component}_LIBRARY}")
 endforeach()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Concurrent Quick QuickControls2)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Concurrent Multimedia Quick QuickControls2)
 qt_standard_project_setup(REQUIRES 6.8)
 
 set(player_qml
@@ -53,10 +55,12 @@ qt_add_qml_module(kadrio_ui STATIC
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"
     QML_FILES ${player_qml}
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
-            desktop/qt/PosterFrame.h
+            desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp
+            desktop/qt/MediaPlayback.h desktop/qt/MediaPlayback.cpp
+            desktop/qt/SoftwareVideo.h
 )
 target_include_directories(kadrio_ui PUBLIC desktop/qt)
-target_link_libraries(kadrio_ui PUBLIC kadrio Qt6::Quick Qt6::QuickControls2
+target_link_libraries(kadrio_ui PUBLIC kadrio Qt6::Multimedia Qt6::Quick Qt6::QuickControls2
     PRIVATE kadrio_ffmpeg Qt6::Concurrent)
 
 qt_add_executable(kadrio_app WIN32 MACOSX_BUNDLE app/main.cpp)

@@ -1,5 +1,5 @@
 #include "PlayerController.h"
-#include "media/reader.h"
+#include "MediaPlayback.h"
 
 #include <QFileInfo>
 #include <QFutureWatcher>
@@ -8,32 +8,19 @@
 #include <algorithm>
 
 namespace {
-struct Preview {
+struct Inspection {
     kadrio_media_info info{};
-    QImage image;
     QString error;
 };
 
-bool capturePoster(const kadrio_frame *frame, void *user)
+Inspection inspect(const QString &path)
 {
-    auto &preview = *static_cast<Preview *>(user);
-    if (frame->kind == KADRIO_VIDEO) {
-        preview.image = QImage(frame->rgba, frame->width, frame->height, frame->stride,
-                               QImage::Format_RGBA8888).copy();
-        return false;
-    }
-    // For audio-only media, one decoded block is enough to confirm the preview.
-    return preview.info.video_index >= 0;
-}
-
-Preview readPreview(const QString &path)
-{
-    Preview preview;
+    Inspection result;
     kadrio_error error{};
-    if (!kadrio_read_file(path.toUtf8().constData(), &preview.info, capturePoster, &preview, &error)) {
-        preview.error = QString::fromUtf8(error.message);
+    if (!kadrio_read_file(path.toUtf8().constData(), &result.info, nullptr, nullptr, &error)) {
+        result.error = QString::fromUtf8(error.message);
     }
-    return preview;
+    return result;
 }
 
 QString describeTracks(const kadrio_media_info &info)
@@ -57,12 +44,19 @@ QString describeTracks(const kadrio_media_info &info)
 }
 } // namespace
 
-PlayerController::PlayerController(QObject *parent) : QObject(parent)
+PlayerController::PlayerController(QObject *parent)
+    : PlayerController(makeAudioOutput(), parent)
+{
+}
+
+PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *parent)
+    : QObject(parent), m_audio(std::move(audio))
 {
     if (!m_session) {
         qFatal("Could not allocate playback session");
     }
-    m_timer.setInterval(100);
+    m_audio->setVolume(m_volume);
+    m_timer.setTimerType(Qt::PreciseTimer);
     connect(&m_timer, &QTimer::timeout, this, &PlayerController::tick);
 }
 
@@ -109,6 +103,45 @@ void PlayerController::playDemo()
     select(m_playlist.size() - 1);
 }
 
+PlayerController::~PlayerController() = default;
+
+void PlayerController::setVideoSink(QVideoSink *sink)
+{
+    if (m_videoSink != sink) {
+        m_videoSink = sink;
+        emit videoSinkChanged();
+    }
+}
+
+void PlayerController::setVolume(qreal volume)
+{
+    volume = std::clamp(volume, 0.0, 1.0);
+    if (volume != m_volume) {
+        m_volume = volume;
+        m_audio->setVolume(m_muted ? 0 : m_volume);
+        emit volumeChanged();
+    }
+}
+
+void PlayerController::setMuted(bool muted)
+{
+    if (muted != m_muted) {
+        m_muted = muted;
+        m_audio->setVolume(m_muted ? 0 : m_volume);
+        emit mutedChanged();
+    }
+}
+
+void PlayerController::clearOutput()
+{
+    m_streams.reset();
+    m_waitingForFrame = false;
+    m_timer.stop();
+    if (m_videoSink) {
+        m_videoSink->setVideoFrame({});
+    }
+}
+
 void PlayerController::select(int index)
 {
     if (index < 0 || index >= m_playlist.size()) {
@@ -117,49 +150,73 @@ void PlayerController::select(int index)
     dismissError();
     const quint64 request = ++m_request;
     const auto item = m_playlist.at(index);
+    clearOutput();
     m_currentIndex = index;
-    m_poster = {};
     m_details.clear();
+    m_hasAudio = m_hasVideo = m_audioUnavailable = m_silent = false;
     m_opening = !item.path.isEmpty();
+    m_loaded = !m_opening;
     kadrio_session_close(m_session.get());
-    publish();
-    emit currentIndexChanged();
-    emit previewChanged();
     if (!m_opening) {
-        startTimeline(90'000'000);
+        kadrio_session_open_demo(m_session.get(), 90'000'000);
+        m_clock.start();
+    }
+    emit currentIndexChanged();
+    emit mediaChanged();
+    publish();
+    if (!m_opening) {
         return;
     }
 
-    // Only the active selection may update the window. The worker owns its
-    // path and image, and never accesses the controller or QML objects.
-    auto *watcher = new QFutureWatcher<Preview>(this);
-    connect(watcher, &QFutureWatcher<Preview>::finished, this, [this, watcher, request, item] {
+    auto *watcher = new QFutureWatcher<Inspection>(this);
+    connect(watcher, &QFutureWatcher<Inspection>::finished, this, [this, watcher, request] {
         watcher->deleteLater();
         if (request != m_request) {
             return;
         }
-        const Preview preview = watcher->result();
-        m_opening = false;
-        if (!preview.error.isEmpty()) {
-            m_error = tr("Could not open %1. %2").arg(item.name, preview.error);
-            emit errorChanged();
-        } else {
-            m_poster = preview.image;
-            m_details = describeTracks(preview.info);
-            if (preview.info.duration_us > 0) {
-                startTimeline(preview.info.duration_us);
-            }
+        const auto result = watcher->result();
+        if (!result.error.isEmpty()) {
+            fail(result.error);
+            return;
         }
-        emit previewChanged();
+        m_details = describeTracks(result.info);
+        m_hasAudio = result.info.audio_index >= 0;
+        m_hasVideo = result.info.video_index >= 0;
+        kadrio_session_open_media(m_session.get(), result.info.duration_us);
+        startStreams();
     });
-    watcher->setFuture(QtConcurrent::run(readPreview, item.path));
+    watcher->setFuture(QtConcurrent::run(inspect, item.path));
 }
 
-void PlayerController::startTimeline(qint64 durationUs)
+void PlayerController::startStreams()
 {
-    kadrio_session_open_demo(m_session.get(), durationUs);
+    clearOutput();
+    kadrio_session_reanchor(m_session.get());
+    const auto position = kadrio_session_snapshot(m_session.get()).position_us;
+    m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[m_currentIndex].path,
+                                                 position, m_hasVideo, m_hasAudio, m_silent);
+    m_waitingForFrame = true;
     m_clock.start();
     publish();
+}
+
+void PlayerController::fail(const QString &reason)
+{
+    clearOutput();
+    kadrio_session_close(m_session.get());
+    m_loaded = m_opening = m_hasVideo = m_hasAudio = false;
+    m_error = tr("Could not play %1. %2").arg(m_playlist[m_currentIndex].name, reason);
+    emit errorChanged();
+    emit mediaChanged();
+    publish();
+}
+
+void PlayerController::playSilently()
+{
+    if (m_audioUnavailable) {
+        m_silent = true;
+        togglePlayback();
+    }
 }
 
 void PlayerController::togglePlayback()
@@ -171,14 +228,26 @@ void PlayerController::togglePlayback()
         playDemo();
         return;
     }
-    if (m_playback.duration_us == 0) {
+    if (!m_loaded) {
         select(m_currentIndex);
         return;
     }
     if (playing()) {
+        m_audio->setPaused(true);
         kadrio_session_pause(m_session.get());
     } else {
+        const bool atEnd = m_playback.duration_us && m_playback.position_us >= m_playback.duration_us;
         kadrio_session_play(m_session.get());
+        if (m_audioUnavailable) {
+            m_audioUnavailable = false;
+            dismissError();
+            emit mediaChanged();
+        }
+        if (!m_playlist[m_currentIndex].path.isEmpty() && (!m_streams || atEnd)) {
+            startStreams();
+            return;
+        }
+        m_audio->setPaused(false);
         m_clock.start();
     }
     publish();
@@ -187,27 +256,83 @@ void PlayerController::togglePlayback()
 void PlayerController::stop()
 {
     ++m_request;
+    clearOutput();
+    if (m_opening) {
+        kadrio_session_close(m_session.get());
+        m_hasVideo = m_hasAudio = false;
+        m_details.clear();
+    }
+    if (m_audioUnavailable) {
+        dismissError();
+    }
     m_opening = false;
-    emit previewChanged();
+    m_audioUnavailable = false;
     kadrio_session_stop(m_session.get());
+    emit mediaChanged();
     publish();
 }
 
 void PlayerController::seek(qint64 positionMs)
 {
+    if (!m_loaded || durationMs() <= 0) {
+        return;
+    }
     const auto target = std::clamp<qint64>(positionMs, 0, durationMs());
-    kadrio_session_seek(m_session.get(), target * 1000);
-    m_clock.start();
-    publish();
+    const auto targetUs = target == durationMs() ? m_playback.duration_us : target * 1000;
+    kadrio_session_seek(m_session.get(), targetUs);
+    if (m_playlist[m_currentIndex].path.isEmpty() || m_audioUnavailable) {
+        m_clock.start();
+        publish();
+    } else if (playing() && target == durationMs()) {
+        clearOutput();
+        kadrio_session_end(m_session.get());
+        publish();
+    } else {
+        startStreams();
+    }
 }
 
 void PlayerController::tick()
 {
-    kadrio_session_advance(m_session.get(), m_clock.restart() * 1000);
-    if (kadrio_session_snapshot(m_session.get()).state == KADRIO_ENDED
-        && m_currentIndex + 1 < m_playlist.size()) {
-        select(m_currentIndex + 1);
-        return;
+    const qint64 elapsedUs = m_clock.nsecsElapsed() / 1000;
+    m_clock.restart();
+    if (!m_streams) {
+        kadrio_session_advance(m_session.get(), elapsedUs);
+    } else {
+        const auto update = m_streams->tick(m_session.get(), elapsedUs);
+        if (!update.error.isEmpty()) {
+            fail(update.error);
+            return;
+        }
+        if (update.deviceFailed) {
+            clearOutput();
+            kadrio_session_pause(m_session.get());
+            m_opening = false;
+            m_loaded = m_audioUnavailable = true;
+            m_error = tr("Audio output unavailable. Press Play to retry or play without audio.");
+            emit errorChanged();
+            emit mediaChanged();
+            publish();
+            return;
+        }
+        if (!update.ready) {
+            return;
+        }
+        if (update.picture.isValid() && m_videoSink) {
+            m_videoSink->setVideoFrame(update.picture);
+        }
+        if (update.ended) {
+            m_streams.reset();
+            kadrio_session_end(m_session.get());
+        }
+        if (m_waitingForFrame) {
+            m_waitingForFrame = m_opening = false;
+            m_loaded = true;
+            emit mediaChanged();
+        } else if (!update.ended && kadrio_session_snapshot(m_session.get()).position_us
+                       - m_playback.position_us < 100000) {
+            return;
+        }
     }
     publish();
 }
@@ -215,10 +340,17 @@ void PlayerController::tick()
 void PlayerController::publish()
 {
     m_playback = kadrio_session_snapshot(m_session.get());
-    if (!playing()) {
+    if (m_playback.state == KADRIO_ENDED && m_currentIndex + 1 < m_playlist.size()) {
+        select(m_currentIndex + 1);
+        return;
+    }
+    if (playing() || m_waitingForFrame) {
+        const int interval = m_streams ? 8 : 100;
+        if (!m_timer.isActive() || m_timer.interval() != interval) {
+            m_timer.start(interval);
+        }
+    } else {
         m_timer.stop();
-    } else if (!m_timer.isActive()) {
-        m_timer.start();
     }
     emit playbackChanged();
 }

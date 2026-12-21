@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 #define KADRIO_MAX_TRACKS 64
+#define KADRIO_MAX_PIXELS (8192LL * 4320)
 #define KADRIO_TIME_UNKNOWN INT64_MIN
 
 typedef enum {
@@ -44,7 +45,7 @@ typedef struct {
 } kadrio_error;
 
 // Pointers are borrowed until the sink returns. Copy data needed after that.
-// Video is RGBA8888. Audio keeps the decoder's sample format and channel layout.
+// Video is RGBA8888. kadrio_read_file keeps the decoder's audio format.
 typedef struct {
     kadrio_track_kind kind;
     int stream_index;
@@ -54,7 +55,7 @@ typedef struct {
     const uint8_t *const *audio_planes;
     const char *sample_format;
     char channel_layout[128];
-    int plane_count, sample_rate, sample_count;
+    int plane_count, sample_rate, sample_count, channels;
 } kadrio_frame;
 
 // Return false to finish successfully after this frame (e.g. a poster image).
@@ -65,6 +66,19 @@ typedef bool (*kadrio_frame_sink)(const kadrio_frame *frame, void *user);
 // This is synchronous. Run it on a worker when called from a desktop app.
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error);
+
+// Each playback worker owns one decoder and its own seekable input. Audio
+// output is interleaved signed 16-bit PCM at the requested rate and layout.
+typedef struct {
+    kadrio_track_kind kind;
+    int64_t start_us;
+    int sample_rate;
+    int channels;
+    bool (*cancelled)(void *user);
+} kadrio_stream_request;
+
+bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
+                        kadrio_frame_sink sink, void *user, kadrio_error *error);
 
 #ifdef __cplusplus
 }
