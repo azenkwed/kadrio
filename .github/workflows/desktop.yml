@@ -21,7 +21,11 @@ jobs:
         run: cmake -E rename features/convert "${{ runner.temp }}/convert"
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
+      - name: Install Qt for the current macOS SDK
+        if: runner.os == 'macOS'
+        run: brew install qtdeclarative
       - uses: jurplel/install-qt-action@v4
+        if: runner.os != 'macOS'
         with:
           version: '6.8.3'
           cache: true

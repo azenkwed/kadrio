@@ -13,6 +13,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(kadrio STATIC engine/core/session.c)
 target_include_directories(kadrio PUBLIC include)
+# Keep kadrio.lib separate from the Kadrio.exe import library on Windows.
+set_target_properties(kadrio PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/lib")
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -40,7 +42,7 @@ endforeach()
 
 qt_add_qml_module(kadrio_ui STATIC
     URI Kadrio
-    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Kadrio"
+    OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"
     QML_FILES ${player_qml}
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
 )
