@@ -189,6 +189,29 @@ private slots:
         QTRY_VERIFY(QDir(folder.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
     }
 
+    void pendingConversionsKeepSubmissionOrder()
+    {
+        QTemporaryDir folder;
+        const auto first = destination(folder, "first.webm");
+        const auto second = destination(folder, "second.webm");
+        const auto third = destination(folder, "third.webm");
+        const auto source = inspect(movie);
+        WebmConverter job;
+        QVERIFY(job.enqueue(source, 0, 2, first).isEmpty());
+        QVERIFY(job.enqueue(source, 0, -1, second).isEmpty());
+        QVERIFY(job.enqueue(source, 0, 1, third).isEmpty());
+        QVERIFY(!job.enqueue(source, 0, 1, second).isEmpty());
+        QCOMPARE(job.pendingJobs().size(), 2);
+        job.removePending(1);
+        QTRY_COMPARE_WITH_TIMEOUT(job.completedJobs().size(), 2, 15000);
+        QCOMPARE(job.completedJobs().at(0).toMap().value("destination").toUrl(), first);
+        QCOMPARE(job.completedJobs().at(1).toMap().value("destination").toUrl(), second);
+        QVERIFY(QFile::exists(first.toLocalFile()));
+        QVERIFY(QFile::exists(second.toLocalFile()));
+        QVERIFY(!QFile::exists(third.toLocalFile()));
+        QVERIFY(job.pendingJobs().isEmpty());
+    }
+
     void missingEncoderReportsRepair()
     {
         QTemporaryDir folder;

@@ -10,6 +10,18 @@ Dialog {
     required property WebmConverter job
     required property PlayerController player
     property url output
+    Connections {
+        target: panel.job
+        function onSourceChanged() {
+            panel.output = panel.job.destination
+            video.currentIndex = Math.max(0, video.model.findIndex(t => t.selected))
+            audio.currentIndex = Math.max(0, audio.model.findIndex(t => t.selected))
+        }
+        function onChanged() {
+            if (panel.job.busy)
+                panel.output = panel.job.destination
+        }
+    }
     readonly property bool pending: job.state === WebmConverter.AwaitingDestination
     readonly property bool finished: job.state === WebmConverter.Finished
     readonly property bool editable: !job.busy && !pending && !finished
@@ -141,6 +153,57 @@ Dialog {
                     }
                 }
             }
+            Label {
+                visible: panel.job.pendingJobs.length > 0
+                text: qsTr("Queued conversions")
+                font.weight: Font.DemiBold
+            }
+            Repeater {
+                model: panel.job.pendingJobs
+                delegate: RowLayout {
+                    id: pendingRow
+                    required property int index
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Label {
+                        Layout.fillWidth: true
+                        text: pendingRow.modelData.destination
+                        textFormat: Text.PlainText
+                        elide: Text.ElideMiddle
+                    }
+                    Button {
+                        text: qsTr("Remove")
+                        onClicked: panel.job.removePending(pendingRow.index)
+                    }
+                }
+            }
+            Label {
+                visible: panel.job.completedJobs.length > 1 || (panel.job.busy && panel.job.completedJobs.length > 0)
+                text: qsTr("Completed conversions")
+                font.weight: Font.DemiBold
+            }
+            Repeater {
+                model: panel.job.completedJobs
+                delegate: RowLayout {
+                    id: completedRow
+                    required property var modelData
+                    visible: panel.job.completedJobs.length > 1 || panel.job.busy
+                    Layout.fillWidth: true
+                    Label {
+                        Layout.fillWidth: true
+                        text: completedRow.modelData.name
+                        textFormat: Text.PlainText
+                        elide: Text.ElideMiddle
+                    }
+                    Button {
+                        text: qsTr("Play")
+                        onClicked: {
+                            panel.player.openFiles([completedRow.modelData.destination])
+                            panel.close()
+                        }
+                    }
+                }
+            }
             ProgressBar {
                 Layout.fillWidth: true
                 visible: panel.job.busy || panel.finished
@@ -186,6 +249,15 @@ Dialog {
             onClicked: panel.close()
         }
         Item { Layout.fillWidth: true }
+        Button {
+            Layout.bottomMargin: 16
+            visible: !panel.job.busy && !panel.pending && panel.job.pendingJobs.length > 0
+            text: qsTr("Start next")
+            onClicked: {
+                panel.job.next()
+                panel.output = panel.job.destination
+            }
+        }
         Button {
             Layout.bottomMargin: 16
             visible: !panel.job.busy && !panel.pending && panel.job.state !== WebmConverter.Idle

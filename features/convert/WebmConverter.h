@@ -10,6 +10,8 @@
 class WebmConverter : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QVariantList pendingJobs READ pendingJobs NOTIFY changed)
+    Q_PROPERTY(QVariantList completedJobs READ completedJobs NOTIFY changed)
     Q_PROPERTY(State state READ state NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QVariantMap source READ source NOTIFY sourceChanged)
@@ -29,6 +31,8 @@ public:
 
     State state() const { return m_state; }
     bool busy() const;
+    QVariantList pendingJobs() const;
+    QVariantList completedJobs() const { return m_completed; }
     QVariantMap source() const { return m_source; }
     QUrl destination() const { return m_destination; }
     QString message() const { return m_message; }
@@ -37,6 +41,9 @@ public:
 
     Q_INVOKABLE void prepare(const QVariantMap &source);
     Q_INVOKABLE void start(int video, int audio, const QUrl &destination);
+    Q_INVOKABLE QString enqueue(const QVariantMap &source, int video, int audio, const QUrl &destination);
+    Q_INVOKABLE void removePending(int index);
+    Q_INVOKABLE void next();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void saveAs(const QUrl &destination);
     Q_INVOKABLE void discard();
@@ -54,6 +61,14 @@ private:
     void processFinished(int code, QProcess::ExitStatus status);
     void publish();
 
+    struct Job {
+        QVariantMap source;
+        int video;
+        int audio;
+        QUrl destination;
+    };
+    QList<Job> m_pending;
+    QVariantList m_completed;
     QString m_tool;
     State m_state = Idle;
     QVariantMap m_source;

@@ -21,6 +21,16 @@ QString bundledTool()
 #endif
 }
 
+QString destinationKey(const QUrl &url)
+{
+    const QFileInfo file(url.toLocalFile());
+    auto key = file.dir().canonicalPath() + '/' + file.fileName();
+#ifdef Q_OS_WIN
+    key = key.toCaseFolded();
+#endif
+    return key;
+}
+
 bool validDestination(const QUrl &url)
 {
     const QFileInfo target(url.toLocalFile());
@@ -132,6 +142,53 @@ bool WebmConverter::busy() const
     return m_state == Checking || m_state == Encoding || m_state == Verifying || m_state == Cancelling;
 }
 
+QVariantList WebmConverter::pendingJobs() const
+{
+    QVariantList jobs;
+    for (const auto &job : m_pending) {
+        jobs.append(QVariantMap{{"name", job.source.value("name")},
+                                {"destination", job.destination.toLocalFile()}});
+    }
+    return jobs;
+}
+
+QString WebmConverter::enqueue(const QVariantMap &source, int video, int audio, const QUrl &destination)
+{
+    if (source.isEmpty() || video < 0 || !validDestination(destination)) {
+        return tr("Choose a video and an unused local .webm filename.");
+    }
+    const auto target = destinationKey(destination);
+    if (((busy() || m_state == AwaitingDestination) && destinationKey(m_destination) == target)
+        || std::any_of(m_pending.cbegin(), m_pending.cend(),
+                       [&](const Job &job) { return destinationKey(job.destination) == target; })) {
+        return tr("That filename is already reserved by a conversion.");
+    }
+    m_pending.append({source, video, audio, destination});
+    emit changed();
+    if (m_state == Idle) {
+        next();
+    }
+    return {};
+}
+
+void WebmConverter::removePending(int index)
+{
+    if (index >= 0 && index < m_pending.size()) {
+        m_pending.removeAt(index);
+        emit changed();
+    }
+}
+
+void WebmConverter::next()
+{
+    if (busy() || m_state == AwaitingDestination || m_pending.isEmpty()) {
+        return;
+    }
+    const auto job = m_pending.takeFirst();
+    prepare(job.source);
+    start(job.video, job.audio, job.destination);
+}
+
 void WebmConverter::setState(State state, const QString &message)
 {
     m_state = state;
@@ -174,6 +231,12 @@ void WebmConverter::start(int video, int audio, const QUrl &destination)
     emit progressChanged();
     if (!validDestination(destination)) {
         setState(Failed, tr("Choose a new .webm filename in an existing local folder."));
+        return;
+    }
+    const auto target = destinationKey(destination);
+    if (std::any_of(m_pending.cbegin(), m_pending.cend(),
+                    [&](const Job &job) { return destinationKey(job.destination) == target; })) {
+        setState(Failed, tr("That filename is already reserved by a conversion."));
         return;
     }
     if (!QFileInfo(m_tool).isAbsolute() || !QFileInfo(m_tool).isExecutable()) {
@@ -292,7 +355,14 @@ void WebmConverter::publish()
     }
     m_progress = 100;
     emit progressChanged();
+    m_completed.append(QVariantMap{{"name", QFileInfo(m_destination.toLocalFile()).fileName()},
+                                   {"destination", m_destination}});
     setState(Finished);
+    QTimer::singleShot(0, this, [this] {
+        if (m_state == Finished) {
+            next();
+        }
+    });
 }
 
 void WebmConverter::saveAs(const QUrl &destination)

@@ -19,8 +19,8 @@ TestCase {
 
     function test_editionAndLocalFiles() {
         const window = launch()
-        compare(window.extraMediaActions.length, entryPoint === "Pro" ? 1 : 0)
-        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 4 : 3)
+        compare(window.extraMediaActions.length, entryPoint === "Pro" ? 2 : 0)
+        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 5 : 3)
         const player = findChild(window, "player")
         mouseClick(findChild(window, "muteButton"))
         verify(player.muted)

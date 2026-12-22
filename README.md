@@ -53,6 +53,8 @@ Playback decodes audio to the selected device format and presents timestamped fr
 4. Choose **Hide** to keep using the player. Reopen the conversion from **Media** to check progress or cancel. Switching playlist items leaves the conversion running.
 5. After verification, choose **Play result** to open the output or **New conversion** to use the current playlist item.
 
+Use **Media → Queue current video** to add the current video with the selected audio track. Jobs run in submission order, one at a time. If a job fails, retry it or choose **Start next**. Pending jobs are held in memory until you quit.
+
 The encoder writes to a private folder beside the destination. Pro checks the WebM header, tracks, duration and decoded samples before publishing the file. Publication requires a filesystem that supports hard links. If another file takes the name during conversion, choose **Save as** on the same filesystem to keep the verified result. Cancelling removes the temporary output.
 
 ## Application icon
