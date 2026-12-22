@@ -54,6 +54,31 @@ ApplicationWindow {
         onAccepted: enqueue ? player.enqueueFiles(selectedFiles) : player.openFiles(selectedFiles)
     }
 
+    FileDialog {
+        id: subtitlePicker
+        title: qsTr("Open subtitles")
+        nameFilters: [qsTr("Subtitle files (*.srt *.vtt *.ass)")]
+        onAccepted: {
+            player.dismissError()
+            player.subtitles.openFile(selectedFile)
+        }
+    }
+    Action {
+        id: openSubtitles
+        text: qsTr("Open subtitles…")
+        enabled: player.loaded && player.hasVideo
+        shortcut: "Ctrl+Shift+S"
+        onTriggered: subtitlePicker.open()
+    }
+    Action {
+        id: toggleSubtitles
+        objectName: "toggleSubtitles"
+        text: player.subtitles.enabled ? qsTr("Hide subtitles") : qsTr("Show subtitles")
+        enabled: player.subtitles.name.length > 0
+        shortcut: "V"
+        onTriggered: player.subtitles.enabled = !player.subtitles.enabled
+    }
+
     function addFolder(folder: url) {
         playlistAction.checked = true
         player.enqueueFolder(folder)
@@ -226,6 +251,33 @@ ApplicationWindow {
         }
         Menu {
             title: qsTr("Video")
+            Menu {
+                id: subtitleMenu
+                objectName: "subtitleMenu"
+                title: qsTr("Subtitles")
+                enabled: player.loaded && player.hasVideo
+                MenuItem { action: openSubtitles }
+                MenuItem { action: toggleSubtitles }
+                MenuItem {
+                    enabled: false
+                    visible: player.subtitles.loading || player.subtitles.index < 0 && player.subtitles.name.length > 0
+                    text: player.subtitles.loading ? qsTr("Loading…") : player.subtitles.name
+                }
+                Instantiator {
+                    model: player.subtitles.tracks
+                    delegate: MenuItem {
+                        required property var modelData
+                        text: modelData.label
+                        checkable: true
+                        checked: player.subtitles.enabled && player.subtitles.index === modelData.index
+                        onToggled: checked = Qt.binding(() => player.subtitles.enabled
+                                                       && player.subtitles.index === modelData.index)
+                        onTriggered: player.subtitles.select(modelData.index)
+                    }
+                    onObjectAdded: (index, item) => subtitleMenu.addItem(item)
+                    onObjectRemoved: (index, item) => subtitleMenu.removeItem(item)
+                }
+            }
             MenuItem { action: fullScreenAction }
         }
         Menu {

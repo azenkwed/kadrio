@@ -36,3 +36,12 @@ ffmpeg -display_rotation 90 -i vfr-source.mp4 -c copy rotated-vfr.mp4
 ffmpeg -f lavfi -i "sine=r=8000:d=0.5" -af "asetnsamples=n=800,aselect='not(eq(n,2))'" -c:a pcm_s16le gap.mkv
 ffmpeg -f lavfi -i "color=s=64x48:r=60:d=10" -itsoffset 9 -f lavfi -i "anullsrc=r=48000:cl=mono:d=3" -c:a aac -c:v libx264 offset.mp4
 ```
+
+### Subtitle fixtures
+
+`captions.srt` tests multiline UTF-8 text and a silent gap. `words.vtt` contains overlapping cues. `dialogue.ass` includes a style tag, comma and hard line break. Generate the silent video samples from this directory.
+
+```sh
+ffmpeg -i rotated-vfr.mp4 -i captions.srt -map 0:v -map 1:s -c:v copy -c:s mov_text -metadata:s:s:0 language=eng timed.mp4
+ffmpeg -i rotated-vfr.mp4 -i captions.srt -i dialogue.ass -map 0:v -map 1:s -map 2:s -c copy -metadata:s:s:0 language=eng timed.mkv
+```

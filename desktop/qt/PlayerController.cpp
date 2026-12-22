@@ -59,6 +59,12 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
         qFatal("Could not allocate playback session");
     }
     m_audio->setVolume(m_volume);
+    connect(&m_subtitles, &Subtitles::error, this, [this](const QString &reason) {
+        if (!m_audioUnavailable) {
+            m_error = reason;
+            emit errorChanged();
+        }
+    });
     m_timer.setTimerType(Qt::PreciseTimer);
     connect(&m_timer, &QTimer::timeout, this, &PlayerController::tick);
 }
@@ -276,6 +282,7 @@ void PlayerController::setCurrentItem(int index, bool play)
     const quint64 request = ++m_request;
     const auto item = m_playlist.value(index);
     clearOutput();
+    m_subtitles.reset();
     m_currentId = item.id;
     m_details.clear();
     m_info = {};
@@ -310,6 +317,19 @@ void PlayerController::setCurrentItem(int index, bool play)
         m_info = result.info;
         m_details = describeTracks(m_info);
         m_hasVideo = result.info.video_index >= 0;
+        if (m_hasVideo) {
+            QVariantList tracks;
+            for (int i = 0; i < m_info.track_count; ++i) {
+                const auto &track = m_info.tracks[i];
+                if (track.text_subtitle) {
+                    const auto language = QString::fromUtf8(track.language).toUpper();
+                    const auto label = tr("Track %1 · %2").arg(i + 1).arg(QString::fromUtf8(track.codec));
+                    tracks.append(QVariantMap{{"index", i}, {"label", language.isEmpty()
+                        ? label : label + " · " + language}});
+                }
+            }
+            m_subtitles.setMedia(m_playlist.at(currentIndex()).path, tracks);
+        }
         kadrio_session_open_media(m_session.get(), result.info.duration_us);
         startStreams();
     });
@@ -326,7 +346,7 @@ QVariantMap PlayerController::fileDetails() const
     QVariantList tracks;
     for (int i = 0; i < m_info.track_count; ++i) {
         const auto &track = m_info.tracks[i];
-        QString kind = tr("Other");
+        QString kind = track.kind == KADRIO_SUBTITLE ? tr("Subtitle") : tr("Other");
         QStringList properties;
         if (track.kind == KADRIO_VIDEO) {
             kind = track.attached_picture ? tr("Artwork") : tr("Video");
@@ -344,7 +364,9 @@ QVariantMap PlayerController::fileDetails() const
         if (track.is_default) {
             properties << tr("Default");
         }
-        if (!track.decoder_available && track.kind != KADRIO_OTHER) {
+        if (track.kind == KADRIO_SUBTITLE && !track.text_subtitle) {
+            properties << tr("Unsupported subtitle format");
+        } else if (!track.decoder_available && track.kind != KADRIO_OTHER && track.kind != KADRIO_SUBTITLE) {
             properties << tr("Decoder unavailable");
         }
         tracks.append(QVariantMap{
@@ -440,6 +462,7 @@ void PlayerController::fail(const QString &reason)
     kadrio_session_close(m_session.get());
     m_pendingAudio = -1;
     m_loaded = m_opening = m_hasVideo = false;
+    m_subtitles.reset();
     m_failed = true;
     m_details.clear();
     m_error = tr("Could not play %1. %2").arg(m_playlist[currentIndex()].name, reason);
@@ -497,6 +520,7 @@ void PlayerController::stop()
     m_pendingAudio = -1;
     clearOutput();
     if (m_opening) {
+        m_subtitles.reset();
         kadrio_session_close(m_session.get());
         m_hasVideo = false;
         m_details.clear();
@@ -566,6 +590,7 @@ void PlayerController::tick()
         if (!update.ready) {
             return;
         }
+        m_subtitles.update(kadrio_session_snapshot(m_session.get()).position_us);
         if (update.picture.isValid() && m_videoSink) {
             m_videoSink->setVideoFrame(update.picture);
         }
@@ -593,6 +618,8 @@ void PlayerController::tick()
 void PlayerController::publish()
 {
     m_playback = kadrio_session_snapshot(m_session.get());
+    m_subtitles.update(m_waitingForFrame || m_playback.state == KADRIO_IDLE
+                       || m_playback.state == KADRIO_ENDED ? -1 : m_playback.position_us);
     if (m_playback.state == KADRIO_ENDED) {
         const int next = currentIndex() + 1;
         if (next < m_playlist.size()) {

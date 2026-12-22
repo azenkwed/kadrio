@@ -156,12 +156,36 @@ Item {
         border.width: 3
         border.color: "#ffad83"
     }
+    Label {
+        objectName: "subtitleOverlay"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Math.max(12, stage.height * 0.06)
+        width: Math.min(implicitWidth, stage.width * 0.92)
+        visible: stage.controller.hasVideo && text.length > 0
+        text: stage.controller.subtitles.text
+        textFormat: Text.PlainText
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        maximumLineCount: 8
+        font.pixelSize: Math.max(16, Math.min(stage.height * 0.048, stage.width * 0.045, 54))
+        font.weight: Font.DemiBold
+        color: "white"
+        padding: 6
+        background: Rectangle { radius: 5; color: "#b0000000" }
+    }
     DropArea {
         id: dropZone
         anchors.fill: parent
         onEntered: drag => drag.accepted = drag.hasUrls
         onDropped: drop => {
-            stage.controller.openFiles(drop.urls)
+            if (drop.urls.length === 1 && stage.controller.loaded && stage.controller.hasVideo
+                    && /\.(srt|vtt|ass)$/i.test(drop.urls[0].toString())) {
+                stage.controller.dismissError()
+                stage.controller.subtitles.openFile(drop.urls[0])
+            } else {
+                stage.controller.openFiles(drop.urls)
+            }
             drop.acceptProposedAction()
         }
     }

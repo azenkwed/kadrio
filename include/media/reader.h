@@ -15,7 +15,8 @@ extern "C" {
 typedef enum {
     KADRIO_VIDEO,
     KADRIO_AUDIO,
-    KADRIO_OTHER
+    KADRIO_OTHER,
+    KADRIO_SUBTITLE
 } kadrio_track_kind;
 
 typedef struct {
@@ -26,6 +27,7 @@ typedef struct {
     bool is_default;
     bool attached_picture;
     bool decoder_available;
+    bool text_subtitle;
     bool hdr;
     int64_t end_us; // Relative to the shared media origin, or KADRIO_TIME_UNKNOWN.
     int width, height;
@@ -46,6 +48,14 @@ typedef struct {
 typedef struct {
     char message[256];
 } kadrio_error;
+
+// Text is borrowed for the callback. Times are relative to the playback origin.
+// Use stream_index -1 for a separate SRT, ASS or WebVTT file.
+typedef bool (*kadrio_subtitle_sink)(int64_t start_us, int64_t end_us, const char *text,
+                                     int length, bool ass, void *user);
+
+bool kadrio_read_subtitles(const char *path, int stream_index, kadrio_subtitle_sink sink,
+                           bool (*cancelled)(void *), void *user, kadrio_error *error);
 
 // Pointers are borrowed until the sink returns. Copy data needed after that.
 // Video is RGBA8888. kadrio_read_file keeps the decoder's audio format.

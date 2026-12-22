@@ -111,7 +111,11 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
             track->end_us = av_sat_sub64(av_rescale_q(end, stream->time_base, AV_TIME_BASE_Q), origin);
         }
         track->kind = par->codec_type == AVMEDIA_TYPE_VIDEO ? KADRIO_VIDEO
-            : par->codec_type == AVMEDIA_TYPE_AUDIO ? KADRIO_AUDIO : KADRIO_OTHER;
+            : par->codec_type == AVMEDIA_TYPE_AUDIO ? KADRIO_AUDIO
+            : par->codec_type == AVMEDIA_TYPE_SUBTITLE ? KADRIO_SUBTITLE : KADRIO_OTHER;
+        track->text_subtitle = track->kind == KADRIO_SUBTITLE
+            && (par->codec_id == AV_CODEC_ID_SUBRIP || par->codec_id == AV_CODEC_ID_WEBVTT
+                || par->codec_id == AV_CODEC_ID_ASS || par->codec_id == AV_CODEC_ID_MOV_TEXT);
         track->is_default = (stream->disposition & AV_DISPOSITION_DEFAULT) != 0;
         track->attached_picture = (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) != 0;
         track->decoder_available = avcodec_find_decoder(par->codec_id) != NULL;
@@ -125,7 +129,8 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
         if (language) {
             av_strlcpy(track->language, language->value, sizeof(track->language));
         }
-        if (!track->decoder_available || track->attached_picture || track->kind == KADRIO_OTHER) {
+        if (!track->decoder_available || track->attached_picture || track->kind == KADRIO_OTHER
+            || track->kind == KADRIO_SUBTITLE) {
             continue;
         }
         if (track->kind == KADRIO_VIDEO && (par->width <= 0 || par->height <= 0
@@ -151,9 +156,64 @@ static int interrupted(void *opaque)
     return ctx->cancelled && ctx->cancelled(ctx->user);
 }
 
+typedef struct {
+    int index;
+    kadrio_subtitle_sink sink;
+} subtitle_request;
+
+static int read_cues(AVFormatContext *input, const subtitle_request *request, void *user)
+{
+    const int index = request->index < 0 ? 0 : request->index;
+    if (index >= (int)input->nb_streams || input->streams[index]->codecpar->codec_type != AVMEDIA_TYPE_SUBTITLE) {
+        return AVERROR_STREAM_NOT_FOUND;
+    }
+    const AVStream *stream = input->streams[index];
+    const enum AVCodecID codec = stream->codecpar->codec_id;
+    const int64_t origin = request->index < 0 || input->start_time == AV_NOPTS_VALUE ? 0 : input->start_time;
+    for (unsigned i = 0; i < input->nb_streams; ++i) {
+        if ((int)i != index) {
+            input->streams[i]->discard = AVDISCARD_ALL;
+        }
+    }
+    AVPacket *packet = av_packet_alloc();
+    if (!packet) {
+        return AVERROR(ENOMEM);
+    }
+    int result;
+    while ((result = av_read_frame(input, packet)) >= 0) {
+        if (input->interrupt_callback.callback(input->interrupt_callback.opaque)) {
+            result = AVERROR_EXIT;
+            break;
+        }
+        if (packet->stream_index == index && packet->pts != AV_NOPTS_VALUE && packet->duration > 0) {
+            const char *text = (const char *)packet->data;
+            int length = packet->size;
+            if (codec == AV_CODEC_ID_MOV_TEXT) {
+                // tx3g prefixes the text with its byte count, followed by optional style boxes.
+                int count = length >= 2 ? packet->data[0] * 256 + packet->data[1] : 0;
+                length = count <= length - 2 ? count : 0;
+                if (length) {
+                    text += 2;
+                }
+            }
+            int64_t start = av_sat_sub64(av_rescale_q(packet->pts, stream->time_base, AV_TIME_BASE_Q), origin);
+            int64_t end = av_sat_add64(start, av_rescale_q(packet->duration, stream->time_base, AV_TIME_BASE_Q));
+            if (length > 0 && end > 0 && end > start
+                && !request->sink(start, end, text, length, codec == AV_CODEC_ID_ASS, user)) {
+                result = AVERROR_INVALIDDATA;
+                break;
+            }
+        }
+        av_packet_unref(packet);
+    }
+    av_packet_free(&packet);
+    return result == AVERROR_EOF ? input->pb->error : result;
+}
+
 static bool read_input(const char *path, kadrio_media_info *info,
                        const kadrio_stream_request *request, kadrio_frame_sink sink,
-                       void *user, kadrio_error *error, bool (*cancelled)(void *))
+                       void *user, kadrio_error *error, bool (*cancelled)(void *),
+                       const subtitle_request *subtitles)
 {
     interrupt_context interrupt = {cancelled, user};
     if (interrupted(&interrupt)) {
@@ -180,6 +240,11 @@ static bool read_input(const char *path, kadrio_media_info *info,
     if (result < 0) {
         goto done;
     }
+    const bool external = subtitles && subtitles->index < 0;
+    if (external && info->size_bytes > 8 * 1024 * 1024) {
+        result = AVERROR(EFBIG);
+        goto done;
+    }
     input = avformat_alloc_context();
     url = av_asprintf("file:%s", path);
     if (!input || !url) {
@@ -198,7 +263,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
     result = av_dict_set(&options, "protocol_whitelist", "file", 0);
     if (result >= 0) {
         result = av_dict_set(&options, "format_whitelist",
-                             "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav", 0);
+                             external ? "srt,webvtt,ass" : "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav", 0);
     }
     if (result >= 0) {
         result = avformat_open_input(&input, NULL, NULL, &options);
@@ -206,8 +271,17 @@ static bool read_input(const char *path, kadrio_media_info *info,
     if (result >= 0) {
         result = avformat_find_stream_info(input, NULL);
     }
-    if (result >= 0) {
+    if (result >= 0 && !external) {
         result = inspect_tracks(input, info);
+    }
+    if (result >= 0 && subtitles) {
+        int index = subtitles->index;
+        if (!external && (index >= info->track_count || !info->tracks[index].text_subtitle)) {
+            result = AVERROR_STREAM_NOT_FOUND;
+        } else {
+            result = read_cues(input, subtitles, user);
+        }
+        goto done;
     }
     if (result >= 0 && request && request->select_stream) {
         int index = request->stream_index;
@@ -249,18 +323,28 @@ done:
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error)
 {
-    return read_input(path, info, NULL, sink, user, error, NULL);
+    return read_input(path, info, NULL, sink, user, error, NULL, NULL);
 }
 
 bool kadrio_inspect_file(const char *path, kadrio_media_info *info,
                          bool (*cancelled)(void *), void *user, kadrio_error *error)
 {
-    return read_input(path, info, NULL, NULL, user, error, cancelled);
+    return read_input(path, info, NULL, NULL, user, error, cancelled, NULL);
 }
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
                         kadrio_frame_sink sink, void *user, kadrio_error *error)
 {
     kadrio_media_info info;
-    return read_input(path, request ? &info : NULL, request, sink, user, error, request ? request->cancelled : NULL);
+    return read_input(path, request ? &info : NULL, request, sink, user, error,
+                      request ? request->cancelled : NULL, NULL);
+}
+
+bool kadrio_read_subtitles(const char *path, int stream_index, kadrio_subtitle_sink sink,
+                           bool (*cancelled)(void *), void *user, kadrio_error *error)
+{
+    kadrio_media_info info;
+    subtitle_request request = {stream_index, sink};
+    return read_input(path, sink && stream_index >= -1 ? &info : NULL, NULL, NULL,
+                      user, error, cancelled, &request);
 }

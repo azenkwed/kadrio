@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AudioOutput.h"
+#include "Subtitles.h"
 #include "media/reader.h"
 #include "media/session.h"
 
@@ -23,6 +24,7 @@ class PlayerController : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(Subtitles *subtitles READ subtitles CONSTANT)
     Q_PROPERTY(bool addingFolder READ addingFolder NOTIFY addingFolderChanged)
     Q_PROPERTY(QStringList playlist READ playlist NOTIFY playlistChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
@@ -50,6 +52,7 @@ public:
     PlayerController(std::unique_ptr<AudioOutput> audio, QObject *parent);
     ~PlayerController() override;
 
+    Subtitles *subtitles() { return &m_subtitles; }
     bool addingFolder() const { return bool(m_folderScan); }
     QStringList playlist() const;
     int currentIndex() const;
@@ -113,6 +116,7 @@ private:
     std::unique_ptr<kadrio_session, decltype(&kadrio_session_destroy)> m_session{
         kadrio_session_create(), kadrio_session_destroy};
     kadrio_snapshot m_playback{};
+    Subtitles m_subtitles;
     QElapsedTimer m_clock;
     QTimer m_timer;
     std::unique_ptr<AudioOutput> m_audio;

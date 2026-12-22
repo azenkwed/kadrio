@@ -2,7 +2,7 @@
 
 **Kadrio** and **Kadrio Pro** play local audio and video. **Pro** also converts videos to WebM while you keep watching.
 
-[Install](#install-and-start) · [Formats](#supported-media) · [Playback](#open-and-play-media) · [Playlists](#playlists) · [Shortcuts](#keyboard-shortcuts) · [Conversion](#convert-in-kadrio-pro) · [Help](#troubleshooting)
+[Install](#install-and-start) · [Formats](#supported-media) · [Playback](#open-and-play-media) · [Subtitles](#subtitles) · [Playlists](#playlists) · [Shortcuts](#keyboard-shortcuts) · [Conversion](#convert-in-kadrio-pro) · [Help](#troubleshooting)
 
 ## Install and start
 
@@ -37,7 +37,7 @@ The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vo
 
 - **Video** — Software decoding for SDR, including silent video, variable frame rates, quarter-turn rotation and non-square pixels.
 - **Audio** — Audio-only files and selectable tracks. Kadrio uses the system default output in mono or stereo with 16-bit integer or 32-bit floating-point samples.
-- **Limits** — No network streaming, discs, subtitle display, HDR output or hardware decoding.
+- **Limits** — No network streaming, discs, HDR output or hardware decoding.
 
 ## Open and play media
 
@@ -51,6 +51,19 @@ The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vo
 | Adjust sound | Use the volume slider or speaker button. Moving the slider also unmutes playback. |
 | Watch fullscreen | Press **F**. Move the pointer to reveal controls and press **Esc** to exit. |
 | Inspect a file | Open **View → File details** for the path, size, duration, format, codecs, resolution, languages and selected tracks. |
+
+## Subtitles
+
+Open a video first. Both editions display one subtitle track at a time.
+
+| To use | What to do |
+| --- | --- |
+| A matching file | Put `Movie.srt`, `Movie.vtt` or `Movie.ass` next to `Movie.mp4` before opening it. Kadrio checks in that order. |
+| A different file | Drop a subtitle file onto the video or choose **Video → Subtitles → Open subtitles**. |
+| An embedded track | Choose the track under **Video → Subtitles**. Loading may take a moment for a large movie. |
+| No captions | Press **V** to hide them. Press it again to restore the current track. |
+
+Kadrio displays UTF-8 text, including embedded SubRip, WebVTT, ASS and MP4 timed text. Captions follow the playback clock, including paused seeks. Styling, positioning and image-based subtitles are unsupported. Pro omits subtitles from WebM exports.
 
 ## Playlists
 
@@ -74,6 +87,8 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | Ctrl+← / Ctrl+→ | Previous or next item |
 | M | Mute or unmute |
 | F / Esc | Toggle fullscreen / exit fullscreen |
+| Ctrl+Shift+S | Open a subtitle file |
+| V | Hide or show loaded subtitles |
 | Ctrl+I | Show file details |
 | Ctrl+L | Show or hide the playlist |
 | ↑ / ↓ / Enter | Browse with the arrows and play the highlighted item with Enter |
@@ -117,8 +132,9 @@ Switching playlist items leaves an active conversion running. Pro checks the Web
 | File will not open | Confirm the local file is readable. Choose **Retry** or **Skip** if another item is queued. |
 | Missing picture or sound | Check **View → File details** for unavailable decoders. For sound, also check mute, volume and the selected audio track. |
 | Audio output unavailable | Check the system default output, reconnect it if needed and press **Play** to retry. Choose **Play without audio** to continue silently. |
+| Missing subtitles | Check **Video → Subtitles**, press **V** if hidden, or open the UTF-8 file manually. External files must be 8 MiB or smaller. |
 | Timeline disabled | Seeking requires a known duration. |
 | App fails to launch | Extract the complete package again. On macOS, check whether the system blocked the unnotarized build. |
 | Conversion will not start | Check the source, destination, free space and filename. If the bundled encoder is missing, reinstall the complete Pro package. |
 
-For build instructions, tests and sample files, see the [README](README.md) and [fixture guide](tests/fixtures/README.md).
+See [missing features by priority](README.md#missing-features-by-priority) for proposed improvements. For build instructions, tests and sample files, see the [README](README.md) and [fixture guide](tests/fixtures/README.md).

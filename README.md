@@ -2,7 +2,7 @@
 
 Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also converts local SDR video to WebM.
 
-[User guide](USER_GUIDE.md) · [Installation](USER_GUIDE.md#install-and-start) · [Playlists](USER_GUIDE.md#playlists) · [Keyboard shortcuts](USER_GUIDE.md#keyboard-shortcuts) · [Pro conversion](USER_GUIDE.md#convert-in-kadrio-pro) · [Troubleshooting](USER_GUIDE.md#troubleshooting)
+[User guide](USER_GUIDE.md) · [Subtitles](USER_GUIDE.md#subtitles) · [Roadmap](#missing-features-by-priority) · [Installation](USER_GUIDE.md#install-and-start) · [Playlists](USER_GUIDE.md#playlists) · [Keyboard shortcuts](USER_GUIDE.md#keyboard-shortcuts) · [Pro conversion](USER_GUIDE.md#convert-in-kadrio-pro) · [Troubleshooting](USER_GUIDE.md#troubleshooting)
 
 ## Supported media
 
@@ -17,6 +17,8 @@ Kadrio and Kadrio Pro play the same local files. The **Media files** filter and 
 | WAV | `.wav` | — | PCM |
 
 For **MOV, M4A or 3GP**, choose **Media → Open files → All files** or drag the file into the window. Folder scans skip these extensions. Playback depends on the codecs inside the file and the FFmpeg decoders in your build. See the [user guide](USER_GUIDE.md#supported-media) for more codec examples and playback limits.
+
+**Subtitles** work in both editions. Open an SRT, WebVTT or ASS file, or choose an embedded text track under **Video → Subtitles**. Press **V** to hide or show captions. See [subtitle controls and limits](USER_GUIDE.md#subtitles).
 
 **Pro conversion** exports SDR video to WebM with VP9 video and optional stereo Opus audio.
 
@@ -76,6 +78,23 @@ Playback decodes audio to the selected device format and presents timestamped fr
 Use **Media → Queue current video** to add the current video with the selected audio track. Jobs run in submission order, one at a time. If a job fails, retry it or choose **Start next**. Pending jobs are held in memory until you quit.
 
 The encoder writes to a private folder beside the destination. Pro checks the WebM header, tracks, duration and decoded samples before publishing the file. Publication requires a filesystem that supports hard links. If another file takes the name during conversion, choose **Save as** on the same filesystem to keep the verified result. Cancelling removes the temporary output.
+
+## Missing features by priority
+
+The proposed order favors everyday playback and reliability. Release dates are open.
+
+| Priority | Feature | Edition |
+| --- | --- | --- |
+| 1 | Audio device selection, reconnect handling and manual A/V sync | Both |
+| 2 | Resume position, recent files, saved playlists and preferences | Both |
+| 3 | Playback speed, repeat, shuffle and frame stepping | Both |
+| 4 | Subtitle timing adjustment, size and style controls, full ASS rendering and bitmap tracks | Both |
+| 5 | Hardware decoding and smoother high-resolution playback | Both |
+| 6 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
+| 7 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
+| 8 | About dialog, versioned packages and update checks | Both |
+| 9 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
+| 10 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Application icon
 

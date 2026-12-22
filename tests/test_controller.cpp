@@ -54,6 +54,92 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void subtitleTimingAndReplacement()
+    {
+        Subtitles subtitles;
+        subtitles.setMedia(QStringLiteral(FIXTURE_DIR "av.mp4"), {});
+        subtitles.openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "captions.srt")));
+        QTRY_VERIFY(!subtitles.loading());
+        QVERIFY(subtitles.enabled());
+        subtitles.update(99999);
+        QVERIFY(subtitles.text().isEmpty());
+        subtitles.update(100000);
+        QCOMPARE(subtitles.text(), QString::fromUtf8("Hello\nZürich"));
+        subtitles.update(500000);
+        QVERIFY(subtitles.text().isEmpty());
+        subtitles.update(900000);
+        QCOMPARE(subtitles.text(), "Second cue");
+        subtitles.setEnabled(false);
+        QVERIFY(subtitles.text().isEmpty());
+        subtitles.setEnabled(true);
+        QCOMPARE(subtitles.text(), "Second cue");
+
+        subtitles.openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "words.vtt")));
+        QTRY_VERIFY(!subtitles.loading());
+        subtitles.update(400000);
+        QCOMPARE(subtitles.text(), "First\nSecond");
+        subtitles.update(800000);
+        QCOMPARE(subtitles.text(), "Second");
+        subtitles.openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "dialogue.ass")));
+        QTRY_VERIFY(!subtitles.loading());
+        QCOMPARE(subtitles.text(), "One,\ntwo");
+        QSignalSpy errors(&subtitles, &Subtitles::error);
+        subtitles.openFile(QUrl("https://example.org/captions.srt"));
+        QCOMPARE(errors.count(), 1);
+        subtitles.openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "missing.srt")));
+        QTRY_COMPARE(errors.count(), 2);
+        QCOMPARE(subtitles.text(), "One,\ntwo");
+        subtitles.openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "captions.srt")));
+        subtitles.reset();
+        QTest::qWait(100);
+        QVERIFY(subtitles.text().isEmpty());
+        QVERIFY(!subtitles.enabled());
+    }
+
+    void matchingSubtitlesFollowPausedSeeks()
+    {
+        QTemporaryDir directory;
+        const QString path = directory.filePath("clip.1.mp4");
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "av.mp4"), path));
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "captions.srt"), directory.filePath("clip.1.srt")));
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.openFiles({QUrl::fromLocalFile(path)});
+        QTRY_VERIFY(player.playing());
+        auto *subtitles = player.subtitles();
+        QTRY_VERIFY(subtitles->enabled());
+        player.togglePlayback();
+        player.seek(750);
+        QTRY_COMPARE(subtitles->text(), "Second cue");
+        player.seek(200);
+        QTRY_COMPARE(subtitles->text(), QString::fromUtf8("Hello\nZürich"));
+        QVERIFY(player.paused());
+        player.stop();
+        QVERIFY(subtitles->text().isEmpty());
+        player.playDemo();
+        QVERIFY(subtitles->name().isEmpty());
+    }
+
+    void embeddedSubtitles()
+    {
+        for (const auto &name : {"timed.mp4", "timed.mkv"}) {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR) + name)});
+            QTRY_VERIFY(player.playing());
+            player.togglePlayback();
+            player.seek(750);
+            auto *subtitles = player.subtitles();
+            QVERIFY(!subtitles->tracks().isEmpty());
+            subtitles->select(1);
+            QTRY_COMPARE(subtitles->text(), "Second cue");
+            if (QString(name).endsWith("mkv")) {
+                subtitles->select(2);
+                QTRY_COMPARE(subtitles->text(), "One,\ntwo");
+            }
+            QVERIFY(player.paused());
+            QCOMPARE(player.positionMs(), 750);
+        }
+    }
+
     void folderAddsNestedMediaInPathOrderWithoutInterruptingPlayback()
     {
         QTemporaryDir folder;

@@ -20,7 +20,7 @@ The first implemented target is a macOS desktop build playing local SDR files in
 | Choose an output profile, queue jobs, cancel, retry and reveal results | Absent | Yes |
 | Runtime command line tools | None | Bundled ffmpeg |
 
-Start with MP4 and MKV containing H.264 and AAC, WebM containing VP9 and Opus, and standalone MP3 and WAV. Test these specific combinations. A container extension alone cannot guarantee playback. Defer subtitles, network streams, discs, hardware decoding, HDR output and editing until the local player passes its release tests.
+Start with MP4 and MKV containing H.264 and AAC, WebM containing VP9 and Opus, and standalone MP3 and WAV. Test these specific combinations. A container extension alone cannot guarantee playback. Both editions display external and embedded text subtitles. Defer bitmap subtitles, network streams, discs, hardware decoding, HDR output and editing until the local player passes its release tests.
 
 **A complete Pro workflow.** While watching a film with two audio tracks, choose **Media → Convert** and select the second track. Review which tracks will be omitted, select the WebM preset and save as `Film-converted.webm`. The movie keeps playing. Switching to another playlist item leaves the job intact. On success, **Play result** opens the new file only when requested. Cancelling leaves the original and the playlist untouched.
 
@@ -84,6 +84,10 @@ Stop or replacement enters **Stopping** from any active state. Invalidate the ol
 **Video follows the clock.** Convert SDR frames to a Qt-compatible pixel buffer with [libswscale](https://ffmpeg.org/doxygen/trunk/group__libsws.html) on the video worker. Respect row stride, color range, rotation and display aspect ratio. Start with an owned image copy so decoder reuse cannot corrupt a frame. Send due frames to the [QVideoSink](https://doc.qt.io/qt-6/qvideosink.html) exposed by QML [VideoOutput](https://doc.qt.io/qt-6/qml-qtmultimedia-videooutput.html) on its owning thread. Hold early frames and drop a late frame only when a newer frame is already due.
 
 Use a monotonic clock anchored to media time for video without an audio track and any remaining video after audio ends. On audio starvation, freeze the clock, refill and re-anchor before resuming. If the device disappears, pause and offer the new default device or explicit silent playback.
+
+### Text subtitles
+
+Read a selected text stream on a separate worker using the same local input restrictions as playback. Embedded cues use the shared media origin. External cues use time zero. Limit file and cue sizes, discard obsolete loads when the item changes and render plain text over either video surface. Keep display styling independent of the decoder. Match cues from their inclusive start to their exclusive end, including overlapping cues and backward seeks while paused.
 
 ### Seek, switch tracks and finish
 

@@ -59,6 +59,7 @@ qt_add_qml_module(kadrio_ui STATIC
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"
     QML_FILES ${player_qml}
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
+            desktop/qt/Subtitles.h desktop/qt/Subtitles.cpp
             desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp
             desktop/qt/MediaPlayback.h desktop/qt/MediaPlayback.cpp
             desktop/qt/SoftwareVideo.h ${edition_sources}

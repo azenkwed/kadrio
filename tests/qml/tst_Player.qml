@@ -58,6 +58,28 @@ TestCase {
         window.close()
     }
 
+    function test_embeddedSubtitleOverlay() {
+        const window = launch()
+        const player = window.playback
+        player.openFiles([Qt.resolvedUrl("../fixtures/timed.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        player.seek(750)
+        const menu = findChild(window, "subtitleMenu")
+        tryCompare(menu, "count", 4)
+        menu.itemAt(3).click()
+        const overlay = findChild(window, "subtitleOverlay")
+        tryCompare(overlay, "text", "Second cue")
+        verify(overlay.visible)
+        keyClick(Qt.Key_V)
+        verify(!overlay.visible)
+        keyClick(Qt.Key_V)
+        verify(overlay.visible)
+        player.playDemo()
+        verify(!overlay.visible)
+        window.close()
+    }
+
     function test_addFolderRevealsPlaylist() {
         const window = launch()
         window.addFolder(Qt.resolvedUrl("../fixtures"))

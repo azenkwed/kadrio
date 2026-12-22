@@ -1,0 +1,60 @@
+#pragma once
+
+#include <QObject>
+#include <QUrl>
+#include <QVariantList>
+#include <QtQml/qqmlregistration.h>
+
+#include <atomic>
+#include <memory>
+
+struct SubtitleCue {
+    qint64 start, end;
+    QString text;
+};
+
+class Subtitles : public QObject
+{
+    Q_OBJECT
+    QML_ANONYMOUS
+    Q_PROPERTY(QVariantList tracks READ tracks NOTIFY tracksChanged)
+    Q_PROPERTY(QString text READ text NOTIFY textChanged)
+    Q_PROPERTY(QString name READ name NOTIFY selectionChanged)
+    Q_PROPERTY(int index READ index NOTIFY selectionChanged)
+    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY selectionChanged)
+    Q_PROPERTY(bool loading READ loading NOTIFY selectionChanged)
+
+public:
+    ~Subtitles() override;
+    void reset();
+    void setMedia(const QString &path, const QVariantList &tracks);
+    void update(qint64 positionUs);
+    QVariantList tracks() const { return m_tracks; }
+    QString text() const { return m_text; }
+    QString name() const { return m_name; }
+    int index() const { return m_index; }
+    bool enabled() const { return m_enabled; }
+    bool loading() const { return bool(m_cancel); }
+    void setEnabled(bool enabled);
+    Q_INVOKABLE void openFile(const QUrl &url);
+    Q_INVOKABLE void select(int index);
+
+signals:
+    void tracksChanged();
+    void selectionChanged();
+    void textChanged();
+    void error(const QString &reason);
+
+private:
+    void load(const QString &path, int index, const QString &name);
+    void cancel();
+    QString m_path, m_text, m_name;
+    QVariantList m_tracks;
+    QList<SubtitleCue> m_cues;
+    std::shared_ptr<std::atomic_bool> m_cancel;
+    int m_index = -1;
+    bool m_enabled = false;
+    qint64 m_position = -1;
+    qint64 m_nextChange = -1;
+    qint64 m_maxDuration = 0;
+};
