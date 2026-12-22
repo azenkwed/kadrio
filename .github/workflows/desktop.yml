@@ -71,7 +71,12 @@ jobs:
           for executable in "$PREFIX/bin/$APP_NAME" "$PREFIX/bin/kadrio-ffmpeg"; do
             test -x "$executable" || continue
             ldd "$executable" | awk '/lib(avcodec|avformat|avutil|swresample|swscale|avdevice|avfilter|postproc)[.]so/ {print $3}' |
-              while read -r lib; do cp -L "$lib" "$PREFIX/lib/"; done
+              while read -r lib; do
+                # Qt may already have deployed this dependency into the install tree.
+                if [[ ! "$lib" -ef "$PREFIX/lib/${lib##*/}" ]]; then
+                  cp -L "$lib" "$PREFIX/lib/"
+                fi
+              done
             patchelf --force-rpath --set-rpath '$ORIGIN/../lib' "$executable"
           done
           env -u LD_LIBRARY_PATH ldd "$PREFIX/bin/$APP_NAME" | tee player-dependencies.txt
@@ -136,25 +141,48 @@ jobs:
   native-sanitizers:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         sanitizer: [address, thread]
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      # Distro libraries hide the atomic handoff between FFmpeg frame workers
+      # and the caller from TSan. Instrument both sides of that handoff.
+      - name: Build threaded FFmpeg with ThreadSanitizer
+        if: matrix.sanitizer == 'thread'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz -o ffmpeg.tar.xz
+          echo '8684f4b00f94b85461884c3719382f1261f0d9eb3d59640a1f4ac0873616f968  ffmpeg.tar.xz' | sha256sum -c -
+          tar -xf ffmpeg.tar.xz
+          cd ffmpeg-6.1.1
+          ./configure --prefix="$RUNNER_TEMP/ffmpeg-tsan" --toolchain=clang-tsan \
+            --disable-autodetect --disable-asm --disable-programs --disable-doc \
+            --disable-avdevice --disable-avfilter --disable-network --disable-everything \
+            --enable-pthreads --enable-protocol=file --enable-demuxer=mov,wav \
+            --enable-parser=h264,aac --enable-decoder=h264,aac,pcm_s16le
+          make -j"$(nproc)" install
       - name: Run native engine tests with ${{ matrix.sanitizer }} sanitizer
         env:
           SANITIZER: ${{ matrix.sanitizer }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
+          if [[ "$SANITIZER" == thread ]]; then
+            static_flags=--static
+            export PKG_CONFIG_LIBDIR="$RUNNER_TEMP/ffmpeg-tsan/lib/pkgconfig"
+          else
+            sudo apt-get update
+            sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
+          fi
+          media_flags=$(pkg-config ${static_flags:-} --cflags --libs libavformat libavcodec libswresample libswscale libavutil)
           flags=(-Iinclude -g -O1 -fno-omit-frame-pointer "-fsanitize=$SANITIZER" -pthread)
           clang -std=c17 "${flags[@]}" engine/core/session.c tests/test_session.c -o test_session
           clang -std=c17 "${flags[@]}" -c engine/core/output.c -o output.o
           clang++ -std=c++20 "${flags[@]}" output.o tests/test_output.cpp -o test_output
           for test in reader stream; do
             clang -std=c17 "${flags[@]}" engine/ffmpeg/*.c "tests/test_$test.c" \
-              -lavformat -lavcodec -lavutil -lswresample -lswscale -o "test_$test"
+              $media_flags -o "test_$test"
           done
           ./test_session
           timeout 30 ./test_output

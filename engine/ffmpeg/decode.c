@@ -65,7 +65,7 @@ static int display_rotation(const AVStream *stream, const AVFrame *src)
         data = side->data;
         size = side->size;
     } else {
-#if LIBAVFORMAT_VERSION_MAJOR >= 61
+#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(60, 30, 100)
         const AVCodecParameters *par = stream->codecpar;
         const AVPacketSideData *matrix = av_packet_side_data_get(
             par->coded_side_data, par->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
