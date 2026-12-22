@@ -11,13 +11,32 @@ Kadrio plays local audio and video. Kadrio Pro also converts video to WebM. The 
 
 Windows builds are ZIP archives. macOS and Linux builds are tarballs. macOS builds use an ad hoc signature and are not notarized. Linux archives target Ubuntu 24.04 and require the host graphics and audio system libraries.
 
+## Supported media
+
+Both editions play local video, silent video and audio-only files. Use the table to choose how to open a file. The examples below were decoded with Kadrio's Windows reader.
+
+| File type | Example tracks | Included in **Add folder** |
+| --- | --- | --- |
+| MP4 (`.mp4`) | H.264 video and AAC audio | Yes |
+| Matroska (`.mkv`) | H.264 video and AAC audio | Yes |
+| WebM (`.webm`) | VP9 video and Opus audio | Yes |
+| MP3 (`.mp3`) | MP3 audio | Yes |
+| WAV (`.wav`) | PCM audio | Yes |
+| QuickTime (`.mov`) | H.264 video and AAC audio | No |
+| MPEG-4 audio (`.m4a`) | AAC audio | No |
+| 3GPP (`.3gp`) | H.264 video and AAC audio | No |
+
+**If a file is missing from the picker**, switch from **Media files** to **All files** or drag it into the window. This also lets you open MOV, M4A and 3GP files individually.
+
+**If a file opens without a picture or sound**, check **View → File details** for the selected tracks and any unavailable decoders. Two files with the same extension can use different codecs. For example, the Windows reader also decoded MKV samples containing H.265 (HEVC) with FLAC, VP8 with Vorbis, AV1 with Opus and MPEG-4 Part 2 with AAC. Codec availability varies by build. FLAC in an MKV track does not imply support for standalone `.flac` files.
+
+Kadrio uses software decoding for SDR video. It supports variable frame rates, quarter-turn rotation and non-square pixels. Audio output supports mono or stereo in 16-bit integer or 32-bit floating-point format, depending on the default audio device. Network streams, discs, subtitles and HDR output are unsupported.
+
 ## Open and play media
 
 Choose **Media → Open files**, drag local files into the window, or use the system Open shortcut. Choose multiple files to add them to the playlist. **Media → Add files** appends files without interrupting the current item.
 
-Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, MKV, WebM, MP3 and WAV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
-
-The player supports local audio and video that its bundled FFmpeg libraries can decode. Network locations, discs, subtitles and HDR output are not supported.
+Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable files marked **Yes** in the [supported media table](#supported-media) in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
 
 - Press **Space** to play or pause.
 - Drag the timeline to seek. Left and Right move five seconds.
@@ -29,6 +48,8 @@ The player supports local audio and video that its bundled FFmpeg libraries can 
 If audio output is unavailable, choose **Play without audio** in the message above the controls. If a file fails to open, choose **Retry** or **Skip** to move to the next item.
 
 ## Convert in Kadrio Pro
+
+Pro exports WebM only. The source must have a supported SDR video track. You can omit audio or select one audio track. Audio-only files cannot be converted.
 
 1. Open a video and choose **Media → Convert**.
 2. Choose a video track, an audio track or **No audio**. The dialog lists omitted tracks.

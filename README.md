@@ -4,6 +4,22 @@ Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and 
 
 For installation and playback instructions, see the [Kadrio user guide](USER_GUIDE.md).
 
+## Supported media
+
+Kadrio and Kadrio Pro play the same local files. The **Media files** filter and **Add folder** recognize these five formats.
+
+| Format | Extension | Example video | Example audio |
+| --- | --- | --- | --- |
+| MPEG-4 | `.mp4` | H.264 (AVC) | AAC |
+| Matroska | `.mkv` | H.264 (AVC) | AAC |
+| WebM | `.webm` | VP9 | Opus |
+| MP3 | `.mp3` | — | MP3 |
+| WAV | `.wav` | — | PCM |
+
+For **MOV, M4A or 3GP**, choose **Media → Open files → All files** or drag the file into the window. Folder scans skip these extensions. Playback depends on the codecs inside the file and the FFmpeg decoders in your build. See the [user guide](USER_GUIDE.md#supported-media) for more codec examples and playback limits.
+
+**Pro conversion** exports SDR video to WebM with VP9 video and optional stereo Opus audio.
+
 ## Build and run
 
 Use CMake 3.24 or newer, Ninja, a C17/C++20 toolchain, Qt 6.8 or newer with Quick, Quick Controls, Multimedia, Concurrent, Test and Quick Test, and FFmpeg 6 or newer with development headers for avformat, avcodec, avutil, swresample and swscale.
