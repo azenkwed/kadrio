@@ -113,8 +113,11 @@ TestCase {
         verify(!skip.visible)
         player.enqueueFiles([Qt.resolvedUrl("../fixtures/av.mp4")])
         verify(skip.visible)
+        const retryCount = player.failed ? player.currentIndex : -1
         mouseClick(findChild(window, "retryButton"))
+        tryVerify(() => player.opening || !player.failed)
         tryCompare(player, "failed", true)
+        compare(player.currentIndex, retryCount)
         compare(player.currentIndex, 0)
         mouseClick(skip)
         tryCompare(player, "loaded", true)
