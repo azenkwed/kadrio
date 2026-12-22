@@ -27,8 +27,10 @@ jobs:
       - name: Exclude Pro sources from Basic
         if: matrix.edition == 'basic'
         run: cmake -E rename features/convert "${{ runner.temp }}/convert"
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: TheMrMilchmann/setup-msvc-dev@v4
         if: runner.os == 'Windows'
+        with:
+          arch: x64
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
         run: brew install qtdeclarative qtmultimedia qtquicktimeline qtsvg ffmpeg
@@ -96,7 +98,7 @@ jobs:
           fi
       - name: Upload workflow artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: kadrio-${{ matrix.edition }}-${{ runner.os }}
           path: kadrio-${{ matrix.edition }}-${{ runner.os }}.*
@@ -110,7 +112,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: kadrio-*
           merge-multiple: true
