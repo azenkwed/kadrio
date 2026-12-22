@@ -14,11 +14,12 @@ struct Inspection {
     QString error;
 };
 
-Inspection inspect(const QString &path)
+Inspection inspect(const QString &path, std::shared_ptr<std::atomic_bool> flag)
 {
     Inspection result;
     kadrio_error error{};
-    if (!kadrio_read_file(path.toUtf8().constData(), &result.info, nullptr, nullptr, &error)) {
+    auto cancelled = [](void *user) { return static_cast<std::atomic_bool *>(user)->load(); };
+    if (!kadrio_inspect_file(path.toUtf8().constData(), &result.info, cancelled, flag.get(), &error)) {
         result.error = QString::fromUtf8(error.message);
     }
     return result;
@@ -155,7 +156,12 @@ void PlayerController::playDemo()
     select(m_playlist.size() - 1);
 }
 
-PlayerController::~PlayerController() = default;
+PlayerController::~PlayerController()
+{
+    if (m_inspection) {
+        *m_inspection = true;
+    }
+}
 
 void PlayerController::setVideoSink(QVideoSink *sink)
 {
@@ -186,6 +192,10 @@ void PlayerController::setMuted(bool muted)
 
 void PlayerController::clearOutput()
 {
+    if (m_inspection) {
+        *m_inspection = true;
+        m_inspection.reset();
+    }
     m_streams.reset();
     m_waitingForFrame = false;
     m_timer.stop();
@@ -244,7 +254,8 @@ void PlayerController::setCurrentItem(int index, bool play)
         kadrio_session_open_media(m_session.get(), result.info.duration_us);
         startStreams();
     });
-    watcher->setFuture(QtConcurrent::run(inspect, item.path));
+    m_inspection = std::make_shared<std::atomic_bool>(false);
+    watcher->setFuture(QtConcurrent::run(inspect, item.path, m_inspection));
 }
 
 QVariantMap PlayerController::fileDetails() const
@@ -294,6 +305,7 @@ QVariantMap PlayerController::fileDetails() const
         format = format.toUpper().replace(',', QStringLiteral(" / "));
     }
     return {{"name", item.name}, {"path", item.path}, {"format", format},
+            {"identity", QString::fromLatin1(m_info.identity)},
             {"sizeBytes", qint64(m_info.size_bytes)}, {"modifiedSeconds", qint64(m_info.modified_seconds)},
             {"size", QLocale().formattedDataSize(m_info.size_bytes)},
             {"durationMs", qint64(m_info.duration_us > 0 ? m_info.duration_us / 1000 : 0)},

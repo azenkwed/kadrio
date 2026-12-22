@@ -14,6 +14,7 @@ QVariantMap inspect(const QString &path)
         return {};
     }
     return {{"path", path}, {"durationMs", qint64(info.duration_us / 1000)},
+            {"identity", QString::fromLatin1(info.identity)},
             {"sizeBytes", qint64(info.size_bytes)}, {"modifiedSeconds", qint64(info.modified_seconds)}};
 }
 
@@ -54,6 +55,19 @@ class ConverterTest : public QObject
     const QString movie = QStringLiteral(FIXTURE_DIR "tracks.mp4");
 
 private slots:
+    void verifiesSelectedDurationAndLateAudio()
+    {
+        QTemporaryDir folder;
+        WebmConverter job;
+        const auto source = inspect(QStringLiteral(FIXTURE_DIR "offset.mp4"));
+        QVERIFY(job.enqueue(source, 0, -1, destination(folder, "silent.webm")).isEmpty());
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        QVERIFY(job.enqueue(source, 0, 1, destination(folder, "late.webm")).isEmpty());
+        QVERIFY(job.busy());
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        QCOMPARE(job.completedJobs().size(), 2);
+    }
+
     void convertsOnlyTheSelectedTrack()
     {
         QTemporaryDir folder;
@@ -107,6 +121,11 @@ private slots:
         QVERIFY(job.progress() < 100);
         job.saveAs(output);
         QCOMPARE(job.state(), WebmConverter::AwaitingDestination);
+        QVERIFY(job.enqueue(inspect(movie), 0, 1, alternate).isEmpty());
+        job.saveAs(alternate);
+        QCOMPARE(job.state(), WebmConverter::AwaitingDestination);
+        QVERIFY(!QFile::exists(alternate.toLocalFile()));
+        job.removePending(0);
         job.saveAs(alternate);
         QCOMPARE(job.state(), WebmConverter::Finished);
         QFile other(output.toLocalFile());

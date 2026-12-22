@@ -39,7 +39,7 @@ bool validDestination(const QUrl &url)
         && target.dir().exists() && !target.exists() && !target.isSymLink();
 }
 
-QString checkSource(const QVariantMap &source, int video, int audio)
+QString checkSource(const QVariantMap &source, int video, int audio, qint64 &durationUs)
 {
     const auto path = source.value("path").toString();
     kadrio_media_info info{};
@@ -48,7 +48,8 @@ QString checkSource(const QVariantMap &source, int video, int audio)
         || !kadrio_read_file(path.toUtf8().constData(), &info, nullptr, nullptr, &error)) {
         return WebmConverter::tr("Cannot read the source file. %1").arg(QString::fromUtf8(error.message));
     }
-    if (info.size_bytes != source.value("sizeBytes").toLongLong()
+    if (QString::fromLatin1(info.identity) != source.value("identity").toString()
+        || info.size_bytes != source.value("sizeBytes").toLongLong()
         || info.modified_seconds != source.value("modifiedSeconds").toLongLong()) {
         return WebmConverter::tr("The file has changed. Open it again before converting.");
     }
@@ -63,21 +64,30 @@ QString checkSource(const QVariantMap &source, int video, int audio)
         || qint64(track.width) * track.height > KADRIO_MAX_PIXELS) {
         return WebmConverter::tr("This profile requires SDR video up to 8192 × 4320 pixels.");
     }
+    // An omitted track can extend the container beyond the selected media.
+    durationUs = track.end_us;
+    if (audio >= 0) {
+        const auto audioEnd = info.tracks[audio].end_us;
+        durationUs = durationUs > 0 && audioEnd > 0 ? std::max<qint64>(durationUs, audioEnd) : 0;
+    }
+    if (durationUs <= 0) {
+        durationUs = info.track_count == (audio >= 0 ? 2 : 1) ? info.duration_us : 0;
+    }
     return {};
 }
 
-struct Samples {
-    bool video = false;
-    bool audio = false;
-    int count = 0;
-};
-
-bool sample(const kadrio_frame *frame, void *opaque)
+bool hasSample(const QByteArray &path, kadrio_track_kind kind)
 {
-    auto &seen = *static_cast<Samples *>(opaque);
-    seen.video |= frame->kind == KADRIO_VIDEO && frame->rgba;
-    seen.audio |= frame->kind == KADRIO_AUDIO && frame->sample_count > 0;
-    return !(seen.video && seen.audio) && ++seen.count < 512;
+    // Each reader skips unrelated packets without decoding them. A delayed
+    // audio track can start thousands of video frames into a valid movie.
+    kadrio_stream_request request{kind, 0, 48000, 2};
+    bool found = false;
+    auto sample = [](const kadrio_frame *frame, void *user) {
+        *static_cast<bool *>(user) = frame->kind == KADRIO_VIDEO
+            ? frame->rgba != nullptr : frame->sample_count > 0;
+        return false;
+    };
+    return kadrio_read_stream(path.constData(), &request, sample, &found, nullptr) && found;
 }
 
 bool verifyWebm(const std::shared_ptr<QTemporaryDir> &directory, bool audio, qint64 durationUs)
@@ -90,12 +100,15 @@ bool verifyWebm(const std::shared_ptr<QTemporaryDir> &directory, bool audio, qin
     }
     file.close();
     kadrio_media_info info{};
-    Samples seen{false, !audio};
-    if (!kadrio_read_file(path.toUtf8().constData(), &info, sample, &seen, nullptr)
-        || !seen.video || !seen.audio || info.track_count != (audio ? 2 : 1)
+    const auto encoded = path.toUtf8();
+    if (!kadrio_read_file(encoded.constData(), &info, nullptr, nullptr, nullptr)
+        || info.track_count != (audio ? 2 : 1)
         || info.video_index != 0 || std::strcmp(info.tracks[0].codec, "vp9")
         || (audio && (info.audio_index != 1 || std::strcmp(info.tracks[1].codec, "opus")
                       || info.tracks[1].channels != 2))) {
+        return false;
+    }
+    if (!hasSample(encoded, KADRIO_VIDEO) || (audio && !hasSample(encoded, KADRIO_AUDIO))) {
         return false;
     }
     return durationUs <= 0 || (info.duration_us > 0
@@ -165,7 +178,7 @@ QString WebmConverter::enqueue(const QVariantMap &source, int video, int audio, 
     }
     m_pending.append({source, video, audio, destination});
     emit changed();
-    if (m_state == Idle) {
+    if (m_state == Idle || m_state == Finished) {
         next();
     }
     return {};
@@ -244,18 +257,24 @@ void WebmConverter::start(int video, int audio, const QUrl &destination)
         return;
     }
     setState(Checking);
-    auto *watcher = new QFutureWatcher<QString>(this);
-    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher] {
+    using Check = QPair<QString, qint64>;
+    auto *watcher = new QFutureWatcher<Check>(this);
+    connect(watcher, &QFutureWatcher<Check>::finished, this, [this, watcher] {
         watcher->deleteLater();
         if (m_state == Cancelling) {
             setState(Cancelled);
-        } else if (!watcher->result().isEmpty()) {
-            setState(Failed, watcher->result());
+        } else if (!watcher->result().first.isEmpty()) {
+            setState(Failed, watcher->result().first);
         } else {
+            m_durationUs = watcher->result().second;
             launch();
         }
     });
-    watcher->setFuture(QtConcurrent::run(checkSource, m_source, video, audio));
+    watcher->setFuture(QtConcurrent::run([source = m_source, video, audio] {
+        Check result;
+        result.first = checkSource(source, video, audio, result.second);
+        return result;
+    }));
 }
 
 void WebmConverter::launch()
@@ -372,6 +391,12 @@ void WebmConverter::saveAs(const QUrl &destination)
     }
     if (!validDestination(destination)) {
         setState(AwaitingDestination, tr("Choose an unused .webm filename on the same drive."));
+        return;
+    }
+    const auto target = destinationKey(destination);
+    if (std::any_of(m_pending.cbegin(), m_pending.cend(),
+                    [&](const Job &job) { return destinationKey(job.destination) == target; })) {
+        setState(AwaitingDestination, tr("That filename is already reserved by a conversion."));
         return;
     }
     m_destination = destination;

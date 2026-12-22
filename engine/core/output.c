@@ -34,7 +34,7 @@ struct kadrio_output {
     uint8_t *audio;
     int head, capacity, rate, stride;
     int64_t start_us;
-    bool audio_started;
+    int64_t samples_written;
 };
 
 kadrio_output *kadrio_output_create(int64_t start_us, int rate, int channels, bool video)
@@ -232,17 +232,19 @@ bool kadrio_output_push(const kadrio_frame *frame, void *user)
         || !frame->audio_planes || !frame->audio_planes[0]) {
         return false;
     }
-    // Preserve an initial stream offset without advancing the video clock
-    // before playback starts. Silence also goes through the bounded ring.
-    if (!out->audio_started && frame->start_us > out->start_us) {
+    // Fill initial offsets and timestamp gaps through the bounded ring.
+    if (frame->start_us > out->start_us) {
         int64_t gap = frame->start_us - out->start_us;
         int64_t samples = gap / 1000000 * out->rate
             + (gap % 1000000 * out->rate + 500000) / 1000000;
-        if (!write_pcm(out, NULL, samples * out->stride)) {
-            return false;
+        if (samples > out->samples_written) {
+            if (!write_pcm(out, NULL, (samples - out->samples_written) * out->stride)) {
+                return false;
+            }
+            out->samples_written = samples;
         }
     }
-    out->audio_started = true;
+    out->samples_written += frame->sample_count;
     return write_pcm(out, frame->audio_planes[0], (int64_t)frame->sample_count * out->stride);
 }
 

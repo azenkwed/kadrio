@@ -27,6 +27,7 @@ typedef struct {
     bool attached_picture;
     bool decoder_available;
     bool hdr;
+    int64_t end_us; // Relative to the shared media origin, or KADRIO_TIME_UNKNOWN.
     int width, height;
     int sample_rate, channels;
 } kadrio_track;
@@ -35,6 +36,7 @@ typedef struct {
     char container[64];
     int64_t size_bytes;
     int64_t modified_seconds;
+    char identity[128]; // Opaque local file ID and high-resolution modification time.
     int64_t duration_us;
     int audio_index, video_index; // -1 when absent
     int track_count;
@@ -68,6 +70,9 @@ typedef bool (*kadrio_frame_sink)(const kadrio_frame *frame, void *user);
 // This is synchronous. Run it on a worker when called from a desktop app.
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error);
+
+bool kadrio_inspect_file(const char *path, kadrio_media_info *info,
+                         bool (*cancelled)(void *), void *user, kadrio_error *error);
 
 // Each playback worker owns one decoder and its own seekable input. Audio
 // output is interleaved signed 16-bit PCM at the requested rate and layout.

@@ -371,6 +371,19 @@ private slots:
         QVERIFY(player.error().isEmpty());
     }
 
+    void audioTimestampGapPreservesSync()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "gap.mkv"))});
+        constexpr int bytesPerMs = 48 * 4;
+        QTRY_COMPARE(audio->pcm.size(), 500 * bytesPerMs);
+        // Stay clear of filter delay at both edges of the 200–300 ms gap.
+        QCOMPARE(audio->pcm.mid(205 * bytesPerMs, 90 * bytesPerMs),
+                 QByteArray(90 * bytesPerMs, 0));
+        QVERIFY(audio->pcm.mid(310 * bytesPerMs).count(char(0)) < 190 * bytesPerMs);
+    }
+
     void audioOnlyMediaHasNoVideo()
     {
         PlayerController player(std::make_unique<FakeAudio>(), nullptr);

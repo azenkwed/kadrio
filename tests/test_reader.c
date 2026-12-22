@@ -37,12 +37,20 @@ static bool receive_frame(const kadrio_frame *frame, void *user)
     return !sinks->stop_after_first;
 }
 
+static bool cancel_inspection(void *user)
+{
+    (void)user;
+    return true;
+}
+
 int main(int argc, char **argv)
 {
     kadrio_error error = {0};
     kadrio_media_info info;
     fake_sinks sinks = {0};
     CHECK(argc == 3);
+    CHECK(!kadrio_inspect_file(argv[1], &info, cancel_inspection, NULL, &error));
+    CHECK(error.message[0]);
     CHECK(kadrio_read_file(argv[1], &info, NULL, NULL, &error));
     CHECK(info.track_count == 2 && info.video_index == 0 && info.audio_index == 1);
     CHECK(info.duration_us == 1280000 && info.size_bytes > 0);

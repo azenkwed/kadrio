@@ -133,6 +133,34 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  native-sanitizers:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        sanitizer: [address, thread]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run native engine tests with ${{ matrix.sanitizer }} sanitizer
+        env:
+          SANITIZER: ${{ matrix.sanitizer }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
+          flags=(-Iinclude -g -O1 -fno-omit-frame-pointer "-fsanitize=$SANITIZER" -pthread)
+          clang -std=c17 "${flags[@]}" engine/core/session.c tests/test_session.c -o test_session
+          clang -std=c17 "${flags[@]}" -c engine/core/output.c -o output.o
+          clang++ -std=c++20 "${flags[@]}" output.o tests/test_output.cpp -o test_output
+          for test in reader stream; do
+            clang -std=c17 "${flags[@]}" engine/ffmpeg/*.c "tests/test_$test.c" \
+              -lavformat -lavcodec -lavutil -lswresample -lswscale -o "test_$test"
+          done
+          ./test_session
+          timeout 30 ./test_output
+          ./test_reader tests/fixtures/av.mp4 tests/fixtures/corrupt.mp4
+          ./test_stream tests/fixtures/av.mp4 tests/fixtures/tone.wav
+
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')

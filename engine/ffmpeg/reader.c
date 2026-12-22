@@ -32,7 +32,22 @@ static int file_identity(const char *path, kadrio_media_info *info)
     struct _stat64 st;
     int result = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, count)
         ? _wstat64(wide, &st) : -1;
+    HANDLE file = CreateFileW(wide, FILE_READ_ATTRIBUTES,
+                              FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                              NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     av_free(wide);
+    if (file == INVALID_HANDLE_VALUE) {
+        return AVERROR(EINVAL);
+    }
+    BY_HANDLE_FILE_INFORMATION id;
+    BOOL ok = GetFileInformationByHandle(file, &id);
+    CloseHandle(file);
+    if (!ok) {
+        return AVERROR(EIO);
+    }
+    snprintf(info->identity, sizeof(info->identity), "%lx:%lx:%lx:%lx:%lx",
+             id.dwVolumeSerialNumber, id.nFileIndexHigh, id.nFileIndexLow,
+             id.ftLastWriteTime.dwHighDateTime, id.ftLastWriteTime.dwLowDateTime);
     if (result != 0 || (st.st_mode & _S_IFMT) != _S_IFREG) {
         return AVERROR(EINVAL);
     }
@@ -41,6 +56,13 @@ static int file_identity(const char *path, kadrio_media_info *info)
     if (stat(path, &st) < 0) {
         return AVERROR(errno);
     }
+#ifdef __APPLE__
+    const long ns = st.st_mtimespec.tv_nsec;
+#else
+    const long ns = st.st_mtim.tv_nsec;
+#endif
+    snprintf(info->identity, sizeof(info->identity), "%llu:%llu:%ld",
+             (unsigned long long)st.st_dev, (unsigned long long)st.st_ino, ns);
     if (!S_ISREG(st.st_mode)) {
         return AVERROR(EINVAL);
     }
@@ -78,6 +100,12 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
         const AVCodecParameters *par = stream->codecpar;
         kadrio_track *track = &info->tracks[i];
         track->index = i;
+        track->end_us = KADRIO_TIME_UNKNOWN;
+        if (stream->duration > 0 && stream->start_time != AV_NOPTS_VALUE) {
+            int64_t end = av_sat_add64(stream->start_time, stream->duration);
+            int64_t origin = input->start_time == AV_NOPTS_VALUE ? 0 : input->start_time;
+            track->end_us = av_sat_sub64(av_rescale_q(end, stream->time_base, AV_TIME_BASE_Q), origin);
+        }
         track->kind = par->codec_type == AVMEDIA_TYPE_VIDEO ? KADRIO_VIDEO
             : par->codec_type == AVMEDIA_TYPE_AUDIO ? KADRIO_AUDIO : KADRIO_OTHER;
         track->is_default = (stream->disposition & AV_DISPOSITION_DEFAULT) != 0;
@@ -109,21 +137,27 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
 }
 
 typedef struct {
-    const kadrio_stream_request *request;
+    bool (*cancelled)(void *);
     void *user;
 } interrupt_context;
 
 static int interrupted(void *opaque)
 {
     const interrupt_context *ctx = opaque;
-    return ctx->request && ctx->request->cancelled && ctx->request->cancelled(ctx->user);
+    return ctx->cancelled && ctx->cancelled(ctx->user);
 }
 
 static bool read_input(const char *path, kadrio_media_info *info,
                        const kadrio_stream_request *request, kadrio_frame_sink sink,
-                       void *user, kadrio_error *error)
+                       void *user, kadrio_error *error, bool (*cancelled)(void *))
 {
-    interrupt_context interrupt = {request, user};
+    interrupt_context interrupt = {cancelled, user};
+    if (interrupted(&interrupt)) {
+        if (error) {
+            av_strerror(AVERROR_EXIT, error->message, sizeof(error->message));
+        }
+        return false;
+    }
     AVFormatContext *input = NULL;
     AVIOContext *io = NULL;
     AVDictionary *options = NULL;
@@ -209,12 +243,18 @@ done:
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error)
 {
-    return read_input(path, info, NULL, sink, user, error);
+    return read_input(path, info, NULL, sink, user, error, NULL);
+}
+
+bool kadrio_inspect_file(const char *path, kadrio_media_info *info,
+                         bool (*cancelled)(void *), void *user, kadrio_error *error)
+{
+    return read_input(path, info, NULL, NULL, user, error, cancelled);
 }
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
                         kadrio_frame_sink sink, void *user, kadrio_error *error)
 {
     kadrio_media_info info;
-    return read_input(path, request ? &info : NULL, request, sink, user, error);
+    return read_input(path, request ? &info : NULL, request, sink, user, error, request ? request->cancelled : NULL);
 }

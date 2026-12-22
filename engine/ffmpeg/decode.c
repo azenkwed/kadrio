@@ -120,6 +120,21 @@ static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
     if (!out->scaler) {
         return AVERROR(ENOMEM);
     }
+    int matrix = SWS_CS_DEFAULT;
+    switch (src->colorspace) {
+    case AVCOL_SPC_BT709: matrix = SWS_CS_ITU709; break;
+    case AVCOL_SPC_BT2020_NCL: matrix = SWS_CS_BT2020; break;
+    case AVCOL_SPC_SMPTE240M: matrix = SWS_CS_SMPTE240M; break;
+    case AVCOL_SPC_FCC: matrix = SWS_CS_FCC; break;
+    default: break;
+    }
+    if (src->color_range != AVCOL_RANGE_UNSPECIFIED || matrix != SWS_CS_DEFAULT) {
+        const int *coefficients = sws_getCoefficients(matrix);
+        if (sws_setColorspaceDetails(out->scaler, coefficients, src->color_range == AVCOL_RANGE_JPEG,
+                                     coefficients, 1, 0, 1 << 16, 1 << 16) < 0) {
+            return AVERROR_INVALIDDATA;
+        }
+    }
     int rows = sws_scale(out->scaler, (const uint8_t *const *)src->data, src->linesize,
                          0, src->height, dst->data, dst->linesize);
     if (rows != src->height) {

@@ -1,8 +1,8 @@
 # Repository Guidelines
 
-Kadrio is in the design phase. Start with [PLAYER_DESIGN.md](PLAYER_DESIGN.md) for the architecture, implementation order, and acceptance tests. The repository has no source tree, build configuration, or runnable application yet.
+Start with [PLAYER_DESIGN.md](PLAYER_DESIGN.md) for the architecture, implementation order, and acceptance tests.
 
-## Planned Project Structure
+## Project Structure
 
 - `include/media/` defines the public C API. Keep Qt and FFmpeg types out of these headers.
 - `engine/core/` owns sessions, clocks, and queues. Put demuxing, decoding, and format conversion in `engine/ffmpeg/`.
@@ -14,7 +14,7 @@ Kadrio is in the design phase. Start with [PLAYER_DESIGN.md](PLAYER_DESIGN.md) f
 
 For documentation changes, run `git diff --cached --check` after staging to catch whitespace errors.
 
-Once the CMake presets exist, use separate build directories for each edition. To configure, build, and test Basic, run the following commands.
+Use separate build directories for each edition. To configure, build, and test Basic, run the following commands.
 
 ```sh
 cmake --preset basic -B build/basic
@@ -34,4 +34,4 @@ Use CTest for the engine, Qt Test for controllers, and Qt Quick Test for UI inte
 
 ## Commits and Pull Requests
 
-There is no commit history yet. Prefer a short imperative subject such as `Discard stale frames after seeking`. In pull requests, describe the behavior change, identify affected editions, and list checks run. Link related issues and include screenshots for visible UI changes.
+Prefer a short imperative subject such as `Discard stale frames after seeking`. In pull requests, describe the behavior change, identify affected editions, and list checks run. Link related issues and include screenshots for visible UI changes.

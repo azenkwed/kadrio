@@ -14,6 +14,9 @@
 #include <QVideoSink>
 #include <QtQml/qqmlregistration.h>
 
+#include <atomic>
+#include <memory>
+
 class MediaPlayback;
 
 class PlayerController : public QObject
@@ -118,6 +121,7 @@ private:
     QList<PlaylistItem> m_playlist;
     quint64 m_currentId = 0;
     quint64 m_nextId = 1;
+    std::shared_ptr<std::atomic_bool> m_inspection;
     quint64 m_request = 0;
     bool m_opening = false;
     bool m_failed = false;

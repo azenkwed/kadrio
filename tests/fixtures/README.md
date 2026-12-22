@@ -29,3 +29,10 @@ ffmpeg -f lavfi -i "color=black:s=96x64:r=10:d=1.2" \
   -fps_mode vfr -c:v libx264 -bf 0 -g 12 vfr-source.mp4
 ffmpeg -display_rotation 90 -i vfr-source.mp4 -c copy rotated-vfr.mp4
 ```
+
+`gap.mkv` omits 100 ms of audio starting at 200 ms. In `offset.mp4`, audio begins after more than 512 video frames and lasts about two seconds beyond the video.
+
+```sh
+ffmpeg -f lavfi -i "sine=r=8000:d=0.5" -af "asetnsamples=n=800,aselect='not(eq(n,2))'" -c:a pcm_s16le gap.mkv
+ffmpeg -f lavfi -i "color=s=64x48:r=60:d=10" -itsoffset 9 -f lavfi -i "anullsrc=r=48000:cl=mono:d=3" -c:a aac -c:v libx264 offset.mp4
+```

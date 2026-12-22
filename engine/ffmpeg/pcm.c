@@ -45,6 +45,19 @@ int kadrio_convert_pcm(kadrio_pcm *pcm, const kadrio_stream_request *request,
         return AVERROR_INPUT_CHANGED;
     }
 
+    if (source && source->best_effort_timestamp != AV_NOPTS_VALUE) {
+        // The resampler may still hold samples preceding this input block.
+        // Allow millisecond time-base rounding without introducing jitter.
+        int64_t pts = av_rescale(frame->start_us, rate, AV_TIME_BASE);
+        int64_t start = av_sat_sub64(pts, swr_get_delay(pcm->converter, rate));
+        int64_t delta = av_sat_sub64(start, pcm->next_sample);
+        if (delta > rate / 500 || delta < -rate / 500) {
+            // Keep the high-water mark to trim overlapping blocks like preroll.
+            pcm->target_sample = FFMAX(pcm->target_sample, pcm->next_sample);
+            pcm->next_sample = start;
+        }
+    }
+
     frame->kind = KADRIO_AUDIO;
     frame->channels = request->channels;
     frame->sample_rate = rate;
