@@ -139,6 +139,26 @@ ApplicationWindow {
         }
         Menu {
             title: qsTr("Audio")
+            Menu {
+                id: tracksMenu
+                objectName: "audioTracksMenu"
+                title: qsTr("Audio track")
+                enabled: count > 0
+                Instantiator {
+                    model: player.audioTracks
+                    delegate: MenuItem {
+                        required property var modelData
+                        text: modelData.label
+                        enabled: modelData.available
+                        checkable: true
+                        checked: player.audioIndex === modelData.streamIndex
+                        onToggled: checked = Qt.binding(() => player.audioIndex === modelData.streamIndex)
+                        onTriggered: player.selectAudio(modelData.streamIndex)
+                    }
+                    onObjectAdded: (index, item) => tracksMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => tracksMenu.removeItem(item)
+                }
+            }
             MenuItem { action: muteAction }
         }
         Menu {

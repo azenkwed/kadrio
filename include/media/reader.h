@@ -52,6 +52,7 @@ typedef struct {
     int64_t start_us, duration_us;
     const uint8_t *rgba;
     int width, height, stride;
+    int rotation; // Clockwise degrees to apply to the square-pixel image.
     const uint8_t *const *audio_planes;
     const char *sample_format;
     char channel_layout[128];
@@ -75,6 +76,10 @@ typedef struct {
     int sample_rate;
     int channels;
     bool (*cancelled)(void *user);
+    // Omit both fields for the default track. Explicit indices come from
+    // the inspector and are checked against the reopened file.
+    bool select_stream;
+    int stream_index;
 } kadrio_stream_request;
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,

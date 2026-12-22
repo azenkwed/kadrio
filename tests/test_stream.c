@@ -47,18 +47,25 @@ int main(int argc, char **argv)
     kadrio_error error = {0};
     recording record = {0};
     CHECK(argc == 3);
-    kadrio_stream_request request = {KADRIO_VIDEO, 535000, 0, 0, cancelled};
+    kadrio_stream_request request = {KADRIO_VIDEO, 535000, 0, 0, cancelled, false, 0};
     CHECK(kadrio_read_stream(argv[1], &request, receive, &record, &error));
     CHECK(!record.invalid && record.first_us == 520000 && record.frames == 19);
     CHECK(record.end_us == 1280000 && record.samples == 0);
 
     record = (recording){0};
-    request = (kadrio_stream_request){KADRIO_AUDIO, 535000, 48000, 2, cancelled};
+    request = (kadrio_stream_request){KADRIO_AUDIO, 535000, 48000, 2, cancelled, true, 1};
     CHECK(kadrio_read_stream(argv[1], &request, receive, &record, &error));
     CHECK(!record.invalid && record.first_us == 535000 && record.samples == 35760);
     CHECK(llabs(record.end_us - 1280000) <= 1);
 
     record = (recording){0};
+    request.stream_index = 0; // A video stream cannot satisfy an audio request.
+    CHECK(!kadrio_read_stream(argv[1], &request, receive, &record, &error));
+    request.stream_index = 2;
+    CHECK(!kadrio_read_stream(argv[1], &request, receive, &record, &error));
+    CHECK(record.frames == 0);
+
+    request.select_stream = false;
     request.start_us = 0;
     request.sample_rate = 44100;
     CHECK(kadrio_read_stream(argv[2], &request, receive, &record, &error));

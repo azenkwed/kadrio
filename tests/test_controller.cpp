@@ -112,6 +112,73 @@ private slots:
         QCOMPARE(video.videoFrame().startTime(), 0);
     }
 
+    void pausedSeekUsesDisplayGeometryAndVariableTimestamps()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "rotated-vfr.mp4"))});
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        player.seek(350);
+        QTRY_COMPARE(video.videoFrame().startTime(), 100000);
+        QCOMPARE(video.videoFrame().endTime(), 400000);
+        const auto image = video.videoFrame().toImage();
+        QCOMPARE(image.size(), QSize(64, 128));
+        QVERIFY(image.pixelColor(32, 16).red() < 30);
+        QVERIFY(image.pixelColor(32, 112).red() > 200);
+        player.seek(400);
+        QTRY_COMPARE(video.videoFrame().startTime(), 400000);
+        QVERIFY(player.paused());
+        player.togglePlayback();
+        QTRY_VERIFY(player.ended());
+        QCOMPARE(audio->writes, 0);
+    }
+
+    void switchesAudioAtTheCurrentPosition()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tracks.mp4"))});
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.audioTracks().size(), 2);
+        QCOMPARE(player.audioIndex(), 1);
+        QVERIFY(player.details().contains("ENG"));
+        player.togglePlayback();
+        player.seek(535);
+        const auto writes = audio->writes;
+        player.selectAudio(2);
+        QTRY_COMPARE(player.audioIndex(), 2);
+        QVERIFY(player.details().contains("DEU"));
+        QCOMPARE(player.positionMs(), 535);
+        QCOMPARE(video.videoFrame().startTime(), 520000);
+        QVERIFY(player.paused());
+        QCOMPARE(audio->writes, writes);
+        player.togglePlayback();
+        QTRY_VERIFY(audio->pcm.size() >= 48000);
+        QCOMPARE(audio->pcm.count(char(0)), audio->pcm.size());
+        audio->processed = 200000;
+        QTRY_COMPARE(player.positionMs(), 735);
+        player.selectAudio(0); // Video and out-of-range indices are ignored.
+        player.selectAudio(100);
+        QCOMPARE(player.audioIndex(), 2);
+        player.selectAudio(1);
+        QTRY_COMPARE(player.audioIndex(), 1);
+        QVERIFY(player.playing());
+        QCOMPARE(player.positionMs(), 735);
+        QTRY_VERIFY(audio->pcm.count(char(0)) < audio->pcm.size());
+        player.stop();
+        player.selectAudio(2);
+        QCOMPARE(player.audioIndex(), 2);
+        QVERIFY(!player.playing());
+        player.playDemo();
+        QVERIFY(player.audioTracks().isEmpty());
+        QCOMPARE(player.audioIndex(), -1);
+    }
+
     void waitsForDeviceDrainAndAdvancesOnce()
     {
         auto *audio = new FakeAudio;

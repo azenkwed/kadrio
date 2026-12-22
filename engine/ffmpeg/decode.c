@@ -3,6 +3,7 @@
 
 #include <libavcodec/avcodec.h>
 #include <libavutil/channel_layout.h>
+#include <libavutil/display.h>
 #include <libavutil/imgutils.h>
 #include <libavutil/mathematics.h>
 #include <libavutil/samplefmt.h>
@@ -25,6 +26,8 @@ typedef struct {
     kadrio_pcm pcm;
     const kadrio_stream_request *request;
     struct SwsContext *scaler;
+    AVFormatContext *input;
+    AVStream *video_stream;
     int64_t origin_us;
     kadrio_frame_sink sink;
     void *user;
@@ -53,17 +56,58 @@ static int open_decoder(AVFormatContext *input, int index, decoder *dec)
     return avcodec_open2(dec->codec, codec, NULL);
 }
 
-static int convert_video(output *out, const AVFrame *src, kadrio_frame *frame)
+static int display_rotation(const AVStream *stream, const AVFrame *src)
+{
+    const AVFrameSideData *side = av_frame_get_side_data(src, AV_FRAME_DATA_DISPLAYMATRIX);
+    const uint8_t *data = NULL;
+    size_t size = 0;
+    if (side) {
+        data = side->data;
+        size = side->size;
+    } else {
+#if LIBAVFORMAT_VERSION_MAJOR >= 61
+        const AVCodecParameters *par = stream->codecpar;
+        const AVPacketSideData *matrix = av_packet_side_data_get(
+            par->coded_side_data, par->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+        if (matrix) {
+            data = matrix->data;
+            size = matrix->size;
+        }
+#else
+        data = av_stream_get_side_data(stream, AV_PKT_DATA_DISPLAYMATRIX, &size);
+#endif
+    }
+    if (!data || size < 9 * sizeof(int32_t)) {
+        return 0;
+    }
+    // FFmpeg reports counterclockwise angles. Only handle quarter turns.
+    double angle = av_display_rotation_get((const int32_t *)data);
+    if (angle > 89.5 && angle < 90.5) {
+        return 270;
+    }
+    if (angle < -89.5 && angle > -90.5) {
+        return 90;
+    }
+    return angle > 179.5 || angle < -179.5 ? 180 : 0;
+}
+
+static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
 {
     AVFrame *dst = out->rgba;
     if (src->width <= 0 || src->height <= 0
         || (int64_t)src->width * src->height > KADRIO_MAX_PIXELS) {
         return AVERROR_INVALIDDATA;
     }
-    if (dst->width != src->width || dst->height != src->height) {
+    AVRational sar = av_guess_sample_aspect_ratio(out->input, out->video_stream, src);
+    int64_t width = sar.num > 0 && sar.den > 0
+        ? av_rescale(src->width, sar.num, sar.den) : src->width;
+    if (width <= 0 || width > KADRIO_MAX_PIXELS / src->height) {
+        return AVERROR_INVALIDDATA;
+    }
+    if (dst->width != width || dst->height != src->height) {
         av_frame_unref(dst);
         dst->format = AV_PIX_FMT_RGBA;
-        dst->width = src->width;
+        dst->width = (int)width;
         dst->height = src->height;
         int result = av_frame_get_buffer(dst, 32);
         if (result < 0) {
@@ -85,6 +129,7 @@ static int convert_video(output *out, const AVFrame *src, kadrio_frame *frame)
     frame->height = dst->height;
     frame->stride = dst->linesize[0];
     frame->rgba = dst->data[0];
+    frame->rotation = display_rotation(out->video_stream, src);
     return 0;
 }
 
@@ -110,7 +155,7 @@ static int present_previous(output *out, int64_t next_us)
 
 static int deliver(decoder *dec, output *out)
 {
-    const AVFrame *src = out->frame;
+    AVFrame *src = out->frame;
     if (src->flags & AV_FRAME_FLAG_CORRUPT) {
         return AVERROR_INVALIDDATA;
     }
@@ -209,6 +254,7 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
     out.rgba = av_frame_alloc();
     out.pending = av_frame_alloc();
     out.request = request;
+    out.input = input;
     out.origin_us = input->start_time == AV_NOPTS_VALUE ? 0 : input->start_time;
     out.sink = sink;
     out.user = user;
@@ -234,6 +280,7 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
         }
     }
     result = open_decoder(input, video_index, &video);
+    out.video_stream = video.stream;
     if (result >= 0) {
         result = open_decoder(input, audio_index, &audio);
     }

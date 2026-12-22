@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(Kadrio VERSION 0.1.0 LANGUAGES C CXX)
 
 option(KADRIO_PRO "Build Kadrio Pro" OFF)
+option(KADRIO_DEPLOY "Prepare the application for distribution" OFF)
 include(CTest)
 
 set(CMAKE_C_STANDARD 17)
@@ -94,6 +95,34 @@ set_target_properties(kadrio_app PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER "app.kadrio.${entry_point}"
 )
 install(TARGETS kadrio_app BUNDLE DESTINATION . RUNTIME DESTINATION bin)
+
+if(KADRIO_DEPLOY AND APPLE)
+    # Homebrew's plugins refer to these frameworks via @rpath. Give
+    # macdeployqt direct dependencies to follow before it scans plugins.
+    find_package(Qt6 REQUIRED COMPONENTS QuickTimeline QuickTimelineBlendTrees Svg)
+    target_link_libraries(kadrio_app PRIVATE Qt6::QuickTimeline Qt6::QuickTimelineBlendTrees Qt6::Svg)
+    foreach(framework IN ITEMS QtQuickTimeline QtQuickTimelineBlendTrees QtSvg)
+        target_link_options(kadrio_app PRIVATE "LINKER:-needed_framework,${framework}")
+    endforeach()
+elseif(KADRIO_DEPLOY AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set_target_properties(kadrio_app PROPERTIES INSTALL_RPATH "$ORIGIN/../lib")
+    # Quote the generated target path so Kadrio Pro remains one argument
+    # in the Qt 6.8 install script.
+    qt_generate_deploy_script(
+        TARGET kadrio_app
+        OUTPUT_SCRIPT deploy_script
+        CONTENT [=[
+            qt_deploy_qml_imports(TARGET kadrio_app PLUGINS_FOUND qml_plugins)
+            qt_deploy_runtime_dependencies(
+                EXECUTABLE "$<TARGET_FILE:kadrio_app>"
+                ADDITIONAL_MODULES ${qml_plugins}
+                GENERATE_QT_CONF
+                POST_INCLUDE_REGEXES "/lib(avcodec|avformat|avutil|swresample|swscale)[.]so"
+            )
+        ]=]
+    )
+    install(SCRIPT "${deploy_script}")
+endif()
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

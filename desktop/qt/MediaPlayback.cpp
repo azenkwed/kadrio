@@ -15,10 +15,10 @@ public:
 } // namespace
 
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
-                             bool video, bool audio, bool silent)
-    : m_device(device), m_audio(audio), m_silent(silent)
+                             bool video, int audioIndex, bool silent)
+    : m_device(device), m_audio(audioIndex >= 0), m_silent(silent)
 {
-    if (audio) {
+    if (m_audio) {
         if (silent) {
             m_format.setSampleFormat(QAudioFormat::Int16);
             m_format.setSampleRate(48000);
@@ -38,8 +38,8 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
     if (video) {
         decode(path, KADRIO_VIDEO, startUs);
     }
-    if (audio) {
-        decode(path, KADRIO_AUDIO, startUs);
+    if (m_audio) {
+        decode(path, KADRIO_AUDIO, startUs, audioIndex);
     }
 }
 
@@ -51,10 +51,11 @@ MediaPlayback::~MediaPlayback()
     m_device.reset();
 }
 
-void MediaPlayback::decode(const QString &path, kadrio_track_kind kind, qint64 startUs)
+void MediaPlayback::decode(const QString &path, kadrio_track_kind kind, qint64 startUs, int index)
 {
     const kadrio_stream_request request{kind, startUs, m_format.sampleRate(),
-                                        m_format.channelCount(), kadrio_output_cancelled};
+                                        m_format.channelCount(), kadrio_output_cancelled,
+                                        index >= 0, index};
     static DecoderPool pool;
     pool.start([output = m_output, path, request] {
         if (kadrio_output_cancelled(output.get())) {

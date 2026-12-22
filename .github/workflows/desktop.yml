@@ -7,16 +7,19 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: [macos-latest, ubuntu-24.04, windows-latest]
         edition: [basic, pro]
     runs-on: ${{ matrix.os }}
+    env:
+      APP_NAME: ${{ matrix.edition == 'pro' && 'Kadrio Pro' || 'Kadrio' }}
+      PREFIX: install/${{ matrix.edition }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,12 +31,12 @@ jobs:
         if: runner.os == 'Windows'
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
-        run: brew install qtdeclarative qtmultimedia ffmpeg
+        run: brew install qtdeclarative qtmultimedia qtquicktimeline qtsvg ffmpeg
       - name: Install Linux FFmpeg libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev
+          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libxcb-cursor0 libxkbcommon-x11-0
       - name: Install Windows FFmpeg libraries
         if: runner.os == 'Windows'
         shell: pwsh
@@ -55,65 +58,72 @@ jobs:
           version: '6.8.3'
           modules: 'qtmultimedia'
           cache: true
-      - run: cmake --preset ${{ matrix.edition }}
+      - run: cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON
       - run: cmake --build --preset ${{ matrix.edition }}
       - run: ctest --preset ${{ matrix.edition }}
       - run: cmake --install build/${{ matrix.edition }}
-      - name: Check Linux desktop entry
+      - name: Check Linux runtime
         if: runner.os == 'Linux'
-        run: test -s install/${{ matrix.edition }}/share/applications/kadrio.desktop
-      - name: Deploy Qt libraries on Windows
+        run: |
+          test -s "$PREFIX/share/applications/kadrio.desktop"
+          test -s "$PREFIX/bin/qt.conf"
+          test -s "$PREFIX/qml/QtMultimedia/qmldir"
+          test -s "$PREFIX/plugins/platforms/libqxcb.so"
+          env -u LD_LIBRARY_PATH ldd "$PREFIX/bin/$APP_NAME" | tee dependencies.txt
+          if grep -q 'not found' dependencies.txt; then exit 1; fi
+          grep -E "$PREFIX/(bin/\.\./)?lib/libQt6Core" dependencies.txt
+      - name: Deploy Windows runtime
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $app = if ('${{ matrix.edition }}' -eq 'pro') { 'Kadrio Pro' } else { 'Kadrio' }
-          $exe = "install/${{ matrix.edition }}/bin/$app.exe"
-          windeployqt --qmldir desktop/qml --multimedia --compiler-runtime $exe
-          Copy-Item "$env:FFMPEG_ROOT/bin/*.dll" "install/${{ matrix.edition }}/bin/"
-      - name: Deploy Qt libraries on macOS
+          $bin = "$env:PREFIX/bin"
+          windeployqt --release --qmldir desktop/qml --compiler-runtime "$bin/$env:APP_NAME.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item "$env:FFMPEG_ROOT/bin/*.dll" "$bin/"
+          if (!(Test-Path "$bin/platforms/qwindows.dll")) { throw 'Missing Windows platform plugin' }
+      - name: Deploy macOS runtime
         if: runner.os == 'macOS'
-        run: |
-          app="install/${{ matrix.edition }}/$(if [ '${{ matrix.edition }}' = pro ]; then echo 'Kadrio Pro'; else echo Kadrio; fi).app"
-          macdeployqt "$app" -qmldir=desktop/qml -always-overwrite
-          mkdir -p "$app/Contents/Frameworks"
-          cp "$(brew --prefix ffmpeg)"/lib/{libavcodec,libavformat,libavutil,libswresample,libswscale}.dylib "$app/Contents/Frameworks/"
-          for library in "$app"/Contents/Frameworks/*.dylib; do
-            install_name_tool -id "@rpath/$(basename "$library")" "$library"
-          done
-          executable="$app/Contents/MacOS/$(if [ '${{ matrix.edition }}' = pro ]; then echo 'Kadrio Pro'; else echo Kadrio; fi)"
-          for library in "$app"/Contents/Frameworks/*.dylib; do
-            name="$(basename "$library")"
-            install_name_tool -change "@rpath/$name" "@executable_path/../Frameworks/$name" "$executable" 2>/dev/null || true
-          done
-          codesign --force --deep --sign - "$app"
-      - name: Bundle Linux Qt runtime
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get install -y patchelf
-          python3 -m pip install --user linuxdeployqt-continuous
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          linuxdeployqt "install/${{ matrix.edition }}/share/applications/kadrio.desktop" -appimage
+        run: bash packaging/deploy-macos.sh "$PREFIX/$APP_NAME.app"
       - name: Archive application
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           name="kadrio-${{ matrix.edition }}-${{ runner.os }}"
           if [ "$RUNNER_OS" = Windows ]; then
-            7z a "$name.zip" "install/${{ matrix.edition }}/bin/*"
+            (cd "$PREFIX/bin" && 7z a "../../../$name.zip" .)
           else
-            tar -czf "$name.tar.gz" -C install/${{ matrix.edition }} .
+            tar -czf "$name.tar.gz" -C "$PREFIX" .
           fi
       - name: Upload workflow artifact
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: kadrio-${{ matrix.edition }}-${{ runner.os }}
           path: kadrio-${{ matrix.edition }}-${{ runner.os }}.*
           if-no-files-found: error
           retention-days: 30
-      - name: Publish GitHub release assets
-        if: startsWith(github.ref, 'refs/tags/')
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kadrio-*
+          merge-multiple: true
+          path: dist
+      - name: Publish all six archives together
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: gh release upload "${GITHUB_REF_NAME}" kadrio-${{ matrix.edition }}-${{ runner.os }}.*
+          GH_REPO: ${{ github.repository }}
+        run: |
+          files=(dist/*)
+          test "${#files[@]}" -eq 6
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes "${files[@]}"
+          fi

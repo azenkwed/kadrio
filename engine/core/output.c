@@ -186,8 +186,24 @@ static bool queue_video(kadrio_output *out, const kadrio_frame *frame)
         kadrio_output_finish(out, KADRIO_VIDEO, &error);
         return false;
     }
-    for (int y = 0; y < frame->height; ++y) {
-        memcpy(pixels + y * row, frame->rgba + (size_t)y * frame->stride, row);
+    const int w = frame->width, h = frame->height;
+    const bool sideways = frame->rotation == 90 || frame->rotation == 270;
+    for (int y = 0; y < h; ++y) {
+        const uint8_t *src = frame->rgba + (size_t)y * frame->stride;
+        if (!frame->rotation) {
+            memcpy(pixels + y * row, src, row);
+            continue;
+        }
+        // Rotate during the worker's ownership copy, before queuing the image.
+        for (int x = 0; x < w; ++x) {
+            size_t index;
+            switch (frame->rotation) {
+            case 90:  index = x * h + (h - 1 - y); break;
+            case 270: index = (w - 1 - x) * h + y; break;
+            default:  index = (h - 1 - y) * w + (w - 1 - x); break;
+            }
+            memcpy(pixels + index * 4, src + x * 4, 4);
+        }
     }
     lock(out);
     if (out->cancelled) {
@@ -197,7 +213,7 @@ static bool queue_video(kadrio_output *out, const kadrio_frame *frame)
     }
     int tail = (out->first + out->status.video_frames) % VIDEO_CAPACITY;
     out->video[tail] = (kadrio_picture){frame->start_us, frame->duration_us,
-                                       frame->width, frame->height, pixels};
+                                       sideways ? h : w, sideways ? w : h, pixels};
     ++out->status.video_frames;
     unlock(out);
     return true;

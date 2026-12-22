@@ -57,6 +57,27 @@ TestCase {
         window.close()
     }
 
+    function test_audioTrackMenu() {
+        const window = launch()
+        const player = findChild(window, "player")
+        player.muted = true
+        player.openFiles([Qt.resolvedUrl("../fixtures/tracks.mp4")])
+        tryCompare(player, "opening", false)
+        if (player.audioUnavailable)
+            player.playSilently()
+        player.togglePlayback()
+        const menu = findChild(window, "audioTracksMenu")
+        tryCompare(menu, "count", 2)
+        verify(menu.itemAt(0).checked)
+        verify(menu.itemAt(1).text.includes("DEU"))
+        menu.itemAt(1).click()
+        tryCompare(player, "audioIndex", 2)
+        verify(menu.itemAt(1).checked)
+        verify(!menu.itemAt(0).checked)
+        verify(player.paused)
+        window.close()
+    }
+
     function test_transportAndPlaylist() {
         const window = launch()
         const player = findChild(window, "player")

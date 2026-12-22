@@ -23,9 +23,21 @@ On macOS, run `open install/basic/Kadrio.app`. On Linux and Windows, launch `Kad
 
 Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `install/pro/Kadrio Pro.app`. Pro currently shares the same playback features as Basic. Its conversion menu action is a placeholder.
 
+## Download a build
+
+Open [Desktop in GitHub Actions](https://github.com/azenkwed/kadrio/actions/workflows/desktop.yml) and select a successful push to `main` or a manual run. Under **Artifacts**, choose the edition and operating system. Extract the downloaded artifact and the archive inside it. Keep the application and its runtime files together.
+
+- On Windows, launch the executable in the extracted ZIP.
+- On Linux, run the executable under `bin/` in the extracted tarball. Builds target Ubuntu 24.04 and still use system libraries for graphics, audio and codec dependencies.
+- On macOS, open the app in the extracted tarball. Development bundles use an ad hoc signature and are not notarized.
+
+Version tags beginning with `v` publish all six archives to a GitHub release after the build matrix succeeds.
+
 ## Try playback
 
 Drop [the sample MP4](tests/fixtures/av.mp4) onto the window to play it. If no audio device is available, choose **Play without audio** in the message above the controls. Choose **Media → Play demo** for a 90-second animated test scene. Press **Space** to pause or resume. Drag the timeline or use the arrow keys to seek. Press **F** for fullscreen and **Escape** to exit.
+
+Choose **Audio → Audio track** to change languages while playing or paused. Try [the two-track clip](tests/fixtures/tracks.mp4) to switch between a tone and silence. The player preserves the current position. It also handles quarter-turn rotation, non-square pixels and variable frame durations.
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 

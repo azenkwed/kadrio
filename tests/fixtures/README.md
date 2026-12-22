@@ -12,3 +12,20 @@ ffmpeg -f lavfi -i "testsrc2=size=128x72:rate=25:duration=1.28" \
 The clip contains 32 video frames, including reordered H.264 frames, and 61,440 mono samples after AAC priming. Its duration is 1.28 seconds. The intentionally invalid `corrupt.mp4` contains plain text. Tests use the checked-in fixtures, so running them requires no encoder or command-line tools.
 
 Generate the 250 ms audio-only fixture with `ffmpeg -f lavfi -i "sine=frequency=660:sample_rate=8000:duration=0.25" -c:a pcm_s16le tone.wav`. The external playlist references the valid MP4 so the test fails if the reader follows that reference.
+
+`tracks.mp4` adds a silent German track to the original English tone. The player tests distinguish the tracks by their decoded samples.
+
+```sh
+ffmpeg -i av.mp4 -f lavfi -i "anullsrc=r=48000:cl=mono:d=1.28" \
+  -map 0:v -map 0:a -map 1:a -c copy -c:a:1 aac -metadata:s:a:1 language=deu \
+  -disposition:a:0 default -disposition:a:1 0 tracks.mp4
+```
+
+`rotated-vfr.mp4` has no audio. Its 96 × 64 frame uses a 4∶3 sample aspect ratio and a 90° counterclockwise display rotation. The red half appears at the bottom of the 64 × 128 picture. The frame at 100 ms lasts until 400 ms.
+
+```sh
+ffmpeg -f lavfi -i "color=black:s=96x64:r=10:d=1.2" \
+  -vf "drawbox=x=0:y=0:w=48:h=64:color=red:t=fill,setsar=4/3,select='not(eq(n,2)+eq(n,3)+eq(n,7))'" \
+  -fps_mode vfr -c:v libx264 -bf 0 -g 12 vfr-source.mp4
+ffmpeg -display_rotation 90 -i vfr-source.mp4 -c copy rotated-vfr.mp4
+```

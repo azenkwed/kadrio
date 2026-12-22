@@ -2,7 +2,7 @@
 Type=Application
 Name=@product_name@
 Comment=Play local audio and video
-Exec=@product_name@
+Exec="@product_name@"
 Icon=@product_name@
 Terminal=false
 Categories=AudioVideo;Player;

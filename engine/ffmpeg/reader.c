@@ -168,6 +168,25 @@ static bool read_input(const char *path, kadrio_media_info *info,
     if (result >= 0) {
         result = inspect_tracks(input, info);
     }
+    if (result >= 0 && request && request->select_stream) {
+        int index = request->stream_index;
+        if (index < 0 || index >= info->track_count
+            || info->tracks[index].kind != request->kind || info->tracks[index].attached_picture) {
+            result = AVERROR_STREAM_NOT_FOUND;
+        } else if (!info->tracks[index].decoder_available) {
+            result = AVERROR_DECODER_NOT_FOUND;
+        } else if (request->kind == KADRIO_AUDIO) {
+            info->audio_index = index;
+        } else {
+            const kadrio_track *track = &info->tracks[index];
+            if (track->width <= 0 || track->height <= 0
+                || (int64_t)track->width * track->height > KADRIO_MAX_PIXELS) {
+                result = AVERROR_INVALIDDATA;
+            } else {
+                info->video_index = index;
+            }
+        }
+    }
     if (result >= 0 && sink) {
         result = kadrio_decode_streams(input, info, request, sink, user);
     }

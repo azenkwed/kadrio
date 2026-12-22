@@ -12,7 +12,7 @@ class MediaPlayback
 {
 public:
     MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
-                  bool video, bool audio, bool silent);
+                  bool video, int audioIndex, bool silent);
     ~MediaPlayback();
 
     struct Update {
@@ -26,7 +26,7 @@ public:
     Update tick(kadrio_session *session, qint64 elapsedUs);
 
 private:
-    void decode(const QString &path, kadrio_track_kind kind, qint64 startUs);
+    void decode(const QString &path, kadrio_track_kind kind, qint64 startUs, int index = -1);
     bool writeAudio(int bytes);
     qint64 submittedUs() const;
 

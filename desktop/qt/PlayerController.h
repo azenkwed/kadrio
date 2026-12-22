@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AudioOutput.h"
+#include "media/reader.h"
 #include "media/session.h"
 
 #include <QElapsedTimer>
@@ -9,6 +10,7 @@
 #include <QStringList>
 #include <QTimer>
 #include <QUrl>
+#include <QVariantList>
 #include <QVideoSink>
 #include <QtQml/qqmlregistration.h>
 
@@ -31,6 +33,8 @@ class PlayerController : public QObject
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY mediaChanged)
     Q_PROPERTY(bool audioUnavailable READ audioUnavailable NOTIFY mediaChanged)
     Q_PROPERTY(QString details READ details NOTIFY mediaChanged)
+    Q_PROPERTY(QVariantList audioTracks READ audioTracks NOTIFY mediaChanged)
+    Q_PROPERTY(int audioIndex READ audioIndex NOTIFY mediaChanged)
     Q_PROPERTY(QVideoSink *videoSink READ videoSink WRITE setVideoSink NOTIFY videoSinkChanged)
     Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
@@ -53,6 +57,8 @@ public:
     bool hasVideo() const { return m_hasVideo; }
     bool audioUnavailable() const { return m_audioUnavailable; }
     QString details() const { return m_details; }
+    QVariantList audioTracks() const;
+    int audioIndex() const { return m_loaded ? m_info.audio_index : -1; }
     QVideoSink *videoSink() const { return m_videoSink; }
     void setVideoSink(QVideoSink *sink);
     qreal volume() const { return m_volume; }
@@ -64,6 +70,7 @@ public:
     Q_INVOKABLE void playDemo();
     Q_INVOKABLE void playSilently();
     Q_INVOKABLE void select(int index);
+    Q_INVOKABLE void selectAudio(int streamIndex);
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void stop();
     Q_INVOKABLE void seek(qint64 positionMs);
@@ -103,7 +110,8 @@ private:
     quint64 m_request = 0;
     bool m_opening = false;
     bool m_loaded = false;
-    bool m_hasAudio = false;
+    kadrio_media_info m_info{};
+    int m_pendingAudio = -1;
     bool m_hasVideo = false;
     bool m_audioUnavailable = false;
     bool m_silent = false;

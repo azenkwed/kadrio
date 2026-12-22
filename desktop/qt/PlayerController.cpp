@@ -153,7 +153,9 @@ void PlayerController::select(int index)
     clearOutput();
     m_currentIndex = index;
     m_details.clear();
-    m_hasAudio = m_hasVideo = m_audioUnavailable = m_silent = false;
+    m_info = {};
+    m_info.audio_index = m_pendingAudio = -1;
+    m_hasVideo = m_audioUnavailable = m_silent = false;
     m_opening = !item.path.isEmpty();
     m_loaded = !m_opening;
     kadrio_session_close(m_session.get());
@@ -179,8 +181,8 @@ void PlayerController::select(int index)
             fail(result.error);
             return;
         }
-        m_details = describeTracks(result.info);
-        m_hasAudio = result.info.audio_index >= 0;
+        m_info = result.info;
+        m_details = describeTracks(m_info);
         m_hasVideo = result.info.video_index >= 0;
         kadrio_session_open_media(m_session.get(), result.info.duration_us);
         startStreams();
@@ -188,13 +190,64 @@ void PlayerController::select(int index)
     watcher->setFuture(QtConcurrent::run(inspect, item.path));
 }
 
+QVariantList PlayerController::audioTracks() const
+{
+    QVariantList tracks;
+    if (!m_loaded) {
+        return tracks;
+    }
+    for (int i = 0; i < m_info.track_count; ++i) {
+        const auto &track = m_info.tracks[i];
+        if (track.kind != KADRIO_AUDIO) {
+            continue;
+        }
+        QString language = QString::fromUtf8(track.language);
+        if (language.isEmpty() || language == QStringLiteral("und")) {
+            language = tr("Unknown language");
+        } else {
+            language = language.toUpper();
+        }
+        auto label = tr("%1. %2 · %3 · %4 Hz").arg(tracks.size() + 1).arg(language)
+                         .arg(QString::fromUtf8(track.codec).toUpper()).arg(track.sample_rate);
+        if (!track.decoder_available) {
+            label += tr(" (decoder unavailable)");
+        } else if (track.is_default) {
+            label += tr(" (default)");
+        }
+        tracks.append(QVariantMap{{"streamIndex", i}, {"label", label},
+                                  {"available", track.decoder_available}});
+    }
+    return tracks;
+}
+
+void PlayerController::selectAudio(int streamIndex)
+{
+    if (!m_loaded || streamIndex < 0 || streamIndex >= m_info.track_count
+        || m_info.tracks[streamIndex].kind != KADRIO_AUDIO
+        || !m_info.tracks[streamIndex].decoder_available
+        || streamIndex == (m_pendingAudio >= 0 ? m_pendingAudio : audioIndex())) {
+        return;
+    }
+    if (!m_streams) {
+        // Stopped, ended or waiting for the user to choose an audio device.
+        m_info.audio_index = streamIndex;
+        m_details = describeTracks(m_info);
+        emit mediaChanged();
+        return;
+    }
+    dismissError();
+    m_pendingAudio = streamIndex == audioIndex() ? -1 : streamIndex;
+    startStreams();
+}
+
 void PlayerController::startStreams()
 {
     clearOutput();
     kadrio_session_reanchor(m_session.get());
     const auto position = kadrio_session_snapshot(m_session.get()).position_us;
+    const int audio = m_pendingAudio >= 0 ? m_pendingAudio : m_info.audio_index;
     m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[m_currentIndex].path,
-                                                 position, m_hasVideo, m_hasAudio, m_silent);
+                                                position, m_hasVideo, audio, m_silent);
     m_waitingForFrame = true;
     m_clock.start();
     publish();
@@ -204,7 +257,9 @@ void PlayerController::fail(const QString &reason)
 {
     clearOutput();
     kadrio_session_close(m_session.get());
-    m_loaded = m_opening = m_hasVideo = m_hasAudio = false;
+    m_pendingAudio = -1;
+    m_loaded = m_opening = m_hasVideo = false;
+    m_details.clear();
     m_error = tr("Could not play %1. %2").arg(m_playlist[m_currentIndex].name, reason);
     emit errorChanged();
     emit mediaChanged();
@@ -256,10 +311,11 @@ void PlayerController::togglePlayback()
 void PlayerController::stop()
 {
     ++m_request;
+    m_pendingAudio = -1;
     clearOutput();
     if (m_opening) {
         kadrio_session_close(m_session.get());
-        m_hasVideo = m_hasAudio = false;
+        m_hasVideo = false;
         m_details.clear();
     }
     if (m_audioUnavailable) {
@@ -284,6 +340,7 @@ void PlayerController::seek(qint64 positionMs)
         m_clock.start();
         publish();
     } else if (playing() && target == durationMs()) {
+        m_pendingAudio = -1;
         clearOutput();
         kadrio_session_end(m_session.get());
         publish();
@@ -301,10 +358,18 @@ void PlayerController::tick()
     } else {
         const auto update = m_streams->tick(m_session.get(), elapsedUs);
         if (!update.error.isEmpty()) {
+            if (m_pendingAudio >= 0) {
+                m_pendingAudio = -1;
+                m_error = tr("Could not switch audio tracks. %1").arg(update.error);
+                emit errorChanged();
+                startStreams();
+                return;
+            }
             fail(update.error);
             return;
         }
         if (update.deviceFailed) {
+            m_pendingAudio = -1;
             clearOutput();
             kadrio_session_pause(m_session.get());
             m_opening = false;
@@ -326,6 +391,11 @@ void PlayerController::tick()
             kadrio_session_end(m_session.get());
         }
         if (m_waitingForFrame) {
+            if (m_pendingAudio >= 0) {
+                m_info.audio_index = m_pendingAudio;
+                m_pendingAudio = -1;
+                m_details = describeTracks(m_info);
+            }
             m_waitingForFrame = m_opening = false;
             m_loaded = true;
             emit mediaChanged();
