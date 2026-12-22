@@ -29,10 +29,12 @@ class PlayerController : public QObject
     Q_PROPERTY(qint64 durationMs READ durationMs NOTIFY playbackChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(bool opening READ opening NOTIFY mediaChanged)
+    Q_PROPERTY(bool failed READ failed NOTIFY mediaChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY mediaChanged)
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY mediaChanged)
     Q_PROPERTY(bool audioUnavailable READ audioUnavailable NOTIFY mediaChanged)
     Q_PROPERTY(QString details READ details NOTIFY mediaChanged)
+    Q_PROPERTY(QVariantMap fileDetails READ fileDetails NOTIFY mediaChanged)
     Q_PROPERTY(QVariantList audioTracks READ audioTracks NOTIFY mediaChanged)
     Q_PROPERTY(int audioIndex READ audioIndex NOTIFY mediaChanged)
     Q_PROPERTY(QVideoSink *videoSink READ videoSink WRITE setVideoSink NOTIFY videoSinkChanged)
@@ -45,7 +47,7 @@ public:
     ~PlayerController() override;
 
     QStringList playlist() const;
-    int currentIndex() const { return m_currentIndex; }
+    int currentIndex() const;
     bool playing() const { return !m_opening && m_playback.state == KADRIO_PLAYING; }
     bool paused() const { return m_playback.state == KADRIO_PAUSED; }
     bool ended() const { return m_playback.state == KADRIO_ENDED; }
@@ -53,10 +55,12 @@ public:
     qint64 durationMs() const { return m_playback.duration_us / 1000; }
     QString error() const { return m_error; }
     bool opening() const { return m_opening; }
+    bool failed() const { return m_failed; }
     bool loaded() const { return m_loaded; }
     bool hasVideo() const { return m_hasVideo; }
     bool audioUnavailable() const { return m_audioUnavailable; }
     QString details() const { return m_details; }
+    QVariantMap fileDetails() const;
     QVariantList audioTracks() const;
     int audioIndex() const { return m_loaded ? m_info.audio_index : -1; }
     QVideoSink *videoSink() const { return m_videoSink; }
@@ -67,6 +71,9 @@ public:
     void setMuted(bool muted);
 
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
+    Q_INVOKABLE void enqueueFiles(const QList<QUrl> &urls);
+    Q_INVOKABLE void moveItem(int from, int to);
+    Q_INVOKABLE void removeItem(int index);
     Q_INVOKABLE void playDemo();
     Q_INVOKABLE void playSilently();
     Q_INVOKABLE void select(int index);
@@ -87,6 +94,8 @@ signals:
     void mutedChanged();
 
 private:
+    void appendFiles(const QList<QUrl> &urls, bool play);
+    void setCurrentItem(int index, bool play);
     void tick();
     void publish();
     void startStreams();
@@ -102,13 +111,16 @@ private:
     std::unique_ptr<MediaPlayback> m_streams;
     QPointer<QVideoSink> m_videoSink;
     struct PlaylistItem {
+        quint64 id = 0;
         QString name;
         QString path; // Empty for the built-in demo.
     };
     QList<PlaylistItem> m_playlist;
-    int m_currentIndex = -1;
+    quint64 m_currentId = 0;
+    quint64 m_nextId = 1;
     quint64 m_request = 0;
     bool m_opening = false;
+    bool m_failed = false;
     bool m_loaded = false;
     kadrio_media_info m_info{};
     int m_pendingAudio = -1;

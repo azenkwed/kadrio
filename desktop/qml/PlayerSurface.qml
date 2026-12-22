@@ -10,11 +10,14 @@ Item {
     required property Action openFilesAction
     required property Action playDemoAction
     required property Action toggleAction
+    required property Action skipAction
     required property real progress
     required property bool showTitle
     readonly property bool hasItem: controller.currentIndex >= 0
     readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
-    readonly property QtObject videoSink: softwareRendering ? software.videoSink : video.videoSink
+    Binding {
+        stage.controller.videoSink: stage.softwareRendering ? software.videoSink : video.videoSink
+    }
 
     clip: true
     Landscape {
@@ -119,6 +122,7 @@ Item {
         visible: stage.hasItem && stage.showTitle
         Label {
             text: stage.controller.opening ? qsTr("OPENING…")
+                  : stage.controller.failed ? qsTr("PLAYBACK FAILED")
                   : stage.controller.playing ? qsTr("NOW PLAYING")
                   : stage.controller.paused ? qsTr("PAUSED")
                   : stage.controller.ended ? qsTr("FINISHED") : qsTr("STOPPED")
@@ -129,7 +133,7 @@ Item {
         }
         Label {
             width: parent.width
-            text: stage.hasItem ? stage.controller.playlist[stage.controller.currentIndex] : ""
+            text: stage.controller.playlist[stage.controller.currentIndex] ?? ""
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
             color: "white"
@@ -163,18 +167,32 @@ Item {
     }
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
-        height: 48
+        height: Math.max(48, errorText.implicitHeight + 20)
         radius: 8
         color: "#36242b"
         visible: stage.controller.error.length > 0
         RowLayout {
             anchors { fill: parent; margins: 6; leftMargin: 14 }
             Label {
+                id: errorText
                 Layout.fillWidth: true
-                elide: Text.ElideMiddle
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: stage.controller.error
                 color: "#ffcab7"
+            }
+            Button {
+                objectName: "retryButton"
+                visible: stage.controller.failed
+                action: stage.toggleAction
+            }
+            Button {
+                objectName: "skipButton"
+                visible: stage.controller.failed && stage.skipAction.enabled
+                action: stage.skipAction
+                text: qsTr("Skip")
             }
             Button {
                 visible: stage.controller.audioUnavailable

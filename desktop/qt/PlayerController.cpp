@@ -3,6 +3,7 @@
 
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QLocale>
 #include <QtConcurrentRun>
 
 #include <algorithm>
@@ -70,9 +71,58 @@ QStringList PlayerController::playlist() const
     return names;
 }
 
+int PlayerController::currentIndex() const
+{
+    const auto current = std::find_if(m_playlist.cbegin(), m_playlist.cend(),
+                                      [this](const auto &item) { return item.id == m_currentId; });
+    return current == m_playlist.cend() ? -1 : int(current - m_playlist.cbegin());
+}
+
+void PlayerController::moveItem(int from, int to)
+{
+    if (from < 0 || from >= m_playlist.size() || to < 0 || to >= m_playlist.size() || from == to) {
+        return;
+    }
+    const int previous = currentIndex();
+    m_playlist.move(from, to);
+    emit playlistChanged();
+    if (previous != currentIndex()) {
+        emit currentIndexChanged();
+    }
+}
+
+void PlayerController::removeItem(int index)
+{
+    if (index < 0 || index >= m_playlist.size()) {
+        return;
+    }
+    const int previous = currentIndex();
+    m_playlist.removeAt(index);
+    if (index == previous) {
+        // Continue only if there is a successor and playback was in progress.
+        const bool advance = index < m_playlist.size() && (playing() || m_opening);
+        setCurrentItem(std::min(index, int(m_playlist.size()) - 1), advance);
+    } else if (index < previous) {
+        emit currentIndexChanged();
+    }
+    emit playlistChanged();
+}
+
 void PlayerController::openFiles(const QList<QUrl> &urls)
 {
-    dismissError();
+    appendFiles(urls, true);
+}
+
+void PlayerController::enqueueFiles(const QList<QUrl> &urls)
+{
+    appendFiles(urls, false);
+}
+
+void PlayerController::appendFiles(const QList<QUrl> &urls, bool play)
+{
+    if (play) {
+        dismissError();
+    }
     const int first = m_playlist.size();
     QString invalid;
     for (const QUrl &url : urls) {
@@ -84,11 +134,13 @@ void PlayerController::openFiles(const QList<QUrl> &urls)
                 : tr("Cannot open %1. Choose a readable local file.").arg(url.fileName());
             continue;
         }
-        m_playlist.append({file.fileName(), file.absoluteFilePath()});
+        m_playlist.append({m_nextId++, file.fileName(), file.absoluteFilePath()});
     }
     if (m_playlist.size() > first) {
         emit playlistChanged();
-        select(first);
+        if (play || first == 0) {
+            setCurrentItem(first, play);
+        }
     }
     if (!invalid.isEmpty()) {
         m_error = invalid;
@@ -98,7 +150,7 @@ void PlayerController::openFiles(const QList<QUrl> &urls)
 
 void PlayerController::playDemo()
 {
-    m_playlist.append({tr("Alpine dusk"), {}});
+    m_playlist.append({m_nextId++, tr("Alpine dusk"), {}});
     emit playlistChanged();
     select(m_playlist.size() - 1);
 }
@@ -144,22 +196,27 @@ void PlayerController::clearOutput()
 
 void PlayerController::select(int index)
 {
-    if (index < 0 || index >= m_playlist.size()) {
-        return;
+    if (index >= 0 && index < m_playlist.size()) {
+        setCurrentItem(index, true);
     }
+}
+
+void PlayerController::setCurrentItem(int index, bool play)
+{
     dismissError();
     const quint64 request = ++m_request;
-    const auto item = m_playlist.at(index);
+    const auto item = m_playlist.value(index);
     clearOutput();
-    m_currentIndex = index;
+    m_currentId = item.id;
     m_details.clear();
     m_info = {};
     m_info.audio_index = m_pendingAudio = -1;
     m_hasVideo = m_audioUnavailable = m_silent = false;
-    m_opening = !item.path.isEmpty();
-    m_loaded = !m_opening;
+    m_failed = false;
+    m_opening = play && !item.path.isEmpty();
+    m_loaded = play && !m_opening;
     kadrio_session_close(m_session.get());
-    if (!m_opening) {
+    if (m_loaded) {
         kadrio_session_open_demo(m_session.get(), 90'000'000);
         m_clock.start();
     }
@@ -188,6 +245,55 @@ void PlayerController::select(int index)
         startStreams();
     });
     watcher->setFuture(QtConcurrent::run(inspect, item.path));
+}
+
+QVariantMap PlayerController::fileDetails() const
+{
+    if (!m_loaded || !m_info.track_count) {
+        return {};
+    }
+
+    QVariantList tracks;
+    for (int i = 0; i < m_info.track_count; ++i) {
+        const auto &track = m_info.tracks[i];
+        QString kind = tr("Other");
+        QStringList properties;
+        if (track.kind == KADRIO_VIDEO) {
+            kind = track.attached_picture ? tr("Artwork") : tr("Video");
+            properties << tr("%1 × %2 pixels").arg(track.width).arg(track.height);
+        } else if (track.kind == KADRIO_AUDIO) {
+            kind = tr("Audio");
+            const auto channels = track.channels == 1 ? tr("Mono")
+                : track.channels == 2 ? tr("Stereo") : tr("%1 channels").arg(track.channels);
+            properties << tr("%1 Hz").arg(track.sample_rate) << channels;
+        }
+        const auto language = QString::fromUtf8(track.language);
+        if (!language.isEmpty() && language != QStringLiteral("und")) {
+            properties << language.toUpper();
+        }
+        if (track.is_default) {
+            properties << tr("Default");
+        }
+        if (!track.decoder_available && track.kind != KADRIO_OTHER) {
+            properties << tr("Decoder unavailable");
+        }
+        tracks.append(QVariantMap{
+            {"title", tr("%1 · %2").arg(kind, QString::fromUtf8(track.codec).toUpper())},
+            {"description", properties.join(QStringLiteral(" · "))},
+            {"selected", i == m_info.video_index || i == m_info.audio_index}});
+    }
+
+    const auto &item = m_playlist.at(currentIndex());
+    QString format = QString::fromUtf8(m_info.container);
+    if (format.startsWith(QStringLiteral("mov,mp4"))) {
+        format = QStringLiteral("QuickTime / MP4");
+    } else {
+        format = format.toUpper().replace(',', QStringLiteral(" / "));
+    }
+    return {{"name", item.name}, {"path", item.path}, {"format", format},
+            {"size", QLocale().formattedDataSize(m_info.size_bytes)},
+            {"durationMs", m_info.duration_us > 0 ? m_info.duration_us / 1000 : 0},
+            {"tracks", tracks}};
 }
 
 QVariantList PlayerController::audioTracks() const
@@ -246,7 +352,7 @@ void PlayerController::startStreams()
     kadrio_session_reanchor(m_session.get());
     const auto position = kadrio_session_snapshot(m_session.get()).position_us;
     const int audio = m_pendingAudio >= 0 ? m_pendingAudio : m_info.audio_index;
-    m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[m_currentIndex].path,
+    m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[currentIndex()].path,
                                                 position, m_hasVideo, audio, m_silent);
     m_waitingForFrame = true;
     m_clock.start();
@@ -259,8 +365,9 @@ void PlayerController::fail(const QString &reason)
     kadrio_session_close(m_session.get());
     m_pendingAudio = -1;
     m_loaded = m_opening = m_hasVideo = false;
+    m_failed = true;
     m_details.clear();
-    m_error = tr("Could not play %1. %2").arg(m_playlist[m_currentIndex].name, reason);
+    m_error = tr("Could not play %1. %2").arg(m_playlist[currentIndex()].name, reason);
     emit errorChanged();
     emit mediaChanged();
     publish();
@@ -279,12 +386,13 @@ void PlayerController::togglePlayback()
     if (m_opening) {
         return;
     }
-    if (m_currentIndex < 0) {
+    const int index = currentIndex();
+    if (index < 0) {
         playDemo();
         return;
     }
     if (!m_loaded) {
-        select(m_currentIndex);
+        select(index);
         return;
     }
     if (playing()) {
@@ -298,7 +406,7 @@ void PlayerController::togglePlayback()
             dismissError();
             emit mediaChanged();
         }
-        if (!m_playlist[m_currentIndex].path.isEmpty() && (!m_streams || atEnd)) {
+        if (!m_playlist[index].path.isEmpty() && (!m_streams || atEnd)) {
             startStreams();
             return;
         }
@@ -336,7 +444,7 @@ void PlayerController::seek(qint64 positionMs)
     const auto target = std::clamp<qint64>(positionMs, 0, durationMs());
     const auto targetUs = target == durationMs() ? m_playback.duration_us : target * 1000;
     kadrio_session_seek(m_session.get(), targetUs);
-    if (m_playlist[m_currentIndex].path.isEmpty() || m_audioUnavailable) {
+    if (m_playlist[currentIndex()].path.isEmpty() || m_audioUnavailable) {
         m_clock.start();
         publish();
     } else if (playing() && target == durationMs()) {
@@ -410,9 +518,12 @@ void PlayerController::tick()
 void PlayerController::publish()
 {
     m_playback = kadrio_session_snapshot(m_session.get());
-    if (m_playback.state == KADRIO_ENDED && m_currentIndex + 1 < m_playlist.size()) {
-        select(m_currentIndex + 1);
-        return;
+    if (m_playback.state == KADRIO_ENDED) {
+        const int next = currentIndex() + 1;
+        if (next < m_playlist.size()) {
+            select(next);
+            return;
+        }
     }
     if (playing() || m_waitingForFrame) {
         const int interval = m_streams ? 8 : 100;

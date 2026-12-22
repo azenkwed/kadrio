@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
@@ -42,21 +43,33 @@ ApplicationWindow {
     PlayerController {
         id: player
         objectName: "player"
-        videoSink: surface.videoSink
     }
     FileDialog {
         id: picker
-        title: qsTr("Open files")
+        property bool enqueue: false
+        title: enqueue ? qsTr("Add to playlist") : qsTr("Open files")
         fileMode: FileDialog.OpenFiles
         nameFilters: [qsTr("Media files (*.mp4 *.mkv *.webm *.mp3 *.wav)"), qsTr("All files (*)")]
-        onAccepted: player.openFiles(selectedFiles)
+        onAccepted: enqueue ? player.enqueueFiles(selectedFiles) : player.openFiles(selectedFiles)
     }
 
     Action {
         id: openAction
         text: qsTr("Open files…")
         shortcut: StandardKey.Open
-        onTriggered: picker.open()
+        onTriggered: {
+            picker.enqueue = false
+            picker.open()
+        }
+    }
+    Action {
+        id: enqueueAction
+        text: qsTr("Add files…")
+        shortcut: "Ctrl+Shift+O"
+        onTriggered: {
+            picker.enqueue = true
+            picker.open()
+        }
     }
     Action {
         id: demoAction
@@ -65,7 +78,7 @@ ApplicationWindow {
     }
     Action {
         id: playAction
-        text: !window.hasItem ? demoAction.text : !player.loaded ? qsTr("Retry")
+        text: !window.hasItem ? demoAction.text : player.failed ? qsTr("Retry")
               : player.playing ? qsTr("Pause") : qsTr("Play")
         enabled: !player.opening
         shortcut: "Space"
@@ -76,6 +89,20 @@ ApplicationWindow {
         text: qsTr("Stop")
         enabled: window.hasItem
         onTriggered: player.stop()
+    }
+    Action {
+        id: previousAction
+        text: qsTr("Previous item")
+        shortcut: "Ctrl+Left"
+        enabled: player.currentIndex > 0
+        onTriggered: player.select(player.currentIndex - 1)
+    }
+    Action {
+        id: nextAction
+        text: qsTr("Next item")
+        shortcut: "Ctrl+Right"
+        enabled: window.hasItem && player.currentIndex + 1 < player.playlist.length
+        onTriggered: player.select(player.currentIndex + 1)
     }
     Action {
         id: backAction
@@ -107,8 +134,22 @@ ApplicationWindow {
     }
     Shortcut {
         sequence: "Escape"
-        enabled: window.fullScreen
+        enabled: window.fullScreen && !inspector.visible
         onActivated: window.showNormal()
+    }
+    Action {
+        id: detailsAction
+        text: qsTr("File details…")
+        shortcut: "Ctrl+I"
+        enabled: !!inspector.media.name
+        onTriggered: inspector.open()
+    }
+    FileDetails {
+        id: inspector
+        objectName: "fileDetails"
+        media: player.fileDetails
+        duration: media.durationMs ? window.timeLabel(media.durationMs) + "."
+                  + String(media.durationMs % 1000).padStart(3, "0") : qsTr("Unknown duration")
     }
     Action {
         id: playlistAction
@@ -123,16 +164,19 @@ ApplicationWindow {
             objectName: "mediaMenu"
             title: qsTr("Media")
             MenuItem { action: openAction }
+            MenuItem { action: enqueueAction }
             MenuItem { action: demoAction }
             Component.onCompleted: {
                 for (const action of window.extraMediaActions)
-                    addAction(action)
+                    mediaMenu.addAction(action)
             }
         }
         Menu {
             title: qsTr("Playback")
             MenuItem { action: playAction }
             MenuItem { action: stopAction }
+            MenuItem { action: previousAction }
+            MenuItem { action: nextAction }
             MenuSeparator {}
             MenuItem { action: backAction }
             MenuItem { action: forwardAction }
@@ -168,6 +212,7 @@ ApplicationWindow {
         Menu {
             title: qsTr("View")
             MenuItem { action: playlistAction }
+            MenuItem { action: detailsAction }
         }
     }
 
@@ -190,6 +235,7 @@ ApplicationWindow {
                 openFilesAction: openAction
                 playDemoAction: demoAction
                 toggleAction: playAction
+                skipAction: nextAction
                 progress: timeline.position
                 showTitle: window.showControls && (!player.hasVideo || !player.playing)
                 HoverHandler {
@@ -317,7 +363,7 @@ ApplicationWindow {
 
         PlaylistPane {
             controller: player
-            openFilesAction: openAction
+            addFilesAction: enqueueAction
             onCloseRequested: playlistAction.trigger()
             visible: playlistAction.checked
             Layout.preferredWidth: Math.min(288, window.width * 0.31)

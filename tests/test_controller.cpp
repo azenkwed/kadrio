@@ -50,6 +50,105 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void queueEditsKeepThePlayingCopyAndFollowTheNewOrder()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        const auto clip = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"));
+        const auto tone = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"));
+        player.openFiles({clip, clip});
+        player.moveItem(0, 1);
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.currentIndex(), 1);
+        QTRY_VERIFY(audio->pcm.size() >= 48000);
+        audio->processed = 200000;
+        QTRY_COMPARE(player.positionMs(), 200);
+        const int resets = audio->resets;
+        player.enqueueFiles({tone});
+        player.moveItem(0, 2);
+        QCOMPARE(player.currentIndex(), 0);
+        QCOMPARE(player.playlist(), QStringList({"av.mp4", "tone.wav", "av.mp4"}));
+        player.removeItem(2);
+        player.moveItem(-1, 0);
+        player.removeItem(2);
+        QCOMPARE(player.playlist().size(), 2);
+        QCOMPARE(player.positionMs(), 200);
+        QCOMPARE(audio->resets, resets);
+        QVERIFY(player.playing());
+        player.seek(player.durationMs());
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.currentIndex(), 1);
+        QCOMPARE(player.durationMs(), 250);
+        player.removeItem(0);
+        QCOMPARE(player.currentIndex(), 0);
+        QVERIFY(player.playing());
+        player.removeItem(0);
+        QCOMPARE(player.currentIndex(), -1);
+        QCOMPARE(player.durationMs(), 0);
+        QVERIFY(!player.loaded());
+        QVERIFY(!player.playing());
+        QVERIFY(player.fileDetails().isEmpty());
+        QVERIFY(audio->pcm.isEmpty());
+    }
+
+    void removalCancelsAnOpenAndRespectsPause()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        const auto bad = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "corrupt.mp4"));
+        const auto tone = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"));
+        player.enqueueFiles({bad, tone, bad});
+        QCOMPARE(player.currentIndex(), 0);
+        QVERIFY(!player.opening());
+        player.togglePlayback();
+        QVERIFY(player.opening());
+        player.removeItem(0);
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.durationMs(), 250);
+        QVERIFY(player.error().isEmpty());
+        player.togglePlayback();
+        player.removeItem(0);
+        QCOMPARE(player.currentIndex(), 0);
+        QVERIFY(!player.playing());
+        QVERIFY(!player.opening());
+        QVERIFY(!player.loaded());
+        player.togglePlayback();
+        QVERIFY(player.opening());
+        player.removeItem(0);
+        QTest::qWait(100);
+        QCOMPARE(player.currentIndex(), -1);
+        QVERIFY(player.error().isEmpty());
+        QVERIFY(!player.opening());
+    }
+
+    void fileDetailsFollowConfirmedTrackSelection()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        const auto file = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tracks.mp4"));
+        player.openFiles({file});
+        QVERIFY(player.fileDetails().isEmpty());
+        QTRY_VERIFY(player.playing());
+        const auto info = player.fileDetails();
+        QCOMPARE(info.value("name").toString(), "tracks.mp4");
+        QCOMPARE(info.value("path").toString(), file.toLocalFile());
+        QCOMPARE(info.value("durationMs").toLongLong(), 1280);
+        QVERIFY(!info.value("size").toString().isEmpty());
+        QVERIFY(info.value("format").toString().contains("MP4"));
+        const auto tracks = info.value("tracks").toList();
+        QCOMPARE(tracks.size(), 3);
+        QVERIFY(tracks.at(0).toMap().value("title").toString().contains("H264"));
+        QVERIFY(tracks.at(0).toMap().value("description").toString().contains("128 × 72"));
+        QVERIFY(tracks.at(1).toMap().value("selected").toBool());
+        QVERIFY(tracks.at(2).toMap().value("description").toString().contains("DEU"));
+        player.selectAudio(2);
+        QTRY_COMPARE(player.audioIndex(), 2);
+        player.stop();
+        const auto updated = player.fileDetails().value("tracks").toList();
+        QVERIFY(!updated.at(1).toMap().value("selected").toBool());
+        QVERIFY(updated.at(2).toMap().value("selected").toBool());
+        player.playDemo();
+        QVERIFY(player.fileDetails().isEmpty());
+    }
+
     void pausedSeekAndReplay()
     {
         PlayerController player(std::make_unique<FakeAudio>(), nullptr);
