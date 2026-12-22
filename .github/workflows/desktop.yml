@@ -38,8 +38,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libxcb-cursor0 libxkbcommon-x11-0
-          if [ "${{ matrix.edition }}" = pro ]; then sudo apt-get install -y ffmpeg patchelf; fi
+          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libxcb-cursor0 libxkbcommon-x11-0 patchelf
+          if [ "${{ matrix.edition }}" = pro ]; then sudo apt-get install -y ffmpeg; fi
       - name: Install Windows FFmpeg libraries
         if: runner.os == 'Windows'
         shell: pwsh
@@ -66,14 +66,17 @@ jobs:
       - run: ctest --preset ${{ matrix.edition }}
       - run: cmake --install build/${{ matrix.edition }}
       - name: Deploy Linux encoder libraries
-        if: runner.os == 'Linux' && matrix.edition == 'pro'
+        if: runner.os == 'Linux'
         run: |
-          tool="$PREFIX/bin/kadrio-ffmpeg"
-          ldd "$tool" | awk '/lib(avdevice|avfilter|postproc)[.]so/ {print $3}' |
-            while read -r lib; do cp -L "$lib" "$PREFIX/lib/"; done
-          patchelf --force-rpath --set-rpath '$ORIGIN/../lib' "$tool"
-          env -u LD_LIBRARY_PATH ldd "$tool" | tee encoder-dependencies.txt
-          grep -E "$PREFIX/(bin/\.\./)?lib/libavfilter" encoder-dependencies.txt
+          for executable in "$PREFIX/bin/$APP_NAME" "$PREFIX/bin/kadrio-ffmpeg"; do
+            test -x "$executable" || continue
+            ldd "$executable" | awk '/lib(avcodec|avformat|avutil|swresample|swscale|avdevice|avfilter|postproc)[.]so/ {print $3}' |
+              while read -r lib; do cp -L "$lib" "$PREFIX/lib/"; done
+            patchelf --force-rpath --set-rpath '$ORIGIN/../lib' "$executable"
+          done
+          env -u LD_LIBRARY_PATH ldd "$PREFIX/bin/$APP_NAME" | tee player-dependencies.txt
+          if grep -q 'not found' player-dependencies.txt; then exit 1; fi
+          grep -E "$PREFIX/(bin/\.\./)?lib/libavformat" player-dependencies.txt
       - name: Check Linux runtime
         if: runner.os == 'Linux'
         run: |
