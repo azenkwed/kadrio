@@ -2,6 +2,8 @@
 
 Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also converts local SDR video to WebM.
 
+For installation and playback instructions, see the [Kadrio user guide](USER_GUIDE.md).
+
 ## Build and run
 
 Use CMake 3.24 or newer, Ninja, a C17/C++20 toolchain, Qt 6.8 or newer with Quick, Quick Controls, Multimedia, Concurrent, Test and Quick Test, and FFmpeg 6 or newer with development headers for avformat, avcodec, avutil, swresample and swscale.
@@ -28,7 +30,7 @@ Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `
 Open [Desktop in GitHub Actions](https://github.com/azenkwed/kadrio/actions/workflows/desktop.yml) and select a successful push to `main` or a manual run. Under **Artifacts**, choose the edition and operating system. Extract the downloaded artifact and the archive inside it. Keep the application and its runtime files together.
 
 - On Windows, launch the executable in the extracted ZIP.
-- On Linux, run the executable under `bin/` in the extracted tarball. Builds target Ubuntu 24.04 and still use system libraries for graphics, audio and codec dependencies.
+- On Linux, run the executable under `bin/` in the extracted tarball. Builds target Ubuntu 24.04 and use host graphics, audio and system libraries.
 - On macOS, open the app in the extracted tarball. Development bundles use an ad hoc signature and are not notarized.
 
 Version tags beginning with `v` publish all six archives to a GitHub release after the build matrix succeeds.
