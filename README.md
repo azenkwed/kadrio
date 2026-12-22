@@ -2,7 +2,7 @@
 
 Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also converts local SDR video to WebM.
 
-For installation and playback instructions, see the [Kadrio user guide](USER_GUIDE.md).
+[User guide](USER_GUIDE.md) · [Installation](USER_GUIDE.md#install-and-start) · [Playlists](USER_GUIDE.md#playlists) · [Keyboard shortcuts](USER_GUIDE.md#keyboard-shortcuts) · [Pro conversion](USER_GUIDE.md#convert-in-kadrio-pro) · [Troubleshooting](USER_GUIDE.md#troubleshooting)
 
 ## Supported media
 

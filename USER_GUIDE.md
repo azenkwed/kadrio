@@ -1,72 +1,124 @@
 # Kadrio user guide
 
-Kadrio plays local audio and video. Kadrio Pro also converts video to WebM. The app bundles its Qt and FFmpeg runtime libraries. Keep the extracted application folder together when moving or launching it. Linux still uses the host's standard graphics, audio and system libraries.
+**Kadrio** and **Kadrio Pro** play local audio and video. **Pro** also converts videos to WebM while you keep watching.
+
+[Install](#install-and-start) · [Formats](#supported-media) · [Playback](#open-and-play-media) · [Playlists](#playlists) · [Shortcuts](#keyboard-shortcuts) · [Conversion](#convert-in-kadrio-pro) · [Help](#troubleshooting)
 
 ## Install and start
 
-1. Download the archive for your operating system and edition from the [latest Desktop workflow](https://github.com/azenkwed/kadrio/actions/workflows/desktop.yml), or download a published version from [Releases](https://github.com/azenkwed/kadrio/releases).
-2. Extract both the downloaded artifact and the application archive inside it.
-3. Keep the extracted folders in place. The player and its runtime files must stay together.
-4. Start Kadrio from the extracted folder.
+1. Download your edition and operating system from [Releases](https://github.com/azenkwed/kadrio/releases) or a successful [Desktop build](https://github.com/azenkwed/kadrio/actions/workflows/desktop.yml).
+2. Extract the application archive. For a GitHub Actions artifact, unpack the outer ZIP first.
+3. Launch the app below. Keep its libraries, plugins and other files together when moving it.
 
-Windows builds are ZIP archives. macOS and Linux builds are tarballs. macOS builds use an ad hoc signature and are not notarized. Linux archives target Ubuntu 24.04 and require the host graphics and audio system libraries.
+| System | Basic | Pro | Package notes |
+| --- | --- | --- | --- |
+| Windows | `Kadrio.exe` | `Kadrio Pro.exe` | Extract the ZIP before launching |
+| macOS | `Kadrio.app` | `Kadrio Pro.app` | Development builds are ad hoc signed and not notarized |
+| Linux | `bin/Kadrio` | `bin/Kadrio Pro` | Targets Ubuntu 24.04 and uses system graphics and audio libraries |
+
+**First run** — Drag [the sample video](tests/fixtures/av.mp4) into the window to check picture and sound. **Media → Play demo** shows a 90-second animated scene without a media file.
 
 ## Supported media
 
-Both editions play local video, silent video and audio-only files. Use the table to choose how to open a file. The examples below were decoded with Kadrio's Windows reader.
+The **Media files** filter and **Add folder** recognize the same five extensions. For other compatible files, select **All files** in the Open dialog or drag them into the window.
 
-| File type | Example tracks | Included in **Add folder** |
-| --- | --- | --- |
-| MP4 (`.mp4`) | H.264 video and AAC audio | Yes |
-| Matroska (`.mkv`) | H.264 video and AAC audio | Yes |
-| WebM (`.webm`) | VP9 video and Opus audio | Yes |
-| MP3 (`.mp3`) | MP3 audio | Yes |
-| WAV (`.wav`) | PCM audio | Yes |
-| QuickTime (`.mov`) | H.264 video and AAC audio | No |
-| MPEG-4 audio (`.m4a`) | AAC audio | No |
-| 3GPP (`.3gp`) | H.264 video and AAC audio | No |
+| Format | Extension | Example video | Example audio | Folder scan |
+| --- | --- | --- | --- | --- |
+| MP4 | `.mp4` | H.264 | AAC | Yes |
+| Matroska | `.mkv` | H.264 | AAC | Yes |
+| WebM | `.webm` | VP9 | Opus | Yes |
+| MP3 | `.mp3` | — | MP3 | Yes |
+| WAV | `.wav` | — | PCM | Yes |
+| QuickTime | `.mov` | H.264 | AAC | No |
+| MPEG-4 audio | `.m4a` | — | AAC | No |
+| 3GPP | `.3gp` | H.264 | AAC | No |
 
-**If a file is missing from the picker**, switch from **Media files** to **All files** or drag it into the window. This also lets you open MOV, M4A and 3GP files individually.
+The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vorbis, AV1/Opus and MPEG-4 Part 2/AAC. Playback depends on the tracks inside each file and the decoders in your build. A FLAC track in MKV can play even though standalone `.flac` files are unsupported.
 
-**If a file opens without a picture or sound**, check **View → File details** for the selected tracks and any unavailable decoders. Two files with the same extension can use different codecs. For example, the Windows reader also decoded MKV samples containing H.265 (HEVC) with FLAC, VP8 with Vorbis, AV1 with Opus and MPEG-4 Part 2 with AAC. Codec availability varies by build. FLAC in an MKV track does not imply support for standalone `.flac` files.
-
-Kadrio uses software decoding for SDR video. It supports variable frame rates, quarter-turn rotation and non-square pixels. Audio output supports mono or stereo in 16-bit integer or 32-bit floating-point format, depending on the default audio device. Network streams, discs, subtitles and HDR output are unsupported.
+- **Video** — Software decoding for SDR, including silent video, variable frame rates, quarter-turn rotation and non-square pixels.
+- **Audio** — Audio-only files and selectable tracks. Kadrio uses the system default output in mono or stereo with 16-bit integer or 32-bit floating-point samples.
+- **Limits** — No network streaming, discs, subtitle display, HDR output or hardware decoding.
 
 ## Open and play media
 
-Choose **Media → Open files**, drag local files into the window, or use the system Open shortcut. Choose multiple files to add them to the playlist. **Media → Add files** appends files without interrupting the current item.
+| Goal | Action |
+| --- | --- |
+| Play files now | Choose **Media → Open files** or drop files into the window. Playback starts with the first new item. |
+| Pause or resume | Click the video, use the play button or press **Space**. |
+| Jump to a scene | Drag the timeline and release. While paused, the picture updates without playing sound. |
+| Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
+| Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |
+| Adjust sound | Use the volume slider or speaker button. Moving the slider also unmutes playback. |
+| Watch fullscreen | Press **F**. Move the pointer to reveal controls and press **Esc** to exit. |
+| Inspect a file | Open **View → File details** for the path, size, duration, format, codecs, resolution, languages and selected tracks. |
 
-Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable files marked **Yes** in the [supported media table](#supported-media) in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
+## Playlists
 
-- Press **Space** to play or pause.
-- Drag the timeline to seek. Left and Right move five seconds.
-- Press **M** to mute and **F** to enter or leave fullscreen. **Escape** exits fullscreen.
-- Use **Audio → Audio track** to choose an available audio stream.
-- Choose **View → File details** to inspect file size, duration, format and tracks.
-- Choose **View → Playlist** to show the playlist. Select an item to play it. Its options menu can move or remove an item. With the list focused, Up and Down browse, Enter plays, Alt+Up and Alt+Down reorder, and Delete removes an item.
+Open **View → Playlist** to see the queue. Playback advances automatically when an item finishes.
 
-If audio output is unavailable, choose **Play without audio** in the message above the controls. If a file fails to open, choose **Retry** or **Skip** to move to the next item.
+- **Add files** appends individual files without interrupting playback.
+- **Add folder** scans the folder and its subfolders in the background. Kadrio adds readable matches in alphabetical order by path, skipping hidden entries and symbolic links. If the list was empty, press **Play** to begin.
+- **Select an item** to play it. Use its **…** menu to move it up or down or remove it from the playlist. Removing an entry leaves the file on disk.
+
+## Keyboard shortcuts
+
+Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the playlist has focus.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+O | Open files |
+| Ctrl+Shift+O | Add files |
+| Ctrl+Shift+F | Add folder |
+| Space | Pause or resume |
+| ← / → | Seek backward or forward five seconds |
+| Ctrl+← / Ctrl+→ | Previous or next item |
+| M | Mute or unmute |
+| F / Esc | Toggle fullscreen / exit fullscreen |
+| Ctrl+I | Show file details |
+| Ctrl+L | Show or hide the playlist |
+| ↑ / ↓ / Enter | Browse with the arrows and play the highlighted item with Enter |
+| Alt+↑ / Alt+↓ | Move the highlighted item up or down |
+| Delete / Backspace | Remove the highlighted item |
 
 ## Convert in Kadrio Pro
 
-Pro exports WebM only. The source must have a supported SDR video track. You can omit audio or select one audio track. Audio-only files cannot be converted.
+Pro exports **WebM**. Select an SDR video track with at most 35,389,440 pixels per frame (8192 × 4320). Audio-only files cannot be converted.
+
+| Setting | Output |
+| --- | --- |
+| Video | One video track encoded as VP9 at CRF 32 |
+| Audio | One track encoded as stereo Opus at 128 kb/s, or **No audio** |
+| Other tracks | Omitted, including subtitles and attachments |
+| Destination | An unused `.webm` filename on a local filesystem that supports hard links |
 
 1. Open a video and choose **Media → Convert**.
-2. Choose a video track, an audio track or **No audio**. The dialog lists omitted tracks.
-3. Select an unused `.webm` destination and choose **Start**.
-4. Hide the dialog to keep using the player. Open it again from **Media** to check progress or cancel.
-5. Choose **Play result** after verification to open the output.
+2. Check the selected video and audio tracks. Review **Omitted tracks** before starting.
+3. Choose **Browse** to change the destination, then **Start**.
+4. Choose **Hide** to keep watching. Reopen **Media → Conversion progress** to check or cancel the job.
+5. After verification, choose **Play result** to open the output or **New conversion** to use the current playlist item.
 
-Choose **Media → Queue current video** to submit a conversion to the queue. Queued jobs run in submission order and one at a time. Remove jobs that have not started from the conversion dialog. After a failure, retry the job or choose **Start next**.
+### Manage the conversion queue
 
-The WebM profile encodes VP9 video at CRF 32 and optional stereo Opus audio at 128 kb/s. It accepts SDR video up to 8192 × 4320 pixels. Pro verifies the generated WebM before publishing it. The destination filesystem must support hard links. If another file takes the chosen name while encoding, select a new name on that filesystem in **Save as**.
+| Goal | Action |
+| --- | --- |
+| Queue another video | Choose **Media → Queue current video** and a destination. Pro saves the current track selection and runs one job at a time in submission order. |
+| Stop a job | Choose **Remove** for a queued job or **Cancel conversion** for the active one. The original file stays intact. |
+| Recover after failure | Correct the problem and choose **Retry**, or choose **Start next** to continue the queue. |
+| Resolve a filename conflict | Choose **Save as** on the same filesystem to keep the verified output without overwriting the existing file. |
+| Quit with jobs pending | Choose **Keep open** or **Cancel and quit**. Unfinished jobs do not survive a restart. |
 
-The queue is held in memory. Quit the app to cancel unfinished jobs. Completed conversions remain available in the dialog while Pro is open.
+Switching playlist items leaves an active conversion running. Pro checks the WebM header, tracks, decoded samples and available duration information before reporting 100%.
 
 ## Troubleshooting
 
-- **No sound** — check the selected output device and volume. Use **Play without audio** to continue silently.
-- **A file cannot be played** — choose **Retry** or skip it. The supported formats depend on the bundled decoder libraries.
-- **Conversion cannot start** — ensure the destination folder exists, choose a new `.webm` filename, and check available disk space.
-- **Conversion fails** — retry or choose **Start next**. The original source is left untouched.
-- **macOS blocks the app** — the current development builds are not notarized. Review macOS security settings before opening the downloaded app.
+| Symptom | What to check |
+| --- | --- |
+| File missing after a folder scan | Check the [folder scan column](#supported-media). Try **Open files → All files** for a compatible file with another extension. |
+| File will not open | Confirm the local file is readable. Choose **Retry** or **Skip** if another item is queued. |
+| Missing picture or sound | Check **View → File details** for unavailable decoders. For sound, also check mute, volume and the selected audio track. |
+| Audio output unavailable | Check the system default output, reconnect it if needed and press **Play** to retry. Choose **Play without audio** to continue silently. |
+| Timeline disabled | Seeking requires a known duration. |
+| App fails to launch | Extract the complete package again. On macOS, check whether the system blocked the unnotarized build. |
+| Conversion will not start | Check the source, destination, free space and filename. If the bundled encoder is missing, reinstall the complete Pro package. |
+
+For build instructions, tests and sample files, see the [README](README.md) and [fixture guide](tests/fixtures/README.md).
