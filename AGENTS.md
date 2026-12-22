@@ -34,4 +34,6 @@ Use CTest for the engine, Qt Test for controllers, and Qt Quick Test for UI inte
 
 ## Commits and Pull Requests
 
+After each task that changes repository files, run the relevant checks, commit your changes, and push the current branch to its remote. Leave unrelated user changes untouched.
+
 Prefer a short imperative subject such as `Discard stale frames after seeking`. In pull requests, describe the behavior change, identify affected editions, and list checks run. Link related issues and include screenshots for visible UI changes.
