@@ -54,6 +54,23 @@ ApplicationWindow {
         onAccepted: enqueue ? player.enqueueFiles(selectedFiles) : player.openFiles(selectedFiles)
     }
 
+    function addFolder(folder: url) {
+        playlistAction.checked = true
+        player.enqueueFolder(folder)
+    }
+    FolderDialog {
+        id: folderPicker
+        title: qsTr("Add folder and subfolders to playlist")
+        onAccepted: window.addFolder(selectedFolder)
+    }
+    Action {
+        id: folderAction
+        objectName: "addFolderAction"
+        text: player.addingFolder ? qsTr("Adding folder…") : qsTr("Add folder…")
+        enabled: !player.addingFolder
+        shortcut: "Ctrl+Shift+F"
+        onTriggered: folderPicker.open()
+    }
     Action {
         id: openAction
         text: qsTr("Open files…")
@@ -166,6 +183,7 @@ ApplicationWindow {
             title: qsTr("Media")
             MenuItem { action: openAction }
             MenuItem { action: enqueueAction }
+            MenuItem { action: folderAction }
             MenuItem { action: demoAction }
             Component.onCompleted: {
                 for (const action of window.extraMediaActions)
@@ -365,6 +383,7 @@ ApplicationWindow {
         PlaylistPane {
             controller: player
             addFilesAction: enqueueAction
+            addFolderAction: folderAction
             onCloseRequested: playlistAction.trigger()
             visible: playlistAction.checked
             Layout.preferredWidth: Math.min(288, window.width * 0.31)

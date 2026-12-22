@@ -20,7 +20,8 @@ TestCase {
     function test_editionAndLocalFiles() {
         const window = launch()
         compare(window.extraMediaActions.length, entryPoint === "Pro" ? 2 : 0)
-        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 5 : 3)
+        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 6 : 4)
+        verify(findChild(window, "addFolderAction").enabled)
         const player = findChild(window, "player")
         mouseClick(findChild(window, "muteButton"))
         verify(player.muted)
@@ -54,6 +55,19 @@ TestCase {
         player.openFiles(["https://example.org/remote.mp4"])
         verify(player.error.length > 0)
         compare(player.playlist.length, 1)
+        window.close()
+    }
+
+    function test_addFolderRevealsPlaylist() {
+        const window = launch()
+        window.addFolder(Qt.resolvedUrl("../fixtures"))
+        const player = window.playback
+        tryCompare(player, "addingFolder", false)
+        verify(findChild(window, "playlist").visible)
+        verify(player.playlist.includes("av.mp4"), player.error)
+        verify(player.playlist.includes("tone.wav"))
+        verify(!player.playlist.includes("README.md"))
+        verify(!player.playing)
         window.close()
     }
 

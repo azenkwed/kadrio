@@ -15,6 +15,8 @@ Windows builds are ZIP archives. macOS and Linux builds are tarballs. macOS buil
 
 Choose **Media → Open files**, drag local files into the window, or use the system Open shortcut. Choose multiple files to add them to the playlist. **Media → Add files** appends files without interrupting the current item.
 
+Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, MKV, WebM, MP3 and WAV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
+
 The player supports local audio and video that its bundled FFmpeg libraries can decode. Network locations, discs, subtitles and HDR output are not supported.
 
 - Press **Space** to play or pause.

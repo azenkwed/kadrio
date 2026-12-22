@@ -23,6 +23,7 @@ class PlayerController : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(bool addingFolder READ addingFolder NOTIFY addingFolderChanged)
     Q_PROPERTY(QStringList playlist READ playlist NOTIFY playlistChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY playbackChanged)
@@ -49,6 +50,7 @@ public:
     PlayerController(std::unique_ptr<AudioOutput> audio, QObject *parent);
     ~PlayerController() override;
 
+    bool addingFolder() const { return bool(m_folderScan); }
     QStringList playlist() const;
     int currentIndex() const;
     bool playing() const { return !m_opening && m_playback.state == KADRIO_PLAYING; }
@@ -74,6 +76,7 @@ public:
     void setMuted(bool muted);
 
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
+    Q_INVOKABLE void enqueueFolder(const QUrl &folder);
     Q_INVOKABLE void enqueueFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void moveItem(int from, int to);
     Q_INVOKABLE void removeItem(int index);
@@ -87,6 +90,7 @@ public:
     Q_INVOKABLE void dismissError();
 
 signals:
+    void addingFolderChanged();
     void playlistChanged();
     void currentIndexChanged();
     void playbackChanged();
@@ -97,6 +101,7 @@ signals:
     void mutedChanged();
 
 private:
+    void finishAppend(int first, bool play);
     void appendFiles(const QList<QUrl> &urls, bool play);
     void setCurrentItem(int index, bool play);
     void tick();
@@ -122,6 +127,7 @@ private:
     quint64 m_currentId = 0;
     quint64 m_nextId = 1;
     std::shared_ptr<std::atomic_bool> m_inspection;
+    std::shared_ptr<std::atomic_bool> m_folderScan;
     quint64 m_request = 0;
     bool m_opening = false;
     bool m_failed = false;

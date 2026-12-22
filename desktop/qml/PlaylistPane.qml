@@ -8,6 +8,7 @@ Rectangle {
 
     required property PlayerController controller
     required property Action addFilesAction
+    required property Action addFolderAction
     signal closeRequested()
 
     color: "#1d1e29"
@@ -130,6 +131,10 @@ Rectangle {
         Button {
             Layout.fillWidth: true
             action: pane.addFilesAction
+        }
+        Button {
+            Layout.fillWidth: true
+            action: pane.addFolderAction
         }
     }
 }

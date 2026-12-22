@@ -50,6 +50,53 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void folderAddsNestedMediaInPathOrderWithoutInterruptingPlayback()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        QVERIFY(QDir(folder.path()).mkdir("Disc 2"));
+        const QString clip = QStringLiteral(FIXTURE_DIR "av.mp4");
+        QVERIFY(QFile::copy(clip, folder.filePath("Disc 2/clip.MP4")));
+        QVERIFY(QFile::copy(clip, folder.filePath("notes.txt")));
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "tone.wav"), folder.filePath("a.wav")));
+
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.playDemo();
+        QSignalSpy changes(&player, &PlayerController::playlistChanged);
+        player.enqueueFolder(QUrl::fromLocalFile(folder.path()));
+        QTRY_VERIFY(!player.addingFolder());
+        QCOMPARE(changes.count(), 1);
+        QCOMPARE(player.playlist().mid(1), QStringList({"a.wav", "clip.MP4"}));
+        QCOMPARE(player.currentIndex(), 0);
+        QVERIFY(player.playing());
+        player.select(2);
+        QTRY_VERIFY(player.loaded());
+        QCOMPARE(player.durationMs(), 1280);
+    }
+
+    void folderSelectsFirstItemWithoutAutoplayAndReportsEmptyFolders()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        const auto url = QUrl::fromLocalFile(folder.path());
+        player.enqueueFolder(url);
+        QTRY_VERIFY(!player.addingFolder());
+        QVERIFY(!player.error().isEmpty());
+        QVERIFY(player.playlist().isEmpty());
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "tone.wav"), folder.filePath("tone.wav")));
+        player.enqueueFolder(url);
+        QTRY_VERIFY(!player.addingFolder());
+        QVERIFY(player.error().isEmpty());
+        QCOMPARE(player.currentIndex(), 0);
+        QVERIFY(!player.playing());
+        QVERIFY(!player.opening());
+        player.enqueueFolder(QUrl("https://example.org/music"));
+        QTRY_VERIFY(!player.addingFolder());
+        QVERIFY(!player.error().isEmpty());
+        QCOMPARE(player.playlist().size(), 1);
+    }
+
     void queueEditsKeepThePlayingCopyAndFollowTheNewOrder()
     {
         auto *audio = new FakeAudio;

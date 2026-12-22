@@ -1,6 +1,7 @@
 #include "PlayerController.h"
 #include "MediaPlayback.h"
 
+#include <QDirListing>
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QLocale>
@@ -119,6 +120,56 @@ void PlayerController::enqueueFiles(const QList<QUrl> &urls)
     appendFiles(urls, false);
 }
 
+void PlayerController::enqueueFolder(const QUrl &folder)
+{
+    if (addingFolder()) {
+        return;
+    }
+    dismissError();
+    m_folderScan = std::make_shared<std::atomic_bool>(false);
+    emit addingFolderChanged();
+    auto *watcher = new QFutureWatcher<QStringList>(this);
+    connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        const auto paths = watcher->result();
+        if (paths.isEmpty()) {
+            m_error = tr("No readable media files found. Choose a local folder with MP4, MKV, WebM, MP3 or WAV files.");
+            emit errorChanged();
+        } else {
+            const int first = m_playlist.size();
+            for (const auto &path : paths) {
+                m_playlist.append({m_nextId++, QFileInfo(path).fileName(), path});
+            }
+            finishAppend(first, false);
+        }
+        m_folderScan.reset();
+        emit addingFolderChanged();
+    });
+    watcher->setFuture(QtConcurrent::run([folder, cancelled = m_folderScan] {
+        QStringList paths;
+        const QString root = folder.toLocalFile();
+        if (!folder.isLocalFile() || !folder.host().isEmpty() || !QFileInfo(root).isAbsolute()
+            || root.startsWith("//") || !QFileInfo(root).isDir()) {
+            return paths;
+        }
+        const QStringList extensions{"mp4", "mkv", "webm", "mp3", "wav"};
+        for (const auto &entry : QDirListing(root, QDirListing::IteratorFlag::Recursive)) {
+            if (cancelled->load()) {
+                return QStringList{};
+            }
+            if (extensions.contains(entry.suffix(), Qt::CaseInsensitive)
+                && !entry.isSymLink() && entry.isFile() && entry.isReadable()) {
+                paths.append(entry.filePath());
+            }
+        }
+        std::sort(paths.begin(), paths.end(), [](const QString &a, const QString &b) {
+            const int order = a.compare(b, Qt::CaseInsensitive);
+            return order == 0 ? a < b : order < 0;
+        });
+        return paths;
+    }));
+}
+
 void PlayerController::appendFiles(const QList<QUrl> &urls, bool play)
 {
     if (play) {
@@ -137,15 +188,20 @@ void PlayerController::appendFiles(const QList<QUrl> &urls, bool play)
         }
         m_playlist.append({m_nextId++, file.fileName(), file.absoluteFilePath()});
     }
+    finishAppend(first, play);
+    if (!invalid.isEmpty()) {
+        m_error = invalid;
+        emit errorChanged();
+    }
+}
+
+void PlayerController::finishAppend(int first, bool play)
+{
     if (m_playlist.size() > first) {
         emit playlistChanged();
         if (play || first == 0) {
             setCurrentItem(first, play);
         }
-    }
-    if (!invalid.isEmpty()) {
-        m_error = invalid;
-        emit errorChanged();
     }
 }
 
@@ -158,6 +214,9 @@ void PlayerController::playDemo()
 
 PlayerController::~PlayerController()
 {
+    if (m_folderScan) {
+        *m_folderScan = true;
+    }
     if (m_inspection) {
         *m_inspection = true;
     }
