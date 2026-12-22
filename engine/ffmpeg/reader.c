@@ -83,6 +83,7 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
         track->is_default = (stream->disposition & AV_DISPOSITION_DEFAULT) != 0;
         track->attached_picture = (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) != 0;
         track->decoder_available = avcodec_find_decoder(par->codec_id) != NULL;
+        track->hdr = par->color_trc == AVCOL_TRC_SMPTE2084 || par->color_trc == AVCOL_TRC_ARIB_STD_B67;
         track->width = par->width;
         track->height = par->height;
         track->channels = par->ch_layout.nb_channels;

@@ -1,0 +1,73 @@
+#pragma once
+
+#include <QProcess>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QUrl>
+#include <QVariantMap>
+#include <memory>
+
+class WebmConverter : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(State state READ state NOTIFY changed)
+    Q_PROPERTY(bool busy READ busy NOTIFY changed)
+    Q_PROPERTY(QVariantMap source READ source NOTIFY sourceChanged)
+    Q_PROPERTY(QUrl destination READ destination NOTIFY changed)
+    Q_PROPERTY(QString message READ message NOTIFY changed)
+    Q_PROPERTY(int progress READ progress NOTIFY progressChanged)
+    Q_PROPERTY(qint64 elapsedMs READ elapsedMs NOTIFY progressChanged)
+
+public:
+    enum State { Idle, Checking, Encoding, Verifying, Cancelling, Cancelled, Failed,
+                 AwaitingDestination, Finished };
+    Q_ENUM(State)
+
+    explicit WebmConverter(QObject *parent = nullptr);
+    explicit WebmConverter(const QString &tool, QObject *parent = nullptr);
+    ~WebmConverter() override;
+
+    State state() const { return m_state; }
+    bool busy() const;
+    QVariantMap source() const { return m_source; }
+    QUrl destination() const { return m_destination; }
+    QString message() const { return m_message; }
+    int progress() const { return m_progress; }
+    qint64 elapsedMs() const { return m_elapsedUs / 1000; }
+
+    Q_INVOKABLE void prepare(const QVariantMap &source);
+    Q_INVOKABLE void start(int video, int audio, const QUrl &destination);
+    Q_INVOKABLE void cancel();
+    Q_INVOKABLE void saveAs(const QUrl &destination);
+    Q_INVOKABLE void discard();
+
+signals:
+    void changed();
+    void sourceChanged();
+    void progressChanged();
+
+private:
+    void setState(State state, const QString &message = {});
+    void launch();
+    void readProgress();
+    void readDiagnostics();
+    void processFinished(int code, QProcess::ExitStatus status);
+    void publish();
+
+    QString m_tool;
+    State m_state = Idle;
+    QVariantMap m_source;
+    QUrl m_destination;
+    int m_video = -1;
+    int m_audio = -1;
+    qint64 m_durationUs = 0;
+    qint64 m_elapsedUs = 0;
+    qint64 m_recordUs = -1;
+    int m_progress = 0;
+    QString m_message;
+    QByteArray m_lines;
+    QByteArray m_diagnostics;
+    std::shared_ptr<QTemporaryDir> m_directory;
+    QProcess m_process;
+    QTimer m_timeout;
+};

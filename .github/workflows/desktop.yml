@@ -39,6 +39,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libxcb-cursor0 libxkbcommon-x11-0
+          if [ "${{ matrix.edition }}" = pro ]; then sudo apt-get install -y ffmpeg patchelf; fi
       - name: Install Windows FFmpeg libraries
         if: runner.os == 'Windows'
         shell: pwsh
@@ -64,6 +65,15 @@ jobs:
       - run: cmake --build --preset ${{ matrix.edition }}
       - run: ctest --preset ${{ matrix.edition }}
       - run: cmake --install build/${{ matrix.edition }}
+      - name: Deploy Linux encoder libraries
+        if: runner.os == 'Linux' && matrix.edition == 'pro'
+        run: |
+          tool="$PREFIX/bin/kadrio-ffmpeg"
+          ldd "$tool" | awk '/lib(avdevice|avfilter|postproc)[.]so/ {print $3}' |
+            while read -r lib; do cp -L "$lib" "$PREFIX/lib/"; done
+          patchelf --force-rpath --set-rpath '$ORIGIN/../lib' "$tool"
+          env -u LD_LIBRARY_PATH ldd "$tool" | tee encoder-dependencies.txt
+          grep -E "$PREFIX/(bin/\.\./)?lib/libavfilter" encoder-dependencies.txt
       - name: Check Linux runtime
         if: runner.os == 'Linux'
         run: |
@@ -86,6 +96,21 @@ jobs:
       - name: Deploy macOS runtime
         if: runner.os == 'macOS'
         run: bash packaging/deploy-macos.sh "$PREFIX/$APP_NAME.app"
+      - name: Check packaged converter and edition boundary
+        shell: bash
+        run: |
+          tool="$PREFIX/bin/kadrio-ffmpeg"
+          if [ "$RUNNER_OS" = macOS ]; then tool="$PREFIX/$APP_NAME.app/Contents/MacOS/kadrio-ffmpeg"; fi
+          if [ "$RUNNER_OS" = Windows ]; then tool="$tool.exe"; fi
+          if [ "${{ matrix.edition }}" = basic ]; then
+            test ! -e "$tool"
+            exit 0
+          fi
+          "$tool" -v error -xerror -n -i tests/fixtures/tracks.mp4 -map 0:0 -map 0:2 \
+            -c:v libvpx-vp9 -crf 32 -b:v 0 -c:a libopus -ac 2 -b:a 128k check.webm
+          ffprobe -v error -show_entries stream=codec_name -of csv=p=0 check.webm | tr -d '\r' > codecs.txt
+          diff -u <(printf 'vp9\nopus\n') codecs.txt
+          "$tool" -v error -xerror -i check.webm -f null -
       - name: Archive application
         if: github.event_name != 'pull_request'
         shell: bash

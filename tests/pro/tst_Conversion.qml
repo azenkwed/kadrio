@@ -1,0 +1,54 @@
+import QtQuick
+import QtTest
+import Kadrio
+
+TestCase {
+    name: "Conversion"
+    when: windowShown
+
+    function test_convertWhileChangingPlaylistItem() {
+        const component = Qt.createComponent("Kadrio", entryPoint)
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        verify(window)
+        window.requestActivate()
+        tryCompare(window, "active", true)
+        const player = window.playback
+        const action = window.extraMediaActions[0]
+        const job = findChild(window, "converter")
+        const panel = findChild(window, "convertDialog")
+        verify(!action.enabled)
+        player.muted = true
+        player.openFiles([Qt.resolvedUrl("../fixtures/tracks.mp4")])
+        tryCompare(player, "loaded", true)
+        player.stop()
+        player.selectAudio(2)
+        action.trigger()
+        tryCompare(panel, "opened", true)
+        const audio = findChild(panel, "convertAudio")
+        compare(audio.currentValue, 2)
+        compare(panel.omitted.length, 1)
+        compare(panel.omitted[0].index, 1)
+        panel.output = testOutput
+        waitForRendering(window.contentItem)
+        mouseClick(findChild(panel, "startConversion"))
+        verify(job.busy)
+        panel.close()
+        player.playDemo()
+        compare(job.source.name, "tracks.mp4")
+        tryCompare(job, "busy", false, 15000)
+        compare(job.state, WebmConverter.Finished, job.message)
+        compare(player.currentIndex, 1)
+        verify(player.playing)
+        action.trigger()
+        tryCompare(panel, "opened", true)
+        waitForRendering(window.contentItem)
+        mouseClick(findChild(panel, "playResult"))
+        tryCompare(player, "loaded", true)
+        compare(player.currentIndex, 2)
+        compare(player.fileDetails.name, "result.webm")
+        compare(player.audioTracks.length, 1)
+        verify(player.audioTracks[0].label.includes("DEU"))
+        window.close()
+    }
+}

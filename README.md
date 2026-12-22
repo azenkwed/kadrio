@@ -1,6 +1,6 @@
 # Kadrio
 
-Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Pro conversion remains a future milestone.
+Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also converts local SDR video to WebM.
 
 ## Build and run
 
@@ -21,7 +21,7 @@ cmake --install build/basic
 
 On macOS, run `open install/basic/Kadrio.app`. On Linux and Windows, launch `Kadrio` or `Kadrio.exe` from `install/basic/bin/`. These development installs use the local Qt and FFmpeg shared libraries.
 
-Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `install/pro/Kadrio Pro.app`. Pro currently shares the same playback features as Basic. Its conversion menu action is a placeholder.
+Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `install/pro/Kadrio Pro.app`. Pro requires an FFmpeg executable with the WebM muxer, libvpx-vp9 and libopus at build time. CMake looks in `FFMPEG_ROOT/bin` and on the build machine's path. Set `-DKADRIO_FFMPEG=/absolute/path/to/ffmpeg` to choose a specific build. Pro runs the copy beside the player executable. Basic only needs the playback libraries.
 
 ## Download a build
 
@@ -44,6 +44,16 @@ Open **View → File details** to inspect the file size, duration, format and tr
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
+
+## Convert a video in Pro
+
+1. Open [the two-track clip](tests/fixtures/tracks.mp4) and choose **Media → Convert**.
+2. Select the German audio track or choose **No audio**. The dialog starts with the player's current tracks and lists what will be omitted.
+3. Choose an unused `.webm` filename and select **Start**. Pro converts one file at a time using VP9 at CRF 32 with optional stereo Opus at 128 kb/s.
+4. Choose **Hide** to keep using the player. Reopen the conversion from **Media** to check progress or cancel. Switching playlist items leaves the conversion running.
+5. After verification, choose **Play result** to open the output or **New conversion** to use the current playlist item.
+
+The encoder writes to a private folder beside the destination. Pro checks the WebM header, tracks, duration and decoded samples before publishing the file. Publication requires a filesystem that supports hard links. If another file takes the name during conversion, choose **Save as** on the same filesystem to keep the verified result. Cancelling removes the temporary output.
 
 ## Application icon
 

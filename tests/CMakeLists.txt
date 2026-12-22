@@ -36,3 +36,17 @@ set_tests_properties(window PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic"
     TIMEOUT 30
 )
+
+if(KADRIO_PRO)
+    qt_add_executable(test_converter test_converter.cpp)
+    target_compile_definitions(test_converter PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/")
+    target_link_libraries(test_converter PRIVATE kadrio_convert kadrio_ffmpeg Qt6::Test)
+    bundle_converter(test_converter)
+    add_test(NAME converter COMMAND test_converter)
+    set_tests_properties(converter PROPERTIES TIMEOUT 60)
+    add_test(NAME conversion_window COMMAND test_window -input "${CMAKE_CURRENT_SOURCE_DIR}/pro")
+    set_tests_properties(conversion_window PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic"
+        TIMEOUT 30
+    )
+endif()

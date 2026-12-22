@@ -1,0 +1,212 @@
+#include "WebmConverter.h"
+#include "media/reader.h"
+
+#include <QCoreApplication>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <cstdio>
+
+namespace {
+QVariantMap inspect(const QString &path)
+{
+    kadrio_media_info info{};
+    if (!kadrio_read_file(path.toUtf8().constData(), &info, nullptr, nullptr, nullptr)) {
+        return {};
+    }
+    return {{"path", path}, {"durationMs", qint64(info.duration_us / 1000)},
+            {"sizeBytes", qint64(info.size_bytes)}, {"modifiedSeconds", qint64(info.modified_seconds)}};
+}
+
+QUrl destination(const QTemporaryDir &folder, const QString &name = "movie.webm")
+{
+    return QUrl::fromLocalFile(folder.filePath(name));
+}
+
+int fakeEncoder(const QString &output)
+{
+    QFile file(output);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+        return 2;
+    }
+    file.write("partial");
+    file.close();
+    std::printf("out_time_us=640");
+    std::fflush(stdout);
+    QThread::msleep(25);
+    std::printf("000\nprogress=continue\n");
+    std::fflush(stdout);
+    if (output.contains("cancel-job")) {
+        return std::getchar() == 'q' ? 0 : 1;
+    }
+    std::printf("out_time_us=1280000\nprogress=end\n");
+    if (output.contains("disk-full")) {
+        std::fprintf(stderr, "No space left on device\n");
+        return 1;
+    }
+    return 0;
+}
+} // namespace
+
+class ConverterTest : public QObject
+{
+    Q_OBJECT
+
+    const QString movie = QStringLiteral(FIXTURE_DIR "tracks.mp4");
+
+private slots:
+    void convertsOnlyTheSelectedTrack()
+    {
+        QTemporaryDir folder;
+        const auto input = folder.filePath(QStringLiteral("-film ü 1.mp4"));
+        QVERIFY(QFile::copy(movie, input));
+        const auto target = destination(folder, QStringLiteral("-result ü 1.webm"));
+        WebmConverter job;
+        job.prepare(inspect(input));
+        job.start(0, 2, target);
+        QVERIFY(job.busy());
+        job.prepare({});
+        QCOMPARE(job.source().value("path").toString(), input);
+        QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 15000);
+        QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+        QCOMPARE(job.progress(), 100);
+        kadrio_media_info result{};
+        int frames = 0;
+        const auto count = [](const kadrio_frame *frame, void *data) {
+            if (frame->kind == KADRIO_VIDEO)
+                ++*static_cast<int *>(data);
+            return true;
+        };
+        QVERIFY(kadrio_read_file(target.toLocalFile().toUtf8().constData(), &result, count, &frames, nullptr));
+        QCOMPARE(frames, 32);
+        QCOMPARE(result.track_count, 2);
+        QCOMPARE(QByteArray(result.tracks[0].codec), "vp9");
+        QCOMPARE(QByteArray(result.tracks[1].codec), "opus");
+        QCOMPARE(QByteArray(result.tracks[1].language), "deu");
+        QCOMPARE(result.tracks[1].channels, 2);
+        QCOMPARE(result.tracks[0].width, 128);
+        QCOMPARE(result.tracks[0].height, 72);
+    }
+
+    void convertsSilentVideoAndPreservesConcurrentDestination()
+    {
+        QTemporaryDir folder;
+        const auto output = destination(folder);
+        const auto alternate = destination(folder, "alternate.webm");
+        WebmConverter job;
+        job.prepare(inspect(QStringLiteral(FIXTURE_DIR "rotated-vfr.mp4")));
+        connect(&job, &WebmConverter::changed, this, [&] {
+            if (job.state() == WebmConverter::Verifying) {
+                QFile other(output.toLocalFile());
+                QVERIFY(other.open(QIODevice::WriteOnly | QIODevice::NewOnly));
+                QCOMPARE(other.write("someone else's file"), 19);
+            }
+        });
+        job.start(0, -1, output);
+        QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 15000);
+        QVERIFY2(job.state() == WebmConverter::AwaitingDestination, qPrintable(job.message()));
+        QVERIFY(job.progress() < 100);
+        job.saveAs(output);
+        QCOMPARE(job.state(), WebmConverter::AwaitingDestination);
+        job.saveAs(alternate);
+        QCOMPARE(job.state(), WebmConverter::Finished);
+        QFile other(output.toLocalFile());
+        QVERIFY(other.open(QIODevice::ReadOnly));
+        QCOMPARE(other.readAll(), "someone else's file");
+        kadrio_media_info result{};
+        QVERIFY(kadrio_read_file(alternate.toLocalFile().toUtf8().constData(), &result, nullptr, nullptr, nullptr));
+        QCOMPARE(result.track_count, 1);
+        QCOMPARE(result.audio_index, -1);
+    }
+
+    void rejectsExistingOutputAndChangedSource()
+    {
+        QTemporaryDir folder;
+        const auto input = folder.filePath("local.mp4");
+        QVERIFY(QFile::copy(movie, input));
+        const auto output = destination(folder);
+        QVERIFY(QFile::copy(movie, output.toLocalFile()));
+        WebmConverter job;
+        job.prepare(inspect(input));
+        job.start(0, 1, output);
+        QCOMPARE(job.state(), WebmConverter::Failed);
+        QCOMPARE(QFileInfo(output.toLocalFile()).size(), QFileInfo(movie).size());
+        job.start(0, 0, destination(folder, "invalid.webm"));
+        QTRY_COMPARE(job.state(), WebmConverter::Failed);
+        QVERIFY(job.message().contains("audio"));
+        QFile changed(input);
+        QVERIFY(changed.open(QIODevice::Append));
+        changed.write("changed");
+        changed.close();
+        job.start(0, 1, destination(folder, "fresh.webm"));
+        QTRY_COMPARE(job.state(), WebmConverter::Failed);
+        QVERIFY(job.message().contains("changed"));
+        QVERIFY(!QFile::exists(folder.filePath("fresh.webm")));
+    }
+
+    void cancellationWinsAfterSuccessfulExit()
+    {
+        QTemporaryDir folder;
+        const auto output = destination(folder);
+        WebmConverter job;
+        job.prepare(inspect(movie));
+        connect(&job, &WebmConverter::changed, this, [&] {
+            if (job.state() == WebmConverter::Verifying)
+                job.cancel();
+        });
+        job.start(0, 1, output);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Cancelled, 15000);
+        QVERIFY(!QFile::exists(output.toLocalFile()));
+    }
+
+    void incompleteJobsNeverPublish_data()
+    {
+        QTest::addColumn<QString>("mode");
+        QTest::newRow("disk full") << "disk-full";
+        QTest::newRow("bad output with successful exit") << "bad-output";
+        QTest::newRow("cancel at 50 percent") << "cancel-job";
+    }
+
+    void incompleteJobsNeverPublish()
+    {
+        QFETCH(QString, mode);
+        QTemporaryDir folder(QDir::tempPath() + "/" + mode + "-XXXXXX");
+        QVERIFY(folder.isValid());
+        const auto output = destination(folder);
+        WebmConverter job(QCoreApplication::applicationFilePath());
+        job.prepare(inspect(movie));
+        job.start(0, 2, output);
+        if (mode == "cancel-job") {
+            QTRY_COMPARE(job.progress(), 50);
+            QCOMPARE(job.elapsedMs(), 640);
+            job.cancel();
+            QTRY_COMPARE(job.state(), WebmConverter::Cancelled);
+        } else {
+            QTRY_COMPARE(job.state(), WebmConverter::Failed);
+            QVERIFY(job.message().contains(mode == "disk-full" ? "No space" : "playback checks"));
+        }
+        QVERIFY(job.progress() < 100);
+        QVERIFY(!QFile::exists(output.toLocalFile()));
+        QTRY_VERIFY(QDir(folder.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+    }
+
+    void missingEncoderReportsRepair()
+    {
+        QTemporaryDir folder;
+        WebmConverter job(folder.filePath("missing"));
+        job.prepare(inspect(movie));
+        job.start(0, 1, destination(folder));
+        QCOMPARE(job.state(), WebmConverter::Failed);
+        QVERIFY(job.message().contains("Reinstall"));
+    }
+};
+
+int main(int argc, char **argv)
+{
+    QCoreApplication app(argc, argv);
+    if (app.arguments().value(1) == "-hide_banner")
+        return fakeEncoder(app.arguments().last());
+    ConverterTest test;
+    return QTest::qExec(&test, argc, argv);
+}
+
+#include "test_converter.moc"

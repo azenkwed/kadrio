@@ -27,6 +27,7 @@ ApplicationWindow {
     palette.highlightedText: "white"
 
     property list<Action> extraMediaActions
+    readonly property alias playback: player
     readonly property bool hasItem: player.currentIndex >= 0
     readonly property bool fullScreen: visibility === Window.FullScreen
     readonly property bool showControls: !fullScreen || !player.playing || reveal.running

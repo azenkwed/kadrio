@@ -44,7 +44,9 @@ set(entry_point Main)
 if(KADRIO_PRO)
     set(product_name "Kadrio Pro")
     set(entry_point Pro)
-    list(APPEND player_qml features/convert/Pro.qml)
+    add_subdirectory(features/convert)
+    list(APPEND player_qml features/convert/Pro.qml features/convert/ConvertDialog.qml)
+    set(edition_sources features/convert/ConvertTypes.h)
 endif()
 
 foreach(file IN LISTS player_qml)
@@ -59,13 +61,20 @@ qt_add_qml_module(kadrio_ui STATIC
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
             desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp
             desktop/qt/MediaPlayback.h desktop/qt/MediaPlayback.cpp
-            desktop/qt/SoftwareVideo.h
+            desktop/qt/SoftwareVideo.h ${edition_sources}
 )
 target_include_directories(kadrio_ui PUBLIC desktop/qt)
 target_link_libraries(kadrio_ui PUBLIC kadrio Qt6::Multimedia Qt6::Quick Qt6::QuickControls2
     PRIVATE kadrio_ffmpeg Qt6::Concurrent)
 
 qt_add_executable(kadrio_app WIN32 MACOSX_BUNDLE app/main.cpp)
+if(KADRIO_PRO)
+    target_link_libraries(kadrio_ui PUBLIC kadrio_convert)
+    bundle_converter(kadrio_app)
+    if(NOT APPLE)
+        install(PROGRAMS "${KADRIO_FFMPEG}" DESTINATION bin RENAME "kadrio-ffmpeg${CMAKE_EXECUTABLE_SUFFIX}")
+    endif()
+endif()
 qt_add_resources(kadrio_app icons PREFIX "/icons" BASE packaging/icons
     FILES packaging/icons/kadrio.png)
 if(APPLE)

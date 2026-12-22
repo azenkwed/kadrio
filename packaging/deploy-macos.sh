@@ -8,7 +8,11 @@ executable="$contents/MacOS/$(basename "$app" .app)"
 # resolve plugin @rpath references via the common prefix during deployment.
 libs="$(brew --prefix)/lib"
 install_name_tool -add_rpath "$libs" "$executable"
-macdeployqt "$app" -qmldir=desktop/qml -libpath="$libs" -no-strip -no-codesign
+deploy_args=(-qmldir=desktop/qml -libpath="$libs" -no-strip -no-codesign)
+if [[ -x "$contents/MacOS/kadrio-ffmpeg" ]]; then
+    deploy_args+=("-executable=$contents/MacOS/kadrio-ffmpeg")
+fi
+macdeployqt "$app" "${deploy_args[@]}"
 if otool -l "$executable" | grep -F "path $libs (offset" >/dev/null; then
     install_name_tool -delete_rpath "$libs" "$executable"
 fi

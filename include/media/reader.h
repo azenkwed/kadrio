@@ -26,6 +26,7 @@ typedef struct {
     bool is_default;
     bool attached_picture;
     bool decoder_available;
+    bool hdr;
     int width, height;
     int sample_rate, channels;
 } kadrio_track;

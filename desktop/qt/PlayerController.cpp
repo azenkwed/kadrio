@@ -278,6 +278,9 @@ QVariantMap PlayerController::fileDetails() const
             properties << tr("Decoder unavailable");
         }
         tracks.append(QVariantMap{
+            {"index", i}, {"video", track.kind == KADRIO_VIDEO && !track.attached_picture},
+            {"audio", track.kind == KADRIO_AUDIO}, {"hdr", track.hdr},
+            {"available", track.decoder_available},
             {"title", tr("%1 · %2").arg(kind, QString::fromUtf8(track.codec).toUpper())},
             {"description", properties.join(QStringLiteral(" · "))},
             {"selected", i == m_info.video_index || i == m_info.audio_index}});
@@ -291,8 +294,9 @@ QVariantMap PlayerController::fileDetails() const
         format = format.toUpper().replace(',', QStringLiteral(" / "));
     }
     return {{"name", item.name}, {"path", item.path}, {"format", format},
+            {"sizeBytes", qint64(m_info.size_bytes)}, {"modifiedSeconds", qint64(m_info.modified_seconds)},
             {"size", QLocale().formattedDataSize(m_info.size_bytes)},
-            {"durationMs", m_info.duration_us > 0 ? m_info.duration_us / 1000 : 0},
+            {"durationMs", qint64(m_info.duration_us > 0 ? m_info.duration_us / 1000 : 0)},
             {"tracks", tracks}};
 }
 
