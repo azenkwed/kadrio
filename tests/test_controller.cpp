@@ -1,5 +1,8 @@
 #include "PlayerController.h"
 
+#include <cmath>
+#include <cstring>
+
 #include <QTemporaryDir>
 #include <QVideoFrame>
 #include <QVideoSink>
@@ -13,7 +16,7 @@ public:
         QAudioFormat format;
         format.setSampleRate(48000);
         format.setChannelCount(2);
-        format.setSampleFormat(QAudioFormat::Int16);
+        format.setSampleFormat(sampleFormat);
         return format;
     }
 
@@ -38,6 +41,7 @@ public:
         paused = empty = false;
     }
 
+    QAudioFormat::SampleFormat sampleFormat = QAudioFormat::Int16;
     QByteArray pcm;
     qint64 processed = 0;
     int writes = 0, resets = 0, limit = 8192;
@@ -416,6 +420,31 @@ private slots:
         player.playDemo();
         QVERIFY(player.playing());
         QVERIFY(player.error().isEmpty());
+    }
+
+    void floatOutputPreservesSamplesAndClockAfterSeek()
+    {
+        auto *audio = new FakeAudio;
+        audio->sampleFormat = QAudioFormat::Float;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        player.seek(535);
+        QVERIFY(audio->pcm.isEmpty());
+        player.togglePlayback();
+        QTRY_COMPARE(audio->pcm.size(), 35760 * 2 * qsizetype(sizeof(float)));
+        float peak = 0;
+        for (qsizetype i = 0; i < audio->pcm.size(); i += sizeof(float)) {
+            float sample;
+            std::memcpy(&sample, audio->pcm.constData() + i, sizeof(sample));
+            QVERIFY(std::isfinite(sample));
+            peak = std::max(peak, std::abs(sample));
+        }
+        QVERIFY(peak > 0.01f && peak < 1.f);
+        audio->processed = 200000;
+        QTRY_COMPARE(player.positionMs(), 735);
+        QVERIFY(!player.audioUnavailable());
     }
 
     void audioTimestampGapPreservesSync()

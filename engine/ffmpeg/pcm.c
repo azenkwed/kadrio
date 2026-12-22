@@ -2,6 +2,7 @@
 
 #include <libavutil/avutil.h>
 #include <libavutil/mem.h>
+#include <libavutil/samplefmt.h>
 
 #include <errno.h>
 
@@ -17,6 +18,8 @@ int kadrio_convert_pcm(kadrio_pcm *pcm, const kadrio_stream_request *request,
                        kadrio_frame_sink sink, void *user)
 {
     const int rate = request->sample_rate;
+    const enum AVSampleFormat format = request->pcm_format == KADRIO_PCM_F32
+        ? AV_SAMPLE_FMT_FLT : AV_SAMPLE_FMT_S16;
     AVChannelLayout layout;
     av_channel_layout_default(&layout, request->channels);
     if (!pcm->converter) {
@@ -34,7 +37,7 @@ int kadrio_convert_pcm(kadrio_pcm *pcm, const kadrio_stream_request *request,
         if (result < 0) {
             return result;
         }
-        result = swr_alloc_set_opts2(&pcm->converter, &layout, AV_SAMPLE_FMT_S16, rate,
+        result = swr_alloc_set_opts2(&pcm->converter, &layout, format, rate,
                                      &pcm->input_layout, source->format, source->sample_rate, 0, NULL);
         if (result < 0 || (result = swr_init(pcm->converter)) < 0) {
             return result;
@@ -61,7 +64,7 @@ int kadrio_convert_pcm(kadrio_pcm *pcm, const kadrio_stream_request *request,
     frame->kind = KADRIO_AUDIO;
     frame->channels = request->channels;
     frame->sample_rate = rate;
-    frame->sample_format = "s16";
+    frame->sample_format = av_get_sample_fmt_name(format);
     frame->plane_count = 1;
     av_channel_layout_describe(&layout, frame->channel_layout, sizeof(frame->channel_layout));
     const int input_count = source ? source->nb_samples : 0;
@@ -74,7 +77,7 @@ int kadrio_convert_pcm(kadrio_pcm *pcm, const kadrio_stream_request *request,
         if (!capacity) {
             return 0;
         }
-        const int stride = request->channels * (int)sizeof(int16_t);
+        const int stride = request->channels * av_get_bytes_per_sample(format);
         av_fast_malloc(&pcm->buffer, &pcm->capacity, (size_t)capacity * stride);
         if (!pcm->buffer) {
             return AVERROR(ENOMEM);

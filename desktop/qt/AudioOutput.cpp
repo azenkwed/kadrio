@@ -16,14 +16,16 @@ public:
             return {};
         }
         QAudioFormat format;
-        format.setSampleFormat(QAudioFormat::Int16);
         for (int rate : {m_device.preferredFormat().sampleRate(), 48000, 44100}) {
             format.setSampleRate(rate);
             for (int channels : {2, 1}) {
                 format.setChannelCount(channels);
-                if (m_device.isFormatSupported(format)) {
-                    m_format = format;
-                    return format;
+                for (auto sample : {QAudioFormat::Int16, QAudioFormat::Float}) {
+                    format.setSampleFormat(sample);
+                    if (m_device.isFormatSupported(format)) {
+                        m_format = format;
+                        return format;
+                    }
                 }
             }
         }

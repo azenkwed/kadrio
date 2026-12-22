@@ -74,8 +74,13 @@ bool kadrio_read_file(const char *path, kadrio_media_info *info,
 bool kadrio_inspect_file(const char *path, kadrio_media_info *info,
                          bool (*cancelled)(void *), void *user, kadrio_error *error);
 
+typedef enum {
+    KADRIO_PCM_S16 = 0,
+    KADRIO_PCM_F32
+} kadrio_pcm_format;
+
 // Each playback worker owns one decoder and its own seekable input. Audio
-// output is interleaved signed 16-bit PCM at the requested rate and layout.
+// output is interleaved PCM at the requested rate and layout.
 typedef struct {
     kadrio_track_kind kind;
     int64_t start_us;
@@ -86,6 +91,7 @@ typedef struct {
     // the inspector and are checked against the reopened file.
     bool select_stream;
     int stream_index;
+    kadrio_pcm_format pcm_format; // Defaults to signed 16-bit PCM.
 } kadrio_stream_request;
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,

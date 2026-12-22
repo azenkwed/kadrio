@@ -32,13 +32,23 @@ struct kadrio_output {
     kadrio_picture video[VIDEO_CAPACITY];
     int first;
     uint8_t *audio;
-    int head, capacity, rate, stride;
+    int head, capacity, rate, channels, stride;
+    const char *sample_format;
     int64_t start_us;
     int64_t samples_written;
 };
 
 kadrio_output *kadrio_output_create(int64_t start_us, int rate, int channels, bool video)
 {
+    return kadrio_output_create_pcm(start_us, rate, channels, video, KADRIO_PCM_S16);
+}
+
+kadrio_output *kadrio_output_create_pcm(int64_t start_us, int rate, int channels, bool video,
+                                        kadrio_pcm_format format)
+{
+    if (format != KADRIO_PCM_S16 && format != KADRIO_PCM_F32) {
+        return NULL;
+    }
     if (start_us < 0 || ((rate || channels)
         && (rate < 8000 || rate > 384000 || channels < 1 || channels > 2))) {
         return NULL;
@@ -65,7 +75,9 @@ kadrio_output *kadrio_output_create(int64_t start_us, int rate, int channels, bo
     out->status.video_done = !video;
     out->status.audio_done = !rate;
     out->rate = rate;
-    out->stride = channels * (int)sizeof(int16_t);
+    out->channels = channels;
+    out->sample_format = format == KADRIO_PCM_F32 ? "flt" : "s16";
+    out->stride = channels * (format == KADRIO_PCM_F32 ? (int)sizeof(float) : (int)sizeof(int16_t));
     out->capacity = (rate / 4) * out->stride;
     if (rate && !(out->audio = malloc(out->capacity))) {
         kadrio_output_destroy(out);
@@ -226,8 +238,8 @@ bool kadrio_output_push(const kadrio_frame *frame, void *user)
         return queue_video(out, frame);
     }
     if (frame->kind != KADRIO_AUDIO || !out->rate || frame->sample_rate != out->rate
-        || frame->channels != out->stride / (int)sizeof(int16_t)
-        || !frame->sample_format || strcmp(frame->sample_format, "s16")
+        || frame->channels != out->channels
+        || !frame->sample_format || strcmp(frame->sample_format, out->sample_format)
         || frame->sample_count <= 0 || frame->plane_count != 1
         || !frame->audio_planes || !frame->audio_planes[0]) {
         return false;

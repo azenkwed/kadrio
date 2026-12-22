@@ -12,6 +12,11 @@ class DecoderPool : public QThreadPool
 public:
     DecoderPool() { setMaxThreadCount(std::max(2, maxThreadCount())); }
 };
+
+kadrio_pcm_format pcmFormat(const QAudioFormat &format)
+{
+    return format.sampleFormat() == QAudioFormat::Float ? KADRIO_PCM_F32 : KADRIO_PCM_S16;
+}
 } // namespace
 
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
@@ -30,8 +35,8 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
             }
         }
     }
-    m_output.reset(kadrio_output_create(startUs, m_format.sampleRate(), m_format.channelCount(),
-                                        video), kadrio_output_destroy);
+    m_output.reset(kadrio_output_create_pcm(startUs, m_format.sampleRate(), m_format.channelCount(),
+                                            video, pcmFormat(m_format)), kadrio_output_destroy);
     if (!m_output) {
         return;
     }
@@ -55,7 +60,7 @@ void MediaPlayback::decode(const QString &path, kadrio_track_kind kind, qint64 s
 {
     const kadrio_stream_request request{kind, startUs, m_format.sampleRate(),
                                         m_format.channelCount(), kadrio_output_cancelled,
-                                        index >= 0, index};
+                                        index >= 0, index, pcmFormat(m_format)};
     static DecoderPool pool;
     pool.start([output = m_output, path, request] {
         if (kadrio_output_cancelled(output.get())) {
