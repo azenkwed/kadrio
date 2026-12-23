@@ -66,12 +66,18 @@ Open a video first. Both editions display one subtitle track at a time.
 
 | To use | What to do |
 | --- | --- |
-| A matching file | Put `Movie.srt`, `Movie.vtt` or `Movie.ass` next to `Movie.mp4` before opening it. Kadrio checks in that order. |
+| A matching file | Put `Movie.srt`, `Movie.vtt`, `Movie.ass` or `Movie.sup` next to `Movie.mp4` before opening it. Kadrio checks in that order. |
 | A different file | Drop a subtitle file onto the video or choose **Video → Subtitles → Open subtitles**. |
 | An embedded track | Choose the track under **Video → Subtitles**. Loading may take a moment for a large movie. |
 | No captions | Press **V** to hide them. Press it again to restore the current track. |
 
-Kadrio displays UTF-8 text, including embedded SubRip, WebVTT, ASS and MP4 timed text. Captions follow the playback clock, including paused seeks. Styling, positioning and image-based subtitles are unsupported. Pro omits subtitles from WebM exports.
+Press **Ctrl+Shift+T** or choose **Video → Subtitles → Subtitle timing and style**. Positive delay shows captions later and negative delay shows them earlier. Use 100 ms steps or enter an exact value up to 60 seconds in either direction. The change is visible while paused and resets when you switch videos.
+
+- **Plain text** includes UTF-8 SubRip, WebVTT and MP4 timed text. Choose 50–200% size and white text on a dark background or white or yellow text with a black outline. Kadrio remembers these choices.
+- **ASS** uses libass to render the original fonts, colors, positioning, drawings and animation. Missing fonts use a system substitute.
+- **Bitmap subtitles** include external PGS (.sup) files and embedded PGS, DVD and DVB tracks when the decoder is available. These images and ASS tracks keep their authored appearance.
+
+Pro omits subtitles from WebM exports.
 
 ## Playback controls
 
@@ -117,6 +123,7 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | Ctrl+Shift+A | Choose an audio output and adjust sync |
 | F / Esc | Toggle fullscreen / exit fullscreen |
 | Ctrl+Shift+S | Open a subtitle file |
+| Ctrl+Shift+T | Adjust subtitle timing and text appearance |
 | V | Hide or show loaded subtitles |
 | Ctrl+I | Show file details |
 | Ctrl+L | Show or hide the playlist |
@@ -163,7 +170,7 @@ Switching playlist items leaves an active conversion running. Pro checks the Web
 | File will not open | Confirm the local file is readable. Choose **Retry** or **Skip** if another item is queued. |
 | Missing picture or sound | Check **View → File details** for unavailable decoders. For sound, also check mute, volume and the selected audio track. |
 | Audio output unavailable | Reconnect the device or choose another output with **Ctrl+Shift+A**. Press **Play** to retry if needed, or choose **Play without audio** to continue silently. |
-| Missing subtitles | Check **Video → Subtitles**, press **V** if hidden, or open the UTF-8 file manually. External files must be 8 MiB or smaller. |
+| Missing subtitles | Check **Video → Subtitles**, press **V** if hidden, or open the file manually. External text files are limited to 8 MiB and SUP files to 128 MiB. |
 | Timeline disabled | Seeking requires a known duration. |
 | App fails to launch | Extract the complete package again. On macOS, check whether the system blocked the unnotarized build. |
 | Conversion will not start | Check the source, destination, free space and filename. If the bundled encoder is missing, reinstall the complete Pro package. |

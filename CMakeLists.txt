@@ -28,6 +28,8 @@ foreach(component IN ITEMS avformat avcodec swscale swresample avutil)
 endforeach()
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Concurrent Multimedia Quick QuickControls2)
+find_path(ASS_INCLUDE_DIR ass/ass.h HINTS "$ENV{LIBASS_ROOT}/include" REQUIRED)
+find_library(ASS_LIBRARY NAMES ass libass HINTS "$ENV{LIBASS_ROOT}/lib" REQUIRED)
 qt_standard_project_setup(REQUIRES 6.8)
 
 set(player_qml
@@ -61,13 +63,15 @@ qt_add_qml_module(kadrio_ui STATIC
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
             desktop/qt/PlayerLibrary.h desktop/qt/PlayerLibrary.cpp
             desktop/qt/Subtitles.h desktop/qt/Subtitles.cpp
+            desktop/qt/SubtitleRenderer.h desktop/qt/SubtitleRenderer.cpp desktop/qt/SubtitleLayer.h
             desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp
             desktop/qt/MediaPlayback.h desktop/qt/MediaPlayback.cpp
             desktop/qt/PlayerViewport.h desktop/qt/SoftwareVideo.h ${edition_sources}
 )
 target_include_directories(kadrio_ui PUBLIC desktop/qt)
+target_include_directories(kadrio_ui PRIVATE "${ASS_INCLUDE_DIR}")
 target_link_libraries(kadrio_ui PUBLIC kadrio Qt6::Multimedia Qt6::Quick Qt6::QuickControls2
-    PRIVATE kadrio_ffmpeg Qt6::Concurrent)
+    PRIVATE kadrio_ffmpeg Qt6::Concurrent "${ASS_LIBRARY}")
 
 qt_add_executable(kadrio_app WIN32 MACOSX_BUNDLE app/main.cpp)
 if(KADRIO_PRO)
@@ -129,7 +133,7 @@ elseif(KADRIO_DEPLOY AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
                 EXECUTABLE "$<TARGET_FILE:kadrio_app>"
                 ADDITIONAL_MODULES ${qml_plugins}
                 GENERATE_QT_CONF
-                POST_INCLUDE_REGEXES "/lib(avcodec|avformat|avutil|swresample|swscale)[.]so"
+                POST_INCLUDE_REGEXES "/lib(avcodec|avformat|avutil|swresample|swscale|ass)[.]so"
             )
         ]=]
     )

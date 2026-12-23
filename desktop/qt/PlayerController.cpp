@@ -78,6 +78,12 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
 void PlayerController::loadSettings(const QString &path)
 {
     m_library.load(path);
+    m_subtitles.setSizePercent(m_library.setting("subtitleSize", 100).toInt());
+    m_subtitles.setStyle(m_library.setting("subtitleStyle", 0).toInt());
+    connect(&m_subtitles, &Subtitles::appearanceChanged, this, [this] {
+        m_library.store("subtitleSize", m_subtitles.sizePercent());
+        m_library.store("subtitleStyle", m_subtitles.style());
+    });
     setVolume(m_library.setting("volume", m_volume).toDouble());
     setMuted(m_library.setting("muted", false).toBool());
     setAudioDelayMs(m_library.setting("delay", 0).toInt());
@@ -495,7 +501,7 @@ void PlayerController::setCurrentItem(int index, bool play)
             QVariantList tracks;
             for (int i = 0; i < m_info.track_count; ++i) {
                 const auto &track = m_info.tracks[i];
-                if (track.text_subtitle) {
+                if (track.text_subtitle || track.bitmap_subtitle) {
                     const auto language = QString::fromUtf8(track.language).toUpper();
                     const auto label = tr("Track %1 · %2").arg(i + 1).arg(QString::fromUtf8(track.codec));
                     tracks.append(QVariantMap{{"index", i}, {"label", language.isEmpty()
@@ -543,7 +549,7 @@ QVariantMap PlayerController::fileDetails() const
         if (track.is_default) {
             properties << tr("Default");
         }
-        if (track.kind == KADRIO_SUBTITLE && !track.text_subtitle) {
+        if (track.kind == KADRIO_SUBTITLE && !track.text_subtitle && !track.bitmap_subtitle) {
             properties << tr("Unsupported subtitle format");
         } else if (!track.decoder_available && track.kind != KADRIO_OTHER && track.kind != KADRIO_SUBTITLE) {
             properties << tr("Decoder unavailable");

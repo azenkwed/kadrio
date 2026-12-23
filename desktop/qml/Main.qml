@@ -56,7 +56,7 @@ ApplicationWindow {
     FileDialog {
         id: subtitlePicker
         title: qsTr("Open subtitles")
-        nameFilters: [qsTr("Subtitle files (*.srt *.vtt *.ass)")]
+        nameFilters: [qsTr("Subtitle files (*.srt *.vtt *.ass *.sup)")]
         onAccepted: {
             player.dismissError()
             player.subtitles.openFile(selectedFile)
@@ -76,6 +76,77 @@ ApplicationWindow {
         enabled: player.subtitles.name.length > 0
         shortcut: "V"
         onTriggered: player.subtitles.enabled = !player.subtitles.enabled
+    }
+    Action {
+        id: subtitleSettingsAction
+        text: qsTr("Subtitle timing and style…")
+        shortcut: "Ctrl+Shift+T"
+        onTriggered: subtitleSettings.open()
+    }
+    Dialog {
+        id: subtitleSettings
+        objectName: "subtitleSettings"
+        title: qsTr("Subtitle timing and style")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(440, parent.width - 40)
+        modal: true
+        focus: true
+        padding: 18
+        standardButtons: Dialog.Close
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label { text: qsTr("Delay for this video (ms)") }
+            RowLayout {
+                SpinBox {
+                    objectName: "subtitleDelay"
+                    Accessible.name: qsTr("Subtitle delay in milliseconds")
+                    from: -60000
+                    to: 60000
+                    stepSize: 100
+                    editable: true
+                    value: player.subtitles.delayMs
+                    onValueModified: player.subtitles.delayMs = value
+                }
+                Label { text: qsTr("− earlier / + later"); color: "#b9bac7" }
+            }
+            Label { Layout.topMargin: 6; text: qsTr("Plain text size and style") }
+            RowLayout {
+                SpinBox {
+                    objectName: "subtitleSize"
+                    Accessible.name: qsTr("Subtitle size in percent")
+                    from: 50
+                    to: 200
+                    stepSize: 10
+                    value: player.subtitles.sizePercent
+                    textFromValue: value => value + "%"
+                    onValueModified: player.subtitles.sizePercent = value
+                }
+                ComboBox {
+                    objectName: "subtitleStyle"
+                    Accessible.name: qsTr("Subtitle style")
+                    Layout.fillWidth: true
+                    model: [qsTr("White on dark"), qsTr("White outline"), qsTr("Yellow outline")]
+                    currentIndex: player.subtitles.style
+                    onActivated: index => player.subtitles.style = index
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: qsTr("ASS and bitmap subtitles keep their original appearance.")
+                color: "#b9bac7"
+            }
+            Button {
+                objectName: "resetSubtitles"
+                text: qsTr("Reset timing and style")
+                onClicked: {
+                    player.subtitles.delayMs = 0
+                    player.subtitles.sizePercent = 100
+                    player.subtitles.style = 0
+                }
+            }
+        }
     }
 
     function addFolder(folder: url) {
@@ -214,7 +285,7 @@ ApplicationWindow {
     Shortcut {
         sequence: "Escape"
         enabled: window.fullScreen && !inspector.visible && !audioSettings.visible
-                 && !preferences.visible && !savedLists.visible
+                 && !preferences.visible && !savedLists.visible && !subtitleSettings.visible
         onActivated: window.showNormal()
     }
     Action {
@@ -544,6 +615,7 @@ ApplicationWindow {
                 enabled: player.loaded && player.hasVideo
                 MenuItem { action: openSubtitles }
                 MenuItem { action: toggleSubtitles }
+                MenuItem { action: subtitleSettingsAction }
                 MenuItem {
                     enabled: false
                     visible: player.subtitles.loading || player.subtitles.index < 0 && player.subtitles.name.length > 0

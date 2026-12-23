@@ -157,23 +157,41 @@ Item {
         border.width: 3
         border.color: "#ffad83"
     }
+    SubtitleLayer {
+        objectName: "subtitleLayer"
+        source: stage.controller.subtitles
+        readonly property size frameSize: stage.controller.videoSink
+                                          ? stage.controller.videoSink.videoSize : Qt.size(0, 0)
+        readonly property real fit: frameSize.width > 0 && frameSize.height > 0
+                                    ? Math.min(stage.width / frameSize.width, stage.height / frameSize.height) : 0
+        anchors.centerIn: parent
+        width: frameSize.width * fit
+        height: frameSize.height * fit
+        visible: stage.controller.hasVideo && source.graphical && source.enabled
+    }
     Label {
         objectName: "subtitleOverlay"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Math.max(stage.overlayHeight + 12, stage.height * 0.06)
         width: Math.min(implicitWidth, stage.width * 0.92)
-        visible: stage.controller.hasVideo && text.length > 0
+        visible: stage.controller.hasVideo && !stage.controller.subtitles.graphical && text.length > 0
         text: stage.controller.subtitles.text
         textFormat: Text.PlainText
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         maximumLineCount: 8
         font.pixelSize: Math.max(16, Math.min(stage.height * 0.048, stage.width * 0.045, 54))
+                        * stage.controller.subtitles.sizePercent / 100
         font.weight: Font.DemiBold
-        color: "white"
+        color: stage.controller.subtitles.style === 2 ? "#ffe167" : "white"
+        style: stage.controller.subtitles.style === 0 ? Text.Normal : Text.Outline
+        styleColor: "black"
         padding: 6
-        background: Rectangle { radius: 5; color: "#b0000000" }
+        background: Rectangle {
+            radius: 5
+            color: stage.controller.subtitles.style === 0 ? "#b0000000" : "transparent"
+        }
     }
     DropArea {
         id: dropZone
@@ -181,7 +199,7 @@ Item {
         onEntered: drag => drag.accepted = drag.hasUrls
         onDropped: drop => {
             if (drop.urls.length === 1 && stage.controller.loaded && stage.controller.hasVideo
-                    && /\.(srt|vtt|ass)$/i.test(drop.urls[0].toString())) {
+                    && /\.(srt|vtt|ass|sup)$/i.test(drop.urls[0].toString())) {
                 stage.controller.dismissError()
                 stage.controller.subtitles.openFile(drop.urls[0])
             } else {

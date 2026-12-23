@@ -18,7 +18,7 @@ Kadrio and Kadrio Pro play the same local files. The **Media files** filter and 
 
 For **MOV, M4A or 3GP**, choose **Media → Open files → All files** or drag the file into the window. Folder scans skip these extensions. Playback depends on the codecs inside the file and the FFmpeg decoders in your build. See the [user guide](USER_GUIDE.md#supported-media) for more codec examples and playback limits.
 
-**Subtitles** work in both editions. Open an SRT, WebVTT or ASS file, or choose an embedded text track under **Video → Subtitles**. Press **V** to hide or show captions. See [subtitle controls and limits](USER_GUIDE.md#subtitles).
+**Subtitles** work in both editions. Open an SRT, WebVTT, ASS or PGS (.sup) file, or choose an embedded text or bitmap track under **Video → Subtitles**. Press **V** to hide or show captions and **Ctrl+Shift+T** to adjust [timing and style](USER_GUIDE.md#subtitles).
 
 **Pro conversion** exports SDR video to WebM with VP9 video and optional stereo Opus audio.
 
@@ -26,9 +26,11 @@ For **MOV, M4A or 3GP**, choose **Media → Open files → All files** or drag t
 
 Use CMake 3.24 or newer, Ninja, a C17/C++20 toolchain, Qt 6.8 or newer with Quick, Quick Controls, Multimedia, Concurrent, Test and Quick Test, and FFmpeg 6 or newer with development headers for avformat, avcodec, avutil, swresample and swscale.
 
-- On macOS with Homebrew, run `brew install cmake ninja qtdeclarative qtmultimedia ffmpeg`.
-- On Ubuntu, install `libavformat-dev libavcodec-dev libavutil-dev libswresample-dev libswscale-dev` alongside the Qt SDK.
-- On Windows, point `FFMPEG_ROOT` at a shared desktop build containing `include/`, `lib/` and `bin/`. Add its `bin/` directory to `PATH`.
+Both editions also require libass for styled subtitles.
+
+- On macOS with Homebrew, run `brew install cmake ninja qtdeclarative qtmultimedia ffmpeg libass`.
+- On Ubuntu, install `libavformat-dev libavcodec-dev libavutil-dev libswresample-dev libswscale-dev libass-dev` alongside the Qt SDK.
+- On Windows, point `FFMPEG_ROOT` at a shared desktop build containing `include/`, `lib/` and `bin/`. Run `vcpkg install libass:x64-windows` and set `LIBASS_ROOT` to the resulting `installed/x64-windows` directory. Add both SDKs’ `bin/` directories to `PATH`.
 
 For a separate Qt SDK, set `CMAKE_PREFIX_PATH` to its desktop kit directory.
 
@@ -97,7 +99,6 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 3 | Subtitle timing adjustment, size and style controls, full ASS rendering and bitmap tracks | Both |
 | 4 | Hardware decoding and smoother high-resolution playback | Both |
 | 5 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
 | 6 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |

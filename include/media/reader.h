@@ -28,6 +28,7 @@ typedef struct {
     bool attached_picture;
     bool decoder_available;
     bool text_subtitle;
+    bool bitmap_subtitle;
     bool hdr;
     int64_t end_us; // Relative to the shared media origin, or KADRIO_TIME_UNKNOWN.
     int width, height;
@@ -56,6 +57,26 @@ typedef bool (*kadrio_subtitle_sink)(int64_t start_us, int64_t end_us, const cha
 
 bool kadrio_read_subtitles(const char *path, int stream_index, kadrio_subtitle_sink sink,
                            bool (*cancelled)(void *), void *user, kadrio_error *error);
+
+// All buffers are borrowed. A bitmap display replaces its predecessor.
+// Each display begins with a NULL rectangle, including empty (clear) displays.
+typedef struct {
+    int canvas_width, canvas_height, x, y, width, height, stride;
+    const uint8_t *indices;
+    const uint32_t *argb;
+    int colors;
+} kadrio_subtitle_bitmap;
+
+typedef struct {
+    kadrio_subtitle_sink text;
+    bool (*ass_header)(const uint8_t *data, int length, void *user);
+    bool (*font)(const char *name, const uint8_t *data, int length, void *user);
+    bool (*bitmap)(int64_t start_us, int64_t end_us, const kadrio_subtitle_bitmap *rect, void *user);
+} kadrio_subtitle_callbacks;
+
+bool kadrio_read_subtitle_track(const char *path, int stream_index,
+                                const kadrio_subtitle_callbacks *callbacks,
+                                bool (*cancelled)(void *), void *user, kadrio_error *error);
 
 // Pointers are borrowed until the sink returns. Copy data needed after that.
 // Video is RGBA8888. kadrio_read_file keeps the decoder's audio format.

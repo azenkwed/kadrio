@@ -119,6 +119,9 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
         track->is_default = (stream->disposition & AV_DISPOSITION_DEFAULT) != 0;
         track->attached_picture = (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) != 0;
         track->decoder_available = avcodec_find_decoder(par->codec_id) != NULL;
+        track->bitmap_subtitle = track->kind == KADRIO_SUBTITLE && track->decoder_available
+            && (par->codec_id == AV_CODEC_ID_HDMV_PGS_SUBTITLE || par->codec_id == AV_CODEC_ID_DVD_SUBTITLE
+                || par->codec_id == AV_CODEC_ID_DVB_SUBTITLE);
         track->hdr = par->color_trc == AVCOL_TRC_SMPTE2084 || par->color_trc == AVCOL_TRC_ARIB_STD_B67;
         track->width = par->width;
         track->height = par->height;
@@ -158,8 +161,87 @@ static int interrupted(void *opaque)
 
 typedef struct {
     int index;
-    kadrio_subtitle_sink sink;
+    const kadrio_subtitle_callbacks *callbacks;
 } subtitle_request;
+
+static int read_bitmaps(AVFormatContext *input, const subtitle_request *request, void *user,
+                        int index, int64_t origin)
+{
+    const AVStream *stream = input->streams[index];
+    const AVCodec *codec = avcodec_find_decoder(stream->codecpar->codec_id);
+    if (!codec || !request->callbacks->bitmap) {
+        return AVERROR_DECODER_NOT_FOUND;
+    }
+    AVCodecContext *decoder = avcodec_alloc_context3(codec);
+    AVPacket *packet = av_packet_alloc();
+    int result = AVERROR(ENOMEM);
+    if (!decoder || !packet) {
+        goto done;
+    }
+    result = avcodec_parameters_to_context(decoder, stream->codecpar);
+    if (result < 0) {
+        goto done;
+    }
+    decoder->pkt_timebase = stream->time_base;
+    decoder->max_pixels = KADRIO_MAX_PIXELS;
+    result = avcodec_open2(decoder, codec, NULL);
+    if (result < 0) {
+        goto done;
+    }
+    while ((result = av_read_frame(input, packet)) >= 0) {
+        if (input->interrupt_callback.callback(input->interrupt_callback.opaque)) {
+            result = AVERROR_EXIT;
+            break;
+        }
+        if (packet->stream_index == index) {
+            AVSubtitle sub = {0};
+            int got = 0;
+            result = avcodec_decode_subtitle2(decoder, &sub, &got, packet);
+            if (result >= 0 && got && (sub.pts != AV_NOPTS_VALUE || packet->pts != AV_NOPTS_VALUE)) {
+                int64_t pts = sub.pts != AV_NOPTS_VALUE ? sub.pts
+                    : av_rescale_q(packet->pts, stream->time_base, AV_TIME_BASE_Q);
+                pts = av_sat_sub64(pts, origin);
+                const int64_t start = av_sat_add64(pts, sub.start_display_time * 1000LL);
+                int64_t end = INT64_MAX;
+                if (sub.end_display_time > sub.start_display_time && sub.end_display_time != UINT32_MAX) {
+                    end = av_sat_add64(pts, sub.end_display_time * 1000LL);
+                } else if (packet->duration > 0) {
+                    end = av_sat_add64(pts, av_rescale_q(packet->duration, stream->time_base, AV_TIME_BASE_Q));
+                }
+                if (!request->callbacks->bitmap(start, end, NULL, user)) {
+                    result = AVERROR_INVALIDDATA;
+                }
+                for (unsigned i = 0; result >= 0 && i < sub.num_rects; ++i) {
+                    const AVSubtitleRect *r = sub.rects[i];
+                    if (r->type != SUBTITLE_BITMAP || !r->data[0] || !r->data[1]
+                        || r->w <= 0 || r->h <= 0 || (int64_t)r->w * r->h > KADRIO_MAX_PIXELS
+                        || r->linesize[0] < r->w || r->nb_colors < 1 || r->nb_colors > 256) {
+                        result = AVERROR_INVALIDDATA;
+                        break;
+                    }
+                    const kadrio_subtitle_bitmap rect = {
+                        decoder->width, decoder->height, r->x, r->y, r->w, r->h, r->linesize[0],
+                        r->data[0], (const uint32_t *)r->data[1], r->nb_colors};
+                    if (!request->callbacks->bitmap(start, end, &rect, user)) {
+                        result = AVERROR_INVALIDDATA;
+                    }
+                }
+            }
+            avsubtitle_free(&sub);
+            if (result < 0) {
+                break;
+            }
+        }
+        av_packet_unref(packet);
+    }
+    if (result == AVERROR_EOF) {
+        result = input->pb->error;
+    }
+done:
+    av_packet_free(&packet);
+    avcodec_free_context(&decoder);
+    return result;
+}
 
 static int read_cues(AVFormatContext *input, const subtitle_request *request, void *user)
 {
@@ -170,10 +252,28 @@ static int read_cues(AVFormatContext *input, const subtitle_request *request, vo
     const AVStream *stream = input->streams[index];
     const enum AVCodecID codec = stream->codecpar->codec_id;
     const int64_t origin = request->index < 0 || input->start_time == AV_NOPTS_VALUE ? 0 : input->start_time;
+    const kadrio_subtitle_callbacks *callbacks = request->callbacks;
+    if (codec == AV_CODEC_ID_ASS && callbacks->ass_header
+        && !callbacks->ass_header(stream->codecpar->extradata, stream->codecpar->extradata_size, user)) {
+        return AVERROR_INVALIDDATA;
+    }
     for (unsigned i = 0; i < input->nb_streams; ++i) {
+        const AVStream *other = input->streams[i];
+        const AVCodecParameters *par = other->codecpar;
+        if (codec == AV_CODEC_ID_ASS && callbacks->font && par->codec_type == AVMEDIA_TYPE_ATTACHMENT
+            && (par->codec_id == AV_CODEC_ID_TTF || par->codec_id == AV_CODEC_ID_OTF)) {
+            const AVDictionaryEntry *file = av_dict_get(other->metadata, "filename", NULL, 0);
+            if (file && !callbacks->font(file->value, par->extradata, par->extradata_size, user)) {
+                return AVERROR_INVALIDDATA;
+            }
+        }
         if ((int)i != index) {
             input->streams[i]->discard = AVDISCARD_ALL;
         }
+    }
+    if (codec == AV_CODEC_ID_HDMV_PGS_SUBTITLE || codec == AV_CODEC_ID_DVD_SUBTITLE
+        || codec == AV_CODEC_ID_DVB_SUBTITLE) {
+        return read_bitmaps(input, request, user, index, origin);
     }
     AVPacket *packet = av_packet_alloc();
     if (!packet) {
@@ -199,7 +299,7 @@ static int read_cues(AVFormatContext *input, const subtitle_request *request, vo
             int64_t start = av_sat_sub64(av_rescale_q(packet->pts, stream->time_base, AV_TIME_BASE_Q), origin);
             int64_t end = av_sat_add64(start, av_rescale_q(packet->duration, stream->time_base, AV_TIME_BASE_Q));
             if (length > 0 && end > 0 && end > start
-                && !request->sink(start, end, text, length, codec == AV_CODEC_ID_ASS, user)) {
+                && !callbacks->text(start, end, text, length, codec == AV_CODEC_ID_ASS, user)) {
                 result = AVERROR_INVALIDDATA;
                 break;
             }
@@ -241,7 +341,9 @@ static bool read_input(const char *path, kadrio_media_info *info,
         goto done;
     }
     const bool external = subtitles && subtitles->index < 0;
-    if (external && info->size_bytes > 8 * 1024 * 1024) {
+    const char *suffix = strrchr(path, '.');
+    const int limit_mb = suffix && !av_strcasecmp(suffix, ".sup") ? 128 : 8;
+    if (external && info->size_bytes > limit_mb * 1024 * 1024) {
         result = AVERROR(EFBIG);
         goto done;
     }
@@ -263,7 +365,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
     result = av_dict_set(&options, "protocol_whitelist", "file", 0);
     if (result >= 0) {
         result = av_dict_set(&options, "format_whitelist",
-                             external ? "srt,webvtt,ass" : "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav", 0);
+                             external ? "srt,webvtt,ass,sup" : "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav", 0);
     }
     if (result >= 0) {
         result = avformat_open_input(&input, NULL, NULL, &options);
@@ -276,7 +378,8 @@ static bool read_input(const char *path, kadrio_media_info *info,
     }
     if (result >= 0 && subtitles) {
         int index = subtitles->index;
-        if (!external && (index >= info->track_count || !info->tracks[index].text_subtitle)) {
+        if (!external && (index >= info->track_count || (!info->tracks[index].text_subtitle
+            && !info->tracks[index].bitmap_subtitle))) {
             result = AVERROR_STREAM_NOT_FOUND;
         } else {
             result = read_cues(input, subtitles, user);
@@ -343,8 +446,16 @@ bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
 bool kadrio_read_subtitles(const char *path, int stream_index, kadrio_subtitle_sink sink,
                            bool (*cancelled)(void *), void *user, kadrio_error *error)
 {
+    const kadrio_subtitle_callbacks callbacks = {.text = sink};
+    return kadrio_read_subtitle_track(path, stream_index, &callbacks, cancelled, user, error);
+}
+
+bool kadrio_read_subtitle_track(const char *path, int stream_index,
+                                const kadrio_subtitle_callbacks *callbacks,
+                                bool (*cancelled)(void *), void *user, kadrio_error *error)
+{
     kadrio_media_info info;
-    subtitle_request request = {stream_index, sink};
-    return read_input(path, sink && stream_index >= -1 ? &info : NULL, NULL, NULL,
+    subtitle_request request = {stream_index, callbacks};
+    return read_input(path, callbacks && callbacks->text && stream_index >= -1 ? &info : NULL, NULL, NULL,
                       user, error, cancelled, &request);
 }

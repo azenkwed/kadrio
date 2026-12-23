@@ -45,3 +45,11 @@ ffmpeg -f lavfi -i "color=s=64x48:r=60:d=10" -itsoffset 9 -f lavfi -i "anullsrc=
 ffmpeg -i rotated-vfr.mp4 -i captions.srt -map 0:v -map 1:s -c:v copy -c:s mov_text -metadata:s:s:0 language=eng timed.mp4
 ffmpeg -i rotated-vfr.mp4 -i captions.srt -i dialogue.ass -map 0:v -map 1:s -map 2:s -c copy -metadata:s:s:0 language=eng timed.mkv
 ```
+
+`styled.ass` moves a red rectangle across a transparent canvas. The generated PGS fixture shows a white bar and clears it after 600 ms. Rebuild the external and embedded samples from this directory.
+
+```sh
+python generate_pgs.py
+ffmpeg -i rotated-vfr.mp4 -i bar.sup -i styled.ass -map 0:v -map 1:s -map 2:s -c copy graphics.mkv
+ffmpeg -i rotated-vfr.mp4 -fix_sub_duration -canvas_size 1280x720 -i bar.sup -map 0:v -map 1:s -map 1:s -c:v copy -c:s:0 dvdsub -c:s:1 dvbsub disc-subs.mkv
+```

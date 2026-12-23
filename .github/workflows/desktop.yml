@@ -47,13 +47,30 @@ jobs:
           arch: x64
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
-        run: brew install qtdeclarative qtmultimedia qtquicktimeline qtsvg ffmpeg
+        run: brew install qtdeclarative qtmultimedia qtquicktimeline qtsvg ffmpeg libass
       - name: Install Linux FFmpeg libraries
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libxcb-cursor0 libxkbcommon-x11-0 patchelf
+          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libass-dev libxcb-cursor0 libxkbcommon-x11-0 patchelf
           if [ "${{ matrix.edition }}" = pro ]; then sudo apt-get install -y ffmpeg; fi
+      - name: Cache Windows subtitle libraries
+        if: runner.os == 'Windows'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/subtitle-libs
+          key: libass-x64-windows-0.17.5-1
+      - name: Install Windows subtitle libraries
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = "$env:RUNNER_TEMP/subtitle-libs/x64-windows"
+          if (!(Test-Path "$root/include/ass/ass.h")) {
+            vcpkg install libass:x64-windows "--x-install-root=$env:RUNNER_TEMP/subtitle-libs"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          "$root/bin" >> $env:GITHUB_PATH
+          "LIBASS_ROOT=$root" >> $env:GITHUB_ENV
       - name: Install Windows FFmpeg libraries
         if: runner.os == 'Windows'
         shell: pwsh
@@ -84,7 +101,7 @@ jobs:
         run: |
           for executable in "$PREFIX/bin/$APP_NAME" "$PREFIX/bin/kadrio-ffmpeg"; do
             test -x "$executable" || continue
-            ldd "$executable" | awk '/lib(avcodec|avformat|avutil|swresample|swscale|avdevice|avfilter|postproc)[.]so/ {print $3}' |
+            ldd "$executable" | awk '/lib(avcodec|avformat|avutil|swresample|swscale|avdevice|avfilter|postproc|ass)[.]so/ {print $3}' |
               while read -r lib; do
                 # Qt may already have deployed this dependency into the install tree.
                 if [[ ! "$lib" -ef "$PREFIX/lib/${lib##*/}" ]]; then
@@ -96,6 +113,7 @@ jobs:
           env -u LD_LIBRARY_PATH ldd "$PREFIX/bin/$APP_NAME" | tee player-dependencies.txt
           if grep -q 'not found' player-dependencies.txt; then exit 1; fi
           grep -E "$PREFIX/(bin/\.\./)?lib/libavformat" player-dependencies.txt
+          grep -E "$PREFIX/(bin/\.\./)?lib/libass[.]so" player-dependencies.txt
       - name: Check Linux runtime
         if: runner.os == 'Linux'
         run: |
@@ -114,6 +132,12 @@ jobs:
           windeployqt --release --qmldir desktop/qml --compiler-runtime "$bin/$env:APP_NAME.exe"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item "$env:FFMPEG_ROOT/bin/*.dll" "$bin/"
+          Copy-Item "$env:LIBASS_ROOT/bin/*.dll" "$bin/"
+          if (!(Test-Path "$bin/ass*.dll")) { throw 'Missing libass runtime' }
+          Get-ChildItem "$env:LIBASS_ROOT/share/*/copyright" | ForEach-Object {
+            $dir = New-Item -ItemType Directory -Force -Path "$bin/licenses/$($_.Directory.Name)"
+            Copy-Item -LiteralPath $_.FullName -Destination $dir
+          }
           if (!(Test-Path "$bin/platforms/qwindows.dll")) { throw 'Missing Windows platform plugin' }
       - name: Deploy macOS runtime
         if: runner.os == 'macOS'

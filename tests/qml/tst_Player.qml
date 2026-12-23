@@ -191,11 +191,25 @@ TestCase {
         player.togglePlayback()
         player.seek(750)
         const menu = findChild(window, "subtitleMenu")
-        tryCompare(menu, "count", 4)
-        menu.itemAt(3).click()
+        tryCompare(menu, "count", 5)
+        menu.itemAt(4).click()
         const overlay = findChild(window, "subtitleOverlay")
         tryCompare(overlay, "text", "Second cue")
         verify(overlay.visible)
+        const height = overlay.font.pixelSize
+        keyClick(Qt.Key_T, Qt.ControlModifier | Qt.ShiftModifier)
+        tryCompare(findChild(window, "subtitleSettings"), "opened", true)
+        findChild(window, "subtitleSize").forceActiveFocus()
+        keyClick(Qt.Key_Up)
+        verify(overlay.font.pixelSize > height)
+        findChild(window, "subtitleDelay").forceActiveFocus()
+        keyClick(Qt.Key_Up)
+        compare(player.subtitles.delayMs, 100)
+        mouseClick(findChild(window, "resetSubtitles"))
+        compare(player.subtitles.delayMs, 0)
+        compare(overlay.font.pixelSize, height)
+        keyClick(Qt.Key_Escape)
+        tryCompare(findChild(window, "subtitleSettings"), "visible", false)
         keyClick(Qt.Key_V)
         verify(!overlay.visible)
         keyClick(Qt.Key_V)
@@ -203,6 +217,27 @@ TestCase {
         player.playDemo()
         verify(!overlay.visible)
         window.close()
+    }
+
+    function test_bitmapLayerShowsAndClears() {
+        const window = launch()
+        const player = window.playback
+        player.openFiles([Qt.resolvedUrl("../fixtures/graphics.mkv")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        player.seek(300)
+        player.subtitles.select(1)
+        const layer = findChild(window, "subtitleLayer")
+        tryCompare(layer, "visible", true)
+        tryVerify(() => layer.width > 0 && layer.height > 0)
+        tryVerify(() => {
+            const image = grabImage(layer)
+            return image.red(Math.floor(image.width / 2), Math.floor(image.height * 155 / 180)) > 200
+        })
+        keyClick(Qt.Key_V)
+        verify(!layer.visible)
+        player.playDemo()
+        verify(!layer.visible)
     }
 
     function test_addFolderRevealsPlaylist() {

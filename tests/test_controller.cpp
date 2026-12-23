@@ -290,6 +290,111 @@ private slots:
         QCOMPARE(library.resumePosition("movie", 1000), 0);
     }
 
+    void subtitleDelayUpdatesPausedCuesAndAppearancePersists()
+    {
+        QTemporaryDir directory;
+        const auto path = directory.filePath("player.ini");
+        {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.loadSettings(path);
+            auto *subs = player.subtitles();
+            subs->setMedia(QStringLiteral(FIXTURE_DIR "av.mp4"), {});
+            subs->openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "captions.srt")));
+            QTRY_VERIFY(subs->enabled());
+            subs->update(200000);
+            QVERIFY(!subs->text().isEmpty());
+            subs->setDelayMs(101);
+            QVERIFY(subs->text().isEmpty());
+            subs->setDelayMs(100);
+            QVERIFY(!subs->text().isEmpty());
+            subs->setDelayMs(-300);
+            QVERIFY(subs->text().isEmpty());
+            subs->update(-1);
+            QVERIFY(subs->text().isEmpty());
+            subs->setSizePercent(150);
+            subs->setStyle(2);
+            subs->reset();
+            QCOMPARE(subs->delayMs(), 0);
+        }
+        PlayerController restored(std::make_unique<FakeAudio>(), nullptr);
+        restored.loadSettings(path);
+        QCOMPARE(restored.subtitles()->sizePercent(), 150);
+        QCOMPARE(restored.subtitles()->style(), 2);
+    }
+
+    void dvdAndDvbTracksRenderAndExpire()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "disc-subs.mkv"))});
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        auto *subs = player.subtitles();
+        QCOMPARE(subs->tracks().size(), 2);
+        for (int track : {1, 2}) {
+            subs->select(track);
+            QTRY_VERIFY(!subs->loading());
+            QCOMPARE(subs->index(), track);
+            QImage frame;
+            subs->update(300000);
+            QVERIFY(subs->render({320, 180}, frame));
+            QVERIFY2(frame.pixelColor(160, 155).alpha() > 0, qPrintable(subs->name()));
+            subs->update(800000);
+            subs->render({320, 180}, frame);
+            QCOMPARE(frame.pixelColor(160, 155).alpha(), 0);
+        }
+    }
+
+    void renderedSubtitlesFollowTimingAnimationAndBackwardSeeks()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "graphics.mkv"))});
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        auto *subs = player.subtitles();
+        QCOMPARE(subs->tracks().size(), 2);
+        QSignalSpy errors(subs, &Subtitles::error);
+        for (bool embedded : {false, true}) {
+            if (embedded) {
+                subs->select(1);
+            } else {
+                subs->openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "bar.sup")));
+            }
+            QTRY_VERIFY(!subs->loading());
+            QCOMPARE(errors.count(), 0);
+            QVERIFY(subs->graphical());
+            QImage frame;
+            const QSize size(320, 180);
+            subs->update(300000);
+            QVERIFY(subs->render(size, frame));
+            QCOMPARE(frame.pixelColor(160, 155).alpha(), 255);
+            QCOMPARE(frame.pixelColor(10, 10).alpha(), 0);
+            subs->update(800000);
+            QVERIFY(subs->render(size, frame));
+            QCOMPARE(frame.pixelColor(160, 155).alpha(), 0);
+            subs->update(300000);
+            QVERIFY(subs->render(size, frame));
+            QCOMPARE(frame.pixelColor(160, 155).alpha(), 255);
+            if (embedded) {
+                subs->select(2);
+            } else {
+                subs->openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "styled.ass")));
+            }
+            QTRY_VERIFY(!subs->loading());
+            QCOMPARE(errors.count(), 0);
+            QVERIFY(subs->graphical());
+            subs->update(100000);
+            QVERIFY(subs->render(size, frame));
+            QCOMPARE(frame.pixelColor(25, 30), QColor(Qt::red));
+            subs->update(900000);
+            QVERIFY(subs->render(size, frame));
+            QCOMPARE(frame.pixelColor(25, 30).alpha(), 0);
+            QCOMPARE(frame.pixelColor(100, 30), QColor(Qt::red));
+            subs->setEnabled(false);
+            QVERIFY(subs->render(size, frame));
+            QVERIFY(frame.isNull());
+        }
+    }
+
     void subtitleTimingAndReplacement()
     {
         Subtitles subtitles;
