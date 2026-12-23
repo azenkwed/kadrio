@@ -17,6 +17,52 @@ TestCase {
         return window
     }
 
+    function test_recentMenuRestartsFinishedFile() {
+        const window = launch()
+        const player = window.playback
+        const menu = findChild(window, "recentMenu")
+        player.openFiles([Qt.resolvedUrl("../fixtures/av.mp4")])
+        tryCompare(player, "opening", false)
+        if (player.audioUnavailable)
+            player.playSilently()
+        tryCompare(menu, "count", 1)
+        verify(menu.itemAt(0).text.endsWith("av.mp4"))
+        player.seek(500)
+        player.togglePlayback()
+        verify(player.paused)
+        player.togglePlayback()
+        player.seek(player.durationMs)
+        verify(player.ended)
+        menu.itemAt(0).click()
+        tryCompare(player, "opening", false)
+        compare(player.currentIndex, 1)
+        verify(player.positionMs < 500)
+        compare(menu.count, 1)
+        player.library.clearHistory()
+        tryCompare(menu, "count", 0)
+    }
+
+    function test_saveAndAppendPlaylistAndChangePreferences() {
+        const window = launch()
+        const player = window.playback
+        player.enqueueFiles([Qt.resolvedUrl("../fixtures/tone.wav")])
+        keyClick(Qt.Key_L, Qt.ControlModifier | Qt.ShiftModifier)
+        const dialog = findChild(window, "savedLists")
+        tryCompare(dialog, "opened", true)
+        findChild(window, "listName").text = "My songs"
+        mouseClick(findChild(window, "saveList"))
+        tryCompare(findChild(window, "savedPicker"), "currentText", "My songs")
+        mouseClick(findChild(window, "addList"))
+        tryCompare(dialog, "visible", false)
+        compare(player.playlist.length, 2)
+        keyClick(Qt.Key_Comma, Qt.ControlModifier)
+        tryCompare(findChild(window, "preferences"), "opened", true)
+        mouseClick(findChild(window, "resumeEnabled"))
+        verify(!player.library.resumeEnabled)
+        mouseClick(findChild(window, "recentEnabled"))
+        verify(!player.library.recentEnabled)
+    }
+
     function test_audioSettingsAdjustAndResetDelay() {
         const window = launch()
         keyClick(Qt.Key_A, Qt.ControlModifier | Qt.ShiftModifier)
@@ -64,7 +110,7 @@ TestCase {
     function test_editionAndLocalFiles() {
         const window = launch()
         compare(window.extraMediaActions.length, entryPoint === "Pro" ? 2 : 0)
-        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 6 : 4)
+        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 8 : 6)
         verify(findChild(window, "addFolderAction").enabled)
         const player = findChild(window, "player")
         mouseClick(findChild(window, "muteButton"))

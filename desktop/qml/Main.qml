@@ -177,6 +177,7 @@ ApplicationWindow {
     Shortcut {
         sequence: "Escape"
         enabled: window.fullScreen && !inspector.visible && !audioSettings.visible
+                 && !preferences.visible && !savedLists.visible
         onActivated: window.showNormal()
     }
     Action {
@@ -257,6 +258,131 @@ ApplicationWindow {
         checkable: true
         shortcut: "Ctrl+L"
     }
+    Dialog {
+        id: preferences
+        objectName: "preferences"
+        title: qsTr("Preferences")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        padding: 20
+        standardButtons: Dialog.Close
+        contentItem: ColumnLayout {
+            spacing: 8
+            CheckBox {
+                objectName: "resumeEnabled"
+                text: qsTr("Resume unfinished files")
+                checked: player.library.resumeEnabled
+                onToggled: player.library.resumeEnabled = checked
+            }
+            CheckBox {
+                objectName: "recentEnabled"
+                text: qsTr("Remember the last 10 files")
+                checked: player.library.recentEnabled
+                onToggled: player.library.recentEnabled = checked
+            }
+            Label {
+                text: qsTr("Turning off an option deletes its history.")
+                color: "#b9bac7"
+            }
+            Button {
+                objectName: "clearHistory"
+                text: qsTr("Clear recent files and resume positions")
+                onClicked: player.library.clearHistory()
+            }
+            Button {
+                text: qsTr("Audio output and sync…")
+                onClicked: {
+                    preferences.close()
+                    audioSettings.open()
+                }
+            }
+        }
+    }
+    Dialog {
+        id: savedLists
+        objectName: "savedLists"
+        title: qsTr("Saved playlists")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(460, parent.width - 40)
+        modal: true
+        focus: true
+        padding: 20
+        standardButtons: Dialog.Close
+        onClosed: listName.clear()
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label { text: qsTr("Save the files in the current queue") }
+            RowLayout {
+                TextField {
+                    id: listName
+                    objectName: "listName"
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Playlist name")
+                    maximumLength: 100
+                    onAccepted: if (saveList.enabled) saveList.click()
+                }
+                Button {
+                    id: saveList
+                    objectName: "saveList"
+                    text: qsTr("Save")
+                    enabled: player.canSavePlaylist && listName.text.trim().length > 0
+                             && !player.library.names.includes(listName.text.trim())
+                    onClicked: {
+                        const name = listName.text.trim()
+                        if (player.savePlaylist(name)) {
+                            listName.clear()
+                            savedPicker.currentIndex = player.library.names.indexOf(name)
+                        }
+                    }
+                }
+            }
+            Label {
+                visible: !player.canSavePlaylist || player.library.names.includes(listName.text.trim())
+                text: player.canSavePlaylist ? qsTr("Choose a new name.") : qsTr("Add local files to save a playlist.")
+                color: "#b9bac7"
+            }
+            Label { Layout.topMargin: 8; text: qsTr("Saved playlists") }
+            ComboBox {
+                id: savedPicker
+                objectName: "savedPicker"
+                Layout.fillWidth: true
+                model: player.library.names
+                enabled: count > 0
+                displayText: count ? currentText : qsTr("No saved playlists")
+            }
+            RowLayout {
+                Button {
+                    objectName: "addList"
+                    text: qsTr("Add to queue")
+                    enabled: savedPicker.currentIndex >= 0
+                    onClicked: {
+                        player.addPlaylist(savedPicker.currentText)
+                        playlistAction.checked = true
+                        savedLists.close()
+                    }
+                }
+                Button {
+                    text: qsTr("Delete…")
+                    enabled: savedPicker.currentIndex >= 0
+                    onClicked: deleteList.open()
+                }
+            }
+        }
+        Dialog {
+            id: deleteList
+            parent: Overlay.overlay
+            anchors.centerIn: parent
+            title: qsTr("Delete saved playlist?")
+            modal: true
+            focus: true
+            standardButtons: Dialog.Yes | Dialog.No
+            Label { text: qsTr("Your media files will stay on disk.") }
+            onAccepted: player.library.remove(savedPicker.currentText)
+        }
+    }
     menuBar: MenuBar {
         visible: !window.fullScreen
         Menu {
@@ -264,8 +390,31 @@ ApplicationWindow {
             objectName: "mediaMenu"
             title: qsTr("Media")
             MenuItem { action: openAction }
+            Menu {
+                id: recentMenu
+                objectName: "recentMenu"
+                title: qsTr("Open recent")
+                enabled: count > 0
+                Instantiator {
+                    model: player.library.recentFiles
+                    delegate: MenuItem {
+                        required property string modelData
+                        text: modelData.replace(/&/g, "&&")
+                        onTriggered: player.openRecent(modelData)
+                    }
+                    onObjectAdded: (index, item) => recentMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => recentMenu.removeItem(item)
+                }
+            }
             MenuItem { action: enqueueAction }
             MenuItem { action: folderAction }
+            MenuItem {
+                action: Action {
+                    text: qsTr("Saved playlists…")
+                    shortcut: "Ctrl+Shift+L"
+                    onTriggered: savedLists.open()
+                }
+            }
             MenuItem { action: demoAction }
             Component.onCompleted: {
                 for (const action of window.extraMediaActions)
@@ -342,6 +491,13 @@ ApplicationWindow {
             title: qsTr("View")
             MenuItem { action: playlistAction }
             MenuItem { action: detailsAction }
+            MenuItem {
+                action: Action {
+                    text: qsTr("Preferences…")
+                    shortcut: "Ctrl+,"
+                    onTriggered: preferences.open()
+                }
+            }
         }
     }
 

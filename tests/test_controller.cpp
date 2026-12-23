@@ -61,6 +61,103 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void resumeAndAudioPreferencesSurviveRestart()
+    {
+        QTemporaryDir directory;
+        const auto settings = directory.filePath("player.ini");
+        const auto clip = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"));
+        {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.loadSettings(settings);
+            player.setVolume(0.33);
+            player.setMuted(true);
+            player.selectAudioDevice(2);
+            player.setAudioDelayMs(-50);
+            player.openFiles({clip});
+            QTRY_VERIFY(player.playing());
+            player.togglePlayback();
+            player.seek(535);
+        }
+        {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.loadSettings(settings);
+            QCOMPARE(player.volume(), 0.33);
+            QVERIFY(player.muted());
+            QCOMPARE(player.audioDeviceIndex(), 2);
+            QCOMPARE(player.audioDelayMs(), -50);
+            QCOMPARE(player.library()->recentFiles().size(), 1);
+            player.openRecent(player.library()->recentFiles().first());
+            QTRY_VERIFY(player.playing());
+            QCOMPARE(player.positionMs(), 535);
+            QCOMPARE(player.library()->recentFiles().size(), 1);
+            player.stop();
+        }
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.loadSettings(settings);
+        player.openFiles({clip});
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.positionMs(), 0);
+    }
+
+    void savedPlaylistsKeepOrderAndSurviveClearingHistory()
+    {
+        QTemporaryDir directory;
+        const auto settings = directory.filePath("player.ini");
+        const auto clip = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"));
+        const auto tone = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"));
+        {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.loadSettings(settings);
+            player.openFiles({clip, tone, clip});
+            QTRY_VERIFY(player.playing());
+            player.moveItem(1, 0);
+            QVERIFY(player.savePlaylist("Mix"));
+            QVERIFY(!player.savePlaylist(" Mix "));
+            player.seek(500);
+            player.library()->clearHistory();
+        }
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.loadSettings(settings);
+        QVERIFY(player.library()->recentFiles().isEmpty());
+        player.addPlaylist("Mix");
+        QCOMPARE(player.playlist(), QStringList({"tone.wav", "av.mp4", "av.mp4"}));
+        QVERIFY(!player.playing());
+        player.select(1);
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.positionMs(), 0);
+        player.library()->remove("Mix");
+        QVERIFY(player.library()->names().isEmpty());
+        QCOMPARE(player.playlist().size(), 3);
+    }
+
+    void historyOptionsAreIndependent()
+    {
+        QTemporaryDir directory;
+        const auto settings = directory.filePath("player.ini");
+        {
+            PlayerLibrary library;
+            library.load(settings);
+            for (int i = 0; i < 12; ++i) {
+                library.opened(QString::number(i));
+            }
+            QCOMPARE(library.recentFiles().size(), 10);
+            QCOMPARE(library.recentFiles().first(), "11");
+            library.setRecentEnabled(false);
+            library.opened("movie");
+            library.remember(500, 1000);
+            QVERIFY(library.recentFiles().isEmpty());
+            QCOMPARE(library.resumePosition("movie", 1000), 500);
+            QCOMPARE(library.resumePosition("movie", 2000), 0);
+            library.setResumeEnabled(false);
+        }
+        PlayerLibrary library;
+        library.load(settings);
+        QVERIFY(!library.recentEnabled());
+        QVERIFY(!library.resumeEnabled());
+        library.setResumeEnabled(true);
+        QCOMPARE(library.resumePosition("movie", 1000), 0);
+    }
+
     void subtitleTimingAndReplacement()
     {
         Subtitles subtitles;

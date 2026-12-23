@@ -65,6 +65,8 @@ Drop [the sample MP4](tests/fixtures/av.mp4) onto the window to play it. If no a
 
 Choose **Audio → Audio track** to change languages while playing or paused. Try [the two-track clip](tests/fixtures/tracks.mp4) to switch between a tone and silence. The player preserves the current position. It also handles quarter-turn rotation, non-square pixels and variable frame durations.
 
+Use **Media → Open recent** to resume an unfinished file and **Media → Saved playlists** to save or append a queue. Manage [history and preferences](USER_GUIDE.md#history-and-preferences) under **View → Preferences**.
+
 Choose **Audio → Output device and sync** to follow the system default, select a specific device or adjust audio delay. Both editions [reconnect automatically](USER_GUIDE.md#audio-output-and-sync) when the selected output returns.
 
 Open **View → File details** to inspect the file size, duration, format and tracks. The dialog marks the selected video and audio tracks. Press **Ctrl+I** on Windows or Linux, or **Command+I** on macOS.
@@ -93,7 +95,6 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Resume position, recent files, saved playlists and preferences | Both |
 | 2 | Playback speed, repeat, shuffle and frame stepping | Both |
 | 3 | Subtitle timing adjustment, size and style controls, full ASS rendering and bitmap tracks | Both |
 | 4 | Hardware decoding and smoother high-resolution playback | Both |

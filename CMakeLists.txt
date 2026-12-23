@@ -59,6 +59,7 @@ qt_add_qml_module(kadrio_ui STATIC
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"
     QML_FILES ${player_qml}
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
+            desktop/qt/PlayerLibrary.h desktop/qt/PlayerLibrary.cpp
             desktop/qt/Subtitles.h desktop/qt/Subtitles.cpp
             desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp
             desktop/qt/MediaPlayback.h desktop/qt/MediaPlayback.cpp
@@ -95,7 +96,7 @@ else()
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/packaging/kadrio.desktop"
         DESTINATION share/applications)
 endif()
-target_link_libraries(kadrio_app PRIVATE kadrio_uiplugin Qt6::Quick Qt6::QuickControls2)
+target_link_libraries(kadrio_app PRIVATE kadrio_uiplugin kadrio_ui Qt6::Quick Qt6::QuickControls2)
 target_compile_definitions(kadrio_app PRIVATE
     KADRIO_PRODUCT="${product_name}"
     KADRIO_ENTRY="${entry_point}"

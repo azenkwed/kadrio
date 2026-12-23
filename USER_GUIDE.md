@@ -54,7 +54,7 @@ The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vo
 
 ## Audio output and sync
 
-Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including in fullscreen. Changes take effect immediately and last until you quit Kadrio.
+Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including in fullscreen. Kadrio remembers your output, volume, mute setting and delay across restarts.
 
 - **System default** follows changes to your computer’s audio output. Pick a specific device to keep using it even if the default changes.
 - If the selected output disappears, playback pauses. When it returns, Kadrio resumes at the same position if you were playing. A paused video stays paused. You can also choose another device or select **Play without audio**. Silent playback continues until you select an output or open another file.
@@ -73,9 +73,17 @@ Open a video first. Both editions display one subtitle track at a time.
 
 Kadrio displays UTF-8 text, including embedded SubRip, WebVTT, ASS and MP4 timed text. Captions follow the playback clock, including paused seeks. Styling, positioning and image-based subtitles are unsupported. Pro omits subtitles from WebM exports.
 
+## History and preferences
+
+Choose **Media → Open recent** to reopen one of the last ten files. Unfinished files resume where you left off, even when opened from a different playlist. **Stop** or finishing the file clears its saved position. If the file duration has changed, playback starts at the beginning.
+
+Open **View → Preferences** to manage recent files and resume positions separately. Turning off either option clears the corresponding records. **Clear recent files and resume positions** removes both histories while keeping your saved playlists and audio settings. Basic and Pro store settings and file paths separately on this computer.
+
 ## Playlists
 
 Open **View → Playlist** to see the queue. Playback advances automatically when an item finishes.
+
+Choose **Media → Saved playlists** to save the current queue under a new name. The list preserves file order and repeated entries, excluding the built-in demo. Select a saved name and choose **Add to queue** to append its files without interrupting playback. Missing files are skipped. **Delete** removes only the saved list.
 
 - **Add files** appends individual files without interrupting playback.
 - **Add folder** scans the folder and its subfolders in the background. Kadrio adds readable matches in alphabetical order by path, skipping hidden entries and symbolic links. If the list was empty, press **Play** to begin.
@@ -100,6 +108,8 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | V | Hide or show loaded subtitles |
 | Ctrl+I | Show file details |
 | Ctrl+L | Show or hide the playlist |
+| Ctrl+Shift+L | Save a playlist or append a saved list |
+| Ctrl+, | Open preferences |
 | ↑ / ↓ / Enter | Browse with the arrows and play the highlighted item with Enter |
 | Alt+↑ / Alt+↓ | Move the highlighted item up or down |
 | Delete / Backspace | Remove the highlighted item |

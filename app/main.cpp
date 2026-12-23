@@ -1,4 +1,7 @@
+#include "PlayerController.h"
+
 #include <QGuiApplication>
+#include <QStandardPaths>
 #include <QIcon>
 #include <QFileInfo>
 #include <QUrl>
@@ -19,15 +22,18 @@ int main(int argc, char **argv)
     if (engine.rootObjects().isEmpty()) {
         return EXIT_FAILURE;
     }
+    auto *player = engine.rootObjects().first()->findChild<PlayerController *>("player");
+    if (!player) {
+        return EXIT_FAILURE;
+    }
+    player->loadSettings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
+                         + "/player.ini");
     QList<QUrl> files;
     for (const auto &argument : app.arguments().mid(1)) {
         files.append(QUrl::fromLocalFile(QFileInfo(argument).absoluteFilePath()));
     }
     if (!files.isEmpty()) {
-        auto *player = engine.rootObjects().first()->findChild<QObject *>("player");
-        if (player) {
-            QMetaObject::invokeMethod(player, "openFiles", Q_ARG(QList<QUrl>, files));
-        }
+        player->openFiles(files);
     }
     return app.exec();
 }

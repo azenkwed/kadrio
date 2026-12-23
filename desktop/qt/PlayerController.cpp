@@ -72,6 +72,73 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
     connect(&m_timer, &QTimer::timeout, this, &PlayerController::tick);
 }
 
+void PlayerController::loadSettings(const QString &path)
+{
+    m_library.load(path);
+    setVolume(m_library.setting("volume", m_volume).toDouble());
+    setMuted(m_library.setting("muted", false).toBool());
+    setAudioDelayMs(m_library.setting("delay", 0).toInt());
+    m_selectedDevice = m_library.setting("device").toByteArray();
+    m_selectedName = m_library.setting("deviceName").toString();
+    emit audioDevicesChanged();
+    connect(this, &PlayerController::volumeChanged, this, [this] {
+        m_library.store("volume", m_volume);
+    });
+    connect(this, &PlayerController::mutedChanged, this, [this] {
+        m_library.store("muted", m_muted);
+    });
+    connect(this, &PlayerController::audioDelayChanged, this, [this] {
+        m_library.store("delay", m_audioDelayMs);
+    });
+    auto *checkpoint = new QTimer(this);
+    connect(checkpoint, &QTimer::timeout, this, [this] {
+        if (playing()) {
+            rememberPosition();
+        }
+    });
+    checkpoint->start(10000);
+}
+
+void PlayerController::rememberPosition()
+{
+    const auto state = kadrio_session_snapshot(m_session.get());
+    m_library.remember(state.state == KADRIO_ENDED ? 0 : state.position_us, state.duration_us);
+}
+
+bool PlayerController::canSavePlaylist() const
+{
+    return std::any_of(m_playlist.cbegin(), m_playlist.cend(),
+                       [](const auto &entry) { return !entry.path.isEmpty(); });
+}
+
+bool PlayerController::savePlaylist(const QString &name)
+{
+    QStringList paths;
+    for (const auto &entry : m_playlist) {
+        if (!entry.path.isEmpty()) {
+            paths.append(entry.path);
+        }
+    }
+    return m_library.save(name, paths);
+}
+
+void PlayerController::addPlaylist(const QString &name)
+{
+    dismissError();
+    QList<QUrl> urls;
+    for (const auto &path : m_library.files(name)) {
+        urls.append(QUrl::fromLocalFile(path));
+    }
+    enqueueFiles(urls);
+}
+
+void PlayerController::openRecent(const QString &path)
+{
+    if (m_library.recentFiles().contains(path)) {
+        openFiles({QUrl::fromLocalFile(path)});
+    }
+}
+
 QStringList PlayerController::playlist() const
 {
     QStringList names;
@@ -223,6 +290,7 @@ void PlayerController::playDemo()
 
 PlayerController::~PlayerController()
 {
+    rememberPosition();
     if (m_folderScan) {
         *m_folderScan = true;
     }
@@ -281,6 +349,8 @@ void PlayerController::select(int index)
 
 void PlayerController::setCurrentItem(int index, bool play)
 {
+    rememberPosition();
+    m_library.leave();
     dismissError();
     const quint64 request = ++m_request;
     const auto item = m_playlist.value(index);
@@ -334,6 +404,11 @@ void PlayerController::setCurrentItem(int index, bool play)
             m_subtitles.setMedia(m_playlist.at(currentIndex()).path, tracks);
         }
         kadrio_session_open_media(m_session.get(), result.info.duration_us);
+        const auto resume = m_library.resumePosition(m_playlist[currentIndex()].path,
+                                                     result.info.duration_us);
+        if (resume > 0) {
+            kadrio_session_seek(m_session.get(), resume);
+        }
         startStreams();
     });
     m_inspection = std::make_shared<std::atomic_bool>(false);
@@ -485,6 +560,8 @@ void PlayerController::selectAudioDevice(int index)
     }
     m_selectedDevice = device.id;
     m_selectedName = device.name;
+    m_library.store("device", m_selectedDevice);
+    m_library.store("deviceName", m_selectedName);
     m_silent = false;
     emit audioDevicesChanged();
     reconnectAudio();
@@ -556,6 +633,7 @@ void PlayerController::startStreams()
 
 void PlayerController::fail(const QString &reason)
 {
+    m_library.leave();
     clearOutput();
     kadrio_session_close(m_session.get());
     m_pendingAudio = -1;
@@ -594,6 +672,7 @@ void PlayerController::togglePlayback()
     if (playing()) {
         m_audio->setPaused(true);
         kadrio_session_pause(m_session.get());
+        rememberPosition();
     } else {
         const bool atEnd = m_playback.duration_us && m_playback.position_us >= m_playback.duration_us;
         kadrio_session_play(m_session.get());
@@ -629,6 +708,7 @@ void PlayerController::stop()
     m_opening = false;
     m_audioUnavailable = false;
     kadrio_session_stop(m_session.get());
+    rememberPosition();
     emit mediaChanged();
     publish();
 }
@@ -662,6 +742,9 @@ void PlayerController::tick()
         kadrio_session_advance(m_session.get(), elapsedUs);
     } else {
         const auto update = m_streams->tick(m_session.get(), elapsedUs);
+        if (m_opening && (update.ready || update.deviceFailed)) {
+            m_library.opened(m_playlist[currentIndex()].path);
+        }
         if (!update.error.isEmpty()) {
             if (m_pendingAudio >= 0) {
                 m_pendingAudio = -1;
@@ -720,6 +803,7 @@ void PlayerController::publish()
     m_subtitles.update(m_waitingForFrame || m_playback.state == KADRIO_IDLE
                        || m_playback.state == KADRIO_ENDED ? -1 : m_playback.position_us);
     if (m_playback.state == KADRIO_ENDED) {
+        rememberPosition();
         const int next = currentIndex() + 1;
         if (next < m_playlist.size()) {
             select(next);
