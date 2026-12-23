@@ -1,0 +1,3 @@
+macOS
+Extract the tar.gz archive and open Kadrio.app or Kadrio Pro.app.
+These preview builds are ad hoc signed and not notarized.

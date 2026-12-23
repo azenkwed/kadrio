@@ -1,4 +1,7 @@
 /build/
 /install/
+/site/builds/*/*.zip
+/site/builds/*/*.tar.gz
+/site/builds/SHA256SUMS
 /CMakeUserPresets.json
 .DS_Store

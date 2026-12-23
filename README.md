@@ -45,6 +45,10 @@ Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `
 
 ## Download a build
 
+Visit [Kadrio downloads](https://azenkwed.github.io/kadrio/#downloads) for Basic and Pro. The main button suggests Basic for your desktop OS. **All downloads** lists Windows x64, macOS Apple silicon and Linux x64. Extract the downloaded ZIP or tarball once.
+
+### Workflow artifacts
+
 Open [Desktop in GitHub Actions](https://github.com/azenkwed/kadrio/actions/workflows/desktop.yml) and select a successful push to `main` or a manual run. Under **Artifacts**, choose the edition and operating system. Extract the downloaded artifact and the archive inside it. Keep the application and its runtime files together.
 
 - On Windows, launch the executable in the extracted ZIP.
@@ -95,6 +99,19 @@ The proposed order favors everyday playback and reliability. Release dates are o
 | 8 | About dialog, versioned packages and update checks | Both |
 | 9 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
 | 10 | Additional file formats, network streams, disc playback and HDR output | Both |
+
+## Website and downloads
+
+GitHub Pages publishes `site/` after the Desktop builds and sanitizer tests pass on `main`. The workflow assembles both editions under `site/builds/windows/`, `site/builds/macos/` and `site/builds/linux/`. Archives and `SHA256SUMS` are generated during deployment and excluded from Git.
+
+To preview with working downloads, use Python 3.11+, Node.js 20+ and a successful Desktop run ID. Start with an empty artifact directory.
+
+```sh
+gh run download RUN_ID --pattern 'kadrio-*' -D build/site-download
+python scripts/prepare_site.py build/site-download
+node --test tests/site.test.mjs
+python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
 
 ## Application icon
 

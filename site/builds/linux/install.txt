@@ -1,0 +1,3 @@
+Linux x86-64
+Extract the tar.gz archive. Run bin/Kadrio or "bin/Kadrio Pro" from the extracted directory.
+These builds target Ubuntu 24.04 and use system graphics and audio libraries.

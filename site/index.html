@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101016">
+  <meta name="description" content="Download Kadrio for Windows, macOS or Linux. Play local video and music, load subtitles and organize playlists. Convert to WebM with Kadrio Pro.">
+  <title>Kadrio — Desktop media player for Windows, macOS and Linux</title>
+  <link rel="icon" href="assets/kadrio.png">
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="player.js"></script>
+  <script defer src="download.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 3.8 10.6 2.6V11H2zm10-1.4L22 1v10H12zM2 12.5h8.6V21L2 19.8zm10 0h10v10.6L12 21.6z"/></symbol>
+    <symbol id="macos" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.8 1c.1 2.2-1.7 5-4.6 5.2C12 3.9 14.3 1.2 16.8 1ZM20.7 8.3c-3.8 2.3-3.4 7.3.6 8.8-1 2.6-3.1 6-5.3 5.9-1.3 0-2.2-.9-3.9-.9-1.6 0-2.6.9-3.9.9C5 23 1.6 16.1 2.6 11.4 3.2 8.5 5.4 6.3 8 6.3c1.7 0 3 1 4.1 1 1.1 0 2.6-1.2 4.6-1.1 1.7.1 3 .7 4 2.1Z"/></symbol>
+    <symbol id="linux" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="m6 8 4 4-4 4m7 0h5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 13 8-13 8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 6 6m0-6-6 6"/></symbol>
+    <symbol id="skip" viewBox="0 0 24 24"><path d="m4 6 8 6-8 6zm8 0 8 6-8 6z" fill="currentColor" stroke-width="1"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.15.08 1.76 1.19 1.76 1.19 1.04 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.69.42.36.78 1.06.78 2.14v3.16c0 .32.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <a class="brand" href="#top"><img src="assets/kadrio.png" alt="">Kadrio</a>
+    <nav id="nav" aria-label="Main"><a href="#features">Features</a><a href="#pro">Kadrio Pro</a><a href="#faq">FAQ</a><a href="https://github.com/azenkwed/kadrio/blob/main/USER_GUIDE.md">User guide <svg><use href="#arrow"/></svg></a></nav>
+    <a class="github" href="https://github.com/azenkwed/kadrio" aria-label="Kadrio on GitHub"><svg><use href="#github"/></svg></a>
+    <a class="button small" href="#downloads"><svg><use href="#download"/></svg>Download</a>
+    <button id="menu" aria-label="Navigation" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div></header>
+  <main>
+    <section class="wrap hero">
+      <div class="intro">
+        <div class="release"><i></i> Kadrio 0.1.0 <span>Desktop preview</span></div>
+        <h1>Your media.<br><em>Your way.</em></h1>
+        <p>Play local videos and music, switch audio tracks, and load subtitles. Convert videos to WebM with Kadrio Pro.</p>
+        <div class="cta">
+          <a id="primary" class="button primary" href="#downloads"><svg><use href="#download"/></svg><span>Choose your download</span></a>
+          <a id="other" href="#downloads">All downloads <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
+        </div>
+        <div class="compat"><svg><use href="#windows"/></svg>Windows <b></b><svg><use href="#macos"/></svg>macOS <b></b><svg><use href="#linux"/></svg>Linux</div>
+      </div>
+      <div class="showcase">
+        <div class="player" id="player" role="group" aria-label="Alpine Glow audio preview">
+          <div class="titlebar"><span aria-hidden="true"><i></i><i></i><i></i></span> Alpine Glow <svg class="wave" viewBox="0 0 24 24"><path d="M3 11v3m5-7v10m5-14v18m5-13v8m5-5v2"/></svg></div>
+          <div class="art"><img src="assets/alpine.png" alt="A hiker overlooking snow-covered peaks at sunset" fetchpriority="high"></div>
+          <audio preload="metadata" src="assets/alpine-glow.mp3"></audio>
+          <div class="controls">
+            <div class="timeline"><time>0:00</time><input type="range" min="0" max="32" step=".1" value="0" aria-label="Preview position"><time>0:32</time></div>
+            <div class="transport">
+              <button id="sound" aria-label="Mute"><svg><use href="#volume"/></svg></button>
+              <button id="back" aria-label="Back five seconds"><svg><use href="#skip"/></svg></button>
+              <button id="toggle" aria-label="Play Alpine Glow"><svg><use href="#play"/></svg></button>
+              <button id="forward" aria-label="Forward five seconds"><svg><use href="#skip"/></svg></button>
+              <button id="fullscreen" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
+            </div>
+            <span id="audio-error" role="status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap features" id="features" aria-label="Features">
+      <article><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+        <h2>Local playback</h2><p>Open MP4, MKV, WebM, MP3 and WAV files right from your desktop.</p></article>
+      <article><svg viewBox="0 0 24 24"><path d="M3 5h18M3 11h11M3 17h8m5-4 6 4-6 4z"/></svg>
+        <h2>Folder playlists</h2><p>Add a folder and its subfolders, then reorder tracks while you listen.</p></article>
+      <article><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 12h3m4 0h5M6 16h7m3 0h2"/></svg>
+        <h2>Subtitle support</h2><p>Choose an embedded track or drop an SRT, WebVTT or ASS file onto your video.</p></article>
+      <article><svg viewBox="0 0 24 24"><path d="M3 10V7h16l-4-4m6 11v3H5l4 4"/></svg>
+        <h2>WebM conversion <small>Pro</small></h2><p>Queue videos for conversion and keep watching while they finish.</p></article>
+    </section>
+    <section class="wrap pro" id="pro">
+      <div><span class="kicker">Kadrio Pro</span><h2>Convert while <br>you watch.</h2>
+      <p>Pick a video track and an optional audio track. Kadrio Pro creates a WebM with VP9 video and stereo Opus audio, then checks the result before saving it.</p>
+      <a class="textlink" href="#downloads">Get Kadrio Pro <svg><use href="#arrow"/></svg></a></div>
+      <div class="queue" role="img" aria-label="Example Pro queue with one conversion in progress and two waiting">
+        <strong>Conversion queue</strong><span>3 videos</span>
+        <div><i>01</i>Alpine Glow.mp4 <b>68%</b></div><div><i>02</i>Summit Trail.mkv <span>Queued</span></div><div><i>03</i>Last Light.mp4 <span>Queued</span></div>
+      </div>
+    </section>
+    <section class="wrap downloads" id="downloads">
+      <span class="kicker">Downloads · 0.1.0</span><h2>Choose your edition.</h2>
+      <p>Basic includes the complete player. Pro adds the WebM converter.</p>
+      <div class="platform" data-os="windows">
+        <div><svg><use href="#windows"/></svg><h3>Windows</h3><span>x64 · ZIP</span></div>
+        <a download href="builds/windows/kadrio-basic-Windows.zip" aria-label="Download Basic for Windows">Basic</a>
+        <a download href="builds/windows/kadrio-pro-Windows.zip" aria-label="Download Pro for Windows">Pro</a>
+      </div>
+      <div class="platform" data-os="macos">
+        <div><svg><use href="#macos"/></svg><h3>macOS</h3><span>Apple silicon · TAR.GZ</span></div>
+        <a download href="builds/macos/kadrio-basic-macOS.tar.gz" aria-label="Download Basic for macOS">Basic</a>
+        <a download href="builds/macos/kadrio-pro-macOS.tar.gz" aria-label="Download Pro for macOS">Pro</a>
+      </div>
+      <div class="platform" data-os="linux">
+        <div><svg><use href="#linux"/></svg><h3>Linux</h3><span>Ubuntu 24.04 x64 · TAR.GZ</span></div>
+        <a download href="builds/linux/kadrio-basic-Linux.tar.gz" aria-label="Download Basic for Linux">Basic</a>
+        <a download href="builds/linux/kadrio-pro-Linux.tar.gz" aria-label="Download Pro for Linux">Pro</a>
+      </div>
+      <div class="notes">Extract the archive before launching. The macOS preview is not notarized. <a href="builds/SHA256SUMS" download>SHA-256 checksums</a></div>
+    </section>
+    <section class="wrap faq" id="faq">
+      <div><span class="kicker">FAQ</span><h2>Quick answers.</h2></div>
+      <div>
+        <details><summary>How do I install Kadrio?</summary><p>Extract the entire archive and keep the files together. Open the .exe on Windows or the .app on macOS. On Linux, launch Kadrio or Kadrio Pro from the bin folder.</p></details>
+        <details><summary>Can I use Kadrio offline?</summary><p>Yes. Both editions play files on your computer. Pro converts videos locally, too. Network streams and discs are unsupported.</p></details>
+        <details><summary>How do I load subtitles?</summary><p>Place Movie.srt beside Movie.mp4, or choose Video → Subtitles to load a file or select an embedded text track. Press V to show or hide captions.</p></details>
+        <details><summary>Which formats can I play?</summary><p>Start with MP4, MKV, WebM, MP3 or WAV. Try All files for MOV, M4A and 3GP. Playback depends on the codecs in each file. See the <a href="https://github.com/azenkwed/kadrio/blob/main/USER_GUIDE.md#supported-media">media guide</a>.</p></details>
+        <details><summary>Will conversion replace my original?</summary><p>No. Pro writes a separate WebM file and requires an unused destination. You can cancel a job without changing the source.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="#top"><img src="assets/kadrio.png" alt="">Kadrio</a><span>© 2026 Kadrio</span><a href="https://github.com/azenkwed/kadrio/blob/main/USER_GUIDE.md">User guide</a><a href="https://github.com/azenkwed/kadrio/issues">Report an issue</a><a href="https://github.com/azenkwed/kadrio">GitHub</a></footer>
+</body>
+</html>

@@ -1,0 +1,3 @@
+Windows x64
+Extract the complete ZIP. Run Kadrio.exe or Kadrio Pro.exe inside the extracted folder.
+Keep all libraries, plugins and the Pro encoder together with the app.

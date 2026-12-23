@@ -189,6 +189,15 @@ jobs:
           ./test_reader tests/fixtures/av.mp4 tests/fixtures/corrupt.mp4
           ./test_stream tests/fixtures/av.mp4 tests/fixtures/tone.wav
 
+  pages:
+    needs: [build, native-sanitizers]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
