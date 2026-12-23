@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from struct import pack
+from subprocess import check_output
 
 
 def segment(time, kind, payload):
@@ -25,3 +26,17 @@ data = b"".join([
     segment(700, 0x80, b""),
 ])
 Path(__file__).with_name("bar.sup").write_bytes(data)
+
+# FFmpeg 6 stops decoding an 8-bit DVB object if its row fills the region
+# before the two-byte end marker. Leave two transparent columns on the right.
+movie = check_output([
+    "ffmpeg", "-v", "error", "-i", "rotated-vfr.mp4", "-fix_sub_duration",
+    "-canvas_size", "1280x720", "-i", "bar.sup", "-map", "0:v", "-map", "1:s",
+    "-map", "1:s", "-c:v", "copy", "-c:s:0", "dvdsub", "-c:s:1", "dvbsub",
+    "-write_crc32", "0", "-f", "matroska", "pipe:1",
+], cwd=Path(__file__).parent)
+region = bytes.fromhex("0f 11 0001 0010 00 07 0078 0028")
+if movie.count(region) != 1:
+    raise ValueError("Unexpected DVB region header")
+movie = movie.replace(region, region[:-4] + pack(">HH", 122, 40))
+Path(__file__).with_name("disc-subs.mkv").write_bytes(movie)

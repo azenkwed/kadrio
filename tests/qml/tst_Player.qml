@@ -309,12 +309,18 @@ TestCase {
         verify(!skip.visible)
         player.enqueueFiles([Qt.resolvedUrl("../fixtures/av.mp4")])
         verify(skip.visible)
-        const retryCount = player.failed ? player.currentIndex : -1
+        // Showing Skip moves Retry. Deliver the click after the row is laid out.
+        verify(waitForPolish(window))
+        let retried = false
+        player.mediaChanged.connect(() => {
+            if (player.opening && player.currentIndex === 0)
+                retried = true
+        })
         mouseClick(findChild(window, "retryButton"))
-        tryVerify(() => player.opening || !player.failed)
+        tryVerify(() => retried)
         tryCompare(player, "failed", true)
-        compare(player.currentIndex, retryCount)
         compare(player.currentIndex, 0)
+        verify(waitForPolish(window))
         mouseClick(skip)
         tryCompare(player, "loaded", true)
         compare(player.currentIndex, 1)
