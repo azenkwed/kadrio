@@ -43,6 +43,7 @@ TestCase {
     }
 
     function test_saveAndAppendPlaylistAndChangePreferences() {
+        failOnWarning(/Binding loop detected for property "implicitWidth"/)
         const window = launch()
         const player = window.playback
         player.enqueueFiles([Qt.resolvedUrl("../fixtures/tone.wav")])
@@ -91,7 +92,7 @@ TestCase {
         keyClick(Qt.Key_F)
         tryCompare(window, "fullScreen", true)
         waitForRendering(surface)
-        verify(!timeline.visible)
+        verify(!timeline.visible, "Entering fullscreen must not count as mouse movement")
         const height = surface.height
         mouseMove(surface, 160, 120)
         tryCompare(timeline, "visible", true)

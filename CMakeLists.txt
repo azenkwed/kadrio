@@ -63,7 +63,7 @@ qt_add_qml_module(kadrio_ui STATIC
             desktop/qt/Subtitles.h desktop/qt/Subtitles.cpp
             desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp
             desktop/qt/MediaPlayback.h desktop/qt/MediaPlayback.cpp
-            desktop/qt/SoftwareVideo.h ${edition_sources}
+            desktop/qt/PlayerViewport.h desktop/qt/SoftwareVideo.h ${edition_sources}
 )
 target_include_directories(kadrio_ui PUBLIC desktop/qt)
 target_link_libraries(kadrio_ui PUBLIC kadrio Qt6::Multimedia Qt6::Quick Qt6::QuickControls2

@@ -262,6 +262,7 @@ ApplicationWindow {
         id: preferences
         objectName: "preferences"
         title: qsTr("Preferences")
+        implicitWidth: 440
         parent: Overlay.overlay
         anchors.centerIn: parent
         modal: true
@@ -507,22 +508,10 @@ ApplicationWindow {
         anchors.fill: parent
         spacing: 0
 
-        Item {
-            id: viewport
+        PlayerViewport {
             Layout.fillWidth: true
             Layout.fillHeight: true
-
-            HoverHandler {
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                property point lastPosition
-                onPointChanged: {
-                    // Layout changes can send hover updates under a stationary mouse.
-                    const position = viewport.mapToGlobal(point.position)
-                    if (window.fullScreen && hovered && position !== lastPosition)
-                        reveal.restart()
-                    lastPosition = position
-                }
-            }
+            onMouseMoved: if (window.fullScreen) reveal.restart()
 
             PlayerSurface {
                 id: surface
