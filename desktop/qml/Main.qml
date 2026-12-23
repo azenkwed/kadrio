@@ -30,8 +30,7 @@ ApplicationWindow {
     readonly property alias playback: player
     readonly property bool hasItem: player.currentIndex >= 0
     readonly property bool fullScreen: visibility === Window.FullScreen
-    readonly property bool showControls: !fullScreen || !player.playing || reveal.running
-                                         || controls.activeFocus || controlsHover.hovered
+    readonly property bool showControls: !fullScreen || reveal.running
 
     function timeLabel(ms: real): string {
         const seconds = Math.floor(ms / 1000)
@@ -287,21 +286,34 @@ ApplicationWindow {
         }
     }
 
-    Timer { id: reveal; interval: 2600 }
-    onFullScreenChanged: reveal.restart()
+    Timer { id: reveal; interval: 1000 }
+    onFullScreenChanged: reveal.stop()
     RowLayout {
         anchors.fill: parent
         spacing: 0
 
-        ColumnLayout {
+        Item {
+            id: viewport
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 0
+
+            HoverHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                property point lastPosition
+                onPointChanged: {
+                    // Layout changes can send hover updates under a stationary mouse.
+                    const position = viewport.mapToGlobal(point.position)
+                    if (window.fullScreen && hovered && position !== lastPosition)
+                        reveal.restart()
+                    lastPosition = position
+                }
+            }
 
             PlayerSurface {
                 id: surface
-                Layout.fillWidth: true
-                Layout.fillHeight: true
+                anchors.fill: parent
+                anchors.bottomMargin: window.fullScreen ? 0 : controls.height
+                overlayHeight: window.fullScreen && window.showControls ? controls.height : 0
                 controller: player
                 openFilesAction: openAction
                 playDemoAction: demoAction
@@ -309,17 +321,18 @@ ApplicationWindow {
                 skipAction: nextAction
                 progress: timeline.position
                 showTitle: window.showControls && (!player.hasVideo || !player.playing)
-                HoverHandler {
-                    onPointChanged: if (window.fullScreen) reveal.restart()
-                }
             }
 
             FocusScope {
                 id: controls
-                Layout.fillWidth: true
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 implicitHeight: 108
                 visible: window.showControls
-                HoverHandler { id: controlsHover }
+                Rectangle {
+                    anchors.fill: parent
+                    visible: window.fullScreen
+                    color: "#b314151e"
+                }
                 ColumnLayout {
                     anchors { fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 8; bottomMargin: 16 }
                     spacing: 4

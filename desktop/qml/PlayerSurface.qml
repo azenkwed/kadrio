@@ -13,6 +13,7 @@ Item {
     required property Action skipAction
     required property real progress
     required property bool showTitle
+    required property real overlayHeight
     readonly property bool hasItem: controller.currentIndex >= 0
     readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
     Binding {
@@ -160,7 +161,7 @@ Item {
         objectName: "subtitleOverlay"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Math.max(12, stage.height * 0.06)
+        anchors.bottomMargin: Math.max(stage.overlayHeight + 12, stage.height * 0.06)
         width: Math.min(implicitWidth, stage.width * 0.92)
         visible: stage.controller.hasVideo && text.length > 0
         text: stage.controller.subtitles.text
@@ -191,6 +192,7 @@ Item {
     }
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
+        anchors.bottomMargin: stage.overlayHeight + 16
         height: Math.max(48, errorText.implicitHeight + 20)
         radius: 8
         color: "#36242b"

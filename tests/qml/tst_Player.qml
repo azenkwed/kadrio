@@ -17,6 +17,31 @@ TestCase {
         return window
     }
 
+    function test_fullscreenControlsFollowMouseMovement() {
+        const window = launch()
+        const timeline = findChild(window, "timeline")
+        const surface = findChild(window, "softwareVideo").parent
+        verify(timeline.visible)
+        mouseMove(surface, 120, 120)
+        keyClick(Qt.Key_F)
+        tryCompare(window, "fullScreen", true)
+        waitForRendering(surface)
+        verify(!timeline.visible)
+        const height = surface.height
+        mouseMove(surface, 160, 120)
+        tryCompare(timeline, "visible", true)
+        compare(surface.height, height)
+        wait(650)
+        mouseMove(timeline, 20, 10)
+        wait(500)
+        verify(timeline.visible)
+        tryCompare(timeline, "visible", false, 800)
+        compare(surface.height, height)
+        keyClick(Qt.Key_Escape)
+        tryCompare(window, "fullScreen", false)
+        verify(timeline.visible)
+    }
+
     function test_editionAndLocalFiles() {
         const window = launch()
         compare(window.extraMediaActions.length, entryPoint === "Pro" ? 2 : 0)
