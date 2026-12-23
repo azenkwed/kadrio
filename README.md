@@ -55,7 +55,9 @@ Open [Desktop in GitHub Actions](https://github.com/azenkwed/kadrio/actions/work
 - On Linux, run the executable under `bin/` in the extracted tarball. Builds target Ubuntu 24.04 and use host graphics, audio and system libraries.
 - On macOS, open the app in the extracted tarball. Development bundles use an ad hoc signature and are not notarized.
 
-Version tags beginning with `v` publish all six archives to a GitHub release after the build matrix succeeds.
+Each branch push gets a Git version tag. On `main`, Desktop increments the highest stable patch version (for example, `v0.1.0` → `v0.1.1`). Pushing a new major or minor version tag on the same commit sets the baseline for subsequent patches. Other branches get development tags such as `v0.1.2-dev.12345`, using the workflow run ID.
+
+After all six builds and both sanitizer jobs pass, Desktop publishes the tagged `main` build to GitHub Releases and updates the download page. A failed build keeps its tag for troubleshooting. Rerunning the workflow reuses the tag. Manually pushed `v*` tags also trigger a release build.
 
 ## Try playback
 

@@ -1,7 +1,7 @@
 name: Desktop
 on:
   push:
-    branches: [main]
+    branches: ['**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -10,7 +10,21 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    if: github.event_name == 'push' && github.ref_type == 'branch' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest discover -s tests -p test_tag_push.py
+      - id: version
+        run: python3 scripts/tag_push.py
+
   build:
+    if: github.event_name != 'push' || (!github.event.deleted && (github.ref == 'refs/heads/main' || github.ref_type == 'tag'))
     strategy:
       fail-fast: false
       matrix:
@@ -139,6 +153,7 @@ jobs:
           retention-days: 30
 
   native-sanitizers:
+    if: github.event_name != 'push' || (!github.event.deleted && (github.ref == 'refs/heads/main' || github.ref_type == 'tag'))
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -190,17 +205,25 @@ jobs:
           ./test_stream tests/fixtures/av.mp4 tests/fixtures/tone.wav
 
   pages:
-    needs: [build, native-sanitizers]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [version, build, native-sanitizers]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.build.result == 'success' && needs.native-sanitizers.result == 'success' &&
+      (needs.version.result == 'success' || github.event_name == 'workflow_dispatch')
     permissions:
       contents: read
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
 
   release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, build, native-sanitizers]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.native-sanitizers.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/v') ||
+      (github.ref == 'refs/heads/main' && needs.version.result == 'success'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -214,11 +237,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.version.outputs.tag || github.ref_name }}
         run: |
           files=(dist/*)
           test "${#files[@]}" -eq 6
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes "${files[@]}"
+            gh release create "$TAG" --verify-tag --generate-notes "${files[@]}"
           fi
