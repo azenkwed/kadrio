@@ -46,10 +46,9 @@ ffmpeg -i rotated-vfr.mp4 -i captions.srt -map 0:v -map 1:s -c:v copy -c:s mov_t
 ffmpeg -i rotated-vfr.mp4 -i captions.srt -i dialogue.ass -map 0:v -map 1:s -map 2:s -c copy -metadata:s:s:0 language=eng timed.mkv
 ```
 
-`styled.ass` moves a red rectangle across a transparent canvas. The generated PGS fixture shows a white bar and clears it after 600 ms. Rebuild the external and embedded samples from this directory.
+`styled.ass` moves a red rectangle across a transparent canvas. The Python script generates `bar.sup`, which shows a white bar for 600 ms, and uses FFmpeg to create `disc-subs.mkv` with DVD and DVB versions. The DVB region has two transparent columns so FFmpeg 6 can read the row terminators. Run these commands from this directory with FFmpeg on the path.
 
 ```sh
 python generate_pgs.py
 ffmpeg -i rotated-vfr.mp4 -i bar.sup -i styled.ass -map 0:v -map 1:s -map 2:s -c copy graphics.mkv
-ffmpeg -i rotated-vfr.mp4 -fix_sub_duration -canvas_size 1280x720 -i bar.sup -map 0:v -map 1:s -map 1:s -c:v copy -c:s:0 dvdsub -c:s:1 dvbsub disc-subs.mkv
 ```
