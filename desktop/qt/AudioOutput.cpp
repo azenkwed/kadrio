@@ -9,9 +9,30 @@ namespace {
 class DeviceOutput final : public AudioOutput
 {
 public:
-    QAudioFormat configure() override
+    DeviceOutput()
     {
-        m_device = QMediaDevices::defaultAudioOutput();
+        connect(&m_devices, &QMediaDevices::audioOutputsChanged, this, &AudioOutput::devicesChanged);
+    }
+
+    QList<Device> devices() const override
+    {
+        QList<Device> result;
+        const auto defaultId = QMediaDevices::defaultAudioOutput().id();
+        for (const auto &device : QMediaDevices::audioOutputs()) {
+            result.append({device.id(), device.description(), device.id() == defaultId});
+        }
+        return result;
+    }
+
+    QAudioFormat configure(const QByteArray &id) override
+    {
+        m_device = {};
+        for (const auto &device : QMediaDevices::audioOutputs()) {
+            if (device.id() == id) {
+                m_device = device;
+                break;
+            }
+        }
         if (m_device.isNull()) {
             return {};
         }
@@ -76,6 +97,7 @@ public:
     }
 
 private:
+    QMediaDevices m_devices;
     QAudioDevice m_device;
     QAudioFormat m_format;
     std::unique_ptr<QAudioSink> m_sink;

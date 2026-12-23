@@ -39,6 +39,9 @@ class PlayerController : public QObject
     Q_PROPERTY(bool loaded READ loaded NOTIFY mediaChanged)
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY mediaChanged)
     Q_PROPERTY(bool audioUnavailable READ audioUnavailable NOTIFY mediaChanged)
+    Q_PROPERTY(QStringList audioDevices READ audioDevices NOTIFY audioDevicesChanged)
+    Q_PROPERTY(int audioDeviceIndex READ audioDeviceIndex NOTIFY audioDevicesChanged)
+    Q_PROPERTY(int audioDelayMs READ audioDelayMs WRITE setAudioDelayMs NOTIFY audioDelayChanged)
     Q_PROPERTY(QString details READ details NOTIFY mediaChanged)
     Q_PROPERTY(QVariantMap fileDetails READ fileDetails NOTIFY mediaChanged)
     Q_PROPERTY(QVariantList audioTracks READ audioTracks NOTIFY mediaChanged)
@@ -67,6 +70,11 @@ public:
     bool loaded() const { return m_loaded; }
     bool hasVideo() const { return m_hasVideo; }
     bool audioUnavailable() const { return m_audioUnavailable; }
+    QStringList audioDevices() const;
+    int audioDeviceIndex() const;
+    int audioDelayMs() const { return m_audioDelayMs; }
+    void setAudioDelayMs(int delay);
+    Q_INVOKABLE void selectAudioDevice(int index);
     QString details() const { return m_details; }
     QVariantMap fileDetails() const;
     QVariantList audioTracks() const;
@@ -93,6 +101,8 @@ public:
     Q_INVOKABLE void dismissError();
 
 signals:
+    void audioDevicesChanged();
+    void audioDelayChanged();
     void addingFolderChanged();
     void playlistChanged();
     void currentIndexChanged();
@@ -110,6 +120,9 @@ private:
     void tick();
     void publish();
     void startStreams();
+    void refreshAudioDevices();
+    QByteArray outputId() const;
+    void reconnectAudio();
     void clearOutput();
     void fail(const QString &reason);
 
@@ -120,6 +133,11 @@ private:
     QElapsedTimer m_clock;
     QTimer m_timer;
     std::unique_ptr<AudioOutput> m_audio;
+    QList<AudioOutput::Device> m_devices;
+    QByteArray m_selectedDevice;
+    QString m_selectedName;
+    bool m_resumeOnReconnect = false;
+    int m_audioDelayMs = 0;
     std::unique_ptr<MediaPlayback> m_streams;
     QPointer<QVideoSink> m_videoSink;
     struct PlaylistItem {

@@ -20,7 +20,8 @@ kadrio_pcm_format pcmFormat(const QAudioFormat &format)
 } // namespace
 
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
-                             bool video, int audioIndex, bool silent)
+                             bool video, int audioIndex, bool silent, const QByteArray &deviceId,
+                             int delayMs)
     : m_device(device), m_audio(audioIndex >= 0), m_silent(silent)
 {
     if (m_audio) {
@@ -29,13 +30,19 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
             m_format.setSampleRate(48000);
             m_format.setChannelCount(2);
         } else {
-            m_format = device.configure();
+            m_format = device.configure(deviceId);
             if (!m_format.isValid()) {
                 return;
             }
         }
     }
-    m_output.reset(kadrio_output_create_pcm(startUs, m_format.sampleRate(), m_format.channelCount(),
+    // Keep video and subtitles on media time. A negative audio origin lets
+    // the PCM ring pad the start with silence, including after a seek.
+    const qint64 delayUs = video && m_audio && !silent ? delayMs * 1000LL : 0;
+    m_delayed = delayUs > 0;
+    const qint64 audioStart = delayUs < 0 && startUs > INT64_MAX + delayUs
+        ? INT64_MAX : startUs - delayUs;
+    m_output.reset(kadrio_output_create_pcm(audioStart, m_format.sampleRate(), m_format.channelCount(),
                                             video, pcmFormat(m_format)), kadrio_output_destroy);
     if (!m_output) {
         return;
@@ -44,7 +51,7 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
         decode(path, KADRIO_VIDEO, startUs);
     }
     if (m_audio) {
-        decode(path, KADRIO_AUDIO, startUs, audioIndex);
+        decode(path, KADRIO_AUDIO, std::max<qint64>(0, audioStart), audioIndex);
     }
 }
 
@@ -163,7 +170,8 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
         kadrio_session_sync(session, -1, elapsedUs);
     }
 
-    const auto position = kadrio_session_snapshot(session).position_us;
+    const auto playback = kadrio_session_snapshot(session);
+    const auto position = playback.position_us;
     kadrio_picture picture{};
     if (kadrio_output_video(m_output.get(), position, &picture)) {
         const QImage image(picture.rgba, picture.width, picture.height, picture.width * 4,
@@ -176,5 +184,8 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
     }
     update.ended = playing && !m_audio && status.video_done && !status.video_frames
         && position >= m_videoEndUs;
+    if (playing && m_delayed && playback.duration_us > 0 && position >= playback.duration_us) {
+        update.ended = true;
+    }
     return update;
 }

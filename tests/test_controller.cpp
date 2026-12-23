@@ -11,8 +11,15 @@
 class FakeAudio final : public AudioOutput
 {
 public:
-    QAudioFormat configure() override
+    QList<Device> outputs{{"speakers", "Speakers", true}, {"phones", "Headphones", false}};
+    QByteArray activeId;
+    QList<Device> devices() const override { return outputs; }
+    QAudioFormat configure(const QByteArray &id) override
     {
+        activeId = id;
+        if (id.isEmpty()) {
+            return {};
+        }
         QAudioFormat format;
         format.setSampleRate(48000);
         format.setChannelCount(2);
@@ -434,6 +441,105 @@ private slots:
         QVERIFY(!audio->empty);
     }
 
+    void pinnedOutputWaitsForReconnectAtSamePosition()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QCOMPARE(player.audioDeviceIndex(), 0);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(audio->activeId, "speakers");
+        QTRY_VERIFY(audio->pcm.size() >= 150 * 48 * 4);
+        audio->processed = 150000;
+        QTRY_COMPARE(player.positionMs(), 150);
+        player.selectAudioDevice(2);
+        QCOMPARE(audio->activeId, "phones");
+        QTRY_VERIFY(!audio->pcm.isEmpty());
+        const auto phones = audio->outputs.takeLast();
+        emit audio->devicesChanged();
+        QTRY_VERIFY(player.audioUnavailable());
+        QVERIFY(player.paused());
+        QCOMPARE(player.positionMs(), 150);
+        QVERIFY(player.audioDevices().last().contains("Headphones"));
+        audio->outputs.prepend(phones);
+        emit audio->devicesChanged();
+        QTRY_VERIFY(player.playing());
+        QTRY_VERIFY(!audio->pcm.isEmpty());
+        QCOMPARE(player.audioDeviceIndex(), 1);
+        QCOMPARE(audio->activeId, "phones");
+        QCOMPARE(player.positionMs(), 150);
+        QVERIFY(player.error().isEmpty());
+    }
+
+    void defaultOutputChangesAndReconnectsWhilePaused()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"))});
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        const int writes = audio->writes;
+        audio->outputs[0].isDefault = false;
+        audio->outputs[1].isDefault = true;
+        emit audio->devicesChanged();
+        QTRY_COMPARE(audio->activeId, "phones");
+        audio->outputs.clear();
+        emit audio->devicesChanged();
+        QTRY_VERIFY(player.audioUnavailable());
+        audio->outputs.append({"usb", "USB", true});
+        emit audio->devicesChanged();
+        QTRY_VERIFY(!player.audioUnavailable());
+        QCOMPARE(audio->activeId, "usb");
+        QVERIFY(player.paused());
+        QCOMPARE(audio->writes, writes);
+        player.togglePlayback();
+        QTRY_VERIFY(audio->writes > writes);
+    }
+
+    void audioDelayShiftsSamplesWithoutMovingVideo()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+        constexpr int bytes = 100 * 48 * 4;
+        QTRY_VERIFY(audio->pcm.size() >= bytes * 2);
+        const auto original = audio->pcm.left(bytes);
+        // Compare identical AAC preroll paths. Seeking can change rounding
+        // by a sample level relative to a continuous decode.
+        player.seek(100);
+        QTRY_VERIFY(audio->pcm.size() >= bytes);
+        const auto advanced = audio->pcm.left(bytes);
+        QVERIFY(advanced != original);
+        player.seek(0);
+        player.setAudioDelayMs(100);
+        QTRY_VERIFY(audio->pcm.size() >= bytes * 2);
+        QCOMPARE(audio->pcm.left(bytes), QByteArray(bytes, 0));
+        QCOMPARE(audio->pcm.mid(bytes, bytes), original);
+        QCOMPARE(video.videoFrame().startTime(), 0);
+        player.togglePlayback();
+        player.seek(50);
+        QTRY_COMPARE(video.videoFrame().startTime(), 40000);
+        QVERIFY(audio->pcm.isEmpty());
+        player.togglePlayback();
+        QTRY_VERIFY(audio->pcm.size() >= bytes);
+        QCOMPARE(audio->pcm.left(bytes / 2), QByteArray(bytes / 2, 0));
+        player.seek(0);
+        player.setAudioDelayMs(-100);
+        QTRY_VERIFY(audio->pcm.size() >= bytes);
+        QCOMPARE(audio->pcm.left(bytes), advanced);
+        QCOMPARE(video.videoFrame().startTime(), 0);
+        player.setAudioDelayMs(0);
+        QTRY_VERIFY(audio->pcm.size() >= bytes);
+        QCOMPARE(audio->pcm.left(bytes), original);
+        player.setAudioDelayMs(-6000);
+        QCOMPARE(player.audioDelayMs(), -5000);
+        QTRY_VERIFY(video.videoFrame().isValid());
+        QVERIFY(audio->pcm.isEmpty());
+        QVERIFY(player.playing());
+    }
+
     void deviceFailureOffersSilentPlayback()
     {
         auto *audio = new FakeAudio;
@@ -454,6 +560,9 @@ private slots:
         const auto writes = audio->writes;
         player.playSilently();
         QVERIFY(player.playing());
+        audio->outputs[0].isDefault = false;
+        audio->outputs[1].isDefault = true;
+        emit audio->devicesChanged();
         QTRY_VERIFY(!player.playing());
         QCOMPARE(audio->writes, writes);
         QVERIFY(player.error().isEmpty());

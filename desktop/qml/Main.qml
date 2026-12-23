@@ -176,8 +176,66 @@ ApplicationWindow {
     }
     Shortcut {
         sequence: "Escape"
-        enabled: window.fullScreen && !inspector.visible
+        enabled: window.fullScreen && !inspector.visible && !audioSettings.visible
         onActivated: window.showNormal()
+    }
+    Action {
+        id: audioSettingsAction
+        text: qsTr("Output device and sync…")
+        shortcut: "Ctrl+Shift+A"
+        onTriggered: audioSettings.open()
+    }
+    Dialog {
+        id: audioSettings
+        objectName: "audioSettings"
+        title: qsTr("Audio output and sync")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(460, parent.width - 40)
+        modal: true
+        focus: true
+        padding: 20
+        standardButtons: Dialog.Close
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label { text: qsTr("Output device") }
+            ComboBox {
+                objectName: "devicePicker"
+                Layout.fillWidth: true
+                Accessible.name: qsTr("Output device")
+                model: player.audioDevices
+                currentIndex: player.audioDeviceIndex
+                onActivated: index => player.selectAudioDevice(index)
+            }
+            Label {
+                Layout.topMargin: 8
+                text: qsTr("Audio delay (ms)")
+            }
+            RowLayout {
+                SpinBox {
+                    objectName: "audioDelay"
+                    Accessible.name: qsTr("Audio delay in milliseconds")
+                    editable: true
+                    from: -5000
+                    to: 5000
+                    stepSize: 50
+                    value: player.audioDelayMs
+                    onValueModified: player.audioDelayMs = value
+                }
+                Button {
+                    objectName: "resetDelay"
+                    text: qsTr("Reset")
+                    enabled: player.audioDelayMs !== 0
+                    onClicked: player.audioDelayMs = 0
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: "#b9bac7"
+                text: qsTr("If sound comes too early, increase the delay. If it comes too late, use a negative value.")
+            }
+        }
     }
     Action {
         id: detailsAction
@@ -226,6 +284,7 @@ ApplicationWindow {
         }
         Menu {
             title: qsTr("Audio")
+            MenuItem { action: audioSettingsAction }
             Menu {
                 id: tracksMenu
                 objectName: "audioTracksMenu"

@@ -59,6 +59,9 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
         qFatal("Could not allocate playback session");
     }
     m_audio->setVolume(m_volume);
+    m_devices = m_audio->devices();
+    connect(m_audio.get(), &AudioOutput::devicesChanged, this,
+            &PlayerController::refreshAudioDevices, Qt::QueuedConnection);
     connect(&m_subtitles, &Subtitles::error, this, [this](const QString &reason) {
         if (!m_audioUnavailable) {
             m_error = reason;
@@ -423,6 +426,100 @@ QVariantList PlayerController::audioTracks() const
     return tracks;
 }
 
+int PlayerController::audioDeviceIndex() const
+{
+    if (m_selectedDevice.isEmpty()) {
+        return 0;
+    }
+    for (int i = 0; i < m_devices.size(); ++i) {
+        if (m_devices[i].id == m_selectedDevice) {
+            return i + 1;
+        }
+    }
+    return m_devices.size() + 1;
+}
+
+QStringList PlayerController::audioDevices() const
+{
+    QStringList names{tr("System default")};
+    for (const auto &device : m_devices) {
+        names.append(device.name);
+        if (device.isDefault) {
+            names[0] = tr("System default (%1)").arg(device.name);
+        }
+    }
+    if (audioDeviceIndex() > m_devices.size()) {
+        names.append(tr("%1 (disconnected)").arg(m_selectedName));
+    }
+    return names;
+}
+
+QByteArray PlayerController::outputId() const
+{
+    for (const auto &device : m_devices) {
+        if (m_selectedDevice.isEmpty() ? device.isDefault : device.id == m_selectedDevice) {
+            return device.id;
+        }
+    }
+    return {};
+}
+
+void PlayerController::refreshAudioDevices()
+{
+    const auto previous = outputId();
+    m_devices = m_audio->devices();
+    emit audioDevicesChanged();
+    if (!m_silent && (previous != outputId() || (m_audioUnavailable && !outputId().isEmpty()))) {
+        reconnectAudio();
+    }
+}
+
+void PlayerController::selectAudioDevice(int index)
+{
+    if (index < 0 || index > m_devices.size()) {
+        return;
+    }
+    const auto device = m_devices.value(index - 1);
+    if (m_selectedDevice == device.id && !m_silent && !m_audioUnavailable) {
+        return;
+    }
+    m_selectedDevice = device.id;
+    m_selectedName = device.name;
+    m_silent = false;
+    emit audioDevicesChanged();
+    reconnectAudio();
+}
+
+void PlayerController::reconnectAudio()
+{
+    if (m_audioUnavailable) {
+        if (outputId().isEmpty()) {
+            return;
+        }
+        m_audioUnavailable = false;
+        dismissError();
+        if (m_resumeOnReconnect) {
+            kadrio_session_play(m_session.get());
+        }
+        emit mediaChanged();
+        startStreams();
+    } else if (m_streams && m_info.audio_index >= 0) {
+        startStreams();
+    }
+}
+
+void PlayerController::setAudioDelayMs(int delay)
+{
+    delay = std::clamp(delay, -5000, 5000);
+    if (delay != m_audioDelayMs) {
+        m_audioDelayMs = delay;
+        emit audioDelayChanged();
+        if (m_streams && m_hasVideo && m_info.audio_index >= 0 && !m_silent) {
+            startStreams();
+        }
+    }
+}
+
 void PlayerController::selectAudio(int streamIndex)
 {
     if (!m_loaded || streamIndex < 0 || streamIndex >= m_info.track_count
@@ -450,7 +547,8 @@ void PlayerController::startStreams()
     const auto position = kadrio_session_snapshot(m_session.get()).position_us;
     const int audio = m_pendingAudio >= 0 ? m_pendingAudio : m_info.audio_index;
     m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[currentIndex()].path,
-                                                position, m_hasVideo, audio, m_silent);
+                                                position, m_hasVideo, audio, m_silent,
+                                                outputId(), m_audioDelayMs);
     m_waitingForFrame = true;
     m_clock.start();
     publish();
@@ -576,12 +674,13 @@ void PlayerController::tick()
             return;
         }
         if (update.deviceFailed) {
+            m_resumeOnReconnect = m_playback.state == KADRIO_PLAYING;
             m_pendingAudio = -1;
             clearOutput();
             kadrio_session_pause(m_session.get());
             m_opening = false;
             m_loaded = m_audioUnavailable = true;
-            m_error = tr("Audio output unavailable. Press Play to retry or play without audio.");
+            m_error = tr("Audio unavailable. Reconnect the device, choose another output in Audio or press Play to retry.");
             emit errorChanged();
             emit mediaChanged();
             publish();

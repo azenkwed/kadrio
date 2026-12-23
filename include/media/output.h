@@ -26,7 +26,8 @@ typedef struct {
 // Use zero rate and channels to disable audio. The owner must cancel before
 // releasing its reference, and destroy only after both producers return.
 kadrio_output *kadrio_output_create(int64_t start_us, int rate, int channels, bool video);
-// The default constructor above uses KADRIO_PCM_S16.
+// The default constructor above uses KADRIO_PCM_S16. A negative audio
+// origin inserts leading silence for delayed playback (up to five seconds).
 kadrio_output *kadrio_output_create_pcm(int64_t start_us, int rate, int channels, bool video,
                                         kadrio_pcm_format format);
 void kadrio_output_destroy(kadrio_output *output);

@@ -65,6 +65,8 @@ Drop [the sample MP4](tests/fixtures/av.mp4) onto the window to play it. If no a
 
 Choose **Audio → Audio track** to change languages while playing or paused. Try [the two-track clip](tests/fixtures/tracks.mp4) to switch between a tone and silence. The player preserves the current position. It also handles quarter-turn rotation, non-square pixels and variable frame durations.
 
+Choose **Audio → Output device and sync** to follow the system default, select a specific device or adjust audio delay. Both editions [reconnect automatically](USER_GUIDE.md#audio-output-and-sync) when the selected output returns.
+
 Open **View → File details** to inspect the file size, duration, format and tracks. The dialog marks the selected video and audio tracks. Press **Ctrl+I** on Windows or Linux, or **Command+I** on macOS.
 
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
@@ -91,16 +93,15 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Audio device selection, reconnect handling and manual A/V sync | Both |
-| 2 | Resume position, recent files, saved playlists and preferences | Both |
-| 3 | Playback speed, repeat, shuffle and frame stepping | Both |
-| 4 | Subtitle timing adjustment, size and style controls, full ASS rendering and bitmap tracks | Both |
-| 5 | Hardware decoding and smoother high-resolution playback | Both |
-| 6 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
-| 7 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
-| 8 | About dialog, versioned packages and update checks | Both |
-| 9 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
-| 10 | Additional file formats, network streams, disc playback and HDR output | Both |
+| 1 | Resume position, recent files, saved playlists and preferences | Both |
+| 2 | Playback speed, repeat, shuffle and frame stepping | Both |
+| 3 | Subtitle timing adjustment, size and style controls, full ASS rendering and bitmap tracks | Both |
+| 4 | Hardware decoding and smoother high-resolution playback | Both |
+| 5 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
+| 6 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
+| 7 | About dialog, versioned packages and update checks | Both |
+| 8 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
+| 9 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
 

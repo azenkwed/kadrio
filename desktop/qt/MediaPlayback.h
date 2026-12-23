@@ -12,7 +12,7 @@ class MediaPlayback
 {
 public:
     MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
-                  bool video, int audioIndex, bool silent);
+                  bool video, int audioIndex, bool silent, const QByteArray &deviceId, int delayMs);
     ~MediaPlayback();
 
     struct Update {
@@ -39,4 +39,5 @@ private:
     bool m_audio;
     bool m_silent;
     bool m_ready = false;
+    bool m_delayed = false;
 };

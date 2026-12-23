@@ -49,7 +49,7 @@ kadrio_output *kadrio_output_create_pcm(int64_t start_us, int rate, int channels
     if (format != KADRIO_PCM_S16 && format != KADRIO_PCM_F32) {
         return NULL;
     }
-    if (start_us < 0 || ((rate || channels)
+    if (start_us < -5000000 || ((rate || channels)
         && (rate < 8000 || rate > 384000 || channels < 1 || channels > 2))) {
         return NULL;
     }
@@ -246,6 +246,9 @@ bool kadrio_output_push(const kadrio_frame *frame, void *user)
     }
     // Fill initial offsets and timestamp gaps through the bounded ring.
     if (frame->start_us > out->start_us) {
+        if (out->start_us < 0 && frame->start_us > INT64_MAX + out->start_us) {
+            return false;
+        }
         int64_t gap = frame->start_us - out->start_us;
         int64_t samples = gap / 1000000 * out->rate
             + (gap % 1000000 * out->rate + 500000) / 1000000;

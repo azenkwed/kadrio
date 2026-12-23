@@ -36,7 +36,7 @@ The **Media files** filter and **Add folder** recognize the same five extensions
 The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vorbis, AV1/Opus and MPEG-4 Part 2/AAC. Playback depends on the tracks inside each file and the decoders in your build. A FLAC track in MKV can play even though standalone `.flac` files are unsupported.
 
 - **Video** — Software decoding for SDR, including silent video, variable frame rates, quarter-turn rotation and non-square pixels.
-- **Audio** — Audio-only files and selectable tracks. Kadrio uses the system default output in mono or stereo with 16-bit integer or 32-bit floating-point samples.
+- **Audio** — Audio-only files, selectable tracks and output devices. Kadrio supports mono or stereo with 16-bit integer or 32-bit floating-point samples.
 - **Limits** — No network streaming, discs, HDR output or hardware decoding.
 
 ## Open and play media
@@ -51,6 +51,14 @@ The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vo
 | Adjust sound | Use the volume slider or speaker button. Moving the slider also unmutes playback. |
 | Watch fullscreen | Press **F**. Move the mouse to show the translucent controls at the bottom. They hide after one second without movement, even when paused. Press **Esc** to exit. |
 | Inspect a file | Open **View → File details** for the path, size, duration, format, codecs, resolution, languages and selected tracks. |
+
+## Audio output and sync
+
+Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including in fullscreen. Changes take effect immediately and last until you quit Kadrio.
+
+- **System default** follows changes to your computer’s audio output. Pick a specific device to keep using it even if the default changes.
+- If the selected output disappears, playback pauses. When it returns, Kadrio resumes at the same position if you were playing. A paused video stays paused. You can also choose another device or select **Play without audio**. Silent playback continues until you select an output or open another file.
+- **Audio delay** adjusts sound for videos. If you hear a word before the speaker’s lips move, try **100 ms**. If you hear it too late, try **−100 ms**. Use the arrows for 50 ms steps or type a value from −5000 to 5000 and press **Enter**. **Reset** restores zero delay. Audio-only files and Pro exports are unaffected.
 
 ## Subtitles
 
@@ -86,6 +94,7 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | ← / → | Seek backward or forward five seconds |
 | Ctrl+← / Ctrl+→ | Previous or next item |
 | M | Mute or unmute |
+| Ctrl+Shift+A | Choose an audio output and adjust sync |
 | F / Esc | Toggle fullscreen / exit fullscreen |
 | Ctrl+Shift+S | Open a subtitle file |
 | V | Hide or show loaded subtitles |
@@ -131,7 +140,7 @@ Switching playlist items leaves an active conversion running. Pro checks the Web
 | File missing after a folder scan | Check the [folder scan column](#supported-media). Try **Open files → All files** for a compatible file with another extension. |
 | File will not open | Confirm the local file is readable. Choose **Retry** or **Skip** if another item is queued. |
 | Missing picture or sound | Check **View → File details** for unavailable decoders. For sound, also check mute, volume and the selected audio track. |
-| Audio output unavailable | Check the system default output, reconnect it if needed and press **Play** to retry. Choose **Play without audio** to continue silently. |
+| Audio output unavailable | Reconnect the device or choose another output with **Ctrl+Shift+A**. Press **Play** to retry if needed, or choose **Play without audio** to continue silently. |
 | Missing subtitles | Check **Video → Subtitles**, press **V** if hidden, or open the UTF-8 file manually. External files must be 8 MiB or smaller. |
 | Timeline disabled | Seeking requires a known duration. |
 | App fails to launch | Extract the complete package again. On macOS, check whether the system blocked the unnotarized build. |

@@ -17,6 +17,25 @@ TestCase {
         return window
     }
 
+    function test_audioSettingsAdjustAndResetDelay() {
+        const window = launch()
+        keyClick(Qt.Key_A, Qt.ControlModifier | Qt.ShiftModifier)
+        const settings = findChild(window, "audioSettings")
+        tryCompare(settings, "opened", true)
+        const picker = findChild(window, "devicePicker")
+        compare(picker.currentIndex, 0)
+        verify(picker.count >= 1)
+        const delay = findChild(window, "audioDelay")
+        delay.forceActiveFocus()
+        keyClick(Qt.Key_Up)
+        compare(window.playback.audioDelayMs, 50)
+        mouseClick(findChild(window, "resetDelay"))
+        compare(window.playback.audioDelayMs, 0)
+        compare(delay.value, 0)
+        keyClick(Qt.Key_Escape)
+        tryCompare(settings, "visible", false)
+    }
+
     function test_fullscreenControlsFollowMouseMovement() {
         const window = launch()
         const timeline = findChild(window, "timeline")
