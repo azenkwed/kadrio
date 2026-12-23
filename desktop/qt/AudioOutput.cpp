@@ -24,7 +24,7 @@ public:
         return result;
     }
 
-    QAudioFormat configure(const QByteArray &id) override
+    QAudioFormat configure(const QByteArray &id, double speed) override
     {
         m_device = {};
         for (const auto &device : QMediaDevices::audioOutputs()) {
@@ -38,6 +38,10 @@ public:
         }
         QAudioFormat format;
         for (int rate : {m_device.preferredFormat().sampleRate(), 48000, 44100}) {
+            const int mediaRate = qRound(rate / speed);
+            if (mediaRate < 8000 || mediaRate > 384000) {
+                continue;
+            }
             format.setSampleRate(rate);
             for (int channels : {2, 1}) {
                 format.setChannelCount(channels);

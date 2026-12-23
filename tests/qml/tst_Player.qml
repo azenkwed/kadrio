@@ -17,6 +17,40 @@ TestCase {
         return window
     }
 
+    function test_playbackMenuAndFrameShortcuts() {
+        const window = launch()
+        const player = window.playback
+        const speeds = findChild(window, "speedMenu")
+        const repeat = findChild(window, "repeatMenu")
+        compare(speeds.count, 7)
+        speeds.itemAt(4).click()
+        compare(player.speed, 1.5)
+        keyClick(Qt.Key_BracketLeft)
+        compare(player.speed, 1.25)
+        keyClick(Qt.Key_BracketRight)
+        compare(player.speed, 1.5)
+        keyClick(Qt.Key_Equal)
+        compare(player.speed, 1)
+        verify(speeds.itemAt(2).checked)
+        repeat.itemAt(1).click()
+        compare(player.repeatMode, PlayerController.RepeatOne)
+        verify(!repeat.itemAt(0).checked)
+        keyClick(Qt.Key_S)
+        verify(player.shuffle)
+        player.openFiles([Qt.resolvedUrl("../fixtures/rotated-vfr.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        player.seek(100)
+        tryCompare(player, "canStep", true)
+        keyClick(Qt.Key_Period)
+        tryCompare(player, "canStep", true)
+        compare(player.positionMs, 400)
+        keyClick(Qt.Key_Comma)
+        tryCompare(player, "canStep", true)
+        compare(player.positionMs, 100)
+        verify(player.paused)
+    }
+
     function test_recentMenuRestartsFinishedFile() {
         const window = launch()
         const player = window.playback

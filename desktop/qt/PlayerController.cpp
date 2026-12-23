@@ -5,6 +5,7 @@
 #include <QFileInfo>
 #include <QFutureWatcher>
 #include <QLocale>
+#include <QRandomGenerator>
 #include <QtConcurrentRun>
 
 #include <algorithm>
@@ -59,6 +60,8 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
         qFatal("Could not allocate playback session");
     }
     m_audio->setVolume(m_volume);
+    connect(this, &PlayerController::currentIndexChanged, this, &PlayerController::navigationChanged);
+    connect(this, &PlayerController::playlistChanged, this, &PlayerController::navigationChanged);
     m_devices = m_audio->devices();
     connect(m_audio.get(), &AudioOutput::devicesChanged, this,
             &PlayerController::refreshAudioDevices, Qt::QueuedConnection);
@@ -156,6 +159,81 @@ int PlayerController::currentIndex() const
     return current == m_playlist.cend() ? -1 : int(current - m_playlist.cbegin());
 }
 
+void PlayerController::setSpeed(double speed)
+{
+    if (!qIsFinite(speed) || speed < 0.5 || speed > 2.0 || speed == m_speed) {
+        return;
+    }
+    m_speed = speed;
+    if (m_streams) {
+        startStreams();
+    } else if (playing()) {
+        m_clock.restart();
+    }
+    emit speedChanged();
+}
+
+void PlayerController::setRepeatMode(RepeatMode mode)
+{
+    if (mode != m_repeat && mode >= RepeatOff && mode <= RepeatAll) {
+        m_repeat = mode;
+        emit navigationChanged();
+    }
+}
+
+void PlayerController::setShuffle(bool enabled)
+{
+    if (enabled == m_shuffle) {
+        return;
+    }
+    m_shuffle = enabled;
+    m_order.clear();
+    if (enabled) {
+        for (const auto &item : m_playlist) {
+            m_order.append(item.id);
+        }
+        shuffleFrom(m_currentId);
+    }
+    emit navigationChanged();
+}
+
+void PlayerController::shuffleFrom(quint64 firstId)
+{
+    const auto current = m_order.indexOf(firstId);
+    if (current > 0) {
+        m_order.swapItemsAt(0, current);
+    }
+    if (m_order.size() > 1) {
+        std::shuffle(m_order.begin() + 1, m_order.end(), *QRandomGenerator::global());
+    }
+}
+
+int PlayerController::adjacentIndex(int direction) const
+{
+    const int count = m_playlist.size();
+    const int index = m_shuffle ? int(m_order.indexOf(m_currentId)) : currentIndex();
+    if (index < 0 || count < 2) {
+        return -1;
+    }
+    int target = index + direction;
+    if (target < 0 || target >= count) {
+        if (m_repeat != RepeatAll) {
+            return -1;
+        }
+        target = target < 0 ? count - 1 : 0;
+    }
+    if (!m_shuffle) {
+        return target;
+    }
+    const auto id = m_order[target];
+    for (int i = 0; i < count; ++i) {
+        if (m_playlist[i].id == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void PlayerController::moveItem(int from, int to)
 {
     if (from < 0 || from >= m_playlist.size() || to < 0 || to >= m_playlist.size() || from == to) {
@@ -175,11 +253,22 @@ void PlayerController::removeItem(int index)
         return;
     }
     const int previous = currentIndex();
+    int successor = index;
+    if (m_shuffle) {
+        if (index == previous) {
+            successor = adjacentIndex(1);
+            if (successor > index) {
+                --successor;
+            }
+        }
+        m_order.removeOne(m_playlist[index].id);
+    }
     m_playlist.removeAt(index);
     if (index == previous) {
         // Continue only if there is a successor and playback was in progress.
-        const bool advance = index < m_playlist.size() && (playing() || m_opening);
-        setCurrentItem(std::min(index, int(m_playlist.size()) - 1), advance);
+        const bool available = successor >= 0 && successor < m_playlist.size();
+        const bool advance = available && (playing() || m_opening);
+        setCurrentItem(available ? successor : std::min(index, int(m_playlist.size()) - 1), advance);
     } else if (index < previous) {
         emit currentIndexChanged();
     }
@@ -274,6 +363,17 @@ void PlayerController::appendFiles(const QList<QUrl> &urls, bool play)
 void PlayerController::finishAppend(int first, bool play)
 {
     if (m_playlist.size() > first) {
+        if (m_shuffle) {
+            for (int i = first; i < m_playlist.size(); ++i) {
+                m_order.append(m_playlist[i].id);
+            }
+            if (play || first == 0) {
+                shuffleFrom(m_playlist[first].id);
+            } else {
+                const auto offset = m_order.indexOf(m_currentId) + 1;
+                std::shuffle(m_order.begin() + offset, m_order.end(), *QRandomGenerator::global());
+            }
+        }
         emit playlistChanged();
         if (play || first == 0) {
             setCurrentItem(first, play);
@@ -284,8 +384,7 @@ void PlayerController::finishAppend(int first, bool play)
 void PlayerController::playDemo()
 {
     m_playlist.append({m_nextId++, tr("Alpine dusk"), {}});
-    emit playlistChanged();
-    select(m_playlist.size() - 1);
+    finishAppend(m_playlist.size() - 1, true);
 }
 
 PlayerController::~PlayerController()
@@ -333,6 +432,8 @@ void PlayerController::clearOutput()
         m_inspection.reset();
     }
     m_streams.reset();
+    m_frameStart = m_frameEnd = -1;
+    m_snapToFrame = false;
     m_waitingForFrame = false;
     m_timer.stop();
     if (m_videoSink) {
@@ -625,7 +726,7 @@ void PlayerController::startStreams()
     const int audio = m_pendingAudio >= 0 ? m_pendingAudio : m_info.audio_index;
     m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[currentIndex()].path,
                                                 position, m_hasVideo, audio, m_silent,
-                                                outputId(), m_audioDelayMs);
+                                                outputId(), m_audioDelayMs, m_speed);
     m_waitingForFrame = true;
     m_clock.start();
     publish();
@@ -713,6 +814,31 @@ void PlayerController::stop()
     publish();
 }
 
+bool PlayerController::canStep() const
+{
+    return m_loaded && m_hasVideo && m_playback.duration_us > 0 && !m_waitingForFrame
+        && !m_audioUnavailable && m_frameStart >= 0;
+}
+
+void PlayerController::stepFrame(int direction)
+{
+    if (!canStep() || (direction != 1 && direction != -1)) {
+        return;
+    }
+    if (playing()) {
+        togglePlayback();
+    }
+    // The decoder uses the following timestamp as the frame end. One
+    // microsecond before this frame belongs to its predecessor, even in VFR.
+    const auto target = direction > 0 ? m_frameEnd : m_frameStart - 1;
+    if (target < 0 || target >= m_playback.duration_us || (direction > 0 && target <= m_frameStart)) {
+        return;
+    }
+    kadrio_session_seek(m_session.get(), target);
+    startStreams();
+    m_snapToFrame = true;
+}
+
 void PlayerController::seek(qint64 positionMs)
 {
     if (!m_loaded || durationMs() <= 0) {
@@ -739,7 +865,7 @@ void PlayerController::tick()
     const qint64 elapsedUs = m_clock.nsecsElapsed() / 1000;
     m_clock.restart();
     if (!m_streams) {
-        kadrio_session_advance(m_session.get(), elapsedUs);
+        kadrio_session_advance(m_session.get(), qRound64(elapsedUs * m_speed));
     } else {
         const auto update = m_streams->tick(m_session.get(), elapsedUs);
         if (m_opening && (update.ready || update.deviceFailed)) {
@@ -773,9 +899,20 @@ void PlayerController::tick()
             return;
         }
         m_subtitles.update(kadrio_session_snapshot(m_session.get()).position_us);
-        if (update.picture.isValid() && m_videoSink) {
-            m_videoSink->setVideoFrame(update.picture);
+        if (update.picture.isValid()) {
+            m_frameStart = update.picture.startTime();
+            m_frameEnd = update.picture.endTime();
+            if (m_snapToFrame && paused() && m_frameStart >= 0 && m_frameStart != m_playback.position_us) {
+                // Re-anchor audio to the actual frame start before resuming.
+                kadrio_session_seek(m_session.get(), m_frameStart);
+                startStreams();
+                return;
+            }
+            if (m_videoSink) {
+                m_videoSink->setVideoFrame(update.picture);
+            }
         }
+        m_snapToFrame = false;
         if (update.ended) {
             m_streams.reset();
             kadrio_session_end(m_session.get());
@@ -804,9 +941,12 @@ void PlayerController::publish()
                        || m_playback.state == KADRIO_ENDED ? -1 : m_playback.position_us);
     if (m_playback.state == KADRIO_ENDED) {
         rememberPosition();
-        const int next = currentIndex() + 1;
-        if (next < m_playlist.size()) {
-            select(next);
+        if (m_repeat == RepeatOne || (m_repeat == RepeatAll && m_playlist.size() == 1)) {
+            togglePlayback();
+            return;
+        }
+        if (hasNext()) {
+            next();
             return;
         }
     }

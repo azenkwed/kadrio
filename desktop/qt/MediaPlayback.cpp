@@ -21,8 +21,8 @@ kadrio_pcm_format pcmFormat(const QAudioFormat &format)
 
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
                              bool video, int audioIndex, bool silent, const QByteArray &deviceId,
-                             int delayMs)
-    : m_device(device), m_audio(audioIndex >= 0), m_silent(silent)
+                             int delayMs, double speed)
+    : m_device(device), m_speed(speed), m_audio(audioIndex >= 0), m_silent(silent)
 {
     if (m_audio) {
         if (silent) {
@@ -30,10 +30,16 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
             m_format.setSampleRate(48000);
             m_format.setChannelCount(2);
         } else {
-            m_format = device.configure(deviceId);
+            m_format = device.configure(deviceId, speed);
             if (!m_format.isValid()) {
                 return;
             }
+            // The sink keeps its hardware rate. Resample to fewer frames per
+            // media second for faster playback, and more for slower playback.
+            const int hardwareRate = m_format.sampleRate();
+            const int mediaRate = qRound(hardwareRate / speed);
+            m_format.setSampleRate(mediaRate);
+            m_speed = double(hardwareRate) / mediaRate;
         }
     }
     // Keep video and subtitles on media time. A negative audio origin lets
@@ -109,6 +115,7 @@ bool MediaPlayback::writeAudio(int bytes)
 
 MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapsedUs)
 {
+    elapsedUs = qRound64(elapsedUs * m_speed);
     Update update;
     if (m_audio && !m_format.isValid()) {
         update.deviceFailed = true;
@@ -159,7 +166,7 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
             m_silentUs = std::min(submitted, m_silentUs + elapsedUs);
             processed = m_silentUs;
         } else {
-            processed = std::clamp<qint64>(m_device.processedUs(), 0, submitted);
+            processed = std::clamp<qint64>(qRound64(m_device.processedUs() * m_speed), 0, submitted);
         }
         const bool drained = empty && (m_silent ? processed >= submitted : m_device.drained());
         kadrio_session_sync(session, drained ? submitted : processed, 0);

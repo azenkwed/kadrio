@@ -67,6 +67,8 @@ Choose **Audio → Audio track** to change languages while playing or paused. Tr
 
 Use **Media → Open recent** to resume an unfinished file and **Media → Saved playlists** to save or append a queue. Manage [history and preferences](USER_GUIDE.md#history-and-preferences) under **View → Preferences**.
 
+The **Playback** menu includes speed, repeat, shuffle and frame stepping. Press **[** or **]** to change speed, **=** for normal speed, and **,** or **.** to inspect adjacent frames. See [playback controls](USER_GUIDE.md#playback-controls) for details.
+
 Choose **Audio → Output device and sync** to follow the system default, select a specific device or adjust audio delay. Both editions [reconnect automatically](USER_GUIDE.md#audio-output-and-sync) when the selected output returns.
 
 Open **View → File details** to inspect the file size, duration, format and tracks. The dialog marks the selected video and audio tracks. Press **Ctrl+I** on Windows or Linux, or **Command+I** on macOS.
@@ -95,7 +97,6 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 2 | Playback speed, repeat, shuffle and frame stepping | Both |
 | 3 | Subtitle timing adjustment, size and style controls, full ASS rendering and bitmap tracks | Both |
 | 4 | Hardware decoding and smoother high-resolution playback | Both |
 | 5 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |

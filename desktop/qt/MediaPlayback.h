@@ -12,7 +12,8 @@ class MediaPlayback
 {
 public:
     MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
-                  bool video, int audioIndex, bool silent, const QByteArray &deviceId, int delayMs);
+                  bool video, int audioIndex, bool silent, const QByteArray &deviceId, int delayMs,
+                  double speed);
     ~MediaPlayback();
 
     struct Update {
@@ -33,6 +34,7 @@ private:
     AudioOutput &m_device;
     std::shared_ptr<kadrio_output> m_output;
     QAudioFormat m_format;
+    double m_speed;
     qint64 m_written = 0;
     qint64 m_videoEndUs = 0;
     qint64 m_silentUs = 0;

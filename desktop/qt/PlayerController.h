@@ -27,6 +27,12 @@ class PlayerController : public QObject
     QML_ELEMENT
     Q_PROPERTY(PlayerLibrary *library READ library CONSTANT)
     Q_PROPERTY(bool canSavePlaylist READ canSavePlaylist NOTIFY playlistChanged)
+    Q_PROPERTY(double speed READ speed WRITE setSpeed NOTIFY speedChanged)
+    Q_PROPERTY(RepeatMode repeatMode READ repeatMode WRITE setRepeatMode NOTIFY navigationChanged)
+    Q_PROPERTY(bool shuffle READ shuffle WRITE setShuffle NOTIFY navigationChanged)
+    Q_PROPERTY(bool hasNext READ hasNext NOTIFY navigationChanged)
+    Q_PROPERTY(bool hasPrevious READ hasPrevious NOTIFY navigationChanged)
+    Q_PROPERTY(bool canStep READ canStep NOTIFY playbackChanged)
     Q_PROPERTY(Subtitles *subtitles READ subtitles CONSTANT)
     Q_PROPERTY(bool addingFolder READ addingFolder NOTIFY addingFolderChanged)
     Q_PROPERTY(QStringList playlist READ playlist NOTIFY playlistChanged)
@@ -54,6 +60,21 @@ class PlayerController : public QObject
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
 
 public:
+    enum RepeatMode { RepeatOff, RepeatOne, RepeatAll };
+    Q_ENUM(RepeatMode)
+    double speed() const { return m_speed; }
+    void setSpeed(double speed);
+    RepeatMode repeatMode() const { return m_repeat; }
+    void setRepeatMode(RepeatMode mode);
+    bool shuffle() const { return m_shuffle; }
+    void setShuffle(bool enabled);
+    bool hasNext() const { return adjacentIndex(1) >= 0; }
+    bool hasPrevious() const { return adjacentIndex(-1) >= 0; }
+    bool canStep() const;
+    Q_INVOKABLE void stepFrame(int direction);
+    Q_INVOKABLE void next() { select(adjacentIndex(1)); }
+    Q_INVOKABLE void previous() { select(adjacentIndex(-1)); }
+
     explicit PlayerController(QObject *parent = nullptr);
     PlayerController(std::unique_ptr<AudioOutput> audio, QObject *parent);
     ~PlayerController() override;
@@ -110,6 +131,8 @@ public:
     Q_INVOKABLE void dismissError();
 
 signals:
+    void speedChanged();
+    void navigationChanged();
     void audioDevicesChanged();
     void audioDelayChanged();
     void addingFolderChanged();
@@ -123,6 +146,8 @@ signals:
     void mutedChanged();
 
 private:
+    int adjacentIndex(int direction) const;
+    void shuffleFrom(quint64 firstId);
     void rememberPosition();
     void finishAppend(int first, bool play);
     void appendFiles(const QList<QUrl> &urls, bool play);
@@ -157,6 +182,13 @@ private:
         QString path; // Empty for the built-in demo.
     };
     QList<PlaylistItem> m_playlist;
+    QList<quint64> m_order;
+    RepeatMode m_repeat = RepeatOff;
+    bool m_shuffle = false;
+    double m_speed = 1.0;
+    qint64 m_frameStart = -1;
+    qint64 m_frameEnd = -1;
+    bool m_snapToFrame = false;
     quint64 m_currentId = 0;
     quint64 m_nextId = 1;
     std::shared_ptr<std::atomic_bool> m_inspection;

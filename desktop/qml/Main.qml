@@ -136,15 +136,52 @@ ApplicationWindow {
         id: previousAction
         text: qsTr("Previous item")
         shortcut: "Ctrl+Left"
-        enabled: player.currentIndex > 0
-        onTriggered: player.select(player.currentIndex - 1)
+        enabled: player.hasPrevious
+        onTriggered: player.previous()
     }
     Action {
         id: nextAction
         text: qsTr("Next item")
         shortcut: "Ctrl+Right"
-        enabled: window.hasItem && player.currentIndex + 1 < player.playlist.length
-        onTriggered: player.select(player.currentIndex + 1)
+        enabled: player.hasNext
+        onTriggered: player.next()
+    }
+    readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+    Shortcut {
+        sequence: "["
+        enabled: player.speed > 0.5
+        onActivated: player.speed -= 0.25
+    }
+    Shortcut {
+        sequence: "]"
+        enabled: player.speed < 2
+        onActivated: player.speed += 0.25
+    }
+    Shortcut {
+        sequence: "="
+        onActivated: player.speed = 1
+    }
+    Action {
+        id: stepBack
+        text: qsTr("Previous frame")
+        shortcut: ","
+        enabled: player.canStep
+        onTriggered: player.stepFrame(-1)
+    }
+    Action {
+        id: stepForward
+        text: qsTr("Next frame")
+        shortcut: "."
+        enabled: player.canStep
+        onTriggered: player.stepFrame(1)
+    }
+    Action {
+        id: shuffleAction
+        text: qsTr("Shuffle")
+        shortcut: "S"
+        checkable: true
+        checked: player.shuffle
+        onTriggered: player.shuffle = checked
     }
     Action {
         id: backAction
@@ -431,6 +468,47 @@ ApplicationWindow {
             MenuSeparator {}
             MenuItem { action: backAction }
             MenuItem { action: forwardAction }
+            MenuItem { action: stepBack }
+            MenuItem { action: stepForward }
+            MenuSeparator {}
+            Menu {
+                id: speedMenu
+                objectName: "speedMenu"
+                title: qsTr("Speed (%1×)").arg(player.speed)
+                Instantiator {
+                    model: window.speeds
+                    delegate: MenuItem {
+                        required property real modelData
+                        text: modelData === 1 ? qsTr("Normal (1×)") : modelData + "×"
+                        checkable: true
+                        checked: player.speed === modelData
+                        onToggled: checked = Qt.binding(() => player.speed === modelData)
+                        onTriggered: player.speed = modelData
+                    }
+                    onObjectAdded: (index, item) => speedMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => speedMenu.removeItem(item)
+                }
+            }
+            Menu {
+                id: repeatMenu
+                objectName: "repeatMenu"
+                title: qsTr("Repeat")
+                Instantiator {
+                    model: [qsTr("Off"), qsTr("Current item"), qsTr("All items")]
+                    delegate: MenuItem {
+                        required property int index
+                        required property string modelData
+                        text: modelData
+                        checkable: true
+                        checked: player.repeatMode === index
+                        onToggled: checked = Qt.binding(() => player.repeatMode === index)
+                        onTriggered: player.repeatMode = index
+                    }
+                    onObjectAdded: (index, item) => repeatMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => repeatMenu.removeItem(item)
+                }
+            }
+            MenuItem { action: shuffleAction }
         }
         Menu {
             title: qsTr("Audio")

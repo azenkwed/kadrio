@@ -73,6 +73,15 @@ Open a video first. Both editions display one subtitle track at a time.
 
 Kadrio displays UTF-8 text, including embedded SubRip, WebVTT, ASS and MP4 timed text. Captions follow the playback clock, including paused seeks. Styling, positioning and image-based subtitles are unsupported. Pro omits subtitles from WebM exports.
 
+## Playback controls
+
+Use the **Playback** menu in either edition. These controls apply to the current session and leave Pro exports unchanged.
+
+- **Speed** adjusts playback from 0.5× to 2× in 0.25× steps. Audio pitch changes with speed. Subtitles follow the video. Press **=** to return to normal speed.
+- **Previous frame** and **Next frame** pause the video and move silently to an adjacent frame. Kadrio uses actual frame timestamps, so steps can vary in length. Press **Space** to resume.
+- **Repeat → Current item** restarts the item when it ends. You can still skip to another item. **All items** wraps around the queue. **Off** stops at the end.
+- **Shuffle** plays each queue entry once in a randomized order with the current item first. **Previous item** retraces that order. Repeat All loops through the same order. The visible queue and saved playlists keep their original order.
+
 ## History and preferences
 
 Choose **Media → Open recent** to reopen one of the last ten files. Unfinished files resume where you left off, even when opened from a different playlist. **Stop** or finishing the file clears its saved position. If the file duration has changed, playback starts at the beginning.
@@ -101,6 +110,9 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | Space | Pause or resume |
 | ← / → | Seek backward or forward five seconds |
 | Ctrl+← / Ctrl+→ | Previous or next item |
+| [ / ] / = | Slow down, speed up or reset to normal speed |
+| , / . | Pause and step to the previous or next frame |
+| S | Toggle shuffle |
 | M | Mute or unmute |
 | Ctrl+Shift+A | Choose an audio output and adjust sync |
 | F / Esc | Toggle fullscreen / exit fullscreen |

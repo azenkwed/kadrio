@@ -14,7 +14,7 @@ public:
     QList<Device> outputs{{"speakers", "Speakers", true}, {"phones", "Headphones", false}};
     QByteArray activeId;
     QList<Device> devices() const override { return outputs; }
-    QAudioFormat configure(const QByteArray &id) override
+    QAudioFormat configure(const QByteArray &id, double) override
     {
         activeId = id;
         if (id.isEmpty()) {
@@ -61,6 +61,138 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void speedScalesAudioClockAndPausedChangesStaySilent()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.setSpeed(2.0);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+        QTRY_VERIFY(player.playing());
+        player.subtitles()->openFile(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "captions.srt")));
+        QTRY_VERIFY(player.subtitles()->enabled());
+        QTRY_VERIFY(audio->pcm.size() >= 4800 * 4);
+        audio->processed = 100000;
+        QTRY_COMPARE(player.positionMs(), 200);
+        // A 200 ms clock jump exceeds the bounded video queue. Wait for
+        // the decoder to refill it and present the newest due picture.
+        QTRY_COMPARE(video.videoFrame().startTime(), 200000);
+        QVERIFY(!player.subtitles()->text().isEmpty());
+        player.togglePlayback();
+        const auto writes = audio->writes;
+        player.setSpeed(0.5);
+        QTRY_COMPARE(video.videoFrame().startTime(), 200000);
+        QCOMPARE(audio->writes, writes);
+        QCOMPARE(player.positionMs(), 200);
+        player.togglePlayback();
+        QTRY_VERIFY(audio->pcm.size() >= 9600 * 4);
+        audio->processed = 200000;
+        QTRY_COMPARE(player.positionMs(), 300);
+        QTRY_COMPARE(video.videoFrame().startTime(), 280000);
+        player.setSpeed(1);
+        QTRY_COMPARE(video.videoFrame().startTime(), 280000);
+        QCOMPARE(player.positionMs(), 300);
+    }
+
+    void speedChangesNumberOfOutputSamples()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        player.setSpeed(2);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"))});
+        QTRY_COMPARE(audio->pcm.size(), 6000 * 4);
+        player.setSpeed(0.5);
+        QTRY_COMPARE(audio->pcm.size(), 24000 * 4);
+    }
+
+    void frameStepsPausePlaybackAndRespectVariableTimestamps()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+        QTRY_VERIFY(player.canStep());
+        const auto writes = audio->writes;
+        player.stepFrame(1);
+        QTRY_COMPARE(video.videoFrame().startTime(), 40000);
+        QVERIFY(player.paused());
+        player.stepFrame(-1);
+        QTRY_COMPARE(video.videoFrame().startTime(), 0);
+        QCOMPARE(player.positionMs(), 0);
+        QCOMPARE(audio->writes, writes);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "rotated-vfr.mp4"))});
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        player.seek(350);
+        QTRY_VERIFY(player.canStep());
+        player.stepFrame(1);
+        QTRY_COMPARE(video.videoFrame().startTime(), 400000);
+        player.stepFrame(-1);
+        QTRY_COMPARE(video.videoFrame().startTime(), 100000);
+        QCOMPARE(player.positionMs(), 100);
+        QVERIFY(player.paused());
+    }
+
+    void repeatOneAndAllRestartAtBeginning()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        const auto clip = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"));
+        player.openFiles({clip, clip});
+        QTRY_VERIFY(player.playing());
+        player.setRepeatMode(PlayerController::RepeatOne);
+        player.seek(player.durationMs());
+        QTRY_VERIFY(player.canStep());
+        QCOMPARE(player.currentIndex(), 0);
+        QCOMPARE(player.positionMs(), 0);
+        QVERIFY(player.playing());
+        player.next();
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.currentIndex(), 1);
+        player.setRepeatMode(PlayerController::RepeatAll);
+        player.seek(player.durationMs());
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.currentIndex(), 0);
+        player.previous();
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.currentIndex(), 1);
+        player.setRepeatMode(PlayerController::RepeatOff);
+        player.seek(player.durationMs());
+        QVERIFY(player.ended());
+    }
+
+    void shuffleVisitsEachCopyAndRetracesPrevious()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        const auto clip = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"));
+        const auto tone = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"));
+        player.enqueueFiles({clip, tone, clip, tone});
+        player.setShuffle(true);
+        QVERIFY(!player.hasPrevious());
+        player.moveItem(0, 3);
+        player.removeItem(1);
+        player.enqueueFiles({clip});
+        const auto order = player.playlist();
+        QList<int> visited{player.currentIndex()};
+        while (player.hasNext()) {
+            player.next();
+            QVERIFY(!visited.contains(player.currentIndex()));
+            visited.append(player.currentIndex());
+        }
+        QCOMPARE(visited.size(), order.size());
+        QCOMPARE(player.playlist(), order);
+        player.previous();
+        QCOMPARE(player.currentIndex(), visited[2]);
+        player.next();
+        QCOMPARE(player.currentIndex(), visited[3]);
+        player.setRepeatMode(PlayerController::RepeatAll);
+        player.next();
+        QCOMPARE(player.currentIndex(), visited.first());
+        player.setShuffle(false);
+        QCOMPARE(player.playlist(), order);
+    }
+
     void resumeAndAudioPreferencesSurviveRestart()
     {
         QTemporaryDir directory;
