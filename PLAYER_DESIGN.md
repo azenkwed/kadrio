@@ -124,7 +124,7 @@ Test real sample encodes against the packaged tool. A listed encoder can still f
 5. **Verify and publish.** After a normal exit with status zero, reopen the temporary file through the inspector. Check container, streams, codecs, plausible duration and a decodable sample. Publish with a same-filesystem operation that atomically refuses an existing target. Mark success and show 100% only after publication. If the filename was taken meanwhile, keep the verified file and offer another name.
 6. **Cancel or recover.** Remove queued jobs immediately. For an active job, mark cancellation first, request a graceful quit over the process's private input, then force termination after a proposed three-second timeout. Wait for exit asynchronously and remove only the job's temporary files. Cancellation before publication wins even when the tool returns zero. On disk or encoder failure, preserve the original, explain the error and offer retry.
 
-Keep a small local journal of active job IDs and owned temporary paths. After a crash, mark unfinished work interrupted and offer cleanup or restart after verifying ownership and checking for a surviving worker. If the app closes with work pending, offer **Keep open** or **Cancel jobs and quit**. Closing the conversion panel alone leaves jobs running.
+Keep a small local journal of active jobs, queued jobs and owned temporary paths. After a crash or **Save queue and quit**, clean only the recorded temporary directory after verifying its location, then place the interrupted job at the front of the queue. Recheck its source identity and stream selections before restarting it from the beginning. Closing the conversion panel alone leaves jobs running.
 
 ## 6. Implementation order and acceptance tests
 

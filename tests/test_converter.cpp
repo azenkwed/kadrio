@@ -2,6 +2,9 @@
 #include "media/reader.h"
 
 #include <QCoreApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <cstdio>
@@ -55,6 +58,13 @@ class ConverterTest : public QObject
     const QString movie = QStringLiteral(FIXTURE_DIR "tracks.mp4");
 
 private slots:
+    void init()
+    {
+        const auto journal = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                                .filePath("pro-conversions.json");
+        QFile::remove(journal);
+    }
+
     void verifiesSelectedDurationAndLateAudio()
     {
         QTemporaryDir folder;
@@ -231,6 +241,77 @@ private slots:
         QVERIFY(job.pendingJobs().isEmpty());
     }
 
+    void interruptedAndQueuedConversionsRecoverInOrder()
+    {
+        QTemporaryDir folder;
+        const auto journal = folder.filePath("jobs.json");
+        const auto source = inspect(movie);
+        const auto first = destination(folder, "first.webm");
+        const auto second = destination(folder, "second.webm");
+        {
+            WebmConverter job(QCoreApplication::applicationFilePath(), journal);
+            QVERIFY(job.enqueue(source, 0, 2, first).isEmpty());
+            QVERIFY(job.enqueue(source, 0, -1, second).isEmpty());
+            QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Failed, 15000);
+            QCOMPARE(job.pendingJobs().size(), 1);
+        }
+        WebmConverter recovered(QCoreApplication::applicationFilePath(), journal);
+        QCOMPARE(recovered.pendingJobs().size(), 2);
+        QCOMPARE(recovered.pendingJobs().at(0).toMap().value("destination").toString(), first.toLocalFile());
+        QCOMPARE(recovered.pendingJobs().at(1).toMap().value("destination").toString(), second.toLocalFile());
+        recovered.removePending(0);
+        WebmConverter recoveredAgain(QCoreApplication::applicationFilePath(), journal);
+        QCOMPARE(recoveredAgain.pendingJobs().size(), 1);
+        QCOMPARE(recoveredAgain.pendingJobs().at(0).toMap().value("destination").toString(), second.toLocalFile());
+    }
+
+    void recoveryRemovesOnlyRecordedOwnedTemporaryDirectory()
+    {
+        QTemporaryDir folder;
+        const auto output = destination(folder, "recover.webm");
+        const auto temporary = folder.filePath(".kadrio-recovery");
+        QVERIFY(QDir().mkpath(temporary));
+        QFile partial(temporary + "/output.webm");
+        QVERIFY(partial.open(QIODevice::WriteOnly));
+        partial.write("partial conversion");
+        partial.close();
+        const auto source = inspect(movie);
+        const QJsonObject active{{"source", QJsonObject::fromVariantMap(source)},
+                                 {"video", 0}, {"audio", 2},
+                                 {"destination", output.toString()},
+                                 {"temporaryPath", temporary}};
+        QFile journal(folder.filePath("jobs.json"));
+        QVERIFY(journal.open(QIODevice::WriteOnly));
+        journal.write(QJsonDocument(QJsonObject{{"version", 1}, {"active", active}}).toJson());
+        journal.close();
+
+        WebmConverter recovered(QCoreApplication::applicationFilePath(), journal.fileName());
+        QVERIFY(!QFileInfo::exists(temporary));
+        QCOMPARE(recovered.pendingJobs().size(), 1);
+        QCOMPARE(recovered.pendingJobs().at(0).toMap().value("destination").toString(), output.toLocalFile());
+        QVERIFY(!QFile::exists(output.toLocalFile()));
+    }
+
+    void folderBatchQueuesPlayableVideos()
+    {
+        QTemporaryDir folder;
+        const auto input = folder.filePath("inputs");
+        QVERIFY(QDir().mkpath(input));
+        QVERIFY(QFile::copy(movie, input + "/one.mp4"));
+        QVERIFY(QFile::copy(movie, input + "/two.mkv"));
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "corrupt.mp4"), input + "/bad.mp4"));
+        const auto journal = folder.filePath("jobs.json");
+        WebmConverter job(QCoreApplication::applicationFilePath(), journal);
+        const auto result = job.enqueueFolder(QUrl::fromLocalFile(input));
+        QCOMPARE(result.value("added").toInt(), 2);
+        QCOMPARE(result.value("skipped").toInt(), 1);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Failed, 15000);
+        QCOMPARE(job.pendingJobs().size(), 1);
+        QVERIFY(job.pendingJobs().at(0).toMap().value("destination").toString().endsWith("two-converted.webm"));
+        WebmConverter recovered(QCoreApplication::applicationFilePath(), journal);
+        QCOMPARE(recovered.pendingJobs().size(), 2);
+    }
+
     void missingEncoderReportsRepair()
     {
         QTemporaryDir folder;
@@ -245,6 +326,8 @@ private slots:
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
+    QCoreApplication::setApplicationName("Kadrio Converter Tests");
+    QStandardPaths::setTestModeEnabled(true);
     if (app.arguments().value(1) == "-hide_banner")
         return fakeEncoder(app.arguments().last());
     ConverterTest test;

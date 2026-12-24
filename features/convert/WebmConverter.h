@@ -27,6 +27,7 @@ public:
 
     explicit WebmConverter(QObject *parent = nullptr);
     explicit WebmConverter(const QString &tool, QObject *parent = nullptr);
+    WebmConverter(const QString &tool, const QString &journalPath, QObject *parent = nullptr);
     ~WebmConverter() override;
 
     State state() const { return m_state; }
@@ -42,6 +43,7 @@ public:
     Q_INVOKABLE void prepare(const QVariantMap &source);
     Q_INVOKABLE void start(int video, int audio, const QUrl &destination);
     Q_INVOKABLE QString enqueue(const QVariantMap &source, int video, int audio, const QUrl &destination);
+    Q_INVOKABLE QVariantMap enqueueFolder(const QUrl &folder);
     Q_INVOKABLE void removePending(int index);
     Q_INVOKABLE void next();
     Q_INVOKABLE void cancel();
@@ -60,16 +62,22 @@ private:
     void readDiagnostics();
     void processFinished(int code, QProcess::ExitStatus status);
     void publish();
+    void loadJournal();
+    void saveJournal() const;
 
     struct Job {
         QVariantMap source;
         int video;
         int audio;
         QUrl destination;
+        QString temporaryPath;
     };
     QList<Job> m_pending;
+    Job m_active;
+    bool m_hasActive = false;
     QVariantList m_completed;
     QString m_tool;
+    QString m_journalPath;
     State m_state = Idle;
     QVariantMap m_source;
     QUrl m_destination;

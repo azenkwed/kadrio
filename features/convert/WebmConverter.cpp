@@ -3,8 +3,15 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QSet>
 #include <QtConcurrentRun>
 
 #include <algorithm>
@@ -37,6 +44,21 @@ bool validDestination(const QUrl &url)
     return url.isLocalFile() && url.host().isEmpty() && target.isAbsolute()
         && target.suffix().compare("webm", Qt::CaseInsensitive) == 0
         && target.dir().exists() && !target.exists() && !target.isSymLink();
+}
+
+void removeOwnedTemporaryDirectory(const QString &temporaryPath, const QUrl &destinationUrl)
+{
+    if (temporaryPath.isEmpty())
+        return;
+    const QFileInfo temporary(temporaryPath);
+    const QFileInfo destination(destinationUrl.toLocalFile());
+    const auto parent = temporary.dir().canonicalPath();
+    if (!temporary.isDir() || temporary.isSymLink() || parent.isEmpty()
+        || parent != destination.dir().canonicalPath()
+        || !temporary.fileName().startsWith(".kadrio-")) {
+        return;
+    }
+    QDir(temporaryPath).removeRecursively();
 }
 
 QString checkSource(const QVariantMap &source, int video, int audio, qint64 &durationUs)
@@ -117,13 +139,26 @@ bool verifyWebm(const std::shared_ptr<QTemporaryDir> &directory, bool audio, qin
 } // namespace
 
 WebmConverter::WebmConverter(QObject *parent)
-    : WebmConverter(bundledTool(), parent)
+    : WebmConverter(bundledTool(), QString(), parent)
 {
 }
 
 WebmConverter::WebmConverter(const QString &tool, QObject *parent)
-    : QObject(parent), m_tool(tool)
+    : WebmConverter(tool, QStringLiteral(":disabled:"), parent)
 {
+}
+
+WebmConverter::WebmConverter(const QString &tool, const QString &journalPath, QObject *parent)
+    : QObject(parent), m_tool(tool), m_journalPath(journalPath)
+{
+    if (m_journalPath == QStringLiteral(":disabled:")) {
+        m_journalPath.clear();
+    } else if (m_journalPath.isEmpty()) {
+        const auto dataPath = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+        if (!dataPath.isEmpty())
+            m_journalPath = QDir(dataPath).filePath("pro-conversions.json");
+    }
+    loadJournal();
     m_timeout.setSingleShot(true);
     connect(&m_timeout, &QTimer::timeout, &m_process, &QProcess::kill);
     connect(&m_process, &QProcess::readyReadStandardOutput, this, &WebmConverter::readProgress);
@@ -133,6 +168,8 @@ WebmConverter::WebmConverter(const QString &tool, QObject *parent)
         if (error == QProcess::FailedToStart) {
             m_timeout.stop();
             if (m_state == Cancelling) {
+                m_hasActive = false;
+                saveJournal();
                 setState(Cancelled);
             } else {
                 setState(Failed, tr("Could not start the bundled encoder. Reinstall Kadrio Pro."));
@@ -177,6 +214,7 @@ QString WebmConverter::enqueue(const QVariantMap &source, int video, int audio, 
         return tr("That filename is already reserved by a conversion.");
     }
     m_pending.append({source, video, audio, destination});
+    saveJournal();
     emit changed();
     if (m_state == Idle || m_state == Finished) {
         next();
@@ -184,10 +222,61 @@ QString WebmConverter::enqueue(const QVariantMap &source, int video, int audio, 
     return {};
 }
 
+QVariantMap WebmConverter::enqueueFolder(const QUrl &folderUrl)
+{
+    const QFileInfo root(folderUrl.toLocalFile());
+    if (!folderUrl.isLocalFile() || !folderUrl.host().isEmpty() || !root.isDir())
+        return {{"added", 0}, {"skipped", 0}, {"error", tr("Choose an existing local folder.")}};
+
+    int added = 0;
+    int skipped = 0;
+    const QSet<QString> formats{"mp4", "mkv", "mov", "m4v", "webm", "3gp"};
+    QDirIterator iterator(root.absoluteFilePath(), QDir::Files | QDir::Readable | QDir::NoSymLinks,
+                          QDirIterator::Subdirectories);
+    while (iterator.hasNext()) {
+        const QFileInfo file(iterator.next());
+        if (!formats.contains(file.suffix().toCaseFolded()))
+            continue;
+
+        kadrio_media_info info{};
+        const auto inputPath = file.absoluteFilePath();
+        const auto encodedPath = inputPath.toUtf8();
+        if (!kadrio_read_file(encodedPath.constData(), &info, nullptr, nullptr, nullptr)
+            || info.video_index < 0 || info.video_index >= info.track_count) {
+            ++skipped;
+            continue;
+        }
+        const auto &videoTrack = info.tracks[info.video_index];
+        if (videoTrack.kind != KADRIO_VIDEO || !videoTrack.decoder_available
+            || videoTrack.attached_picture || videoTrack.hdr || videoTrack.width <= 0
+            || videoTrack.height <= 0 || qint64(videoTrack.width) * videoTrack.height > KADRIO_MAX_PIXELS) {
+            ++skipped;
+            continue;
+        }
+        int audio = info.audio_index;
+        if (audio < 0 || audio >= info.track_count || info.tracks[audio].kind != KADRIO_AUDIO
+            || !info.tracks[audio].decoder_available) {
+            audio = -1;
+        }
+        const QVariantMap source{{"path", inputPath}, {"name", file.fileName()},
+                                 {"durationMs", qint64(info.duration_us / 1000)},
+                                 {"identity", QString::fromLatin1(info.identity)},
+                                 {"sizeBytes", qint64(info.size_bytes)},
+                                 {"modifiedSeconds", qint64(info.modified_seconds)}};
+        const auto output = QUrl::fromLocalFile(file.dir().filePath(file.completeBaseName() + "-converted.webm"));
+        if (enqueue(source, info.video_index, audio, output).isEmpty())
+            ++added;
+        else
+            ++skipped;
+    }
+    return {{"added", added}, {"skipped", skipped}};
+}
+
 void WebmConverter::removePending(int index)
 {
     if (index >= 0 && index < m_pending.size()) {
         m_pending.removeAt(index);
+        saveJournal();
         emit changed();
     }
 }
@@ -198,8 +287,87 @@ void WebmConverter::next()
         return;
     }
     const auto job = m_pending.takeFirst();
+    if (m_state == Failed || m_state == Cancelled)
+        m_hasActive = false;
+    m_active = job;
+    m_hasActive = true;
+    saveJournal();
     prepare(job.source);
     start(job.video, job.audio, job.destination);
+}
+
+void WebmConverter::loadJournal()
+{
+    if (m_journalPath.isEmpty())
+        return;
+    QFile file(m_journalPath);
+    if (!file.open(QIODevice::ReadOnly))
+        return;
+    const auto document = QJsonDocument::fromJson(file.readAll());
+    if (!document.isObject() || document.object().value("version").toInt() != 1)
+        return;
+
+    const auto readJob = [](const QJsonValue &value, Job &job) {
+        if (!value.isObject())
+            return false;
+        const auto object = value.toObject();
+        job.source = object.value("source").toObject().toVariantMap();
+        job.video = object.value("video").toInt(-1);
+        job.audio = object.value("audio").toInt(-1);
+        job.destination = QUrl(object.value("destination").toString());
+        job.temporaryPath = object.value("temporaryPath").toString();
+        return !job.source.isEmpty() && job.destination.isLocalFile() && job.video >= 0;
+    };
+    const auto object = document.object();
+    if (object.value("active").isObject()) {
+        Job recovered;
+        if (readJob(object.value("active"), recovered)) {
+            removeOwnedTemporaryDirectory(recovered.temporaryPath, recovered.destination);
+            recovered.temporaryPath.clear();
+            m_pending.prepend(recovered);
+        }
+    }
+    const auto pending = object.value("pending").toArray();
+    for (const auto &value : pending) {
+        Job job;
+        if (readJob(value, job))
+            m_pending.append(job);
+    }
+    for (const auto &value : object.value("completed").toArray()) {
+        if (value.isObject())
+            m_completed.append(value.toObject().toVariantMap());
+    }
+    // Rewrite the journal without the stale active marker. It is now a queued
+    // job and will be source-checked again if the user resumes it.
+    saveJournal();
+}
+
+void WebmConverter::saveJournal() const
+{
+    if (m_journalPath.isEmpty())
+        return;
+    const auto encodeJob = [](const Job &job) {
+        return QJsonObject{{"source", QJsonObject::fromVariantMap(job.source)},
+                           {"video", job.video}, {"audio", job.audio},
+                           {"destination", job.destination.toString(QUrl::FullyEncoded)},
+                           {"temporaryPath", job.temporaryPath}};
+    };
+    QJsonArray pending;
+    for (const auto &job : m_pending)
+        pending.append(encodeJob(job));
+    QJsonArray completed;
+    for (const auto &job : m_completed)
+        completed.append(QJsonObject::fromVariantMap(job.toMap()));
+    QJsonObject root{{"version", 1}, {"pending", pending}, {"completed", completed}};
+    if (m_hasActive)
+        root.insert("active", encodeJob(m_active));
+    const QFileInfo target(m_journalPath);
+    QDir().mkpath(target.absolutePath());
+    QSaveFile file(m_journalPath);
+    if (file.open(QIODevice::WriteOnly)) {
+        file.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+        file.commit();
+    }
 }
 
 void WebmConverter::setState(State state, const QString &message)
@@ -208,6 +376,10 @@ void WebmConverter::setState(State state, const QString &message)
     m_message = message;
     if (!busy() && state != AwaitingDestination) {
         m_directory.reset();
+        if (m_hasActive && !m_active.temporaryPath.isEmpty()) {
+            m_active.temporaryPath.clear();
+            saveJournal();
+        }
     }
     emit changed();
 }
@@ -256,12 +428,17 @@ void WebmConverter::start(int video, int audio, const QUrl &destination)
         setState(Failed, tr("The bundled encoder is missing. Reinstall Kadrio Pro."));
         return;
     }
+    m_active = {m_source, video, audio, destination};
+    m_hasActive = true;
+    saveJournal();
     setState(Checking);
     using Check = QPair<QString, qint64>;
     auto *watcher = new QFutureWatcher<Check>(this);
     connect(watcher, &QFutureWatcher<Check>::finished, this, [this, watcher] {
         watcher->deleteLater();
         if (m_state == Cancelling) {
+            m_hasActive = false;
+            saveJournal();
             setState(Cancelled);
         } else if (!watcher->result().first.isEmpty()) {
             setState(Failed, watcher->result().first);
@@ -285,6 +462,8 @@ void WebmConverter::launch()
         setState(Failed, tr("Cannot create a temporary file. %1").arg(m_directory->errorString()));
         return;
     }
+    m_active.temporaryPath = m_directory->path();
+    saveJournal();
     // WebM profile v1. Keep input protocols and stream selection explicit.
     QStringList args{"-hide_banner", "-loglevel", "error", "-xerror", "-n", "-nostats",
                      "-progress", "pipe:1", "-protocol_whitelist", "file",
@@ -341,6 +520,8 @@ void WebmConverter::processFinished(int code, QProcess::ExitStatus status)
     readProgress();
     readDiagnostics();
     if (m_state == Cancelling) {
+        m_hasActive = false;
+        saveJournal();
         setState(Cancelled);
     } else if (status != QProcess::NormalExit || code != 0) {
         setState(Failed, tr("Encoding failed. %1").arg(QString::fromUtf8(m_diagnostics).trimmed()));
@@ -350,6 +531,8 @@ void WebmConverter::processFinished(int code, QProcess::ExitStatus status)
         connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher] {
             watcher->deleteLater();
             if (m_state == Cancelling) {
+                m_hasActive = false;
+                saveJournal();
                 setState(Cancelled);
             } else if (!watcher->result()) {
                 setState(Failed, tr("The output failed its WebM playback checks."));
@@ -376,6 +559,8 @@ void WebmConverter::publish()
     emit progressChanged();
     m_completed.append(QVariantMap{{"name", QFileInfo(m_destination.toLocalFile()).fileName()},
                                    {"destination", m_destination}});
+    m_hasActive = false;
+    saveJournal();
     setState(Finished);
     QTimer::singleShot(0, this, [this] {
         if (m_state == Finished) {
@@ -400,12 +585,18 @@ void WebmConverter::saveAs(const QUrl &destination)
         return;
     }
     m_destination = destination;
+    if (m_hasActive) {
+        m_active.destination = destination;
+        saveJournal();
+    }
     publish();
 }
 
 void WebmConverter::discard()
 {
     if (m_state == AwaitingDestination) {
+        m_hasActive = false;
+        saveJournal();
         setState(Cancelled);
     }
 }

@@ -9,7 +9,8 @@ Main {
         Action {
             objectName: "convertAction"
             text: converter.busy ? qsTr("Conversion progress…") : qsTr("Convert…")
-            enabled: !!window.playback.fileDetails.name || converter.state !== WebmConverter.Idle
+            enabled: !!window.playback.fileDetails.name || converter.pendingJobs.length > 0
+                     || converter.state !== WebmConverter.Idle
             onTriggered: {
                 if (converter.state === WebmConverter.Idle)
                     panel.prepare()
@@ -23,8 +24,26 @@ Main {
                 queuePicker.source = window.playback.fileDetails
                 queuePicker.open()
             }
+        },
+        Action {
+            objectName: "queueFolderAction"
+            text: qsTr("Queue folder for WebM conversion…")
+            onTriggered: folderPicker.open()
         }
     ]
+
+    Dialogs.FolderDialog {
+        id: folderPicker
+        title: qsTr("Choose a folder of videos")
+        onAccepted: {
+            const result = converter.enqueueFolder(selectedFolder)
+            queueError.title = qsTr("Folder batch queued")
+            queueError.text = result.error
+                ? result.error
+                : qsTr("Added %1 videos; skipped %2 files.").arg(result.added).arg(result.skipped)
+            queueError.open()
+        }
+    }
 
     Dialogs.FileDialog {
         id: queuePicker
@@ -66,6 +85,8 @@ Main {
 
     property bool quitting: false
     onClosing: event => {
+        if (quitting)
+            return
         if (converter.busy || converter.pendingJobs.length || converter.state === WebmConverter.AwaitingDestination) {
             event.accepted = false
             if (!quitting)
@@ -80,7 +101,7 @@ Main {
         title: qsTr("Conversion in progress")
         contentItem: Label {
             wrapMode: Text.Wrap
-            text: qsTr("Closing Kadrio Pro will discard the unfinished conversion.")
+            text: qsTr("The active conversion will restart from the beginning next time. Queued jobs will be saved.")
         }
         footer: DialogButtonBox {
             Button {
@@ -88,20 +109,13 @@ Main {
                 DialogButtonBox.buttonRole: DialogButtonBox.RejectRole
             }
             Button {
-                text: qsTr("Cancel and quit")
+                text: qsTr("Save queue and quit")
                 DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole
             }
         }
         onAccepted: {
             window.quitting = true
-            while (converter.pendingJobs.length)
-                converter.removePending(0)
-            if (converter.busy)
-                converter.cancel()
-            else {
-                converter.discard()
-                window.close()
-            }
+            window.close()
         }
     }
 }

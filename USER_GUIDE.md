@@ -161,12 +161,13 @@ Pro exports **WebM**. Select an SDR video track with at most 35,389,440 pixels p
 | Goal | Action |
 | --- | --- |
 | Queue another video | Choose **Media → Queue current video** and a destination. Pro saves the current track selection and runs one job at a time in submission order. |
+| Batch a folder | Choose **Media → Queue folder for WebM conversion**. Pro checks supported SDR videos in the folder and subfolders, then places each output next to its source. |
 | Stop a job | Choose **Remove** for a queued job or **Cancel conversion** for the active one. The original file stays intact. |
 | Recover after failure | Correct the problem and choose **Retry**, or choose **Start next** to continue the queue. |
 | Resolve a filename conflict | Choose **Save as** on the same filesystem to keep the verified output without overwriting the existing file. |
-| Quit with jobs pending | Choose **Keep open** or **Cancel and quit**. Unfinished jobs do not survive a restart. |
+| Quit with jobs pending | Choose **Keep open** or **Save queue and quit**. Queued and completed jobs persist between launches. |
 
-Switching playlist items leaves an active conversion running. Pro checks the WebM header, tracks, decoded samples and available duration information before reporting 100%.
+Switching playlist items leaves an active conversion running. If the app exits during conversion, Pro checks the source again and restarts the active job from the beginning next time. Pro checks the WebM header, tracks, decoded samples and available duration information before reporting 100%.
 
 ## Troubleshooting
 

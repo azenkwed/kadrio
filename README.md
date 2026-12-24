@@ -100,7 +100,7 @@ Choose **Media → Add folder** or **Add folder** in the playlist to include sub
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 
-Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. The Pro queue still runs one conversion at a time and is held in memory until the app quits; crash recovery, folder batches and persistent jobs remain planned.
+Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. Pro saves its conversion queue between launches. After an interrupted conversion, it rechecks the source and restarts that job from the beginning. **Media → Queue folder for WebM conversion** adds supported SDR videos from a folder and its subfolders; each output is placed beside its source with `-converted.webm` appended to the filename.
 
 ## Convert a video in Pro
 
@@ -110,7 +110,7 @@ Hardware decoding and direct YUV presentation are implemented for the platform b
 4. Choose **Hide** to keep using the player. Reopen the conversion from **Media** to check progress or cancel. Switching playlist items leaves the conversion running.
 5. After verification, choose **Play result** to open the output or **New conversion** to use the current playlist item.
 
-Use **Media → Queue current video** to add the current video with the selected audio track. Jobs run in submission order, one at a time. If a job fails, retry it or choose **Start next**. Pending jobs are held in memory until you quit.
+Use **Media → Queue current video** to add the current video with the selected audio track, or **Media → Queue folder for WebM conversion** to batch a folder. Jobs run in submission order, one at a time. If a job fails, retry it or choose **Start next**. Queued and completed jobs are saved between launches. On quit, Pro can save the queue; an interrupted active conversion restarts from the beginning after checking the source again.
 
 The encoder writes to a private folder beside the destination. Pro checks the WebM header, tracks, duration and decoded samples before publishing the file. Publication requires a filesystem that supports hard links. If another file takes the name during conversion, choose **Save as** on the same filesystem to keep the verified result. Cancelling removes the temporary output.
 
@@ -120,11 +120,10 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
-| 2 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
-| 3 | About dialog, versioned packages and update checks | Both |
-| 4 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
-| 5 | Additional file formats, network streams, disc playback and HDR output | Both |
+| 1 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
+| 2 | About dialog, versioned packages and update checks | Both |
+| 3 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
+| 4 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
 
