@@ -120,11 +120,11 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 4 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
-| 5 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
-| 6 | About dialog, versioned packages and update checks | Both |
-| 7 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
-| 8 | Additional file formats, network streams, disc playback and HDR output | Both |
+| 1 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
+| 2 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
+| 3 | About dialog, versioned packages and update checks | Both |
+| 4 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
+| 5 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
 
