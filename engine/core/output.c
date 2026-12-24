@@ -50,7 +50,7 @@ kadrio_output *kadrio_output_create_pcm(int64_t start_us, int rate, int channels
         return NULL;
     }
     if (start_us < -5000000 || ((rate || channels)
-        && (rate < 8000 || rate > 384000 || channels < 1 || channels > 2))) {
+        && (rate < 8000 || rate > 384000 || channels < 1 || channels > 8))) {
         return NULL;
     }
     kadrio_output *out = calloc(1, sizeof(*out));

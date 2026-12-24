@@ -94,13 +94,17 @@ Use **Media → Open recent** to resume an unfinished file and **Media → Saved
 
 The **Playback** menu includes speed, repeat, shuffle and frame stepping. Press **[** or **]** to change speed, **=** for normal speed, and **,** or **.** to inspect adjacent frames. See [playback controls](USER_GUIDE.md#playback-controls) for details.
 
-Choose **Audio → Output device and sync** to follow the system default, select a specific device or adjust audio delay. Both editions [reconnect automatically](USER_GUIDE.md#audio-output-and-sync) when the selected output returns.
+Choose **Audio → Output device and sync** to follow the system default, select a specific device, adjust audio delay or enable 5.1/7.1 output when supported by the device. Both editions [reconnect automatically](USER_GUIDE.md#audio-output-and-sync) when the selected output returns.
+
+The same dialog has a three-band bass, mid and treble equalizer with ±12 dB adjustment. Equalizer settings persist between launches.
 
 Open **View → File details** to inspect the file size, duration, format and tracks. The dialog marks the selected video and audio tracks. Press **Ctrl+I** on Windows or Linux, or **Command+I** on macOS.
 
 Choose **Help → About Kadrio** to see the installed version or check GitHub Releases for a newer version. The dialog links to the release downloads; updates are not installed automatically.
 
 Save the current video frame as a PNG with **Video → Save screenshot** or **Ctrl+Alt+S**.
+
+Choose **Video → Picture controls** to adjust brightness, contrast or saturation. The settings persist on this computer; changing them switches the current video to software processing.
 
 Open **View → Picture-in-picture** to keep a compact, always-on-top video window visible while you use other applications. It follows the active video and hides automatically when you close the PiP window.
 
@@ -130,8 +134,7 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Picture controls, equalizer and surround output | Both |
-| 2 | Additional file formats, network streams, disc playback and HDR output | Both |
+| 1 | Further file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
 

@@ -59,7 +59,7 @@ Open **View → File details** to see which decoder is in use. In **View → Pre
 
 ## Audio output and sync
 
-Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including in fullscreen. Kadrio remembers your output, volume, mute setting and delay across restarts.
+Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including in fullscreen. Kadrio remembers your output, volume, mute setting, delay, equalizer and surround preference across restarts. Enable **Use surround output when available** to request 5.1 or 7.1 channels from devices that support them. Otherwise, Kadrio uses stereo or mono. Adjust bass, mid and treble from −12 to +12 dB in the same dialog; changes restart the current local decode at the current position.
 
 - **System default** follows changes to your computer’s audio output. Pick a specific device to keep using it even if the default changes.
 - If the selected output disappears, playback pauses. When it returns, Kadrio resumes at the same position if you were playing. A paused video stays paused. You can also choose another device or select **Play without audio**. Silent playback continues until you select an output or open another file.
@@ -100,6 +100,8 @@ Choose **Media → Open recent** to reopen one of the last ten files. Unfinished
 Open **View → Preferences** to manage recent files and resume positions separately. Turning off either option clears the corresponding records. **Clear recent files and resume positions** removes both histories while keeping your saved playlists and audio settings. Basic and Pro store settings and file paths separately on this computer.
 
 Choose **View → Picture-in-picture** to keep a compact, always-on-top video window visible while you use other applications. It follows the active video and hides when you close the PiP window.
+
+Choose **Video → Picture controls** to adjust brightness, contrast and saturation from 0% to 200%. The default is 100%. Settings persist between launches and are applied in software, which can increase CPU use.
 
 ## Playlists
 

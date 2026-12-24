@@ -18,7 +18,7 @@ public:
     };
     virtual ~AudioOutput() = default;
     virtual QList<Device> devices() const = 0;
-    virtual QAudioFormat configure(const QByteArray &id, double speed) = 0;
+    virtual QAudioFormat configure(const QByteArray &id, double speed, bool surround) = 0;
     virtual qint64 write(const char *data, int bytes) = 0;
     virtual qint64 processedUs() const = 0;
     virtual bool drained() const = 0;

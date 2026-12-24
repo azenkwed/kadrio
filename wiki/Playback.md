@@ -16,9 +16,11 @@ Save the current video frame as a PNG with **Video → Save screenshot** or **Ct
 
 Choose **View → Picture-in-picture** to open a compact, always-on-top video window. It follows the active video while the main player remains available.
 
+Choose **Video → Picture controls** to adjust brightness, contrast and saturation. A value of 100% is neutral; these adjustments use software processing.
+
 ## Audio output and sync
 
-Open **Audio → Output device and sync** to follow the system default or choose a specific output device. Set audio delay there to adjust manual A/V sync. Kadrio reconnects when a selected output device becomes available again.
+Open **Audio → Output device and sync** to follow the system default or choose a specific output device. Set audio delay there to adjust manual A/V sync, adjust bass, mid and treble by ±12 dB, and enable surround output when the device supports 5.1 or 7.1 channels. Kadrio reconnects when a selected output device becomes available again.
 
 ## Subtitles
 

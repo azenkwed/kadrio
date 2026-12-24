@@ -24,7 +24,7 @@ public:
         return result;
     }
 
-    QAudioFormat configure(const QByteArray &id, double speed) override
+    QAudioFormat configure(const QByteArray &id, double speed, bool surround) override
     {
         m_device = {};
         for (const auto &device : QMediaDevices::audioOutputs()) {
@@ -37,14 +37,29 @@ public:
             return {};
         }
         QAudioFormat format;
+        QList<int> channelCounts;
+        if (surround) {
+            if (m_device.maximumChannelCount() >= 8) {
+                channelCounts.append(8);
+            }
+            if (m_device.maximumChannelCount() >= 6) {
+                channelCounts.append(6);
+            }
+        }
+        channelCounts.append(surround && m_device.preferredFormat().channelCount() > 2
+                             ? m_device.preferredFormat().channelCount() : 2);
+        channelCounts.append(1);
         for (int rate : {m_device.preferredFormat().sampleRate(), 48000, 44100}) {
             const int mediaRate = qRound(rate / speed);
             if (mediaRate < 8000 || mediaRate > 384000) {
                 continue;
             }
             format.setSampleRate(rate);
-            for (int channels : {2, 1}) {
-                format.setChannelCount(channels);
+            for (int channels : channelCounts) {
+                if (channels > m_device.maximumChannelCount() || channels < 1 || channels > 8) {
+                    continue;
+                }
+                format.setChannelConfig(QAudioFormat::defaultChannelConfigForChannelCount(channels));
                 for (auto sample : {QAudioFormat::Int16, QAudioFormat::Float}) {
                     format.setSampleFormat(sample);
                     if (m_device.isFormatSupported(format)) {

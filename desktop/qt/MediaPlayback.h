@@ -5,6 +5,9 @@
 #include "media/session.h"
 
 #include <QVideoFrame>
+#include <QByteArray>
+
+#include <array>
 
 // One instance per timeline generation. Only the queues are shared with
 // workers. No worker holds a pointer to a controller, device or QML object.
@@ -13,7 +16,9 @@ class MediaPlayback
 public:
     MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
                   bool video, int audioIndex, bool silent, const QByteArray &deviceId, int delayMs,
-                  double speed, bool hardware, bool acceptYuv);
+                  double speed, bool hardware, bool acceptYuv,
+                  int brightness, int contrast, int saturation, bool surround,
+                  int bass, int mid, int treble);
     ~MediaPlayback();
 
     struct Update {
@@ -31,7 +36,14 @@ public:
 private:
     void decode(const QString &path, kadrio_track_kind kind, qint64 startUs, int index = -1);
     bool writeAudio(int bytes);
+    void equalizeAudio(char *data, int bytes);
+    void configureEqualizer();
     qint64 submittedUs() const;
+
+    struct Biquad {
+        double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
+        std::array<double, 8> x1{}, x2{}, y1{}, y2{};
+    };
 
     AudioOutput &m_device;
     std::shared_ptr<kadrio_output> m_output;
@@ -46,4 +58,13 @@ private:
     bool m_delayed = false;
     bool m_hardware;
     bool m_acceptYuv;
+    int m_brightness;
+    int m_contrast;
+    int m_saturation;
+    int m_bass;
+    int m_mid;
+    int m_treble;
+    std::array<Biquad, 3> m_equalizer{};
+    QByteArray m_pendingAudio;
+    int m_pendingOffset = 0;
 };

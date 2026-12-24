@@ -61,6 +61,13 @@ class PlayerController : public QObject
     Q_PROPERTY(QVideoSink *videoSink READ videoSink WRITE setVideoSink NOTIFY videoSinkChanged)
     Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
+    Q_PROPERTY(int brightness READ brightness WRITE setBrightness NOTIFY pictureControlsChanged)
+    Q_PROPERTY(int contrast READ contrast WRITE setContrast NOTIFY pictureControlsChanged)
+    Q_PROPERTY(int saturation READ saturation WRITE setSaturation NOTIFY pictureControlsChanged)
+    Q_PROPERTY(bool surroundEnabled READ surroundEnabled WRITE setSurroundEnabled NOTIFY surroundEnabledChanged)
+    Q_PROPERTY(int equalizerBass READ equalizerBass WRITE setEqualizerBass NOTIFY equalizerChanged)
+    Q_PROPERTY(int equalizerMid READ equalizerMid WRITE setEqualizerMid NOTIFY equalizerChanged)
+    Q_PROPERTY(int equalizerTreble READ equalizerTreble WRITE setEqualizerTreble NOTIFY equalizerChanged)
 
 public:
     enum RepeatMode { RepeatOff, RepeatOne, RepeatAll };
@@ -122,6 +129,20 @@ public:
     void setVolume(qreal volume);
     bool muted() const { return m_muted; }
     void setMuted(bool muted);
+    int brightness() const { return m_brightness; }
+    int contrast() const { return m_contrast; }
+    int saturation() const { return m_saturation; }
+    void setBrightness(int value);
+    void setContrast(int value);
+    void setSaturation(int value);
+    bool surroundEnabled() const { return m_surroundEnabled; }
+    void setSurroundEnabled(bool enabled);
+    int equalizerBass() const { return m_equalizerBass; }
+    int equalizerMid() const { return m_equalizerMid; }
+    int equalizerTreble() const { return m_equalizerTreble; }
+    void setEqualizerBass(int value);
+    void setEqualizerMid(int value);
+    void setEqualizerTreble(int value);
 
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void enqueueFolder(const QUrl &folder);
@@ -152,6 +173,9 @@ signals:
     void videoSinkChanged();
     void volumeChanged();
     void mutedChanged();
+    void pictureControlsChanged();
+    void surroundEnabledChanged();
+    void equalizerChanged();
 
 private:
     int adjacentIndex(int direction) const;
@@ -216,6 +240,13 @@ private:
     bool m_silent = false;
     bool m_waitingForFrame = false;
     bool m_muted = false;
+    int m_brightness = 100;
+    int m_contrast = 100;
+    int m_saturation = 100;
+    bool m_surroundEnabled = false;
+    int m_equalizerBass = 0;
+    int m_equalizerMid = 0;
+    int m_equalizerTreble = 0;
     qreal m_volume = 0.75;
     QString m_details;
     QString m_error;

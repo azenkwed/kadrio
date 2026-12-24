@@ -332,7 +332,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
         || (request->kind == KADRIO_AUDIO && (request->sample_rate < 8000
             || request->sample_rate > 384000
             || (request->pcm_format != KADRIO_PCM_S16 && request->pcm_format != KADRIO_PCM_F32)
-            || request->channels < 1 || request->channels > 2))))) {
+            || request->channels < 1 || request->channels > 8))))) {
         goto done;
     }
     memset(info, 0, sizeof(*info));

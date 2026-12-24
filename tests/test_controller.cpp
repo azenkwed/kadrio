@@ -14,7 +14,7 @@ public:
     QList<Device> outputs{{"speakers", "Speakers", true}, {"phones", "Headphones", false}};
     QByteArray activeId;
     QList<Device> devices() const override { return outputs; }
-    QAudioFormat configure(const QByteArray &id, double) override
+    QAudioFormat configure(const QByteArray &id, double, bool) override
     {
         activeId = id;
         if (id.isEmpty()) {

@@ -144,6 +144,67 @@ ApplicationWindow {
         onTriggered: screenshotPicker.open()
     }
     Action {
+        id: pictureSettingsAction
+        objectName: "pictureSettingsAction"
+        text: qsTr("Picture controls…")
+        enabled: player.hasVideo
+        onTriggered: pictureSettings.open()
+    }
+    Dialog {
+        id: pictureSettings
+        objectName: "pictureSettings"
+        title: qsTr("Picture controls")
+        width: Math.min(430, parent.width - 40)
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        padding: 20
+        standardButtons: Dialog.Close
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label { text: qsTr("Brightness") }
+            SpinBox {
+                objectName: "pictureBrightness"
+                from: 0; to: 200; stepSize: 5; editable: true
+                value: player.brightness
+                textFromValue: value => value + "%"
+                onValueModified: player.brightness = value
+            }
+            Label { text: qsTr("Contrast") }
+            SpinBox {
+                objectName: "pictureContrast"
+                from: 0; to: 200; stepSize: 5; editable: true
+                value: player.contrast
+                textFromValue: value => value + "%"
+                onValueModified: player.contrast = value
+            }
+            Label { text: qsTr("Saturation") }
+            SpinBox {
+                objectName: "pictureSaturation"
+                from: 0; to: 200; stepSize: 5; editable: true
+                value: player.saturation
+                textFromValue: value => value + "%"
+                onValueModified: player.saturation = value
+            }
+            Button {
+                objectName: "resetPictureControls"
+                text: qsTr("Reset picture controls")
+                onClicked: {
+                    player.brightness = 100
+                    player.contrast = 100
+                    player.saturation = 100
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: "#b9bac7"
+                text: qsTr("Picture adjustments use software processing and may increase CPU use.")
+            }
+        }
+    }
+    Action {
         id: subtitleSettingsAction
         text: qsTr("Subtitle timing and style…")
         shortcut: "Ctrl+Shift+T"
@@ -382,6 +443,7 @@ ApplicationWindow {
         sequence: "Escape"
         enabled: window.fullScreen && !inspector.visible && !audioSettings.visible
                  && !preferences.visible && !savedLists.visible && !subtitleSettings.visible
+                 && !pictureSettings.visible
         onActivated: window.showNormal()
     }
     Action {
@@ -403,6 +465,18 @@ ApplicationWindow {
         standardButtons: Dialog.Close
         contentItem: ColumnLayout {
             spacing: 10
+            CheckBox {
+                objectName: "surroundOutput"
+                text: qsTr("Use surround output when available")
+                checked: player.surroundEnabled
+                onToggled: player.surroundEnabled = checked
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: "#b9bac7"
+                text: qsTr("Uses a supported 5.1 or 7.1 format on the selected device; otherwise playback falls back to stereo or mono.")
+            }
             Label { text: qsTr("Output device") }
             ComboBox {
                 objectName: "devicePicker"
@@ -411,6 +485,45 @@ ApplicationWindow {
                 model: player.audioDevices
                 currentIndex: player.audioDeviceIndex
                 onActivated: index => player.selectAudioDevice(index)
+            }
+            Label {
+                Layout.topMargin: 8
+                text: qsTr("Equalizer (dB)")
+            }
+            GridLayout {
+                columns: 3
+                Label { text: qsTr("Bass") }
+                SpinBox {
+                    objectName: "equalizerBass"
+                    from: -12; to: 12; value: player.equalizerBass
+                    onValueModified: player.equalizerBass = value
+                }
+                Label { text: player.equalizerBass > 0 ? "+%1 dB".arg(player.equalizerBass) : "%1 dB".arg(player.equalizerBass) }
+                Label { text: qsTr("Mid") }
+                SpinBox {
+                    objectName: "equalizerMid"
+                    from: -12; to: 12; value: player.equalizerMid
+                    onValueModified: player.equalizerMid = value
+                }
+                Label { text: player.equalizerMid > 0 ? "+%1 dB".arg(player.equalizerMid) : "%1 dB".arg(player.equalizerMid) }
+                Label { text: qsTr("Treble") }
+                SpinBox {
+                    objectName: "equalizerTreble"
+                    from: -12; to: 12; value: player.equalizerTreble
+                    onValueModified: player.equalizerTreble = value
+                }
+                Label { text: player.equalizerTreble > 0 ? "+%1 dB".arg(player.equalizerTreble) : "%1 dB".arg(player.equalizerTreble) }
+            }
+            Button {
+                objectName: "resetEqualizer"
+                text: qsTr("Reset equalizer")
+                enabled: player.equalizerBass !== 0 || player.equalizerMid !== 0
+                         || player.equalizerTreble !== 0
+                onClicked: {
+                    player.equalizerBass = 0
+                    player.equalizerMid = 0
+                    player.equalizerTreble = 0
+                }
             }
             Label {
                 Layout.topMargin: 8
@@ -773,6 +886,7 @@ ApplicationWindow {
         Menu {
             title: qsTr("Video")
             MenuItem { action: screenshotAction }
+            MenuItem { action: pictureSettingsAction }
             Menu {
                 id: subtitleMenu
                 objectName: "subtitleMenu"

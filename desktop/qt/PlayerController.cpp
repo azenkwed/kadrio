@@ -89,6 +89,13 @@ void PlayerController::loadSettings(const QString &path)
     setVolume(m_library.setting("volume", m_volume).toDouble());
     setMuted(m_library.setting("muted", false).toBool());
     setAudioDelayMs(m_library.setting("delay", 0).toInt());
+    m_brightness = std::clamp(m_library.setting("brightness", 100).toInt(), 0, 200);
+    m_contrast = std::clamp(m_library.setting("contrast", 100).toInt(), 0, 200);
+    m_saturation = std::clamp(m_library.setting("saturation", 100).toInt(), 0, 200);
+    m_surroundEnabled = m_library.setting("surroundEnabled", false).toBool();
+    m_equalizerBass = std::clamp(m_library.setting("equalizerBass", 0).toInt(), -12, 12);
+    m_equalizerMid = std::clamp(m_library.setting("equalizerMid", 0).toInt(), -12, 12);
+    m_equalizerTreble = std::clamp(m_library.setting("equalizerTreble", 0).toInt(), -12, 12);
     m_selectedDevice = m_library.setting("device").toByteArray();
     m_selectedName = m_library.setting("deviceName").toString();
     emit audioDevicesChanged();
@@ -97,6 +104,19 @@ void PlayerController::loadSettings(const QString &path)
     });
     connect(this, &PlayerController::mutedChanged, this, [this] {
         m_library.store("muted", m_muted);
+    });
+    connect(this, &PlayerController::pictureControlsChanged, this, [this] {
+        m_library.store("brightness", m_brightness);
+        m_library.store("contrast", m_contrast);
+        m_library.store("saturation", m_saturation);
+    });
+    connect(this, &PlayerController::surroundEnabledChanged, this, [this] {
+        m_library.store("surroundEnabled", m_surroundEnabled);
+    });
+    connect(this, &PlayerController::equalizerChanged, this, [this] {
+        m_library.store("equalizerBass", m_equalizerBass);
+        m_library.store("equalizerMid", m_equalizerMid);
+        m_library.store("equalizerTreble", m_equalizerTreble);
     });
     connect(this, &PlayerController::audioDelayChanged, this, [this] {
         m_library.store("delay", m_audioDelayMs);
@@ -460,6 +480,93 @@ void PlayerController::setMuted(bool muted)
     }
 }
 
+void PlayerController::setBrightness(int value)
+{
+    value = std::clamp(value, 0, 200);
+    if (m_brightness != value) {
+        m_brightness = value;
+        emit pictureControlsChanged();
+        if (m_loaded && m_hasVideo && !m_audioUnavailable) {
+            startStreams();
+        }
+    }
+}
+
+void PlayerController::setContrast(int value)
+{
+    value = std::clamp(value, 0, 200);
+    if (m_contrast != value) {
+        m_contrast = value;
+        emit pictureControlsChanged();
+        if (m_loaded && m_hasVideo && !m_audioUnavailable) {
+            startStreams();
+        }
+    }
+}
+
+void PlayerController::setSaturation(int value)
+{
+    value = std::clamp(value, 0, 200);
+    if (m_saturation != value) {
+        m_saturation = value;
+        emit pictureControlsChanged();
+        if (m_loaded && m_hasVideo && !m_audioUnavailable) {
+            startStreams();
+        }
+    }
+}
+
+void PlayerController::setSurroundEnabled(bool enabled)
+{
+    if (m_surroundEnabled != enabled) {
+        m_surroundEnabled = enabled;
+        emit surroundEnabledChanged();
+        if (m_loaded && !m_audioUnavailable && currentIndex() >= 0
+            && !m_playlist[currentIndex()].path.isEmpty()) {
+            startStreams();
+        }
+    }
+}
+
+void PlayerController::setEqualizerBass(int value)
+{
+    value = std::clamp(value, -12, 12);
+    if (m_equalizerBass != value) {
+        m_equalizerBass = value;
+        emit equalizerChanged();
+        if (m_loaded && !m_audioUnavailable && currentIndex() >= 0
+            && !m_playlist[currentIndex()].path.isEmpty()) {
+            startStreams();
+        }
+    }
+}
+
+void PlayerController::setEqualizerMid(int value)
+{
+    value = std::clamp(value, -12, 12);
+    if (m_equalizerMid != value) {
+        m_equalizerMid = value;
+        emit equalizerChanged();
+        if (m_loaded && !m_audioUnavailable && currentIndex() >= 0
+            && !m_playlist[currentIndex()].path.isEmpty()) {
+            startStreams();
+        }
+    }
+}
+
+void PlayerController::setEqualizerTreble(int value)
+{
+    value = std::clamp(value, -12, 12);
+    if (m_equalizerTreble != value) {
+        m_equalizerTreble = value;
+        emit equalizerChanged();
+        if (m_loaded && !m_audioUnavailable && currentIndex() >= 0
+            && !m_playlist[currentIndex()].path.isEmpty()) {
+            startStreams();
+        }
+    }
+}
+
 void PlayerController::clearOutput()
 {
     if (m_inspection) {
@@ -767,12 +874,17 @@ void PlayerController::startStreams()
     const auto position = kadrio_session_snapshot(m_session.get()).position_us;
     const int audio = m_pendingAudio >= 0 ? m_pendingAudio : m_info.audio_index;
     // Avoid device setup overhead on small clips and thumbnail-sized previews.
-    const bool accelerate = m_hasVideo && m_hardwareDecoding && !m_hardwareFailed
+    const bool adjusted = m_brightness != 100 || m_contrast != 100 || m_saturation != 100;
+    const bool accelerate = m_hasVideo && !adjusted && m_hardwareDecoding && !m_hardwareFailed
         && int64_t(m_info.tracks[m_info.video_index].width) * m_info.tracks[m_info.video_index].height
             >= 1280 * 720;
     m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[currentIndex()].path,
                                                 position, m_hasVideo, audio, m_silent,
-                                                outputId(), m_audioDelayMs, m_speed, accelerate, m_nativeVideo);
+                                                outputId(), m_audioDelayMs, m_speed, accelerate,
+                                                m_nativeVideo && !adjusted,
+                                                m_brightness, m_contrast, m_saturation,
+                                                m_surroundEnabled, m_equalizerBass,
+                                                m_equalizerMid, m_equalizerTreble);
     m_waitingForFrame = true;
     m_clock.start();
     publish();

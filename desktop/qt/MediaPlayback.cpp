@@ -4,6 +4,9 @@
 #include <QThreadPool>
 
 #include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <numbers>
 
 namespace {
 // Qt keeps this reference for as long as a sink or a paused view needs it.
@@ -61,9 +64,12 @@ kadrio_pcm_format pcmFormat(const QAudioFormat &format)
 
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
                              bool video, int audioIndex, bool silent, const QByteArray &deviceId,
-                             int delayMs, double speed, bool hardware, bool acceptYuv)
+                             int delayMs, double speed, bool hardware, bool acceptYuv,
+                             int brightness, int contrast, int saturation, bool surround,
+                             int bass, int mid, int treble)
     : m_device(device), m_speed(speed), m_audio(audioIndex >= 0), m_silent(silent),
-      m_hardware(hardware), m_acceptYuv(acceptYuv)
+      m_hardware(hardware), m_acceptYuv(acceptYuv), m_brightness(brightness),
+      m_contrast(contrast), m_saturation(saturation), m_bass(bass), m_mid(mid), m_treble(treble)
 {
     if (m_audio) {
         if (silent) {
@@ -71,7 +77,7 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
             m_format.setSampleRate(48000);
             m_format.setChannelCount(2);
         } else {
-            m_format = device.configure(deviceId, speed);
+            m_format = device.configure(deviceId, speed, surround);
             if (!m_format.isValid()) {
                 return;
             }
@@ -98,6 +104,7 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
         decode(path, KADRIO_VIDEO, startUs);
     }
     if (m_audio) {
+        configureEqualizer();
         decode(path, KADRIO_AUDIO, std::max<qint64>(0, audioStart), audioIndex);
     }
 }
@@ -139,21 +146,100 @@ qint64 MediaPlayback::submittedUs() const
 bool MediaPlayback::writeAudio(int bytes)
 {
     while (bytes > 0) {
-        const uint8_t *data = nullptr;
-        const int count = std::min(bytes, kadrio_output_audio(m_output.get(), &data));
-        const auto accepted = m_silent ? count
-            : m_device.write(reinterpret_cast<const char *>(data), count);
+        if (m_pendingAudio.isEmpty()) {
+            const uint8_t *data = nullptr;
+            const int count = std::min(bytes, kadrio_output_audio(m_output.get(), &data));
+            if (count <= 0) {
+                break;
+            }
+            m_pendingAudio = QByteArray(reinterpret_cast<const char *>(data), count);
+            m_pendingOffset = 0;
+            if (!m_silent) {
+                equalizeAudio(m_pendingAudio.data(), m_pendingAudio.size());
+            }
+        }
+        const int pending = m_pendingAudio.size() - m_pendingOffset;
+        const auto accepted = m_silent ? pending
+            : m_device.write(m_pendingAudio.constData() + m_pendingOffset, pending);
         if (accepted < 0) {
             return false;
         }
         kadrio_output_consume(m_output.get(), int(accepted));
         m_written += accepted;
-        if (accepted < count) {
+        m_pendingOffset += int(accepted);
+        bytes -= int(accepted);
+        if (m_pendingOffset == m_pendingAudio.size()) {
+            m_pendingAudio.clear();
+            m_pendingOffset = 0;
+        }
+        if (accepted < pending) {
             break;
         }
-        bytes -= count;
     }
     return true;
+}
+
+void MediaPlayback::configureEqualizer()
+{
+    const std::array<int, 3> gains{m_bass, m_mid, m_treble};
+    const std::array<double, 3> frequencies{100.0, 1000.0, 8000.0};
+    for (size_t band = 0; band < m_equalizer.size(); ++band) {
+        auto &filter = m_equalizer[band];
+        if (gains[band] == 0) {
+            continue;
+        }
+        const double a = std::pow(10.0, gains[band] / 40.0);
+        const double w = 2.0 * std::numbers::pi * frequencies[band] / m_format.sampleRate();
+        const double alpha = std::sin(w) / (2.0 * 0.707);
+        const double a0 = 1.0 + alpha / a;
+        filter.b0 = (1.0 + alpha * a) / a0;
+        filter.b1 = (-2.0 * std::cos(w)) / a0;
+        filter.b2 = (1.0 - alpha * a) / a0;
+        filter.a1 = (-2.0 * std::cos(w)) / a0;
+        filter.a2 = (1.0 - alpha / a) / a0;
+    }
+}
+
+void MediaPlayback::equalizeAudio(char *data, int bytes)
+{
+    if (m_bass == 0 && m_mid == 0 && m_treble == 0) {
+        return;
+    }
+    const int channels = m_format.channelCount();
+    const int sampleBytes = m_format.bytesPerSample();
+    const int samples = bytes / sampleBytes;
+    const bool floating = m_format.sampleFormat() == QAudioFormat::Float;
+    for (int i = 0; i < samples; ++i) {
+        const int channel = i % channels;
+        double value;
+        if (floating) {
+            float sample;
+            std::memcpy(&sample, data + i * sampleBytes, sizeof(sample));
+            value = sample;
+        } else {
+            int16_t sample;
+            std::memcpy(&sample, data + i * sampleBytes, sizeof(sample));
+            value = sample / 32768.0;
+        }
+        for (auto &filter : m_equalizer) {
+            const double output = filter.b0 * value + filter.b1 * filter.x1[channel]
+                + filter.b2 * filter.x2[channel] - filter.a1 * filter.y1[channel]
+                - filter.a2 * filter.y2[channel];
+            filter.x2[channel] = filter.x1[channel];
+            filter.x1[channel] = value;
+            filter.y2[channel] = filter.y1[channel];
+            filter.y1[channel] = output;
+            value = output;
+        }
+        value = std::clamp(value, -1.0, 1.0);
+        if (floating) {
+            const float sample = float(value);
+            std::memcpy(data + i * sampleBytes, &sample, sizeof(sample));
+        } else {
+            const int16_t sample = int16_t(std::lround(value * 32767.0));
+            std::memcpy(data + i * sampleBytes, &sample, sizeof(sample));
+        }
+    }
 }
 
 MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapsedUs)
@@ -231,7 +317,30 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
         } else {
             const QImage image(picture.rgba, picture.width, picture.height, picture.width * 4,
                                QImage::Format_RGBA8888, kadrio_picture_release, picture.rgba);
-            update.picture = QVideoFrame(image);
+            if (m_brightness == 100 && m_contrast == 100 && m_saturation == 100) {
+                update.picture = QVideoFrame(image);
+            } else {
+                QImage adjusted = image.convertToFormat(QImage::Format_ARGB32);
+                const double contrast = m_contrast / 100.0;
+                const double saturation = m_saturation / 100.0;
+                const int brightness = m_brightness - 100;
+                for (int y = 0; y < adjusted.height(); ++y) {
+                    auto *row = reinterpret_cast<QRgb *>(adjusted.scanLine(y));
+                    for (int x = 0; x < adjusted.width(); ++x) {
+                        const int red = qRed(row[x]);
+                        const int green = qGreen(row[x]);
+                        const int blue = qBlue(row[x]);
+                        const double gray = red * 0.2126 + green * 0.7152 + blue * 0.0722;
+                        const auto channel = [contrast, saturation, brightness, gray](int value) {
+                            const double adjusted = ((gray + (value - gray) * saturation) - 127.5)
+                                    * contrast + 127.5 + brightness;
+                            return qBound(0, qRound(adjusted), 255);
+                        };
+                        row[x] = qRgb(channel(red), channel(green), channel(blue));
+                    }
+                }
+                update.picture = QVideoFrame(adjusted);
+            }
         }
         update.picture.setStartTime(picture.start_us);
         m_videoEndUs = picture.start_us > INT64_MAX - picture.duration_us
