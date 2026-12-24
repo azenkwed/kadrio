@@ -39,13 +39,13 @@ The **Media files** filter and **Add folder** recognize MP4, M4V, MOV, MKV, MKA,
 The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vorbis, AV1/Opus and MPEG-4 Part 2/AAC. Playback depends on the tracks inside each file and the decoders in your build. A FLAC track in MKV can play even though standalone `.flac` files are unsupported.
 
 - **Video** — Hardware and software decoding, including silent video, variable frame rates, quarter-turn rotation and non-square pixels. HDR10 (PQ) and HLG output use the native GPU video path and require HDR enabled in the operating system.
-- **Audio** — Audio-only files, selectable tracks and output devices. Kadrio supports mono or stereo with 16-bit integer or 32-bit floating-point samples.
-- **Network** — Direct HTTP/HTTPS media URLs are supported. Remote playlists and nested resources are blocked.
+- **Audio** — Audio-only files, selectable tracks and output devices. Kadrio supports mono and stereo, plus optional 5.1 or 7.1 output on compatible devices.
+- **Network** — Open HTTP/HTTPS media, including unencrypted HLS and DASH streams when supported by the installed FFmpeg libraries. Referenced resources must use HTTP/HTTPS. URLs with embedded credentials are blocked.
 - **Limits** — Optical discs, Dolby Vision, HDR10+ and HDR output through the software-rendered fallback are unsupported. Pro exports SDR video only.
 
 ## Open and play media
 
-Choose **Media → Open network stream** to enter a direct HTTP or HTTPS media URL. The player remembers it in recent files. Remote playlists and nested resources are not loaded, and Pro conversion is limited to local files.
+Choose **Media → Open network stream** to enter an HTTP/HTTPS media URL or HLS/DASH playlist URL. The player remembers it in recent files. Referenced resources must also use HTTP/HTTPS. Pro conversion is limited to local files.
 
 | Goal | Action |
 | --- | --- |

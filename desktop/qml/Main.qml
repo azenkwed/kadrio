@@ -105,7 +105,7 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: qsTr("Enter a direct HTTP or HTTPS media URL. Remote playlists and nested resources are not loaded.")
+                text: qsTr("Enter an HTTP or HTTPS URL for a media file, HLS playlist or DASH manifest.")
             }
             TextField {
                 id: streamAddress
@@ -461,17 +461,10 @@ ApplicationWindow {
         color: "black"
         flags: Qt.Window | Qt.WindowStaysOnTopHint
         SoftwareVideo {
-            id: pipVideo
             anchors.fill: parent
+            readonly property var sourceSink: pipWindow.visible ? player.videoSink : null
+            onSourceSinkChanged: mirror(sourceSink)
         }
-        Connections {
-            target: player.videoSink
-            function onVideoFrameChanged(frame) {
-                pipVideo.videoSink.setVideoFrame(frame)
-            }
-        }
-        onVisibleChanged: if (visible && player.videoSink)
-                              pipVideo.videoSink.setVideoFrame(player.videoSink.videoFrame)
     }
     Shortcut {
         sequence: "Escape"
@@ -761,7 +754,7 @@ ApplicationWindow {
             }
             Label {
                 visible: !player.canSavePlaylist || player.library.names.includes(listName.text.trim())
-                text: player.canSavePlaylist ? qsTr("Choose a new name.") : qsTr("Add local files to save a playlist.")
+                text: player.canSavePlaylist ? qsTr("Choose a new name.") : qsTr("Add files or network streams to save a playlist.")
                 color: "#b9bac7"
             }
             Label { Layout.topMargin: 8; text: qsTr("Saved playlists") }

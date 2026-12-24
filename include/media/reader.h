@@ -135,11 +135,11 @@ typedef struct {
 // Return false to finish successfully after this frame (e.g. a poster image).
 typedef bool (*kadrio_frame_sink)(const kadrio_frame *frame, void *user);
 
-// Inspect one local UTF-8 path. With a sink, decode the selected streams in
+// Inspect one UTF-8 path or URL. With a sink, decode the selected streams in
 // presentation order per track. The snapshot is populated before callbacks.
 // This is synchronous. Run it on a worker when called from a desktop app.
-// Accepts one local regular file or a direct HTTP(S) media URL. Nested inputs
-// and non-file/non-HTTP(S) protocols are rejected.
+// Accepts one local regular file or an HTTP(S) media URL. HLS/DASH may read
+// nested HTTP(S) resources; nested local files and other protocols are rejected.
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error);
 

@@ -6,7 +6,7 @@ Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and 
 
 ## Supported media
 
-Kadrio and Kadrio Pro play local files and direct HTTP/HTTPS media URLs. The **Media files** filter and **Add folder** recognize the local formats listed here.
+Both editions can open HTTP/HTTPS media URLs, including unencrypted HLS playlists and DASH manifests when supported by the installed FFmpeg libraries. The **Media files** filter and **Add folder** recognize the local formats listed here.
 
 | Format | Extension | Example video | Example audio |
 | --- | --- | --- | --- |
@@ -116,7 +116,9 @@ Open **View → Picture-in-picture** to keep a compact, always-on-top video wind
 
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
-Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file. Use **Media → Open network stream** for a direct HTTP/HTTPS media URL; nested resources and remote playlists are rejected.
+Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
+
+Choose **Media → Open network stream** for HTTP/HTTPS media, HLS or DASH. All referenced resources must also use HTTP/HTTPS. URLs with embedded credentials are rejected.
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 
@@ -140,7 +142,7 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Optical disc playback and further network/container support | Both |
+| 1 | Optical disc playback and HDR through software rendering or for dynamic HDR formats | Both |
 
 ## Website and downloads
 

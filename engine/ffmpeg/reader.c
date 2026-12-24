@@ -19,6 +19,9 @@
 #include <windows.h>
 #endif
 
+#define MEDIA_FORMATS "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,flac,ogg,mp3,aac,asf,wav"
+static const char network_protocols[] = "http,https,tcp,tls";
+
 static int file_identity(const char *path, kadrio_media_info *info)
 {
     if (!path || !*path || !strncmp(path, "//", 2) || !strncmp(path, "\\\\", 2)) {
@@ -105,6 +108,25 @@ static int reject_nested_input(AVFormatContext *ctx, AVIOContext **io, const cha
     (void)flags;
     (void)options;
     return AVERROR(EPERM);
+}
+
+static int open_network_input(AVFormatContext *ctx, AVIOContext **io, const char *url,
+                              int flags, AVDictionary **options)
+{
+    if (!network_url(url) || (flags & AVIO_FLAG_WRITE)) {
+        return AVERROR(EPERM);
+    }
+    AVDictionary *local = NULL;
+    AVDictionary **opts = options ? options : &local;
+    int result = av_dict_set(opts, "protocol_whitelist", network_protocols, 0);
+    if (result >= 0) {
+        result = av_dict_set(opts, "rw_timeout", "15000000", 0);
+    }
+    if (result >= 0) {
+        result = avio_open2(io, url, flags, &ctx->interrupt_callback, opts);
+    }
+    av_dict_free(&local);
+    return result;
 }
 
 static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
@@ -384,7 +406,10 @@ static bool read_input(const char *path, kadrio_media_info *info,
         goto done;
     }
     input->interrupt_callback = (AVIOInterruptCB){interrupted, &interrupt};
-    if (!remote) {
+    if (remote) {
+        // Manifest demuxers can open child streams while reading the header.
+        input->io_open = open_network_input;
+    } else {
         input->io_open = reject_nested_input;
         result = avio_open2(&io, url, AVIO_FLAG_READ, &input->interrupt_callback, NULL);
         if (result < 0) {
@@ -394,22 +419,14 @@ static bool read_input(const char *path, kadrio_media_info *info,
         input->flags |= AVFMT_FLAG_CUSTOM_IO;
     }
     input->max_streams = KADRIO_MAX_TRACKS;
-    result = av_dict_set(&options, "protocol_whitelist",
-                         remote ? "http,https,tcp,tls,crypto" : "file", 0);
-    if (result >= 0 && remote) {
-        result = av_dict_set(&options, "rw_timeout", "15000000", 0);
-    }
+    result = av_dict_set(&options, "protocol_whitelist", remote ? network_protocols : "file", 0);
     if (result >= 0) {
+        const char *media_formats = remote ? MEDIA_FORMATS ",hls,dash" : MEDIA_FORMATS;
         result = av_dict_set(&options, "format_whitelist",
-                             external ? "srt,webvtt,ass,sup"
-                                      : "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,"
-                                        "flac,ogg,mp3,aac,asf,wav", 0);
+                             external ? "srt,webvtt,ass,sup" : media_formats, 0);
     }
     if (result >= 0) {
         result = avformat_open_input(&input, remote ? path : NULL, NULL, &options);
-    }
-    if (result >= 0 && remote) {
-        input->io_open = reject_nested_input;
     }
     if (result >= 0) {
         result = avformat_find_stream_info(input, NULL);

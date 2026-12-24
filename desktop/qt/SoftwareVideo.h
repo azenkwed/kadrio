@@ -25,6 +25,15 @@ public:
 
     QVideoSink *videoSink() { return &m_sink; }
 
+    Q_INVOKABLE void mirror(QVideoSink *source)
+    {
+        QObject::disconnect(m_mirror);
+        if (source) {
+            m_mirror = connect(source, &QVideoSink::videoFrameChanged, &m_sink, &QVideoSink::setVideoFrame);
+        }
+        m_sink.setVideoFrame(source ? source->videoFrame() : QVideoFrame{});
+    }
+
     void paint(QPainter *painter) override
     {
         if (m_image.isNull()) {
@@ -38,6 +47,7 @@ public:
     }
 
 private:
+    QMetaObject::Connection m_mirror;
     QVideoSink m_sink;
     QImage m_image;
 };

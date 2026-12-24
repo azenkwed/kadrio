@@ -1,6 +1,8 @@
 # Playback
 
-Kadrio plays local audio and video files plus direct HTTP/HTTPS media URLs. Drop local files onto the window, use **Media → Add files**, or add a folder. Folder scans include readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files, sorted by path. Choose **Media → Open network stream** for a direct URL; playlists and nested resources are blocked.
+Drop local files onto the window, use **Media → Add files**, or add a folder. Folder scans include readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files, sorted by path.
+
+Choose **Media → Open network stream** for HTTP/HTTPS media, including unencrypted HLS and DASH streams when supported by the installed FFmpeg libraries. Referenced resources must also use HTTP/HTTPS. URLs with embedded credentials are rejected.
 
 ## Controls
 
