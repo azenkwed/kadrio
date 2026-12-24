@@ -22,6 +22,8 @@ For **MOV, M4A or 3GP**, choose **Media → Open files → All files** or drag t
 
 **Pro conversion** exports SDR video to WebM with VP9 video and optional stereo Opus audio.
 
+Both editions try hardware decoding for HD video and fall back to software decoding if the selected backend cannot handle a file. Supported backends are D3D11VA on Windows, VideoToolbox on macOS, and VA-API or CUDA on Linux. For compatible SDR video, native YUV frames can go directly to the video output without an intermediate RGBA conversion. See [hardware decoding](USER_GUIDE.md#hardware-decoding) for settings and platform details.
+
 ## Build and run
 
 Use CMake 3.24 or newer, Ninja, a C17/C++20 toolchain, Qt 6.8 or newer with Quick, Quick Controls, Multimedia, Concurrent, Test and Quick Test, and FFmpeg 6 or newer with development headers for avformat, avcodec, avutil, swresample and swscale.
@@ -98,6 +100,8 @@ Choose **Media → Add folder** or **Add folder** in the playlist to include sub
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 
+Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. The Pro queue still runs one conversion at a time and is held in memory until the app quits; crash recovery, folder batches and persistent jobs remain planned.
+
 ## Convert a video in Pro
 
 1. Open [the two-track clip](tests/fixtures/tracks.mp4) and choose **Media → Convert**.
@@ -116,12 +120,11 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 4 | Hardware decoding and smoother high-resolution playback | Both |
-| 5 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
-| 6 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
-| 7 | About dialog, versioned packages and update checks | Both |
-| 8 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
-| 9 | Additional file formats, network streams, disc playback and HDR output | Both |
+| 4 | Conversion recovery after a crash, batch folders and persistent jobs | Pro |
+| 5 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
+| 6 | About dialog, versioned packages and update checks | Both |
+| 7 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
+| 8 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
 

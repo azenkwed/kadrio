@@ -37,7 +37,7 @@ The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vo
 
 - **Video** — Hardware and software decoding for SDR, including silent video, variable frame rates, quarter-turn rotation and non-square pixels.
 - **Audio** — Audio-only files, selectable tracks and output devices. Kadrio supports mono or stereo with 16-bit integer or 32-bit floating-point samples.
-- **Limits** — No network streaming, discs, HDR output or hardware decoding.
+- **Limits** — No network streaming, discs or HDR output.
 
 ## Open and play media
 
