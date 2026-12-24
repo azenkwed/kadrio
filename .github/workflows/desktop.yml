@@ -103,7 +103,7 @@ jobs:
           version: '6.8.3'
           modules: 'qtmultimedia'
           cache: true
-      - run: cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON
+      - run: cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON -DKADRIO_RELEASE_VERSION=${{ needs.version.outputs.tag || github.ref_name }}
       - run: cmake --build --preset ${{ matrix.edition }}
       - run: ctest --preset ${{ matrix.edition }}
       - run: cmake --install build/${{ matrix.edition }}

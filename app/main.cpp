@@ -14,6 +14,7 @@ int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral(KADRIO_PRODUCT));
+    app.setApplicationVersion(QStringLiteral(KADRIO_RELEASE_VERSION));
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/kadrio.png")));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 

@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(Kadrio VERSION 0.1.0 LANGUAGES C CXX)
+set(KADRIO_RELEASE_VERSION "v${PROJECT_VERSION}" CACHE STRING "Version shown by the desktop application")
 
 option(KADRIO_PRO "Build Kadrio Pro" OFF)
 option(KADRIO_DEPLOY "Prepare the application for distribution" OFF)
@@ -104,6 +105,7 @@ target_link_libraries(kadrio_app PRIVATE kadrio_uiplugin kadrio_ui Qt6::Quick Qt
 target_compile_definitions(kadrio_app PRIVATE
     KADRIO_PRODUCT="${product_name}"
     KADRIO_ENTRY="${entry_point}"
+    KADRIO_RELEASE_VERSION="${KADRIO_RELEASE_VERSION}"
 )
 set_target_properties(kadrio_app PROPERTIES
     OUTPUT_NAME "${product_name}"

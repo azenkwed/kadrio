@@ -31,6 +31,42 @@ ApplicationWindow {
     readonly property bool hasItem: player.currentIndex >= 0
     readonly property bool fullScreen: visibility === Window.FullScreen
     readonly property bool showControls: !fullScreen || reveal.running
+    property string updateStatus: ""
+    property string latestVersion: ""
+
+    function checkForUpdates() {
+        updateStatus = qsTr("Checking GitHub Releases…")
+        latestVersion = ""
+        const request = new XMLHttpRequest()
+        request.open("GET", "https://api.github.com/repos/azenkwed/kadrio/releases/latest")
+        request.setRequestHeader("Accept", "application/vnd.github+json")
+        request.onreadystatechange = function() {
+            if (request.readyState !== XMLHttpRequest.DONE)
+                return
+            if (request.status !== 200) {
+                updateStatus = qsTr("Could not check for updates. Open the releases page to check manually.")
+                return
+            }
+            try {
+                const release = JSON.parse(request.responseText)
+                const current = Qt.application.version.replace(/^v/, "").split(".").map(Number)
+                const latest = String(release.tag_name || "").replace(/^v/, "").split(".").map(Number)
+                if (latest.length !== 3 || latest.some(part => !Number.isInteger(part)))
+                    throw new Error("Invalid release version")
+                let newer = false
+                for (let i = 0; i < 3; ++i) {
+                    if ((latest[i] || 0) > (current[i] || 0)) { newer = true; break }
+                    if ((latest[i] || 0) < (current[i] || 0)) break
+                }
+                latestVersion = release.tag_name
+                updateStatus = newer ? qsTr("Update available: %1").arg(release.tag_name)
+                                     : qsTr("You have the latest release (%1).").arg(Qt.application.version)
+            } catch (error) {
+                updateStatus = qsTr("Could not read the latest release information.")
+            }
+        }
+        request.send()
+    }
 
     function timeLabel(ms: real): string {
         const seconds = Math.floor(ms / 1000)
@@ -353,6 +389,63 @@ ApplicationWindow {
         enabled: !!inspector.media.name
         onTriggered: inspector.open()
     }
+    Action {
+        id: aboutAction
+        text: qsTr("About Kadrio…")
+        onTriggered: aboutDialog.open()
+    }
+    Action {
+        id: updatesAction
+        text: qsTr("Check for updates…")
+        onTriggered: {
+            aboutDialog.open()
+            window.checkForUpdates()
+        }
+    }
+    Dialog {
+        id: aboutDialog
+        objectName: "aboutDialog"
+        title: qsTr("About %1").arg(Qt.application.name)
+        width: Math.min(460, parent.width - 40)
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        padding: 20
+        standardButtons: Dialog.Close
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                text: Qt.application.name
+                font.pixelSize: 22
+                font.bold: true
+            }
+            Label { text: qsTr("Version %1").arg(Qt.application.version) }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: "#b9bac7"
+                text: qsTr("A desktop audio and video player for Windows, macOS and Linux.")
+            }
+            Label {
+                objectName: "updateStatus"
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                visible: text.length > 0
+                text: window.updateStatus
+            }
+            RowLayout {
+                Button {
+                    text: qsTr("Check for updates")
+                    onClicked: window.checkForUpdates()
+                }
+                Button {
+                    text: qsTr("Open releases page")
+                    onClicked: Qt.openUrlExternally("https://github.com/azenkwed/kadrio/releases/latest")
+                }
+            }
+        }
+    }
     FileDetails {
         id: inspector
         objectName: "fileDetails"
@@ -660,6 +753,11 @@ ApplicationWindow {
                     onTriggered: preferences.open()
                 }
             }
+        }
+        Menu {
+            title: qsTr("Help")
+            MenuItem { action: aboutAction }
+            MenuItem { action: updatesAction }
         }
     }
 
