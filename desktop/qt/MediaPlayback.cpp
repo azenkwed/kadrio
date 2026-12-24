@@ -33,9 +33,9 @@ public:
             format.setColorTransfer(Format::ColorTransfer_ST2084);
         } else if (planes.color_transfer == KADRIO_COLOR_TRANSFER_HLG) {
             format.setColorTransfer(Format::ColorTransfer_STD_B67);
-        } else if (planes.color_transfer == KADRIO_COLOR_TRANSFER_BT2020) {
-            format.setColorTransfer(Format::ColorTransfer_BT2020);
-        } else if (planes.color_transfer == KADRIO_COLOR_TRANSFER_BT709) {
+        } else if (planes.color_transfer == KADRIO_COLOR_TRANSFER_BT709
+                   || planes.color_transfer == KADRIO_COLOR_TRANSFER_BT2020) {
+            // Use Qt's closest SDR curve for BT.2020 while keeping its color space.
             format.setColorTransfer(Format::ColorTransfer_BT709);
         }
         return format;

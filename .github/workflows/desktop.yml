@@ -103,9 +103,17 @@ jobs:
           version: '6.8.3'
           modules: 'qtmultimedia'
           cache: true
-      - run: cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON -DKADRIO_RELEASE_VERSION=${{ needs.version.outputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v0.1.0' }}
+      - name: Configure ${{ matrix.edition }}
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v0.1.0' }}
+        run: |
+          cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON \
+            "-DKADRIO_RELEASE_VERSION=$RELEASE_VERSION"
       - run: cmake --build --preset ${{ matrix.edition }}
       - run: ctest --preset ${{ matrix.edition }}
+        env:
+          QT_FORCE_STDERR_LOGGING: '1'
       - run: cmake --install build/${{ matrix.edition }}
       - name: Deploy Linux encoder libraries
         if: runner.os == 'Linux'

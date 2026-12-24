@@ -185,7 +185,8 @@ private:
     void shuffleFrom(quint64 firstId);
     void rememberPosition();
     void finishAppend(int first, bool play);
-    void appendFiles(const QList<QUrl> &urls, bool play);
+    enum class Sources { LocalFiles, Network, Saved };
+    void appendFiles(const QList<QUrl> &urls, bool play, Sources sources);
     void setCurrentItem(int index, bool play);
     void tick();
     void publish();

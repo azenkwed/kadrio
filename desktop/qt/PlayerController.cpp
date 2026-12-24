@@ -170,13 +170,13 @@ void PlayerController::addPlaylist(const QString &name)
     for (const auto &path : m_library.files(name)) {
         urls.append(storedMediaUrl(path));
     }
-    enqueueFiles(urls);
+    appendFiles(urls, false, Sources::Saved);
 }
 
 void PlayerController::openRecent(const QString &path)
 {
     if (m_library.recentFiles().contains(path)) {
-        openFiles({storedMediaUrl(path)});
+        appendFiles({storedMediaUrl(path)}, true, Sources::Saved);
     }
 }
 
@@ -315,25 +315,17 @@ void PlayerController::removeItem(int index)
 
 void PlayerController::openFiles(const QList<QUrl> &urls)
 {
-    appendFiles(urls, true);
+    appendFiles(urls, true, Sources::LocalFiles);
 }
 
 void PlayerController::openNetworkUrl(const QString &value)
 {
-    const QUrl url(value.trimmed(), QUrl::StrictMode);
-    const auto scheme = url.scheme().toLower();
-    if (!url.isValid() || (scheme != QStringLiteral("http") && scheme != QStringLiteral("https"))
-        || url.host().isEmpty() || !url.userInfo().isEmpty()) {
-        m_error = tr("Enter an HTTP or HTTPS media URL without embedded credentials.");
-        emit errorChanged();
-        return;
-    }
-    appendFiles({url}, true);
+    appendFiles({QUrl(value.trimmed(), QUrl::StrictMode)}, true, Sources::Network);
 }
 
 void PlayerController::enqueueFiles(const QList<QUrl> &urls)
 {
-    appendFiles(urls, false);
+    appendFiles(urls, false, Sources::LocalFiles);
 }
 
 void PlayerController::enqueueFolder(const QUrl &folder)
@@ -389,7 +381,7 @@ void PlayerController::enqueueFolder(const QUrl &folder)
     }));
 }
 
-void PlayerController::appendFiles(const QList<QUrl> &urls, bool play)
+void PlayerController::appendFiles(const QList<QUrl> &urls, bool play, Sources sources)
 {
     if (play) {
         dismissError();
@@ -398,19 +390,23 @@ void PlayerController::appendFiles(const QList<QUrl> &urls, bool play)
     QString invalid;
     for (const QUrl &url : urls) {
         const auto scheme = url.scheme().toLower();
-        if ((scheme == "http" || scheme == "https") && url.isValid()
+        if (sources != Sources::LocalFiles && (scheme == "http" || scheme == "https") && url.isValid()
             && !url.host().isEmpty() && url.userInfo().isEmpty()) {
             const QString streamUrl = url.toString(QUrl::FullyEncoded);
             const QString name = url.fileName().isEmpty() ? url.host() : url.fileName();
             m_playlist.append({m_nextId++, name, streamUrl});
             continue;
         }
+        if (sources == Sources::Network) {
+            invalid = tr("Enter an HTTP or HTTPS media URL without embedded credentials.");
+            continue;
+        }
         const QFileInfo file(url.toLocalFile());
         if (!url.isLocalFile() || !url.host().isEmpty() || file.isRelative()
             || !file.isFile() || !file.isReadable()) {
             invalid = url.fileName().isEmpty()
-                ? tr("Choose a readable local file or an HTTP/HTTPS media URL.")
-                : tr("Cannot open %1. Choose a local file or HTTP/HTTPS media URL.").arg(url.fileName());
+                ? tr("Choose a readable local file.")
+                : tr("Cannot open %1. For HTTP or HTTPS, use Open network stream.").arg(url.fileName());
             continue;
         }
         m_playlist.append({m_nextId++, file.fileName(), file.absoluteFilePath()});

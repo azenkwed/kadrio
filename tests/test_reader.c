@@ -72,7 +72,7 @@ int main(int argc, char **argv)
     CHECK(!kadrio_read_file(argv[2], &info, receive_frame, &sinks, &error));
     CHECK(error.message[0] != '\0');
     CHECK(!kadrio_read_file(".", &info, NULL, NULL, &error));
-    CHECK(!kadrio_read_file("https://example.org/a.mp4", &info, NULL, NULL, &error));
+    CHECK(!kadrio_read_file("https://user@example.org/a.mp4", &info, NULL, NULL, &error));
     CHECK(!kadrio_read_file("missing-file.mp4", &info, NULL, NULL, &error));
     return EXIT_SUCCESS;
 }
