@@ -10,8 +10,19 @@ import tarfile
 import zipfile
 
 
-def assemble(source, version):
+def assemble(source, version=None):
     root = Path(__file__).resolve().parents[1] / "site" / "builds"
+    index = root.parent / "index.html"
+    html = index.read_text(encoding="utf-8")
+    release = r"[0-9]+\.[0-9]+\.[0-9]+"
+    marker = "<!--version-->"
+    current = re.search(marker + release, html)
+    if not current:
+        raise ValueError("Could not determine the current site version")
+    version = version or "v" + current.group().removeprefix(marker)
+    if not re.fullmatch("v" + release, version):
+        raise ValueError(f"Invalid release tag: {version}")
+    html = re.sub(marker + release, marker + version[1:], html)
     checksums = []
     for system in ("Windows", "macOS", "Linux"):
         directory = root / system.lower()
@@ -37,17 +48,17 @@ def assemble(source, version):
             shutil.copyfile(archive, destination)
             with destination.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
-            checksums.append(f"{digest}  {destination.relative_to(root).as_posix()}")
+            path = destination.relative_to(root).as_posix()
+            checksums.append(f"{digest}  {path}")
+            link = f'href="builds/{path}"'
+            pattern = re.escape(link).replace(re.escape(version), "v" + release)
+            html, count = re.subn(pattern, link, html)
+            if count != 1:
+                raise ValueError(f"Expected one {system} {edition} download link")
             print(f"{destination.name}  {destination.stat().st_size:,} bytes")
     (root / "SHA256SUMS").write_text("\n".join(checksums) + "\n", encoding="ascii", newline="\n")
+    index.write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    version = os.environ.get("TAG")
-    if not version:
-        html = (Path(__file__).resolve().parents[1] / "site" / "index.html").read_text(encoding="utf-8")
-        match = re.search(r"<!--version-->([0-9.]+)", html)
-        if not match:
-            raise ValueError("Could not determine the current site version")
-        version = "v" + match.group(1)
-    assemble(Path(sys.argv[1]), version)
+    assemble(Path(sys.argv[1]), os.environ.get("TAG"))
