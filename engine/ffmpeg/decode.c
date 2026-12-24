@@ -163,9 +163,10 @@ static void release_frame(void *owner)
 
 static bool native_video(AVFrame *src, kadrio_frame *frame)
 {
-    if ((src->width & 1) || (src->height & 1) || !src->buf[0]
-        || src->color_trc == AVCOL_TRC_SMPTE2084 || src->color_trc == AVCOL_TRC_ARIB_STD_B67
+    const bool hdr = src->color_trc == AVCOL_TRC_SMPTE2084 || src->color_trc == AVCOL_TRC_ARIB_STD_B67;
+    if ((src->width & 1) || (src->height & 1) || !src->buf[0] || (hdr && src->format != AV_PIX_FMT_P010LE)
         || (src->colorspace != AVCOL_SPC_UNSPECIFIED && src->colorspace != AVCOL_SPC_BT709
+            && src->colorspace != AVCOL_SPC_BT2020_NCL && src->colorspace != AVCOL_SPC_BT2020_CL
             && src->colorspace != AVCOL_SPC_BT470BG && src->colorspace != AVCOL_SPC_SMPTE170M)) {
         return false;
     }
@@ -188,8 +189,18 @@ static bool native_video(AVFrame *src, kadrio_frame *frame)
         planes.stride[i] = src->linesize[i];
     }
     planes.full_range = src->color_range == AVCOL_RANGE_JPEG;
-    planes.bt709 = src->colorspace == AVCOL_SPC_BT709
-        || (src->colorspace == AVCOL_SPC_UNSPECIFIED && src->height >= 720);
+    planes.color_space = src->colorspace == AVCOL_SPC_BT709 ? KADRIO_COLOR_SPACE_BT709
+        : src->colorspace == AVCOL_SPC_BT2020_NCL || src->colorspace == AVCOL_SPC_BT2020_CL || hdr
+            ? KADRIO_COLOR_SPACE_BT2020
+            : src->colorspace == AVCOL_SPC_BT470BG || src->colorspace == AVCOL_SPC_SMPTE170M
+                ? KADRIO_COLOR_SPACE_BT601
+                : src->height >= 720 ? KADRIO_COLOR_SPACE_BT709 : KADRIO_COLOR_SPACE_BT601;
+    planes.color_transfer = src->color_trc == AVCOL_TRC_SMPTE2084 ? KADRIO_COLOR_TRANSFER_PQ
+        : src->color_trc == AVCOL_TRC_ARIB_STD_B67 ? KADRIO_COLOR_TRANSFER_HLG
+        : src->color_trc == AVCOL_TRC_BT2020_10 || src->color_trc == AVCOL_TRC_BT2020_12
+            ? KADRIO_COLOR_TRANSFER_BT2020
+            : src->color_trc == AVCOL_TRC_BT709 ? KADRIO_COLOR_TRANSFER_BT709
+            : KADRIO_COLOR_TRANSFER_UNKNOWN;
     planes.owner = src;
     planes.retain = retain_frame;
     planes.release = release_frame;

@@ -1,12 +1,12 @@
 # Kadrio
 
-Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also exports video, audio and subtitles.
+Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files and direct HTTP/HTTPS media streams with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also exports local video, audio and subtitles.
 
 [User guide](USER_GUIDE.md) · [Subtitles](USER_GUIDE.md#subtitles) · [Roadmap](#missing-features-by-priority) · [Installation](USER_GUIDE.md#install-and-start) · [Playlists](USER_GUIDE.md#playlists) · [Keyboard shortcuts](USER_GUIDE.md#keyboard-shortcuts) · [Pro conversion](USER_GUIDE.md#convert-in-kadrio-pro) · [Troubleshooting](USER_GUIDE.md#troubleshooting)
 
 ## Supported media
 
-Kadrio and Kadrio Pro play the same local files. The **Media files** filter and **Add folder** recognize the formats listed here.
+Kadrio and Kadrio Pro play local files and direct HTTP/HTTPS media URLs. The **Media files** filter and **Add folder** recognize the local formats listed here.
 
 | Format | Extension | Example video | Example audio |
 | --- | --- | --- | --- |
@@ -27,6 +27,8 @@ Playback depends on the codecs inside the file and the FFmpeg decoders in your b
 **Pro export** creates WebM or MP4 video, copies selected streams to MKV, extracts audio to MP3, or exports text and bitmap subtitles to SRT and SUP.
 
 Both editions try hardware decoding for HD video and fall back to software decoding if the selected backend cannot handle a file. Supported backends are D3D11VA on Windows, VideoToolbox on macOS, and VA-API or CUDA on Linux. For compatible SDR video, native YUV frames can go directly to the video output without an intermediate RGBA conversion. See [hardware decoding](USER_GUIDE.md#hardware-decoding) for settings and platform details.
+
+HDR10 (PQ) and HLG P010 frames preserve BT.2020 and transfer metadata through Qt's native video output. HDR requires a GPU-backed Qt video path and an HDR-capable display with HDR enabled in the operating system. The software-rendered fallback, Dolby Vision and HDR10+ are not supported. Pro export remains SDR-only.
 
 ## Build and run
 
@@ -114,7 +116,7 @@ Open **View → Picture-in-picture** to keep a compact, always-on-top video wind
 
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
-Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
+Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file. Use **Media → Open network stream** for a direct HTTP/HTTPS media URL; nested resources and remote playlists are rejected.
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 
@@ -138,7 +140,7 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Further file formats, network streams, disc playback and HDR output | Both |
+| 1 | Optical disc playback and further network/container support | Both |
 
 ## Website and downloads
 

@@ -47,6 +47,16 @@ QString describeTracks(const kadrio_media_info &info)
     }
     return details.join(QStringLiteral(" · "));
 }
+
+QUrl storedMediaUrl(const QString &path)
+{
+    const QUrl url(path, QUrl::StrictMode);
+    if (url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0
+        || url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0) {
+        return url;
+    }
+    return QUrl::fromLocalFile(path);
+}
 } // namespace
 
 PlayerController::PlayerController(QObject *parent)
@@ -158,7 +168,7 @@ void PlayerController::addPlaylist(const QString &name)
     dismissError();
     QList<QUrl> urls;
     for (const auto &path : m_library.files(name)) {
-        urls.append(QUrl::fromLocalFile(path));
+        urls.append(storedMediaUrl(path));
     }
     enqueueFiles(urls);
 }
@@ -166,7 +176,7 @@ void PlayerController::addPlaylist(const QString &name)
 void PlayerController::openRecent(const QString &path)
 {
     if (m_library.recentFiles().contains(path)) {
-        openFiles({QUrl::fromLocalFile(path)});
+        openFiles({storedMediaUrl(path)});
     }
 }
 
@@ -308,6 +318,19 @@ void PlayerController::openFiles(const QList<QUrl> &urls)
     appendFiles(urls, true);
 }
 
+void PlayerController::openNetworkUrl(const QString &value)
+{
+    const QUrl url(value.trimmed(), QUrl::StrictMode);
+    const auto scheme = url.scheme().toLower();
+    if (!url.isValid() || (scheme != QStringLiteral("http") && scheme != QStringLiteral("https"))
+        || url.host().isEmpty() || !url.userInfo().isEmpty()) {
+        m_error = tr("Enter an HTTP or HTTPS media URL without embedded credentials.");
+        emit errorChanged();
+        return;
+    }
+    appendFiles({url}, true);
+}
+
 void PlayerController::enqueueFiles(const QList<QUrl> &urls)
 {
     appendFiles(urls, false);
@@ -374,12 +397,20 @@ void PlayerController::appendFiles(const QList<QUrl> &urls, bool play)
     const int first = m_playlist.size();
     QString invalid;
     for (const QUrl &url : urls) {
+        const auto scheme = url.scheme().toLower();
+        if ((scheme == "http" || scheme == "https") && url.isValid()
+            && !url.host().isEmpty() && url.userInfo().isEmpty()) {
+            const QString streamUrl = url.toString(QUrl::FullyEncoded);
+            const QString name = url.fileName().isEmpty() ? url.host() : url.fileName();
+            m_playlist.append({m_nextId++, name, streamUrl});
+            continue;
+        }
         const QFileInfo file(url.toLocalFile());
         if (!url.isLocalFile() || !url.host().isEmpty() || file.isRelative()
             || !file.isFile() || !file.isReadable()) {
             invalid = url.fileName().isEmpty()
-                ? tr("Choose a readable local file.")
-                : tr("Cannot open %1. Choose a readable local file.").arg(url.fileName());
+                ? tr("Choose a readable local file or an HTTP/HTTPS media URL.")
+                : tr("Cannot open %1. Choose a local file or HTTP/HTTPS media URL.").arg(url.fileName());
             continue;
         }
         m_playlist.append({m_nextId++, file.fileName(), file.absoluteFilePath()});
@@ -677,6 +708,11 @@ QVariantMap PlayerController::fileDetails() const
         if (track.kind == KADRIO_VIDEO) {
             kind = track.attached_picture ? tr("Artwork") : tr("Video");
             properties << tr("%1 × %2 pixels").arg(track.width).arg(track.height);
+            if (track.color_transfer == KADRIO_COLOR_TRANSFER_PQ) {
+                properties << tr("HDR · PQ");
+            } else if (track.color_transfer == KADRIO_COLOR_TRANSFER_HLG) {
+                properties << tr("HDR · HLG");
+            }
             if (i == m_info.video_index && !m_videoDecoder.isEmpty()) {
                 properties << tr("Decoder: %1").arg(m_videoDecoder);
             }
@@ -710,16 +746,17 @@ QVariantMap PlayerController::fileDetails() const
     }
 
     const auto &item = m_playlist.at(currentIndex());
+    const bool remote = !currentSourceLocal();
     QString format = QString::fromUtf8(m_info.container);
     if (format.startsWith(QStringLiteral("mov,mp4"))) {
         format = QStringLiteral("QuickTime / MP4");
     } else {
         format = format.toUpper().replace(',', QStringLiteral(" / "));
     }
-    return {{"name", item.name}, {"path", item.path}, {"format", format},
+    return {{"name", item.name}, {"path", item.path}, {"format", format}, {"remote", remote},
             {"identity", QString::fromLatin1(m_info.identity)},
             {"sizeBytes", qint64(m_info.size_bytes)}, {"modifiedSeconds", qint64(m_info.modified_seconds)},
-            {"size", QLocale().formattedDataSize(m_info.size_bytes)},
+            {"size", remote ? tr("Network stream") : QLocale().formattedDataSize(m_info.size_bytes)},
             {"durationMs", qint64(m_info.duration_us > 0 ? m_info.duration_us / 1000 : 0)},
             {"tracks", tracks}};
 }
@@ -979,6 +1016,17 @@ bool PlayerController::canStep() const
 {
     return m_loaded && m_hasVideo && m_playback.duration_us > 0 && !m_waitingForFrame
         && !m_audioUnavailable && m_frameStart >= 0;
+}
+
+bool PlayerController::currentSourceLocal() const
+{
+    const int index = currentIndex();
+    if (index < 0 || m_playlist[index].path.isEmpty()) {
+        return true;
+    }
+    const QUrl url(m_playlist[index].path, QUrl::StrictMode);
+    return url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) != 0
+        && url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) != 0;
 }
 
 void PlayerController::stepFrame(int direction)

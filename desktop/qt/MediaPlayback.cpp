@@ -24,8 +24,20 @@ public:
         const auto pixelFormat = planes.format == KADRIO_YUV420P ? Format::Format_YUV420P
             : planes.format == KADRIO_NV12 ? Format::Format_NV12 : Format::Format_P010;
         Format format(QSize(m_picture.width, m_picture.height), pixelFormat);
-        format.setColorSpace(planes.bt709 ? Format::ColorSpace_BT709 : Format::ColorSpace_BT601);
+        const auto colorSpace = planes.color_space == KADRIO_COLOR_SPACE_BT2020 ? Format::ColorSpace_BT2020
+            : planes.color_space == KADRIO_COLOR_SPACE_BT709 ? Format::ColorSpace_BT709
+            : Format::ColorSpace_BT601;
+        format.setColorSpace(colorSpace);
         format.setColorRange(planes.full_range ? Format::ColorRange_Full : Format::ColorRange_Video);
+        if (planes.color_transfer == KADRIO_COLOR_TRANSFER_PQ) {
+            format.setColorTransfer(Format::ColorTransfer_ST2084);
+        } else if (planes.color_transfer == KADRIO_COLOR_TRANSFER_HLG) {
+            format.setColorTransfer(Format::ColorTransfer_STD_B67);
+        } else if (planes.color_transfer == KADRIO_COLOR_TRANSFER_BT2020) {
+            format.setColorTransfer(Format::ColorTransfer_BT2020);
+        } else if (planes.color_transfer == KADRIO_COLOR_TRANSFER_BT709) {
+            format.setColorTransfer(Format::ColorTransfer_BT709);
+        }
         return format;
     }
 

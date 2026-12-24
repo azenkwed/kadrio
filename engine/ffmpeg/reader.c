@@ -76,6 +76,24 @@ static int file_identity(const char *path, kadrio_media_info *info)
     return 0;
 }
 
+static bool network_url(const char *path)
+{
+    if (!path) {
+        return false;
+    }
+    const size_t scheme_length = !av_strncasecmp(path, "http://", 7) ? 7
+        : !av_strncasecmp(path, "https://", 8) ? 8 : 0;
+    if (!scheme_length) {
+        return false;
+    }
+    const char *authority = path + scheme_length;
+    const char *end = strpbrk(authority, "/?#");
+    if (!end) {
+        end = path + strlen(path);
+    }
+    return end > authority && !memchr(authority, '@', (size_t)(end - authority));
+}
+
 // Only the caller-supplied file may be read, even if a demuxer requests a
 // second local resource (for instance, a reference movie or a playlist).
 static int reject_nested_input(AVFormatContext *ctx, AVIOContext **io, const char *url,
@@ -122,7 +140,14 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
         track->bitmap_subtitle = track->kind == KADRIO_SUBTITLE && track->decoder_available
             && (par->codec_id == AV_CODEC_ID_HDMV_PGS_SUBTITLE || par->codec_id == AV_CODEC_ID_DVD_SUBTITLE
                 || par->codec_id == AV_CODEC_ID_DVB_SUBTITLE);
-        track->hdr = par->color_trc == AVCOL_TRC_SMPTE2084 || par->color_trc == AVCOL_TRC_ARIB_STD_B67;
+        track->color_transfer = par->color_trc == AVCOL_TRC_SMPTE2084 ? KADRIO_COLOR_TRANSFER_PQ
+            : par->color_trc == AVCOL_TRC_ARIB_STD_B67 ? KADRIO_COLOR_TRANSFER_HLG
+            : par->color_trc == AVCOL_TRC_BT2020_10 || par->color_trc == AVCOL_TRC_BT2020_12
+                ? KADRIO_COLOR_TRANSFER_BT2020
+                : par->color_trc == AVCOL_TRC_BT709 ? KADRIO_COLOR_TRANSFER_BT709
+                : KADRIO_COLOR_TRANSFER_UNKNOWN;
+        track->hdr = track->color_transfer == KADRIO_COLOR_TRANSFER_PQ
+            || track->color_transfer == KADRIO_COLOR_TRANSFER_HLG;
         track->width = par->width;
         track->height = par->height;
         track->channels = par->ch_layout.nb_channels;
@@ -336,9 +361,14 @@ static bool read_input(const char *path, kadrio_media_info *info,
         goto done;
     }
     memset(info, 0, sizeof(*info));
-    result = file_identity(path, info);
-    if (result < 0) {
-        goto done;
+    const bool remote = network_url(path);
+    if (remote) {
+        av_strlcpy(info->identity, "network", sizeof(info->identity));
+    } else {
+        result = file_identity(path, info);
+        if (result < 0) {
+            goto done;
+        }
     }
     const bool external = subtitles && subtitles->index < 0;
     const char *suffix = strrchr(path, '.');
@@ -348,21 +378,27 @@ static bool read_input(const char *path, kadrio_media_info *info,
         goto done;
     }
     input = avformat_alloc_context();
-    url = av_asprintf("file:%s", path);
-    if (!input || !url) {
+    url = remote ? NULL : av_asprintf("file:%s", path);
+    if (!input || (!remote && !url)) {
         result = AVERROR(ENOMEM);
         goto done;
     }
     input->interrupt_callback = (AVIOInterruptCB){interrupted, &interrupt};
-    result = avio_open2(&io, url, AVIO_FLAG_READ, &input->interrupt_callback, NULL);
-    if (result < 0) {
-        goto done;
+    if (!remote) {
+        input->io_open = reject_nested_input;
+        result = avio_open2(&io, url, AVIO_FLAG_READ, &input->interrupt_callback, NULL);
+        if (result < 0) {
+            goto done;
+        }
+        input->pb = io;
+        input->flags |= AVFMT_FLAG_CUSTOM_IO;
     }
-    input->pb = io;
-    input->flags |= AVFMT_FLAG_CUSTOM_IO;
-    input->io_open = reject_nested_input;
     input->max_streams = KADRIO_MAX_TRACKS;
-    result = av_dict_set(&options, "protocol_whitelist", "file", 0);
+    result = av_dict_set(&options, "protocol_whitelist",
+                         remote ? "http,https,tcp,tls,crypto" : "file", 0);
+    if (result >= 0 && remote) {
+        result = av_dict_set(&options, "rw_timeout", "15000000", 0);
+    }
     if (result >= 0) {
         result = av_dict_set(&options, "format_whitelist",
                              external ? "srt,webvtt,ass,sup"
@@ -370,7 +406,10 @@ static bool read_input(const char *path, kadrio_media_info *info,
                                         "flac,ogg,mp3,aac,asf,wav", 0);
     }
     if (result >= 0) {
-        result = avformat_open_input(&input, NULL, NULL, &options);
+        result = avformat_open_input(&input, remote ? path : NULL, NULL, &options);
+    }
+    if (result >= 0 && remote) {
+        input->io_open = reject_nested_input;
     }
     if (result >= 0) {
         result = avformat_find_stream_info(input, NULL);

@@ -1,6 +1,6 @@
 # Export in Kadrio Pro
 
-Pro exports video, audio and subtitle tracks while playback continues. Choose **Media → Convert** to open the export dialog. The profile list shows formats supported by the source and bundled FFmpeg.
+Pro exports local video, audio and subtitle files while playback continues. Choose **Media → Convert** to open the export dialog. The profile list shows formats supported by the source and bundled FFmpeg. Remote streams are playback-only.
 
 | Profile | Output | Behavior |
 | --- | --- | --- |

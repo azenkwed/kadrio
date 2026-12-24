@@ -89,6 +89,34 @@ ApplicationWindow {
         nameFilters: [qsTr("Media files (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv)"), qsTr("All files (*)")]
         onAccepted: enqueue ? player.enqueueFiles(selectedFiles) : player.openFiles(selectedFiles)
     }
+    Dialog {
+        id: networkPicker
+        objectName: "networkStreamDialog"
+        title: qsTr("Open network stream")
+        width: Math.min(560, parent.width - 40)
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        standardButtons: Dialog.Open | Dialog.Cancel
+        onAccepted: player.openNetworkUrl(streamAddress.text)
+        contentItem: ColumnLayout {
+            spacing: 8
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: qsTr("Enter a direct HTTP or HTTPS media URL. Remote playlists and nested resources are not loaded.")
+            }
+            TextField {
+                id: streamAddress
+                objectName: "networkStreamUrl"
+                Layout.fillWidth: true
+                placeholderText: "https://example.com/video.mp4"
+                selectByMouse: true
+                onAccepted: networkPicker.accept()
+            }
+        }
+    }
 
     FileDialog {
         id: subtitlePicker
@@ -310,6 +338,12 @@ ApplicationWindow {
             picker.enqueue = true
             picker.open()
         }
+    }
+    Action {
+        id: networkStreamAction
+        objectName: "networkStreamAction"
+        text: qsTr("Open network stream…")
+        onTriggered: networkPicker.open()
     }
     Action {
         id: demoAction
@@ -776,6 +810,7 @@ ApplicationWindow {
             objectName: "mediaMenu"
             title: qsTr("Media")
             MenuItem { action: openAction }
+            MenuItem { action: networkStreamAction }
             Menu {
                 id: recentMenu
                 objectName: "recentMenu"

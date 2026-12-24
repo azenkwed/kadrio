@@ -47,6 +47,7 @@ class PlayerController : public QObject
     Q_PROPERTY(bool failed READ failed NOTIFY mediaChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY mediaChanged)
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY mediaChanged)
+    Q_PROPERTY(bool currentSourceLocal READ currentSourceLocal NOTIFY mediaChanged)
     Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY hardwareDecodingChanged)
     Q_PROPERTY(QString videoDecoder READ videoDecoder NOTIFY mediaChanged)
     Q_PROPERTY(bool nativeVideo MEMBER m_nativeVideo)
@@ -110,6 +111,7 @@ public:
     bool failed() const { return m_failed; }
     bool loaded() const { return m_loaded; }
     bool hasVideo() const { return m_hasVideo; }
+    bool currentSourceLocal() const;
     bool hardwareDecoding() const { return m_hardwareDecoding; }
     void setHardwareDecoding(bool enabled);
     QString videoDecoder() const { return m_videoDecoder; }
@@ -145,6 +147,7 @@ public:
     void setEqualizerTreble(int value);
 
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
+    Q_INVOKABLE void openNetworkUrl(const QString &url);
     Q_INVOKABLE void enqueueFolder(const QUrl &folder);
     Q_INVOKABLE void enqueueFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void moveItem(int from, int to);

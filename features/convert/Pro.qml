@@ -9,17 +9,19 @@ Main {
         Action {
             objectName: "convertAction"
             text: converter.busy ? qsTr("Conversion progress…") : qsTr("Convert…")
-            enabled: !!window.playback.fileDetails.name || converter.pendingJobs.length > 0
+            enabled: (window.playback.currentSourceLocal && !!window.playback.fileDetails.name)
+                     || converter.pendingJobs.length > 0
                      || converter.state !== WebmConverter.Idle
             onTriggered: {
-                if (converter.state === WebmConverter.Idle)
+                if (converter.state === WebmConverter.Idle && window.playback.currentSourceLocal)
                     panel.prepare()
                 panel.open()
             }
         },
         Action {
             text: qsTr("Queue current video…")
-            enabled: window.playback.fileDetails.tracks?.some(t => t.video && t.selected && !t.hdr) ?? false
+            enabled: window.playback.currentSourceLocal
+                     && (window.playback.fileDetails.tracks?.some(t => t.video && t.selected && !t.hdr) ?? false)
             onTriggered: {
                 queuePicker.source = window.playback.fileDetails
                 queuePicker.open()

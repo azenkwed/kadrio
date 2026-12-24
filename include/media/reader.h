@@ -19,6 +19,21 @@ typedef enum {
     KADRIO_SUBTITLE
 } kadrio_track_kind;
 
+typedef enum {
+    KADRIO_COLOR_SPACE_UNKNOWN,
+    KADRIO_COLOR_SPACE_BT601,
+    KADRIO_COLOR_SPACE_BT709,
+    KADRIO_COLOR_SPACE_BT2020
+} kadrio_color_space;
+
+typedef enum {
+    KADRIO_COLOR_TRANSFER_UNKNOWN,
+    KADRIO_COLOR_TRANSFER_BT709,
+    KADRIO_COLOR_TRANSFER_BT2020,
+    KADRIO_COLOR_TRANSFER_PQ,
+    KADRIO_COLOR_TRANSFER_HLG
+} kadrio_color_transfer;
+
 typedef struct {
     int index;
     kadrio_track_kind kind;
@@ -30,6 +45,7 @@ typedef struct {
     bool text_subtitle;
     bool bitmap_subtitle;
     bool hdr;
+    kadrio_color_transfer color_transfer;
     int64_t end_us; // Relative to the shared media origin, or KADRIO_TIME_UNKNOWN.
     int width, height;
     int sample_rate, channels;
@@ -39,7 +55,7 @@ typedef struct {
     char container[64];
     int64_t size_bytes;
     int64_t modified_seconds;
-    char identity[128]; // Opaque local file ID and high-resolution modification time.
+    char identity[128]; // Local file ID and modification time, or "network" for HTTP(S).
     int64_t duration_us;
     int audio_index, video_index; // -1 when absent
     int track_count;
@@ -91,7 +107,9 @@ typedef struct {
     kadrio_pixel_format format;
     const uint8_t *data[3];
     int stride[3];
-    bool bt709, full_range;
+    kadrio_color_space color_space;
+    kadrio_color_transfer color_transfer;
+    bool full_range;
     void *owner;
     void *(*retain)(void *owner);
     void (*release)(void *owner);
@@ -120,6 +138,8 @@ typedef bool (*kadrio_frame_sink)(const kadrio_frame *frame, void *user);
 // Inspect one local UTF-8 path. With a sink, decode the selected streams in
 // presentation order per track. The snapshot is populated before callbacks.
 // This is synchronous. Run it on a worker when called from a desktop app.
+// Accepts one local regular file or a direct HTTP(S) media URL. Nested inputs
+// and non-file/non-HTTP(S) protocols are rejected.
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error);
 

@@ -1,6 +1,6 @@
 # Kadrio
 
-Kadrio is a desktop audio and video player for Windows, macOS and Linux. Kadrio Pro includes media export tools.
+Kadrio is a desktop audio and video player for Windows, macOS and Linux, supporting local files and direct HTTP/HTTPS media URLs. Kadrio Pro includes media export tools.
 
 ## Get Kadrio
 
