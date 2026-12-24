@@ -131,6 +131,7 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | Ctrl+Shift+A | Choose an audio output and adjust sync |
 | F / Esc | Toggle fullscreen / exit fullscreen |
 | Ctrl+Shift+S | Open a subtitle file |
+| Ctrl+Alt+S | Save the current video frame as a PNG screenshot |
 | Ctrl+Shift+T | Adjust subtitle timing and text appearance |
 | V | Hide or show loaded subtitles |
 | Ctrl+I | Show file details |

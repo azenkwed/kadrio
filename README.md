@@ -98,6 +98,10 @@ Choose **Audio → Output device and sync** to follow the system default, select
 
 Open **View → File details** to inspect the file size, duration, format and tracks. The dialog marks the selected video and audio tracks. Press **Ctrl+I** on Windows or Linux, or **Command+I** on macOS.
 
+Choose **Help → About Kadrio** to see the installed version or check GitHub Releases for a newer version. The dialog links to the release downloads; updates are not installed automatically.
+
+Save the current video frame as a PNG with **Video → Save screenshot** or **Ctrl+Alt+S**.
+
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
 Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, MKV, WebM, MP3 and WAV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
@@ -124,9 +128,8 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | About dialog, versioned packages and update checks | Both |
-| 2 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
-| 3 | Additional file formats, network streams, disc playback and HDR output | Both |
+| 1 | Picture-in-picture, picture controls, equalizer and surround output | Both |
+| 2 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
 

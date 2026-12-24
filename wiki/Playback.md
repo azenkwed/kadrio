@@ -12,6 +12,8 @@ Kadrio plays local audio and video files. Drop files onto the window, use **Medi
 
 The Playback menu includes speed, repeat, shuffle and frame stepping. The playlist can reorder or remove items while playback continues.
 
+Save the current video frame as a PNG with **Video → Save screenshot** or **Ctrl+Alt+S**.
+
 ## Audio output and sync
 
 Open **Audio → Output device and sync** to follow the system default or choose a specific output device. Set audio delay there to adjust manual A/V sync. Kadrio reconnects when a selected output device becomes available again.

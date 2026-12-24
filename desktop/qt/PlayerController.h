@@ -75,6 +75,7 @@ public:
     bool hasPrevious() const { return adjacentIndex(-1) >= 0; }
     bool canStep() const;
     Q_INVOKABLE void stepFrame(int direction);
+    Q_INVOKABLE bool saveScreenshot(const QString &path) const;
     Q_INVOKABLE void next() { select(adjacentIndex(1)); }
     Q_INVOKABLE void previous() { select(adjacentIndex(-1)); }
 

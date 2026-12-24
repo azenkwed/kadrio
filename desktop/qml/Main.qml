@@ -33,6 +33,7 @@ ApplicationWindow {
     readonly property bool showControls: !fullScreen || reveal.running
     property string updateStatus: ""
     property string latestVersion: ""
+    property string screenshotStatus: ""
 
     function checkForUpdates() {
         updateStatus = qsTr("Checking GitHub Releases…")
@@ -98,6 +99,27 @@ ApplicationWindow {
             player.subtitles.openFile(selectedFile)
         }
     }
+    FileDialog {
+        id: screenshotPicker
+        title: qsTr("Save screenshot")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "png"
+        nameFilters: [qsTr("PNG image (*.png)")]
+        onAccepted: {
+            screenshotStatus = player.saveScreenshot(selectedFile.toLocalFile())
+                    ? qsTr("Screenshot saved.") : qsTr("Could not save the current video frame.")
+            screenshotResult.open()
+        }
+    }
+    Dialog {
+        id: screenshotResult
+        title: qsTr("Screenshot")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Ok
+        contentItem: Label { text: window.screenshotStatus; wrapMode: Text.Wrap }
+    }
     Action {
         id: openSubtitles
         text: qsTr("Open subtitles…")
@@ -112,6 +134,14 @@ ApplicationWindow {
         enabled: player.subtitles.name.length > 0
         shortcut: "V"
         onTriggered: player.subtitles.enabled = !player.subtitles.enabled
+    }
+    Action {
+        id: screenshotAction
+        objectName: "screenshotAction"
+        text: qsTr("Save screenshot…")
+        enabled: player.hasVideo && !player.opening
+        shortcut: "Ctrl+Alt+S"
+        onTriggered: screenshotPicker.open()
     }
     Action {
         id: subtitleSettingsAction
@@ -712,6 +742,7 @@ ApplicationWindow {
         }
         Menu {
             title: qsTr("Video")
+            MenuItem { action: screenshotAction }
             Menu {
                 id: subtitleMenu
                 objectName: "subtitleMenu"

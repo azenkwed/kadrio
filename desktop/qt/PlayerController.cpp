@@ -3,6 +3,7 @@
 
 #include <QDirListing>
 #include <QFileInfo>
+#include <QImageWriter>
 #include <QFutureWatcher>
 #include <QLocale>
 #include <QRandomGenerator>
@@ -425,6 +426,19 @@ void PlayerController::setVideoSink(QVideoSink *sink)
         m_videoSink = sink;
         emit videoSinkChanged();
     }
+}
+
+bool PlayerController::saveScreenshot(const QString &path) const
+{
+    if (!m_videoSink || path.isEmpty()) {
+        return false;
+    }
+    const QVideoFrame frame = m_videoSink->videoFrame();
+    if (!frame.isValid()) {
+        return false;
+    }
+    QImageWriter writer(path, "png");
+    return writer.write(frame.toImage());
 }
 
 void PlayerController::setVolume(qreal volume)
