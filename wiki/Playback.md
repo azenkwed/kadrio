@@ -1,0 +1,23 @@
+# Playback
+
+Kadrio plays local audio and video files. Drop files onto the window, use **Media → Add files**, or add a folder. Folder scans include readable MP4, MKV, WebM, MP3 and WAV files, sorted by path.
+
+## Controls
+
+- **Space** pauses or resumes playback.
+- **Left** and **Right** seek. **,** and **.** step through frames.
+- **[** and **]** change playback speed. **=** restores normal speed.
+- **F** enters fullscreen. **Escape** exits it.
+- In fullscreen, moving the pointer reveals the bottom controls. They hide after the pointer has been still for one second.
+
+The Playback menu includes speed, repeat, shuffle and frame stepping. The playlist can reorder or remove items while playback continues.
+
+## Audio output and sync
+
+Open **Audio → Output device and sync** to follow the system default or choose a specific output device. Set audio delay there to adjust manual A/V sync. Kadrio reconnects when a selected output device becomes available again.
+
+## Subtitles
+
+Kadrio supports external SRT, ASS and SSA subtitles, along with text and bitmap subtitles embedded in supported media. Choose a subtitle track from the Subtitles menu. Subtitle size and delay are available in subtitle settings.
+
+For all keyboard shortcuts and media details, see [the full user guide](https://github.com/azenkwed/kadrio/blob/main/USER_GUIDE.md).

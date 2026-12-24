@@ -10,6 +10,8 @@
 2. Extract the application archive. For a GitHub Actions artifact, unpack the outer ZIP first.
 3. Launch the app below. Keep its libraries, plugins and other files together when moving it.
 
+Release filenames include the operating system, version and edition, such as `kadrio-Windows-v0.1.15-basic.zip`. Windows uses ZIP archives. macOS and Linux use tar.gz archives.
+
 | System | Basic | Pro | Package notes |
 | --- | --- | --- | --- |
 | Windows | `Kadrio.exe` | `Kadrio Pro.exe` | Extract the ZIP before launching |

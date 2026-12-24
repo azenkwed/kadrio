@@ -68,6 +68,8 @@ This keeps CMake configuration, downloaded SDKs, installation trees, and runtime
 
 Visit [Kadrio downloads](https://azenkwed.github.io/kadrio/#downloads) for Basic and Pro. The main button suggests Basic for your desktop OS. **All downloads** lists Windows x64, macOS Apple silicon and Linux x64. Extract the downloaded ZIP or tarball once.
 
+Release archive names follow `kadrio-<OS>-<version>-<edition>`, such as `kadrio-Windows-v0.1.15-basic.zip`. Windows uses ZIP archives. macOS and Linux use tar.gz archives.
+
 ### Workflow artifacts
 
 Open [Desktop in GitHub Actions](https://github.com/azenkwed/kadrio/actions/workflows/desktop.yml) and select a successful push to `main` or a manual run. Under **Artifacts**, choose the edition and operating system. Extract the downloaded artifact and the archive inside it. Keep the application and its runtime files together.
@@ -77,6 +79,8 @@ Open [Desktop in GitHub Actions](https://github.com/azenkwed/kadrio/actions/work
 - On macOS, open the app in the extracted tarball. Development bundles use an ad hoc signature and are not notarized.
 
 Each branch push gets a Git version tag. On `main`, Desktop increments the highest stable patch version (for example, `v0.1.0` → `v0.1.1`). Pushing a new major or minor version tag on the same commit sets the baseline for subsequent patches. Other branches get development tags such as `v0.1.2-dev.12345`, using the workflow run ID.
+
+Archive filenames include the OS, version tag and edition.
 
 After all six builds and both sanitizer jobs pass, Desktop publishes the tagged `main` build to GitHub Releases and updates the download page. A failed build keeps its tag for troubleshooting. Rerunning the workflow reuses the tag. Manually pushed `v*` tags also trigger a release build.
 
@@ -126,7 +130,7 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 ## Website and downloads
 
-GitHub Pages publishes `site/` after the Desktop builds and sanitizer tests pass on `main`. The workflow assembles both editions under `site/builds/windows/`, `site/builds/macos/` and `site/builds/linux/`. Archives and `SHA256SUMS` are generated during deployment and excluded from Git.
+GitHub Pages publishes `site/` after the Desktop builds and sanitizer tests pass on `main`. The workflow assembles both editions under `site/builds/windows/`, `site/builds/macos/` and `site/builds/linux/`. Archive filenames and the displayed page version use the release tag. Archives and `SHA256SUMS` are generated during deployment and excluded from Git.
 
 To preview with working downloads, use Python 3.11+, Node.js 20+ and a successful Desktop run ID. Start with an empty artifact directory.
 
