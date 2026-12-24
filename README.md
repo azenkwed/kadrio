@@ -45,6 +45,23 @@ On macOS, run `open install/basic/Kadrio.app`. On Linux and Windows, launch `Kad
 
 Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `install/pro/Kadrio Pro.app`. Pro requires an FFmpeg executable with the WebM muxer, libvpx-vp9 and libopus at build time. CMake looks in `FFMPEG_ROOT/bin` and on the build machine's path. Set `-DKADRIO_FFMPEG=/absolute/path/to/ffmpeg` to choose a specific build. Pro runs the copy beside the player executable. Basic only needs the playback libraries.
 
+### Clean build outputs
+
+Close running Kadrio copies first. Clean one configured build with `cmake --build build/basic --target clean`. To clean every configured Kadrio build directly under `build/`, run this in Visual Studio Developer PowerShell from the repository root.
+
+```powershell
+Get-ChildItem -LiteralPath build -Directory | ForEach-Object {
+    $cache = Join-Path $_.FullName CMakeCache.txt
+    if ((Test-Path -LiteralPath $cache) -and
+        (Select-String -LiteralPath $cache -Pattern '^CMAKE_PROJECT_NAME:STATIC=Kadrio$' -Quiet)) {
+        cmake --build $_.FullName --target clean
+        if ($LASTEXITCODE) { throw "Clean failed for $($_.Name)" }
+    }
+}
+```
+
+This keeps CMake configuration, downloaded SDKs, installation trees, and runtime libraries. Removing the entire `build/` folder also removes any SDKs stored there.
+
 ## Download a build
 
 Visit [Kadrio downloads](https://azenkwed.github.io/kadrio/#downloads) for Basic and Pro. The main button suggests Basic for your desktop OS. **All downloads** lists Windows x64, macOS Apple silicon and Linux x64. Extract the downloaded ZIP or tarball once.

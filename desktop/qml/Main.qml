@@ -380,6 +380,17 @@ ApplicationWindow {
         contentItem: ColumnLayout {
             spacing: 8
             CheckBox {
+                objectName: "hardwareDecoding"
+                text: qsTr("Use hardware decoding for HD video")
+                checked: player.hardwareDecoding
+                onToggled: player.hardwareDecoding = checked
+            }
+            Label {
+                visible: player.hasVideo && player.videoDecoder.length > 0
+                text: qsTr("Current decoder: %1").arg(player.videoDecoder)
+                color: "#b9bac7"
+            }
+            CheckBox {
                 objectName: "resumeEnabled"
                 text: qsTr("Resume unfinished files")
                 checked: player.library.resumeEnabled

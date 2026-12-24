@@ -18,6 +18,7 @@ Item {
     readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
     Binding {
         stage.controller.videoSink: stage.softwareRendering ? software.videoSink : video.videoSink
+        stage.controller.nativeVideo: !stage.softwareRendering
     }
 
     clip: true

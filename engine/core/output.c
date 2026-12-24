@@ -92,7 +92,7 @@ void kadrio_output_destroy(kadrio_output *out)
         return;
     }
     for (int i = 0; i < VIDEO_CAPACITY; ++i) {
-        free(out->video[i].rgba);
+        kadrio_picture_dispose(&out->video[i]);
     }
     free(out->audio);
 #ifndef _WIN32
@@ -128,6 +128,7 @@ void kadrio_output_finish(kadrio_output *out, kadrio_track_kind kind, const kadr
         out->status.video_done = true;
     }
     if (error && !out->status.error.message[0]) {
+        out->status.video_error = kind == KADRIO_VIDEO;
         out->status.error = *error;
     }
     unlock(out);
@@ -172,20 +173,9 @@ static bool write_pcm(kadrio_output *out, const uint8_t *data, int64_t bytes)
     return ok;
 }
 
-static bool queue_video(kadrio_output *out, const kadrio_frame *frame)
+static bool copy_rgba(kadrio_output *out, const kadrio_frame *frame, kadrio_picture *picture)
 {
-    if (!frame->rgba || frame->width <= 0 || frame->height <= 0
-        || frame->stride < (int64_t)frame->width * 4
-        || (int64_t)frame->width * frame->height > KADRIO_MAX_PIXELS) {
-        return false;
-    }
-    lock(out);
-    while (!out->cancelled && out->status.video_frames == VIDEO_CAPACITY) {
-        wait_for_space(out);
-    }
-    bool cancelled = out->cancelled;
-    unlock(out);
-    if (cancelled) {
+    if (!frame->rgba || frame->stride < (int64_t)frame->width * 4) {
         return false;
     }
 
@@ -217,15 +207,48 @@ static bool queue_video(kadrio_output *out, const kadrio_frame *frame)
             memcpy(pixels + index * 4, src + x * 4, 4);
         }
     }
+    picture->width = sideways ? h : w;
+    picture->height = sideways ? w : h;
+    picture->rgba = pixels;
+    return true;
+}
+
+static bool queue_video(kadrio_output *out, const kadrio_frame *frame)
+{
+    if (frame->width <= 0 || frame->height <= 0
+        || (int64_t)frame->width * frame->height > KADRIO_MAX_PIXELS) {
+        return false;
+    }
+    lock(out);
+    while (!out->cancelled && out->status.video_frames == VIDEO_CAPACITY) {
+        wait_for_space(out);
+    }
+    bool cancelled = out->cancelled;
+    unlock(out);
+    if (cancelled) {
+        return false;
+    }
+    kadrio_picture picture = {frame->start_us, frame->duration_us, frame->width, frame->height};
+    if (frame->video.format != KADRIO_RGBA) {
+        picture.video = frame->video;
+        if (!picture.video.retain || !picture.video.release || !picture.video.owner
+            || !(picture.video.owner = picture.video.retain(picture.video.owner))) {
+            kadrio_error error = {"Could not retain a video frame."};
+            kadrio_output_finish(out, KADRIO_VIDEO, &error);
+            return false;
+        }
+    } else if (!copy_rgba(out, frame, &picture)) {
+        return false;
+    }
     lock(out);
     if (out->cancelled) {
         unlock(out);
-        free(pixels);
+        kadrio_picture_dispose(&picture);
         return false;
     }
     int tail = (out->first + out->status.video_frames) % VIDEO_CAPACITY;
-    out->video[tail] = (kadrio_picture){frame->start_us, frame->duration_us,
-                                       sideways ? h : w, sideways ? w : h, pixels};
+    out->video[tail] = picture;
+    out->status.hardware = frame->hardware;
     ++out->status.video_frames;
     unlock(out);
     return true;
@@ -292,10 +315,10 @@ bool kadrio_output_video(kadrio_output *out, int64_t position_us, kadrio_picture
     bool found = false;
     while (out->status.video_frames && out->video[out->first].start_us <= position_us) {
         if (found) {
-            free(picture->rgba);
+            kadrio_picture_dispose(picture);
         }
         *picture = out->video[out->first];
-        out->video[out->first].rgba = NULL;
+        out->video[out->first] = (kadrio_picture){0};
         out->first = (out->first + 1) % VIDEO_CAPACITY;
         --out->status.video_frames;
         found = true;
@@ -310,4 +333,13 @@ bool kadrio_output_video(kadrio_output *out, int64_t position_us, kadrio_picture
 void kadrio_picture_release(void *rgba)
 {
     free(rgba);
+}
+
+void kadrio_picture_dispose(kadrio_picture *picture)
+{
+    if (picture->video.owner) {
+        picture->video.release(picture->video.owner);
+    }
+    free(picture->rgba);
+    *picture = (kadrio_picture){0};
 }

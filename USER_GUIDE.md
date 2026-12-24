@@ -35,7 +35,7 @@ The **Media files** filter and **Add folder** recognize the same five extensions
 
 The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vorbis, AV1/Opus and MPEG-4 Part 2/AAC. Playback depends on the tracks inside each file and the decoders in your build. A FLAC track in MKV can play even though standalone `.flac` files are unsupported.
 
-- **Video** — Software decoding for SDR, including silent video, variable frame rates, quarter-turn rotation and non-square pixels.
+- **Video** — Hardware and software decoding for SDR, including silent video, variable frame rates, quarter-turn rotation and non-square pixels.
 - **Audio** — Audio-only files, selectable tracks and output devices. Kadrio supports mono or stereo with 16-bit integer or 32-bit floating-point samples.
 - **Limits** — No network streaming, discs, HDR output or hardware decoding.
 
@@ -51,6 +51,12 @@ The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vo
 | Adjust sound | Use the volume slider or speaker button. Moving the slider also unmutes playback. |
 | Watch fullscreen | Press **F**. Move the mouse to show the translucent controls at the bottom. They hide after one second without movement, even when paused. Press **Esc** to exit. |
 | Inspect a file | Open **View → File details** for the path, size, duration, format, codecs, resolution, languages and selected tracks. |
+
+## Hardware decoding
+
+Both editions try hardware decoding by default for videos at least 1280 × 720. Kadrio uses D3D11VA on Windows, VideoToolbox on macOS and VA-API or CUDA on Linux when the driver and video format support them. Smaller videos use software decoding.
+
+Open **View → File details** to see which decoder is in use. In **View → Preferences**, turn off **Use hardware decoding for HD video** if a driver causes problems. Kadrio retries in software if hardware decoding fails and remembers your preference. Changing the setting keeps the current playback position and pause state.
 
 ## Audio output and sync
 

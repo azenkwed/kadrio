@@ -61,6 +61,48 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void hdDecoderSwitchKeepsPositionAndOldFramesReadable()
+    {
+        QTemporaryDir directory;
+        const auto settings = directory.filePath("player.ini");
+        QVideoFrame retained;
+        {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.loadSettings(settings);
+            QVideoSink video;
+            player.setVideoSink(&video);
+            QVERIFY(player.hardwareDecoding());
+            player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "hd.mp4"))});
+            QTRY_VERIFY(player.playing());
+            player.togglePlayback();
+            player.seek(535);
+            QTRY_COMPARE(video.videoFrame().startTime(), 520000);
+            QVERIFY(!player.videoDecoder().isEmpty());
+            retained = video.videoFrame();
+            QCOMPARE(retained.size(), QSize(1280, 720));
+            player.setHardwareDecoding(false);
+            QTRY_VERIFY(player.canStep());
+            QVERIFY(player.paused());
+            QCOMPARE(player.positionMs(), 535);
+            QCOMPARE(player.videoDecoder(), "Software");
+            QCOMPARE(video.videoFrame().pixelFormat(), QVideoFrameFormat::Format_YUV420P);
+            QCOMPARE(video.videoFrame().startTime(), 520000);
+            QCOMPARE(video.videoFrame().endTime(), 560000);
+            player.stop();
+        }
+        PlayerController restored(std::make_unique<FakeAudio>(), nullptr);
+        restored.loadSettings(settings);
+        QVERIFY(!restored.hardwareDecoding());
+        QVERIFY(retained.map(QVideoFrame::ReadOnly));
+        QVERIFY(retained.bytesPerLine(0) >= 1280);
+        QVERIFY(retained.bits(0));
+        retained.unmap();
+        const auto image = retained.toImage();
+        QVERIFY(!image.isNull());
+        const auto color = image.pixelColor(640, 360);
+        QVERIFY(color.red() > 200 && color.blue() < 60 && color.green() < 60);
+    }
+
     void speedScalesAudioClockAndPausedChangesStaySilent()
     {
         auto *audio = new FakeAudio;

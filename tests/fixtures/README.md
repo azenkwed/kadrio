@@ -1,5 +1,7 @@
 # Reader fixtures
 
+`hd.mp4` is a one-second red H.264 clip for decoder switching, paused playback, and frame lifetime tests. It was generated with `ffmpeg -f lavfi -i color=red:s=1280x720:r=25:d=1 -c:v h264_nvenc -pix_fmt yuv420p -g 25 -bf 2 hd.mp4`.
+
 Generate `av.mp4` in this directory with FFmpeg using the built-in test pattern and sine source.
 
 ```sh

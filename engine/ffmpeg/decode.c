@@ -3,9 +3,12 @@
 
 #include <libavcodec/avcodec.h>
 #include <libavutil/channel_layout.h>
+#include <libavutil/cpu.h>
 #include <libavutil/display.h>
+#include <libavutil/hwcontext.h>
 #include <libavutil/imgutils.h>
 #include <libavutil/mathematics.h>
+#include <libavutil/pixdesc.h>
 #include <libavutil/samplefmt.h>
 #include <libswscale/swscale.h>
 
@@ -14,6 +17,7 @@
 typedef struct {
     AVStream *stream;
     AVCodecContext *codec;
+    enum AVPixelFormat hardware_format;
     int64_t next_us;
     bool produced;
 } decoder;
@@ -22,6 +26,7 @@ typedef struct {
     AVFrame *frame;
     AVFrame *rgba;
     AVFrame *pending;
+    AVFrame *download;
     kadrio_frame previous;
     kadrio_pcm pcm;
     const kadrio_stream_request *request;
@@ -33,7 +38,54 @@ typedef struct {
     void *user;
 } output;
 
-static int open_decoder(AVFormatContext *input, int index, decoder *dec)
+static enum AVPixelFormat choose_format(AVCodecContext *ctx, const enum AVPixelFormat *formats)
+{
+    const decoder *dec = ctx->opaque;
+    enum AVPixelFormat software = AV_PIX_FMT_NONE;
+    for (const enum AVPixelFormat *p = formats; *p != AV_PIX_FMT_NONE; ++p) {
+        if (*p == dec->hardware_format) {
+            return *p;
+        }
+        const AVPixFmtDescriptor *desc = av_pix_fmt_desc_get(*p);
+        if (software == AV_PIX_FMT_NONE && desc && !(desc->flags & AV_PIX_FMT_FLAG_HWACCEL)) {
+            software = *p;
+        }
+    }
+    // FFmpeg calls again without a rejected format if device setup fails.
+    return software;
+}
+
+static void try_hardware(decoder *dec, const AVCodec *codec)
+{
+    static const enum AVHWDeviceType devices[] = {
+#if defined(_WIN32)
+        AV_HWDEVICE_TYPE_D3D11VA,
+#elif defined(__APPLE__)
+        AV_HWDEVICE_TYPE_VIDEOTOOLBOX,
+#elif defined(__linux__)
+        AV_HWDEVICE_TYPE_VAAPI, AV_HWDEVICE_TYPE_CUDA,
+#endif
+        AV_HWDEVICE_TYPE_NONE
+    };
+    for (int i = 0; devices[i] != AV_HWDEVICE_TYPE_NONE; ++i) {
+        const AVCodecHWConfig *config;
+        for (int j = 0; (config = avcodec_get_hw_config(codec, j)); ++j) {
+            if (config->device_type != devices[i]
+                || !(config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX)) {
+                continue;
+            }
+            if (av_hwdevice_ctx_create(&dec->codec->hw_device_ctx, devices[i], NULL, NULL, 0) < 0) {
+                break;
+            }
+            dec->hardware_format = config->pix_fmt;
+            dec->codec->opaque = dec;
+            dec->codec->get_format = choose_format;
+            return;
+        }
+    }
+}
+
+static int open_decoder(AVFormatContext *input, int index, decoder *dec, bool hardware)
 {
     if (index < 0) {
         return 0;
@@ -53,6 +105,13 @@ static int open_decoder(AVFormatContext *input, int index, decoder *dec)
     dec->codec->max_pixels = KADRIO_MAX_PIXELS;
     dec->codec->err_recognition = AV_EF_EXPLODE;
     dec->codec->thread_count = 2;
+    if (hardware) {
+        try_hardware(dec, codec);
+    }
+    if (par->codec_type == AVMEDIA_TYPE_VIDEO && !dec->codec->hw_device_ctx
+        && (int64_t)par->width * par->height >= 1920 * 1080) {
+        dec->codec->thread_count = av_clip(av_cpu_count(), 2, 8);
+    }
     return avcodec_open2(dec->codec, codec, NULL);
 }
 
@@ -91,6 +150,55 @@ static int display_rotation(const AVStream *stream, const AVFrame *src)
     return angle > 179.5 || angle < -179.5 ? 180 : 0;
 }
 
+static void *retain_frame(void *owner)
+{
+    return av_frame_clone(owner);
+}
+
+static void release_frame(void *owner)
+{
+    AVFrame *frame = owner;
+    av_frame_free(&frame);
+}
+
+static bool native_video(AVFrame *src, kadrio_frame *frame)
+{
+    if ((src->width & 1) || (src->height & 1) || !src->buf[0]
+        || src->color_trc == AVCOL_TRC_SMPTE2084 || src->color_trc == AVCOL_TRC_ARIB_STD_B67
+        || (src->colorspace != AVCOL_SPC_UNSPECIFIED && src->colorspace != AVCOL_SPC_BT709
+            && src->colorspace != AVCOL_SPC_BT470BG && src->colorspace != AVCOL_SPC_SMPTE170M)) {
+        return false;
+    }
+    kadrio_video_planes planes = {0};
+    switch (src->format) {
+    case AV_PIX_FMT_YUV420P: planes.format = KADRIO_YUV420P; break;
+    case AV_PIX_FMT_NV12: planes.format = KADRIO_NV12; break;
+    case AV_PIX_FMT_P010LE: planes.format = KADRIO_P010; break;
+    default: return false;
+    }
+    const bool planar = planes.format == KADRIO_YUV420P;
+    for (int i = 0; i < (planar ? 3 : 2); ++i) {
+        const int rows = i ? src->height / 2 : src->height;
+        const int width = i && planar ? src->width / 2 : src->width;
+        const int bytes = planes.format == KADRIO_P010 ? 2 : 1;
+        if (!src->data[i] || src->linesize[i] < width * bytes || src->linesize[i] > INT_MAX / rows) {
+            return false;
+        }
+        planes.data[i] = src->data[i];
+        planes.stride[i] = src->linesize[i];
+    }
+    planes.full_range = src->color_range == AVCOL_RANGE_JPEG;
+    planes.bt709 = src->colorspace == AVCOL_SPC_BT709
+        || (src->colorspace == AVCOL_SPC_UNSPECIFIED && src->height >= 720);
+    planes.owner = src;
+    planes.retain = retain_frame;
+    planes.release = release_frame;
+    frame->width = src->width;
+    frame->height = src->height;
+    frame->video = planes;
+    return true;
+}
+
 static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
 {
     AVFrame *dst = out->rgba;
@@ -98,11 +206,30 @@ static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
         || (int64_t)src->width * src->height > KADRIO_MAX_PIXELS) {
         return AVERROR_INVALIDDATA;
     }
+    if (src->hw_frames_ctx) {
+        const AVHWFramesContext *pool = (const AVHWFramesContext *)src->hw_frames_ctx->data;
+        frame->hardware = av_hwdevice_get_type_name(pool->device_ctx->type);
+        av_frame_unref(out->download);
+        int result = av_hwframe_transfer_data(out->download, src, 0);
+        if (result < 0) {
+            return result;
+        }
+        result = av_frame_copy_props(out->download, src);
+        if (result < 0) {
+            return result;
+        }
+        src = out->download;
+    }
     AVRational sar = av_guess_sample_aspect_ratio(out->input, out->video_stream, src);
     int64_t width = sar.num > 0 && sar.den > 0
         ? av_rescale(src->width, sar.num, sar.den) : src->width;
     if (width <= 0 || width > KADRIO_MAX_PIXELS / src->height) {
         return AVERROR_INVALIDDATA;
+    }
+    frame->rotation = display_rotation(out->video_stream, src);
+    if (out->request && out->request->accept_yuv && width == src->width
+        && !frame->rotation && native_video(src, frame)) {
+        return 0;
     }
     if (dst->width != width || dst->height != src->height) {
         av_frame_unref(dst);
@@ -144,7 +271,6 @@ static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
     frame->height = dst->height;
     frame->stride = dst->linesize[0];
     frame->rgba = dst->data[0];
-    frame->rotation = display_rotation(out->video_stream, src);
     return 0;
 }
 
@@ -268,13 +394,14 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
     out.frame = av_frame_alloc();
     out.rgba = av_frame_alloc();
     out.pending = av_frame_alloc();
+    out.download = av_frame_alloc();
     out.request = request;
     out.input = input;
     out.origin_us = input->start_time == AV_NOPTS_VALUE ? 0 : input->start_time;
     out.sink = sink;
     out.user = user;
     int result = AVERROR(ENOMEM);
-    if (!packet || !out.frame || !out.rgba || !out.pending) {
+    if (!packet || !out.frame || !out.rgba || !out.pending || !out.download) {
         goto done;
     }
     const int video_index = request && request->kind != KADRIO_VIDEO ? -1 : info->video_index;
@@ -294,10 +421,10 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
             goto done;
         }
     }
-    result = open_decoder(input, video_index, &video);
+    result = open_decoder(input, video_index, &video, request && request->hardware_decode);
     out.video_stream = video.stream;
     if (result >= 0) {
-        result = open_decoder(input, audio_index, &audio);
+        result = open_decoder(input, audio_index, &audio, false);
     }
     if (result < 0) {
         goto done;
@@ -347,6 +474,7 @@ done:
     av_frame_free(&out.frame);
     av_frame_free(&out.rgba);
     av_frame_free(&out.pending);
+    av_frame_free(&out.download);
     kadrio_free_pcm(&out.pcm);
     sws_freeContext(out.scaler);
     return result;

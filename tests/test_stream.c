@@ -16,6 +16,7 @@ typedef struct {
     int64_t first_us, end_us;
     bool invalid;
     bool cancelled;
+    kadrio_video_planes saved;
 } recording;
 
 static bool receive(const kadrio_frame *frame, void *user)
@@ -28,7 +29,17 @@ static bool receive(const kadrio_frame *frame, void *user)
     }
     record->end_us = frame->start_us + frame->duration_us;
     if (frame->kind == KADRIO_VIDEO) {
-        record->invalid |= !frame->rgba || frame->duration_us != 40000;
+        record->invalid |= frame->duration_us != 40000;
+        if (frame->video.format == KADRIO_RGBA) {
+            record->invalid |= !frame->rgba;
+        } else {
+            record->invalid |= frame->rgba || frame->rotation || !frame->video.data[0]
+                || !frame->video.data[1] || frame->video.stride[0] < frame->width;
+            if (!record->saved.owner) {
+                record->saved = frame->video;
+                record->saved.owner = frame->video.retain(frame->video.owner);
+            }
+        }
     } else {
         record->invalid |= frame->plane_count != 1 || strcmp(frame->sample_format, "s16")
             || !frame->audio_planes[0] || frame->sample_count <= 0 || strcmp(frame->channel_layout, "stereo");
@@ -51,6 +62,15 @@ int main(int argc, char **argv)
     CHECK(kadrio_read_stream(argv[1], &request, receive, &record, &error));
     CHECK(!record.invalid && record.first_us == 520000 && record.frames == 19);
     CHECK(record.end_us == 1280000 && record.samples == 0);
+    CHECK(!record.saved.owner);
+
+    record = (recording){0};
+    request.accept_yuv = true;
+    CHECK(kadrio_read_stream(argv[1], &request, receive, &record, &error));
+    CHECK(!record.invalid && record.first_us == 520000 && record.frames == 19);
+    CHECK(record.saved.format == KADRIO_YUV420P && record.saved.owner);
+    CHECK(record.saved.data[2] && record.saved.data[0][0] > 0);
+    record.saved.release(record.saved.owner);
 
     record = (recording){0};
     request = (kadrio_stream_request){KADRIO_AUDIO, 535000, 48000, 2, cancelled, true, 1};

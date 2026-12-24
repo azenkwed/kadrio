@@ -14,6 +14,8 @@ typedef struct kadrio_output kadrio_output;
 typedef struct {
     int audio_bytes, video_frames;
     bool audio_done, video_done;
+    bool video_error;
+    const char *hardware;
     kadrio_error error;
 } kadrio_output_status;
 
@@ -21,6 +23,7 @@ typedef struct {
     int64_t start_us, duration_us;
     int width, height;
     uint8_t *rgba;
+    kadrio_video_planes video;
 } kadrio_picture;
 
 // Use zero rate and channels to disable audio. The owner must cancel before
@@ -44,8 +47,10 @@ kadrio_output_status kadrio_output_snapshot(kadrio_output *output);
 // the number of bytes accepted by the audio device.
 int kadrio_output_audio(kadrio_output *output, const uint8_t **data);
 void kadrio_output_consume(kadrio_output *output, int bytes);
-// Take the latest due picture. Release its packed RGBA pixels exactly once.
+// Take the latest due picture. Release it exactly once.
 bool kadrio_output_video(kadrio_output *output, int64_t position_us, kadrio_picture *picture);
+void kadrio_picture_dispose(kadrio_picture *picture);
+// For applications taking ownership of packed RGBA pixels only.
 void kadrio_picture_release(void *rgba);
 
 #ifdef __cplusplus

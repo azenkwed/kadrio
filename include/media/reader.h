@@ -78,8 +78,27 @@ bool kadrio_read_subtitle_track(const char *path, int stream_index,
                                 const kadrio_subtitle_callbacks *callbacks,
                                 bool (*cancelled)(void *), void *user, kadrio_error *error);
 
-// Pointers are borrowed until the sink returns. Copy data needed after that.
-// Video is RGBA8888. kadrio_read_file keeps the decoder's audio format.
+typedef enum {
+    KADRIO_RGBA,
+    KADRIO_YUV420P,
+    KADRIO_NV12,
+    KADRIO_P010
+} kadrio_pixel_format;
+
+// Optional read-only 4:2:0 planes. Retaining the owner keeps all plane
+// addresses valid until release is called on the returned reference.
+typedef struct {
+    kadrio_pixel_format format;
+    const uint8_t *data[3];
+    int stride[3];
+    bool bt709, full_range;
+    void *owner;
+    void *(*retain)(void *owner);
+    void (*release)(void *owner);
+} kadrio_video_planes;
+
+// Pointers are borrowed until the sink returns. By default video is
+// RGBA8888. kadrio_read_file keeps the decoder's audio format.
 typedef struct {
     kadrio_track_kind kind;
     int stream_index;
@@ -91,6 +110,8 @@ typedef struct {
     const char *sample_format;
     char channel_layout[128];
     int plane_count, sample_rate, sample_count, channels;
+    kadrio_video_planes video;
+    const char *hardware; // Static device name, NULL for software frames.
 } kadrio_frame;
 
 // Return false to finish successfully after this frame (e.g. a poster image).
@@ -123,6 +144,8 @@ typedef struct {
     bool select_stream;
     int stream_index;
     kadrio_pcm_format pcm_format; // Defaults to signed 16-bit PCM.
+    bool hardware_decode; // Try the platform video accelerator.
+    bool accept_yuv; // Accept native planes as well as RGBA.
 } kadrio_stream_request;
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,

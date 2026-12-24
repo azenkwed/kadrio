@@ -1,10 +1,50 @@
 #include "MediaPlayback.h"
 
+#include <QAbstractVideoBuffer>
 #include <QThreadPool>
 
 #include <algorithm>
 
 namespace {
+// Qt keeps this reference for as long as a sink or a paused view needs it.
+// The planes are CPU accessible, including downloaded hardware frames.
+class VideoBuffer final : public QAbstractVideoBuffer
+{
+public:
+    explicit VideoBuffer(kadrio_picture picture) : m_picture(picture) {}
+    ~VideoBuffer() override { kadrio_picture_dispose(&m_picture); }
+
+    QVideoFrameFormat format() const override
+    {
+        using Format = QVideoFrameFormat;
+        const auto &planes = m_picture.video;
+        const auto pixelFormat = planes.format == KADRIO_YUV420P ? Format::Format_YUV420P
+            : planes.format == KADRIO_NV12 ? Format::Format_NV12 : Format::Format_P010;
+        Format format(QSize(m_picture.width, m_picture.height), pixelFormat);
+        format.setColorSpace(planes.bt709 ? Format::ColorSpace_BT709 : Format::ColorSpace_BT601);
+        format.setColorRange(planes.full_range ? Format::ColorRange_Full : Format::ColorRange_Video);
+        return format;
+    }
+
+    MapData map(QVideoFrame::MapMode mode) override
+    {
+        MapData data;
+        if (mode == QVideoFrame::ReadOnly) {
+            const auto &planes = m_picture.video;
+            data.planeCount = planes.format == KADRIO_YUV420P ? 3 : 2;
+            for (int i = 0; i < data.planeCount; ++i) {
+                data.data[i] = const_cast<uchar *>(planes.data[i]);
+                data.bytesPerLine[i] = planes.stride[i];
+                data.dataSize[i] = planes.stride[i] * (i ? m_picture.height / 2 : m_picture.height);
+            }
+        }
+        return data;
+    }
+
+private:
+    kadrio_picture m_picture;
+};
+
 // A blocked video producer must never prevent audio from starting, even
 // on a single-core machine. Leave the global pool free for file inspection.
 class DecoderPool : public QThreadPool
@@ -21,8 +61,9 @@ kadrio_pcm_format pcmFormat(const QAudioFormat &format)
 
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
                              bool video, int audioIndex, bool silent, const QByteArray &deviceId,
-                             int delayMs, double speed)
-    : m_device(device), m_speed(speed), m_audio(audioIndex >= 0), m_silent(silent)
+                             int delayMs, double speed, bool hardware, bool acceptYuv)
+    : m_device(device), m_speed(speed), m_audio(audioIndex >= 0), m_silent(silent),
+      m_hardware(hardware), m_acceptYuv(acceptYuv)
 {
     if (m_audio) {
         if (silent) {
@@ -73,7 +114,9 @@ void MediaPlayback::decode(const QString &path, kadrio_track_kind kind, qint64 s
 {
     const kadrio_stream_request request{kind, startUs, m_format.sampleRate(),
                                         m_format.channelCount(), kadrio_output_cancelled,
-                                        index >= 0, index, pcmFormat(m_format)};
+                                        index >= 0, index, pcmFormat(m_format),
+                                        kind == KADRIO_VIDEO && m_hardware,
+                                        kind == KADRIO_VIDEO && m_acceptYuv};
     static DecoderPool pool;
     pool.start([output = m_output, path, request] {
         if (kadrio_output_cancelled(output.get())) {
@@ -127,6 +170,7 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
     }
     const auto status = kadrio_output_snapshot(m_output.get());
     if (status.error.message[0]) {
+        update.retrySoftware = status.video_error && m_hardware;
         update.error = QString::fromUtf8(status.error.message);
         return update;
     }
@@ -139,6 +183,7 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
         elapsedUs = 0;
     }
     update.ready = true;
+    update.hardware = status.hardware;
     const bool playing = kadrio_session_snapshot(session).state == KADRIO_PLAYING;
     if (playing && m_audio) {
         if (!m_silent && m_device.failed()) {
@@ -181,9 +226,13 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
     const auto position = playback.position_us;
     kadrio_picture picture{};
     if (kadrio_output_video(m_output.get(), position, &picture)) {
-        const QImage image(picture.rgba, picture.width, picture.height, picture.width * 4,
-                           QImage::Format_RGBA8888, kadrio_picture_release, picture.rgba);
-        update.picture = QVideoFrame(image);
+        if (picture.video.format != KADRIO_RGBA) {
+            update.picture = QVideoFrame(std::make_unique<VideoBuffer>(picture));
+        } else {
+            const QImage image(picture.rgba, picture.width, picture.height, picture.width * 4,
+                               QImage::Format_RGBA8888, kadrio_picture_release, picture.rgba);
+            update.picture = QVideoFrame(image);
+        }
         update.picture.setStartTime(picture.start_us);
         m_videoEndUs = picture.start_us > INT64_MAX - picture.duration_us
             ? INT64_MAX : picture.start_us + picture.duration_us;

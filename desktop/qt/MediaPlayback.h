@@ -13,13 +13,15 @@ class MediaPlayback
 public:
     MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
                   bool video, int audioIndex, bool silent, const QByteArray &deviceId, int delayMs,
-                  double speed);
+                  double speed, bool hardware, bool acceptYuv);
     ~MediaPlayback();
 
     struct Update {
         QVideoFrame picture;
         QString error;
         bool deviceFailed = false;
+        bool retrySoftware = false;
+        const char *hardware = nullptr;
         bool ready = false;
         bool ended = false;
     };
@@ -42,4 +44,6 @@ private:
     bool m_silent;
     bool m_ready = false;
     bool m_delayed = false;
+    bool m_hardware;
+    bool m_acceptYuv;
 };

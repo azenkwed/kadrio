@@ -47,6 +47,9 @@ class PlayerController : public QObject
     Q_PROPERTY(bool failed READ failed NOTIFY mediaChanged)
     Q_PROPERTY(bool loaded READ loaded NOTIFY mediaChanged)
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY mediaChanged)
+    Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY hardwareDecodingChanged)
+    Q_PROPERTY(QString videoDecoder READ videoDecoder NOTIFY mediaChanged)
+    Q_PROPERTY(bool nativeVideo MEMBER m_nativeVideo)
     Q_PROPERTY(bool audioUnavailable READ audioUnavailable NOTIFY mediaChanged)
     Q_PROPERTY(QStringList audioDevices READ audioDevices NOTIFY audioDevicesChanged)
     Q_PROPERTY(int audioDeviceIndex READ audioDeviceIndex NOTIFY audioDevicesChanged)
@@ -99,6 +102,9 @@ public:
     bool failed() const { return m_failed; }
     bool loaded() const { return m_loaded; }
     bool hasVideo() const { return m_hasVideo; }
+    bool hardwareDecoding() const { return m_hardwareDecoding; }
+    void setHardwareDecoding(bool enabled);
+    QString videoDecoder() const { return m_videoDecoder; }
     bool audioUnavailable() const { return m_audioUnavailable; }
     QStringList audioDevices() const;
     int audioDeviceIndex() const;
@@ -131,6 +137,7 @@ public:
     Q_INVOKABLE void dismissError();
 
 signals:
+    void hardwareDecodingChanged();
     void speedChanged();
     void navigationChanged();
     void audioDevicesChanged();
@@ -200,6 +207,10 @@ private:
     kadrio_media_info m_info{};
     int m_pendingAudio = -1;
     bool m_hasVideo = false;
+    bool m_hardwareDecoding = true;
+    bool m_hardwareFailed = false;
+    bool m_nativeVideo = true;
+    QString m_videoDecoder;
     bool m_audioUnavailable = false;
     bool m_silent = false;
     bool m_waitingForFrame = false;

@@ -78,6 +78,7 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
 void PlayerController::loadSettings(const QString &path)
 {
     m_library.load(path);
+    setHardwareDecoding(m_library.setting("hardwareDecoding", true).toBool());
     m_subtitles.setSizePercent(m_library.setting("subtitleSize", 100).toInt());
     m_subtitles.setStyle(m_library.setting("subtitleStyle", 0).toInt());
     connect(&m_subtitles, &Subtitles::appearanceChanged, this, [this] {
@@ -404,6 +405,20 @@ PlayerController::~PlayerController()
     }
 }
 
+void PlayerController::setHardwareDecoding(bool enabled)
+{
+    if (enabled == m_hardwareDecoding) {
+        return;
+    }
+    m_hardwareDecoding = enabled;
+    m_hardwareFailed = false;
+    m_library.store("hardwareDecoding", enabled);
+    emit hardwareDecodingChanged();
+    if (m_hasVideo && m_streams) {
+        startStreams();
+    }
+}
+
 void PlayerController::setVideoSink(QVideoSink *sink)
 {
     if (m_videoSink != sink) {
@@ -468,6 +483,8 @@ void PlayerController::setCurrentItem(int index, bool play)
     m_info = {};
     m_info.audio_index = m_pendingAudio = -1;
     m_hasVideo = m_audioUnavailable = m_silent = false;
+    m_hardwareFailed = false;
+    m_videoDecoder.clear();
     m_failed = false;
     m_opening = play && !item.path.isEmpty();
     m_loaded = play && !m_opening;
@@ -536,6 +553,9 @@ QVariantMap PlayerController::fileDetails() const
         if (track.kind == KADRIO_VIDEO) {
             kind = track.attached_picture ? tr("Artwork") : tr("Video");
             properties << tr("%1 × %2 pixels").arg(track.width).arg(track.height);
+            if (i == m_info.video_index && !m_videoDecoder.isEmpty()) {
+                properties << tr("Decoder: %1").arg(m_videoDecoder);
+            }
         } else if (track.kind == KADRIO_AUDIO) {
             kind = tr("Audio");
             const auto channels = track.channels == 1 ? tr("Mono")
@@ -730,9 +750,13 @@ void PlayerController::startStreams()
     kadrio_session_reanchor(m_session.get());
     const auto position = kadrio_session_snapshot(m_session.get()).position_us;
     const int audio = m_pendingAudio >= 0 ? m_pendingAudio : m_info.audio_index;
+    // Avoid device setup overhead on small clips and thumbnail-sized previews.
+    const bool accelerate = m_hasVideo && m_hardwareDecoding && !m_hardwareFailed
+        && int64_t(m_info.tracks[m_info.video_index].width) * m_info.tracks[m_info.video_index].height
+            >= 1280 * 720;
     m_streams = std::make_unique<MediaPlayback>(*m_audio, m_playlist[currentIndex()].path,
                                                 position, m_hasVideo, audio, m_silent,
-                                                outputId(), m_audioDelayMs, m_speed);
+                                                outputId(), m_audioDelayMs, m_speed, accelerate, m_nativeVideo);
     m_waitingForFrame = true;
     m_clock.start();
     publish();
@@ -874,6 +898,13 @@ void PlayerController::tick()
         kadrio_session_advance(m_session.get(), qRound64(elapsedUs * m_speed));
     } else {
         const auto update = m_streams->tick(m_session.get(), elapsedUs);
+        if (update.retrySoftware) {
+            // Restart both workers at the current clock so no picture or
+            // queued sample survives a failed device or transfer.
+            m_hardwareFailed = true;
+            startStreams();
+            return;
+        }
         if (m_opening && (update.ready || update.deviceFailed)) {
             m_library.opened(m_playlist[currentIndex()].path);
         }
@@ -924,6 +955,10 @@ void PlayerController::tick()
             kadrio_session_end(m_session.get());
         }
         if (m_waitingForFrame) {
+            if (m_hasVideo) {
+                m_videoDecoder = update.hardware ? QString::fromLatin1(update.hardware).toUpper()
+                                                 : tr("Software");
+            }
             if (m_pendingAudio >= 0) {
                 m_info.audio_index = m_pendingAudio;
                 m_pendingAudio = -1;
