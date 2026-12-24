@@ -11,10 +11,14 @@ Kadrio and Kadrio Pro play the same local files. The **Media files** filter and 
 | Format | Extension | Example video | Example audio |
 | --- | --- | --- | --- |
 | MPEG-4 | `.mp4`, `.m4v`, `.mov`, `.m4a`, `.3gp`, `.3g2` | H.264 (AVC) | AAC |
-| Matroska | `.mkv` | H.264 (AVC) | AAC |
+| Matroska | `.mkv`, `.mka` | H.264 (AVC) | AAC |
 | WebM | `.webm` | VP9 | Opus |
+| AVI | `.avi` | MPEG-4 Part 2 | MP3 |
+| MPEG transport/program stream | `.ts`, `.mts`, `.m2ts`, `.mpg`, `.mpeg` | H.264 (AVC) | AAC |
 | MP3 | `.mp3` | — | MP3 |
 | WAV | `.wav` | — | PCM |
+| Audio | `.flac`, `.ogg`, `.oga`, `.opus`, `.aac` | — | FLAC, Vorbis, Opus or AAC |
+| Windows Media | `.asf`, `.wmv` | WMV | WMA |
 
 Playback depends on the codecs inside the file and the FFmpeg decoders in your build. See the [user guide](USER_GUIDE.md#supported-media) for more codec examples and playback limits.
 
@@ -110,7 +114,7 @@ Open **View → Picture-in-picture** to keep a compact, always-on-top video wind
 
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
-Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, WebM, M4A, 3GP, 3G2, MP3 and WAV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
+Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 

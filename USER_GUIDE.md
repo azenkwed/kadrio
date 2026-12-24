@@ -22,15 +22,19 @@ Release filenames include the operating system, version and edition, such as `ka
 
 ## Supported media
 
-The **Media files** filter and **Add folder** recognize MP4, M4V, MOV, MKV, WebM, M4A, 3GP, 3G2, MP3 and WAV. For other compatible files, select **All files** in the Open dialog or drag them into the window.
+The **Media files** filter and **Add folder** recognize MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV. For other compatible files, select **All files** in the Open dialog or drag them into the window.
 
 | Format | Extension | Example video | Example audio | Folder scan |
 | --- | --- | --- | --- | --- |
 | MP4 and related containers | `.mp4`, `.m4v`, `.mov`, `.m4a`, `.3gp`, `.3g2` | H.264 | AAC | Yes |
-| Matroska | `.mkv` | H.264 | AAC | Yes |
+| Matroska | `.mkv`, `.mka` | H.264 | AAC | Yes |
 | WebM | `.webm` | VP9 | Opus | Yes |
+| AVI | `.avi` | MPEG-4 Part 2 | MP3 | Yes |
+| MPEG stream | `.ts`, `.mts`, `.m2ts`, `.mpg`, `.mpeg` | H.264 | AAC | Yes |
 | MP3 | `.mp3` | — | MP3 | Yes |
 | WAV | `.wav` | — | PCM | Yes |
+| Audio | `.flac`, `.ogg`, `.oga`, `.opus`, `.aac` | — | FLAC, Vorbis, Opus or AAC | Yes |
+| Windows Media | `.asf`, `.wmv` | WMV | WMA | Yes |
 
 The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vorbis, AV1/Opus and MPEG-4 Part 2/AAC. Playback depends on the tracks inside each file and the decoders in your build. A FLAC track in MKV can play even though standalone `.flac` files are unsupported.
 

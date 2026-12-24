@@ -345,7 +345,10 @@ void PlayerController::enqueueFolder(const QUrl &folder)
             || root.startsWith("//") || !QFileInfo(root).isDir()) {
             return paths;
         }
-        const QStringList extensions{"mp4", "m4v", "mov", "mkv", "webm", "m4a", "3gp", "3g2", "mp3", "wav"};
+        const QStringList extensions{
+            "mp4", "m4v", "mov", "mkv", "mka", "webm", "m4a", "3gp", "3g2", "avi",
+            "ts", "mts", "m2ts", "mpg", "mpeg", "mp3", "wav", "flac", "ogg", "oga",
+            "opus", "aac", "asf", "wmv"};
         for (const auto &entry : QDirListing(root, QDirListing::IteratorFlag::Recursive)) {
             if (cancelled->load()) {
                 return QStringList{};

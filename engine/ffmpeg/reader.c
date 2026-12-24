@@ -365,7 +365,9 @@ static bool read_input(const char *path, kadrio_media_info *info,
     result = av_dict_set(&options, "protocol_whitelist", "file", 0);
     if (result >= 0) {
         result = av_dict_set(&options, "format_whitelist",
-                             external ? "srt,webvtt,ass,sup" : "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,mp3,wav", 0);
+                             external ? "srt,webvtt,ass,sup"
+                                      : "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,"
+                                        "flac,ogg,mp3,aac,asf,wav", 0);
     }
     if (result >= 0) {
         result = avformat_open_input(&input, NULL, NULL, &options);

@@ -46,7 +46,7 @@ public:
                 channelCounts.append(6);
             }
         }
-        channelCounts.append(surround && m_device.preferredFormat().channelCount() > 2
+        channelCounts.append(surround && m_device.preferredFormat().channelCount() >= 6
                              ? m_device.preferredFormat().channelCount() : 2);
         channelCounts.append(1);
         for (int rate : {m_device.preferredFormat().sampleRate(), 48000, 44100}) {
