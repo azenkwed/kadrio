@@ -28,6 +28,7 @@ test("recommend only desktop downloads", () => {
 
 test("each OS offers its matching Basic and Pro builds with valid checksums", async () => {
     const html = readFileSync(new URL("index.html", site), "utf8");
+    const version = "v" + html.match(/<!--version-->([0-9.]+)/)[1];
     assert.match(html, /href="builds\/SHA256SUMS"/);
     const manifest = readFileSync(new URL("builds/SHA256SUMS", site), "utf8").trim().split(/\r?\n/);
     const systems = { windows: "Windows", macos: "macOS", linux: "Linux" };
@@ -38,7 +39,7 @@ test("each OS offers its matching Basic and Pro builds with valid checksums", as
         for (const [edition, button] of [["basic", basic], ["pro", pro]]) {
             const path = button.match(/href="([^"]+)"/)[1];
             const extension = os === "windows" ? "zip" : "tar.gz";
-            const file = os + "/kadrio-" + edition + "-" + systems[os] + "." + extension;
+            const file = os + "/kadrio-" + systems[os] + "-" + version + "-" + edition + "." + extension;
             assert.equal(path, "builds/" + file);
             const url = new URL(path, site);
             assert.ok(statSync(url).size > 1000000);

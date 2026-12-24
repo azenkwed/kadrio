@@ -1,21 +1,23 @@
 """Stage the six Desktop artifacts for local preview and GitHub Pages."""
 
 import hashlib
+import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import tarfile
 import zipfile
 
 
-def assemble(source):
+def assemble(source, version):
     root = Path(__file__).resolve().parents[1] / "site" / "builds"
     checksums = []
     for system in ("Windows", "macOS", "Linux"):
         directory = root / system.lower()
         directory.mkdir(parents=True, exist_ok=True)
         for edition in ("basic", "pro"):
-            name = f"kadrio-{edition}-{system}"
+            name = f"kadrio-{system}-{version}-{edition}"
             archive = source / name / (name + (".zip" if system == "Windows" else ".tar.gz"))
             if system == "Windows":
                 with zipfile.ZipFile(archive) as package:
@@ -41,4 +43,11 @@ def assemble(source):
 
 
 if __name__ == "__main__":
-    assemble(Path(sys.argv[1]))
+    version = os.environ.get("TAG")
+    if not version:
+        html = (Path(__file__).resolve().parents[1] / "site" / "index.html").read_text(encoding="utf-8")
+        match = re.search(r"<!--version-->([0-9.]+)", html)
+        if not match:
+            raise ValueError("Could not determine the current site version")
+        version = "v" + match.group(1)
+    assemble(Path(sys.argv[1]), version)

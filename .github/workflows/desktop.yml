@@ -11,7 +11,9 @@ permissions:
 
 jobs:
   version:
-    if: github.event_name == 'push' && github.ref_type == 'branch' && !github.event.deleted
+    if: >-
+      (github.event_name == 'push' && github.ref_type == 'branch' && !github.event.deleted) ||
+      (github.event_name == 'workflow_dispatch' && github.ref_type == 'branch')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -24,7 +26,15 @@ jobs:
         run: python3 scripts/tag_push.py
 
   build:
-    if: github.event_name != 'push' || (!github.event.deleted && (github.ref == 'refs/heads/main' || github.ref_type == 'tag'))
+    needs: version
+    if: >-
+      always() && (
+        github.event_name == 'pull_request' ||
+        (github.event_name == 'push' && !github.event.deleted &&
+          (github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && needs.version.result == 'success'))) ||
+        (github.event_name == 'workflow_dispatch' &&
+          (github.ref_type == 'tag' || needs.version.result == 'success'))
+      )
     strategy:
       fail-fast: false
       matrix:
@@ -34,6 +44,7 @@ jobs:
     env:
       APP_NAME: ${{ matrix.edition == 'pro' && 'Kadrio Pro' || 'Kadrio' }}
       PREFIX: install/${{ matrix.edition }}
+      VERSION: ${{ needs.version.outputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -161,7 +172,7 @@ jobs:
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
-          name="kadrio-${{ matrix.edition }}-${{ runner.os }}"
+          name="kadrio-${RUNNER_OS}-${VERSION}-${{ matrix.edition }}"
           if [ "$RUNNER_OS" = Windows ]; then
             (cd "$PREFIX/bin" && 7z a "../../../$name.zip" .)
           else
@@ -171,8 +182,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v6
         with:
-          name: kadrio-${{ matrix.edition }}-${{ runner.os }}
-          path: kadrio-${{ matrix.edition }}-${{ runner.os }}.*
+          name: kadrio-${{ runner.os }}-${{ needs.version.outputs.tag || github.ref_name }}-${{ matrix.edition }}
+          path: kadrio-${{ runner.os }}-${{ needs.version.outputs.tag || github.ref_name }}-${{ matrix.edition }}.*
           if-no-files-found: error
           retention-days: 30
 
