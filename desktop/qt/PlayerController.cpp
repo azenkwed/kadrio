@@ -577,6 +577,8 @@ QVariantMap PlayerController::fileDetails() const
         tracks.append(QVariantMap{
             {"index", i}, {"video", track.kind == KADRIO_VIDEO && !track.attached_picture},
             {"audio", track.kind == KADRIO_AUDIO}, {"hdr", track.hdr},
+            {"textSubtitle", track.text_subtitle}, {"bitmapSubtitle", track.bitmap_subtitle},
+            {"dimensions", QStringLiteral("%1x%2").arg(track.width).arg(track.height)},
             {"available", track.decoder_available},
             {"title", tr("%1 · %2").arg(kind, QString::fromUtf8(track.codec).toUpper())},
             {"description", properties.join(QStringLiteral(" · "))},

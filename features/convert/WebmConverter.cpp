@@ -38,11 +38,37 @@ QString destinationKey(const QUrl &url)
     return key;
 }
 
-bool validDestination(const QUrl &url)
+QString extensionForProfile(WebmConverter::Profile profile)
+{
+    switch (profile) {
+    case WebmConverter::WebM: return "webm";
+    case WebmConverter::MP4: return "mp4";
+    case WebmConverter::MkvCopy: return "mkv";
+    case WebmConverter::Mp3Audio: return "mp3";
+    case WebmConverter::SrtSubtitle: return "srt";
+    case WebmConverter::SupSubtitle: return "sup";
+    }
+    return {};
+}
+
+QString nameForProfile(WebmConverter::Profile profile)
+{
+    switch (profile) {
+    case WebmConverter::WebM: return WebmConverter::tr("WebM");
+    case WebmConverter::MP4: return WebmConverter::tr("MP4");
+    case WebmConverter::MkvCopy: return WebmConverter::tr("MKV stream copy");
+    case WebmConverter::Mp3Audio: return WebmConverter::tr("MP3 audio");
+    case WebmConverter::SrtSubtitle: return WebmConverter::tr("SRT subtitles");
+    case WebmConverter::SupSubtitle: return WebmConverter::tr("SUP subtitles");
+    }
+    return {};
+}
+
+bool validDestination(const QUrl &url, WebmConverter::Profile profile)
 {
     const QFileInfo target(url.toLocalFile());
     return url.isLocalFile() && url.host().isEmpty() && target.isAbsolute()
-        && target.suffix().compare("webm", Qt::CaseInsensitive) == 0
+        && target.suffix().compare(extensionForProfile(profile), Qt::CaseInsensitive) == 0
         && target.dir().exists() && !target.exists() && !target.isSymLink();
 }
 
@@ -61,7 +87,8 @@ void removeOwnedTemporaryDirectory(const QString &temporaryPath, const QUrl &des
     QDir(temporaryPath).removeRecursively();
 }
 
-QString checkSource(const QVariantMap &source, int video, int audio, qint64 &durationUs)
+QString checkSource(const QVariantMap &source, WebmConverter::Profile profile, int video, int audio,
+                    int subtitle, qint64 &durationUs)
 {
     const auto path = source.value("path").toString();
     kadrio_media_info info{};
@@ -75,26 +102,45 @@ QString checkSource(const QVariantMap &source, int video, int audio, qint64 &dur
         || info.modified_seconds != source.value("modifiedSeconds").toLongLong()) {
         return WebmConverter::tr("The file has changed. Open it again before converting.");
     }
-    if (video < 0 || video >= info.track_count || info.tracks[video].kind != KADRIO_VIDEO
-        || !info.tracks[video].decoder_available || info.tracks[video].attached_picture
-        || audio < -1 || audio >= info.track_count
-        || (audio >= 0 && (info.tracks[audio].kind != KADRIO_AUDIO || !info.tracks[audio].decoder_available))) {
-        return WebmConverter::tr("Choose a valid video and an available audio track or no audio.");
+    const bool videoProfile = profile == WebmConverter::WebM || profile == WebmConverter::MP4
+        || profile == WebmConverter::MkvCopy;
+    if (videoProfile) {
+        if (video < 0 || video >= info.track_count || info.tracks[video].kind != KADRIO_VIDEO
+            || info.tracks[video].attached_picture
+            || (profile != WebmConverter::MkvCopy && !info.tracks[video].decoder_available)
+            || audio < -1 || audio >= info.track_count
+            || (audio >= 0 && (info.tracks[audio].kind != KADRIO_AUDIO
+                || (profile != WebmConverter::MkvCopy && !info.tracks[audio].decoder_available)))) {
+            return WebmConverter::tr("Choose a valid video and an available audio track or no audio.");
+        }
+        const auto &track = info.tracks[video];
+        if (profile != WebmConverter::MkvCopy && (track.hdr || track.width <= 0 || track.height <= 0
+            || qint64(track.width) * track.height > KADRIO_MAX_PIXELS)) {
+            return WebmConverter::tr("This profile requires SDR video up to 8192 × 4320 pixels.");
+        }
+        durationUs = track.end_us;
+        if (audio >= 0) {
+            const auto audioEnd = info.tracks[audio].end_us;
+            durationUs = durationUs > 0 && audioEnd > 0 ? std::max<qint64>(durationUs, audioEnd) : 0;
+        }
+    } else if (profile == WebmConverter::Mp3Audio) {
+        if (audio < 0 || audio >= info.track_count || info.tracks[audio].kind != KADRIO_AUDIO
+            || !info.tracks[audio].decoder_available) {
+            return WebmConverter::tr("Choose an available audio track to extract.");
+        }
+        durationUs = info.tracks[audio].end_us;
+    } else {
+        const bool wantsText = profile == WebmConverter::SrtSubtitle;
+        if (subtitle < 0 || subtitle >= info.track_count || info.tracks[subtitle].kind != KADRIO_SUBTITLE
+            || (wantsText && !info.tracks[subtitle].text_subtitle)
+            || (!wantsText && !info.tracks[subtitle].bitmap_subtitle)) {
+            return wantsText ? WebmConverter::tr("Choose a text subtitle track to export.")
+                             : WebmConverter::tr("Choose a bitmap subtitle track to export.");
+        }
+        durationUs = info.tracks[subtitle].end_us;
     }
-    const auto &track = info.tracks[video];
-    if (track.hdr || track.width <= 0 || track.height <= 0
-        || qint64(track.width) * track.height > KADRIO_MAX_PIXELS) {
-        return WebmConverter::tr("This profile requires SDR video up to 8192 × 4320 pixels.");
-    }
-    // An omitted track can extend the container beyond the selected media.
-    durationUs = track.end_us;
-    if (audio >= 0) {
-        const auto audioEnd = info.tracks[audio].end_us;
-        durationUs = durationUs > 0 && audioEnd > 0 ? std::max<qint64>(durationUs, audioEnd) : 0;
-    }
-    if (durationUs <= 0) {
-        durationUs = info.track_count == (audio >= 0 ? 2 : 1) ? info.duration_us : 0;
-    }
+    if (durationUs <= 0)
+        durationUs = info.duration_us;
     return {};
 }
 
@@ -136,11 +182,137 @@ bool verifyWebm(const std::shared_ptr<QTemporaryDir> &directory, bool audio, qin
     return durationUs <= 0 || (info.duration_us > 0
         && std::abs(info.duration_us - durationUs) <= std::max<qint64>(250000, durationUs / 100));
 }
+
+bool verifyExport(WebmConverter::Profile profile, const std::shared_ptr<QTemporaryDir> &directory,
+                  const QVariantMap &source, int video, int audio, int subtitle, qint64 durationUs)
+{
+    const auto path = directory->filePath("output." + extensionForProfile(profile));
+    const auto encoded = path.toUtf8();
+    if (profile == WebmConverter::WebM)
+        return verifyWebm(directory, audio >= 0, durationUs);
+
+    if (profile == WebmConverter::SrtSubtitle) {
+        bool found = false;
+        const auto cue = [](int64_t, int64_t, const char *text, int length, bool, void *user) {
+            if (length > 0 && text && !std::all_of(text, text + length, [](char c) { return c == '\0'; }))
+                *static_cast<bool *>(user) = true;
+            return true;
+        };
+        return QFileInfo(path).size() > 0
+            && kadrio_read_subtitles(encoded.constData(), -1, cue, nullptr, &found, nullptr) && found;
+    }
+    if (profile == WebmConverter::SupSubtitle) {
+        bool found = false;
+        const auto text = [](int64_t, int64_t, const char *, int, bool, void *) { return true; };
+        const auto bitmap = [](int64_t, int64_t, const kadrio_subtitle_bitmap *rect, void *user) {
+            if (rect && rect->indices && rect->width > 0 && rect->height > 0)
+                *static_cast<bool *>(user) = true;
+            return true;
+        };
+        const kadrio_subtitle_callbacks callbacks{text, nullptr, nullptr, bitmap};
+        return QFileInfo(path).size() > 0
+            && kadrio_read_subtitle_track(encoded.constData(), -1, &callbacks, nullptr, &found, nullptr)
+            && found;
+    }
+
+    kadrio_media_info output{};
+    if (!kadrio_read_file(encoded.constData(), &output, nullptr, nullptr, nullptr))
+        return false;
+    if (profile == WebmConverter::Mp3Audio) {
+        return output.track_count == 1 && output.audio_index == 0
+            && !std::strcmp(output.tracks[0].codec, "mp3") && hasSample(encoded, KADRIO_AUDIO)
+            && (durationUs <= 0 || (output.duration_us > 0
+                && std::abs(output.duration_us - durationUs) <= std::max<qint64>(500000, durationUs / 100)));
+    }
+
+    const int expectedTracks = 1 + (audio >= 0 ? 1 : 0);
+    if (output.track_count != expectedTracks || output.video_index != 0
+        || output.tracks[0].kind != KADRIO_VIDEO) {
+        return false;
+    }
+    if (profile == WebmConverter::MP4 && std::strcmp(output.tracks[0].codec, "h264"))
+        return false;
+    if (profile == WebmConverter::MkvCopy) {
+        kadrio_media_info original{};
+        const auto sourcePath = source.value("path").toString().toUtf8();
+        if (!kadrio_read_file(sourcePath.constData(), &original, nullptr, nullptr, nullptr)
+            || std::strcmp(output.tracks[0].codec, original.tracks[video].codec)) {
+            return false;
+        }
+    }
+    if (profile != WebmConverter::MkvCopy && !hasSample(encoded, KADRIO_VIDEO))
+        return false;
+    if (audio >= 0) {
+        if (output.audio_index != 1 || output.tracks[1].kind != KADRIO_AUDIO)
+            return false;
+        if (profile == WebmConverter::MP4 && std::strcmp(output.tracks[1].codec, "aac"))
+            return false;
+        if (profile == WebmConverter::MkvCopy) {
+            kadrio_media_info original{};
+            const auto sourcePath = source.value("path").toString().toUtf8();
+            if (!kadrio_read_file(sourcePath.constData(), &original, nullptr, nullptr, nullptr)
+                || std::strcmp(output.tracks[1].codec, original.tracks[audio].codec)) {
+                return false;
+            }
+        }
+        if (profile != WebmConverter::MkvCopy && !hasSample(encoded, KADRIO_AUDIO))
+            return false;
+    }
+    Q_UNUSED(subtitle)
+    return durationUs <= 0 || (output.duration_us > 0
+        && std::abs(output.duration_us - durationUs) <= std::max<qint64>(500000, durationUs / 100));
+}
 } // namespace
 
 WebmConverter::WebmConverter(QObject *parent)
     : WebmConverter(bundledTool(), QString(), parent)
 {
+    discoverCapabilities();
+}
+
+bool WebmConverter::profileAvailable(Profile profile) const
+{
+    switch (profile) {
+    case WebM: return m_webmAvailable;
+    case MP4: return !m_h264Encoder.isEmpty() && m_aacAvailable;
+    case MkvCopy: return m_mkvAvailable;
+    case Mp3Audio: return m_mp3Available;
+    case SrtSubtitle: return m_srtAvailable;
+    case SupSubtitle: return m_supAvailable;
+    }
+    return false;
+}
+
+void WebmConverter::discoverCapabilities()
+{
+    const auto query = [this](const QStringList &arguments) {
+        QProcess process;
+        process.start(m_tool, arguments);
+        if (!process.waitForStarted(1000))
+            return QByteArray{};
+        if (!process.waitForFinished(3000)) {
+            process.kill();
+            process.waitForFinished();
+        }
+        return process.readAllStandardOutput() + process.readAllStandardError();
+    };
+    const auto encoders = query({"-hide_banner", "-encoders"});
+    const auto muxers = query({"-hide_banner", "-muxers"});
+    const auto has = [](const QByteArray &list, const QByteArray &name) {
+        return list.contains(name + ' ');
+    };
+    if (has(encoders, "libx264"))
+        m_h264Encoder = "libx264";
+    else if (has(encoders, "libopenh264"))
+        m_h264Encoder = "libopenh264";
+    m_webmAvailable = has(encoders, "libvpx-vp9") && has(encoders, "libopus")
+        && has(muxers, "webm");
+    m_mkvAvailable = has(muxers, "matroska");
+    m_aacAvailable = has(encoders, "aac") && has(muxers, "mp4");
+    m_mp3Available = has(encoders, "libmp3lame") && has(muxers, "mp3");
+    m_srtAvailable = has(encoders, "srt") && has(muxers, "srt");
+    m_supAvailable = has(muxers, "sup");
+    emit changed();
 }
 
 WebmConverter::WebmConverter(const QString &tool, QObject *parent)
@@ -197,15 +369,26 @@ QVariantList WebmConverter::pendingJobs() const
     QVariantList jobs;
     for (const auto &job : m_pending) {
         jobs.append(QVariantMap{{"name", job.source.value("name")},
-                                {"destination", job.destination.toLocalFile()}});
+                                {"destination", job.destination.toLocalFile()},
+                                {"profileName", nameForProfile(job.profile)},
+                                {"profile", int(job.profile)}});
     }
     return jobs;
 }
 
 QString WebmConverter::enqueue(const QVariantMap &source, int video, int audio, const QUrl &destination)
 {
-    if (source.isEmpty() || video < 0 || !validDestination(destination)) {
-        return tr("Choose a video and an unused local .webm filename.");
+    return enqueueProfile(source, WebM, video, audio, -1, destination);
+}
+
+QString WebmConverter::enqueueProfile(const QVariantMap &source, Profile profile, int video, int audio,
+                                      int subtitle, const QUrl &destination)
+{
+    if (!profileAvailable(profile))
+        return tr("This export profile is not available in the bundled FFmpeg.");
+    const bool videoProfile = profile == WebM || profile == MP4 || profile == MkvCopy;
+    if (source.isEmpty() || (videoProfile && video < 0) || !validDestination(destination, profile)) {
+        return tr("Choose valid tracks and an unused local .%1 filename.").arg(extensionForProfile(profile));
     }
     const auto target = destinationKey(destination);
     if (((busy() || m_state == AwaitingDestination) && destinationKey(m_destination) == target)
@@ -213,7 +396,7 @@ QString WebmConverter::enqueue(const QVariantMap &source, int video, int audio, 
                        [&](const Job &job) { return destinationKey(job.destination) == target; })) {
         return tr("That filename is already reserved by a conversion.");
     }
-    m_pending.append({source, video, audio, destination});
+    m_pending.append({source, video, audio, subtitle, profile, destination});
     saveJournal();
     emit changed();
     if (m_state == Idle || m_state == Finished) {
@@ -292,8 +475,8 @@ void WebmConverter::next()
     m_active = job;
     m_hasActive = true;
     saveJournal();
-    prepare(job.source);
-    start(job.video, job.audio, job.destination);
+    prepareProfile(job.source, job.profile);
+    startProfile(job.profile, job.video, job.audio, job.subtitle, job.destination);
 }
 
 void WebmConverter::loadJournal()
@@ -314,9 +497,15 @@ void WebmConverter::loadJournal()
         job.source = object.value("source").toObject().toVariantMap();
         job.video = object.value("video").toInt(-1);
         job.audio = object.value("audio").toInt(-1);
+        job.subtitle = object.value("subtitle").toInt(-1);
+        job.profile = Profile(object.value("profile").toInt(WebM));
         job.destination = QUrl(object.value("destination").toString());
         job.temporaryPath = object.value("temporaryPath").toString();
-        return !job.source.isEmpty() && job.destination.isLocalFile() && job.video >= 0;
+        const bool videoProfile = job.profile == WebM || job.profile == MP4 || job.profile == MkvCopy;
+        const bool validSelection = videoProfile ? job.video >= 0
+            : job.profile == Mp3Audio ? job.audio >= 0 : job.subtitle >= 0;
+        return job.profile >= WebM && job.profile <= SupSubtitle && !job.source.isEmpty()
+            && job.destination.isLocalFile() && validSelection;
     };
     const auto object = document.object();
     if (object.value("active").isObject()) {
@@ -349,6 +538,7 @@ void WebmConverter::saveJournal() const
     const auto encodeJob = [](const Job &job) {
         return QJsonObject{{"source", QJsonObject::fromVariantMap(job.source)},
                            {"video", job.video}, {"audio", job.audio},
+                           {"subtitle", job.subtitle}, {"profile", int(job.profile)},
                            {"destination", job.destination.toString(QUrl::FullyEncoded)},
                            {"temporaryPath", job.temporaryPath}};
     };
@@ -386,13 +576,19 @@ void WebmConverter::setState(State state, const QString &message)
 
 void WebmConverter::prepare(const QVariantMap &source)
 {
+    prepareProfile(source, WebM);
+}
+
+void WebmConverter::prepareProfile(const QVariantMap &source, Profile profile)
+{
     if (busy() || m_state == AwaitingDestination) {
         return;
     }
     m_source = source;
+    m_profile = profile;
     const QFileInfo file(source.value("path").toString());
     m_destination = source.isEmpty() ? QUrl() : QUrl::fromLocalFile(
-        file.dir().filePath(file.completeBaseName() + "-converted.webm"));
+        file.dir().filePath(file.completeBaseName() + "-converted." + extensionForProfile(profile)));
     m_progress = 0;
     m_elapsedUs = 0;
     emit sourceChanged();
@@ -402,20 +598,29 @@ void WebmConverter::prepare(const QVariantMap &source)
 
 void WebmConverter::start(int video, int audio, const QUrl &destination)
 {
+    startProfile(WebM, video, audio, -1, destination);
+}
+
+void WebmConverter::startProfile(Profile profile, int video, int audio, int subtitle,
+                                 const QUrl &destination)
+{
     if (busy() || m_state == AwaitingDestination || m_source.isEmpty()) {
         return;
     }
     m_destination = destination;
+    m_profile = profile;
     m_video = video;
     m_audio = audio;
+    m_subtitle = subtitle;
     m_durationUs = m_source.value("durationMs").toLongLong() * 1000;
     m_elapsedUs = m_progress = 0;
     m_recordUs = -1;
     m_lines.clear();
     m_diagnostics.clear();
     emit progressChanged();
-    if (!validDestination(destination)) {
-        setState(Failed, tr("Choose a new .webm filename in an existing local folder."));
+    if (!validDestination(destination, profile)) {
+        setState(Failed, tr("Choose a new .%1 filename in an existing local folder.")
+                 .arg(extensionForProfile(profile)));
         return;
     }
     const auto target = destinationKey(destination);
@@ -428,7 +633,11 @@ void WebmConverter::start(int video, int audio, const QUrl &destination)
         setState(Failed, tr("The bundled encoder is missing. Reinstall Kadrio Pro."));
         return;
     }
-    m_active = {m_source, video, audio, destination};
+    if (!profileAvailable(profile)) {
+        setState(Failed, tr("This export profile is not available in the bundled FFmpeg."));
+        return;
+    }
+    m_active = {m_source, video, audio, subtitle, profile, destination, {}};
     m_hasActive = true;
     saveJournal();
     setState(Checking);
@@ -447,9 +656,9 @@ void WebmConverter::start(int video, int audio, const QUrl &destination)
             launch();
         }
     });
-    watcher->setFuture(QtConcurrent::run([source = m_source, video, audio] {
+    watcher->setFuture(QtConcurrent::run([source = m_source, profile, video, audio, subtitle] {
         Check result;
-        result.first = checkSource(source, video, audio, result.second);
+        result.first = checkSource(source, profile, video, audio, subtitle, result.second);
         return result;
     }));
 }
@@ -464,18 +673,59 @@ void WebmConverter::launch()
     }
     m_active.temporaryPath = m_directory->path();
     saveJournal();
-    // WebM profile v1. Keep input protocols and stream selection explicit.
     QStringList args{"-hide_banner", "-loglevel", "error", "-xerror", "-n", "-nostats",
                      "-progress", "pipe:1", "-protocol_whitelist", "file",
-                     "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm",
-                     "-i", m_source.value("path").toString(), "-map", QString("0:%1").arg(m_video)};
-    if (m_audio >= 0) {
-        args << "-map" << QString("0:%1").arg(m_audio)
-             << "-c:a" << "libopus" << "-ac" << "2" << "-b:a" << "128k";
+                     "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,srt,ass,ssa,webvtt,sup",
+                     "-i", m_source.value("path").toString()};
+    const auto output = m_directory->filePath("output." + extensionForProfile(m_profile));
+    if (m_profile == WebM) {
+        args << "-map" << QString("0:%1").arg(m_video);
+        if (m_audio >= 0)
+            args << "-map" << QString("0:%1").arg(m_audio)
+                 << "-c:a" << "libopus" << "-ac" << "2" << "-b:a" << "128k";
+        args << "-map_chapters" << "-1" << "-c:v" << "libvpx-vp9" << "-crf" << "32"
+             << "-b:v" << "0" << "-threads:v" << "2" << "-pix_fmt" << "yuv420p"
+             << "-fps_mode" << "passthrough" << "-f" << "webm";
+    } else if (m_profile == MP4) {
+        args << "-map" << QString("0:%1").arg(m_video);
+        if (m_audio >= 0)
+            args << "-map" << QString("0:%1").arg(m_audio)
+                 << "-c:a" << "aac" << "-ac" << "2" << "-b:a" << "160k";
+        const auto info = m_source.value("tracks").toList();
+        qint64 pixels = 1920LL * 1080;
+        for (const auto &entry : info) {
+            const auto track = entry.toMap();
+            if (track.value("index").toInt() == m_video) {
+                const auto dimensions = track.value("dimensions").toString().split('x');
+                if (dimensions.size() == 2)
+                    pixels = dimensions[0].toLongLong() * dimensions[1].toLongLong();
+            }
+        }
+        const auto videoBitrate = qBound<qint64>(qint64(1500000), pixels * 5, qint64(20000000));
+        args << "-map_chapters" << "-1" << "-c:v" << m_h264Encoder;
+        if (m_h264Encoder == "libx264")
+            args << "-crf" << "23" << "-preset" << "medium";
+        else
+            args << "-b:v" << QString::number(videoBitrate) << "-maxrate" << QString::number(videoBitrate)
+                 << "-bufsize" << QString::number(videoBitrate * 2);
+        args << "-pix_fmt" << "yuv420p" << "-fps_mode" << "passthrough"
+             << "-movflags" << "+faststart" << "-f" << "mp4";
+    } else if (m_profile == MkvCopy) {
+        args << "-map" << QString("0:%1").arg(m_video);
+        if (m_audio >= 0)
+            args << "-map" << QString("0:%1").arg(m_audio);
+        args << "-map_chapters" << "-1" << "-c" << "copy" << "-f" << "matroska";
+    } else if (m_profile == Mp3Audio) {
+        args << "-map" << QString("0:%1").arg(m_audio) << "-vn" << "-c:a" << "libmp3lame"
+             << "-ac" << "2" << "-b:a" << "192k" << "-f" << "mp3";
+    } else {
+        args << "-map" << QString("0:%1").arg(m_subtitle) << "-vn" << "-an";
+        if (m_profile == SrtSubtitle)
+            args << "-c:s" << "srt" << "-f" << "srt";
+        else
+            args << "-c:s" << "copy" << "-f" << "sup";
     }
-    args << "-map_chapters" << "-1" << "-c:v" << "libvpx-vp9" << "-crf" << "32"
-         << "-b:v" << "0" << "-threads:v" << "2" << "-pix_fmt" << "yuv420p"
-         << "-fps_mode" << "passthrough" << "-f" << "webm" << m_directory->filePath("output.webm");
+    args << output;
     m_process.start(m_tool, args);
     if (m_state == Checking) {
         setState(Encoding);
@@ -535,12 +785,13 @@ void WebmConverter::processFinished(int code, QProcess::ExitStatus status)
                 saveJournal();
                 setState(Cancelled);
             } else if (!watcher->result()) {
-                setState(Failed, tr("The output failed its WebM playback checks."));
+                setState(Failed, tr("The output failed its playback checks."));
             } else {
                 publish();
             }
         });
-        watcher->setFuture(QtConcurrent::run(verifyWebm, m_directory, m_audio >= 0, m_durationUs));
+        watcher->setFuture(QtConcurrent::run(verifyExport, m_profile, m_directory, m_source,
+                                            m_video, m_audio, m_subtitle, m_durationUs));
     }
 }
 
@@ -549,7 +800,8 @@ void WebmConverter::publish()
     // One filesystem operation creates the destination or fails if it exists.
     // Removing the private directory afterwards unlinks only the temporary name.
     std::error_code error;
-    std::filesystem::create_hard_link(QFileInfo(m_directory->filePath("output.webm")).filesystemFilePath(),
+    std::filesystem::create_hard_link(QFileInfo(m_directory->filePath(
+                                          "output." + extensionForProfile(m_profile))).filesystemFilePath(),
                                       QFileInfo(m_destination.toLocalFile()).filesystemFilePath(), error);
     if (error) {
         setState(AwaitingDestination, tr("Could not save here. Choose a new name on the same drive or discard the verified file."));
@@ -574,8 +826,9 @@ void WebmConverter::saveAs(const QUrl &destination)
     if (m_state != AwaitingDestination) {
         return;
     }
-    if (!validDestination(destination)) {
-        setState(AwaitingDestination, tr("Choose an unused .webm filename on the same drive."));
+    if (!validDestination(destination, m_profile)) {
+        setState(AwaitingDestination, tr("Choose an unused .%1 filename on the same drive.")
+                 .arg(extensionForProfile(m_profile)));
         return;
     }
     const auto target = destinationKey(destination);

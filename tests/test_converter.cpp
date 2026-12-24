@@ -111,6 +111,64 @@ private slots:
         QCOMPARE(result.tracks[0].height, 72);
     }
 
+    void exportsMp4MkvAndAudio()
+    {
+        QTemporaryDir folder;
+        const auto source = inspect(movie);
+        WebmConverter job;
+
+        const auto mp4 = destination(folder, "share.mp4");
+        job.prepareProfile(source, WebmConverter::MP4);
+        job.startProfile(WebmConverter::MP4, 0, 2, -1, mp4);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 20000);
+        kadrio_media_info info{};
+        QVERIFY(kadrio_read_file(mp4.toLocalFile().toUtf8().constData(), &info, nullptr, nullptr, nullptr));
+        QCOMPARE(info.track_count, 2);
+        QCOMPARE(QByteArray(info.tracks[0].codec), "h264");
+        QCOMPARE(QByteArray(info.tracks[1].codec), "aac");
+
+        const auto mkv = destination(folder, "copy.mkv");
+        job.prepareProfile(source, WebmConverter::MkvCopy);
+        job.startProfile(WebmConverter::MkvCopy, 0, 2, -1, mkv);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        QVERIFY(kadrio_read_file(mkv.toLocalFile().toUtf8().constData(), &info, nullptr, nullptr, nullptr));
+        QCOMPARE(info.track_count, 2);
+        QCOMPARE(QByteArray(info.tracks[0].codec), "h264");
+        QCOMPARE(QByteArray(info.tracks[1].codec), "aac");
+
+        const auto mp3 = destination(folder, "audio.mp3");
+        job.prepareProfile(source, WebmConverter::Mp3Audio);
+        job.startProfile(WebmConverter::Mp3Audio, -1, 2, -1, mp3);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        QVERIFY(kadrio_read_file(mp3.toLocalFile().toUtf8().constData(), &info, nullptr, nullptr, nullptr));
+        QCOMPARE(info.track_count, 1);
+        QCOMPARE(QByteArray(info.tracks[0].codec), "mp3");
+        QCOMPARE(info.audio_index, 0);
+    }
+
+    void exportsTextAndBitmapSubtitleTracks()
+    {
+        QTemporaryDir folder;
+        const auto sourcePath = QStringLiteral(FIXTURE_DIR "export-subtitles.mkv");
+        const auto source = inspect(sourcePath);
+        QVERIFY(!source.isEmpty());
+        WebmConverter job;
+
+        const auto srt = destination(folder, "captions.srt");
+        job.prepareProfile(source, WebmConverter::SrtSubtitle);
+        job.startProfile(WebmConverter::SrtSubtitle, -1, -1, 1, srt);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        QFile text(srt.toLocalFile());
+        QVERIFY(text.open(QIODevice::ReadOnly));
+        QVERIFY(text.readAll().contains("Hello"));
+
+        const auto sup = destination(folder, "graphics.sup");
+        job.prepareProfile(source, WebmConverter::SupSubtitle);
+        job.startProfile(WebmConverter::SupSubtitle, -1, -1, 2, sup);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        QVERIFY(QFileInfo(sup.toLocalFile()).size() > 0);
+    }
+
     void convertsSilentVideoAndPreservesConcurrentDestination()
     {
         QTemporaryDir folder;
@@ -247,11 +305,11 @@ private slots:
         const auto journal = folder.filePath("jobs.json");
         const auto source = inspect(movie);
         const auto first = destination(folder, "first.webm");
-        const auto second = destination(folder, "second.webm");
+        const auto second = destination(folder, "second.mp3");
         {
             WebmConverter job(QCoreApplication::applicationFilePath(), journal);
             QVERIFY(job.enqueue(source, 0, 2, first).isEmpty());
-            QVERIFY(job.enqueue(source, 0, -1, second).isEmpty());
+            QVERIFY(job.enqueueProfile(source, WebmConverter::Mp3Audio, -1, 2, -1, second).isEmpty());
             QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Failed, 15000);
             QCOMPARE(job.pendingJobs().size(), 1);
         }
@@ -259,10 +317,12 @@ private slots:
         QCOMPARE(recovered.pendingJobs().size(), 2);
         QCOMPARE(recovered.pendingJobs().at(0).toMap().value("destination").toString(), first.toLocalFile());
         QCOMPARE(recovered.pendingJobs().at(1).toMap().value("destination").toString(), second.toLocalFile());
+        QCOMPARE(recovered.pendingJobs().at(1).toMap().value("profile").toInt(), int(WebmConverter::Mp3Audio));
         recovered.removePending(0);
         WebmConverter recoveredAgain(QCoreApplication::applicationFilePath(), journal);
         QCOMPARE(recoveredAgain.pendingJobs().size(), 1);
         QCOMPARE(recoveredAgain.pendingJobs().at(0).toMap().value("destination").toString(), second.toLocalFile());
+        QCOMPARE(recoveredAgain.pendingJobs().at(0).toMap().value("profile").toInt(), int(WebmConverter::Mp3Audio));
     }
 
     void recoveryRemovesOnlyRecordedOwnedTemporaryDirectory()

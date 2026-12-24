@@ -10,12 +10,16 @@ Dialog {
     required property WebmConverter job
     required property PlayerController player
     property url output
+    property string queueMessage
     Connections {
         target: panel.job
         function onSourceChanged() {
+            panel.queueMessage = ""
             panel.output = panel.job.destination
+            profile.currentIndex = Math.max(0, profile.model.findIndex(p => p.value === panel.job.profile))
             video.currentIndex = Math.max(0, video.model.findIndex(t => t.selected))
             audio.currentIndex = Math.max(0, audio.model.findIndex(t => t.selected))
+            subtitle.currentIndex = Math.max(0, subtitle.model.findIndex(t => t.selected))
         }
         function onChanged() {
             if (panel.job.busy)
@@ -26,14 +30,44 @@ Dialog {
     readonly property bool finished: job.state === WebmConverter.Finished
     readonly property bool editable: !job.busy && !pending && !finished
     readonly property var tracks: job.source.tracks ?? []
+    readonly property string extension: ["webm", "mp4", "mkv", "mp3", "srt", "sup"][job.profile]
+    readonly property var profileOptions: {
+        const hasVideo = tracks.some(t => t.video)
+        const hasAudio = tracks.some(t => t.audio && t.available)
+        const hasText = tracks.some(t => t.textSubtitle)
+        const hasBitmap = tracks.some(t => t.bitmapSubtitle)
+        let options = []
+        if (tracks.some(t => t.video && t.available && !t.hdr)
+            && job.profileAvailable(WebmConverter.WebM))
+            options.push({ label: qsTr("WebM · VP9"), value: WebmConverter.WebM })
+        if (tracks.some(t => t.video && t.available && !t.hdr)
+            && job.profileAvailable(WebmConverter.MP4))
+            options.push({ label: qsTr("MP4 · H.264"), value: WebmConverter.MP4 })
+        if (hasVideo && job.profileAvailable(WebmConverter.MkvCopy))
+            options.push({ label: qsTr("MKV · Copy streams"), value: WebmConverter.MkvCopy })
+        if (hasAudio && job.profileAvailable(WebmConverter.Mp3Audio))
+            options.push({ label: qsTr("MP3 · Extract audio"), value: WebmConverter.Mp3Audio })
+        if (hasText && job.profileAvailable(WebmConverter.SrtSubtitle))
+            options.push({ label: qsTr("SRT · Export subtitles"), value: WebmConverter.SrtSubtitle })
+        if (hasBitmap && job.profileAvailable(WebmConverter.SupSubtitle))
+            options.push({ label: qsTr("SUP · Export bitmap subtitles"), value: WebmConverter.SupSubtitle })
+        return options
+    }
+    readonly property bool videoProfile: job.profile === WebmConverter.WebM
+                                         || job.profile === WebmConverter.MP4
+                                         || job.profile === WebmConverter.MkvCopy
     readonly property var omitted: tracks.filter(t => t.index !== video.currentValue
                                                 && t.index !== audio.currentValue)
 
-    function prepare() {
-        job.prepare(player.fileDetails)
+    function prepare(selectedProfile = WebmConverter.WebM) {
+        const preferred = profileOptions.some(p => p.value === selectedProfile)
+                           ? selectedProfile : (profileOptions[0]?.value ?? selectedProfile)
+        job.prepareProfile(player.fileDetails, preferred)
         output = job.destination
+        profile.currentIndex = Math.max(0, profile.model.findIndex(p => p.value === preferred))
         video.currentIndex = Math.max(0, video.model.findIndex(t => t.selected))
         audio.currentIndex = Math.max(0, audio.model.findIndex(t => t.selected))
+        subtitle.currentIndex = Math.max(0, subtitle.model.findIndex(t => t.selected))
     }
 
     function trackLabel(track): string {
@@ -41,10 +75,10 @@ Dialog {
                + (track.description ? " · " + track.description : "")
     }
 
-    title: qsTr("Convert to WebM")
+    title: qsTr("Export media")
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: Math.min(570, parent.width - 36)
+    width: Math.min(640, parent.width - 36)
     height: Math.min(implicitHeight, parent.height - 36)
     padding: 18
     modal: true
@@ -52,10 +86,10 @@ Dialog {
 
     Dialogs.FileDialog {
         id: picker
-        title: qsTr("Choose a new WebM file")
+        title: qsTr("Choose an export file")
         fileMode: Dialogs.FileDialog.SaveFile
-        defaultSuffix: "webm"
-        nameFilters: [qsTr("WebM video (*.webm)")]
+        defaultSuffix: panel.extension
+        nameFilters: [qsTr("Export file (*.%1)").arg(panel.extension)]
         options: Dialogs.FileDialog.DontConfirmOverwrite
         onAccepted: {
             panel.output = selectedFile
@@ -82,9 +116,19 @@ Dialog {
                 font.weight: Font.DemiBold
             }
             Label {
-                text: !video.count ? qsTr("Choose a file with a supported SDR video track.")
-                      : audio.currentValue >= 0 ? qsTr("WebM · VP9 video · Opus stereo at 128 kb/s")
-                                               : qsTr("WebM · VP9 video · No audio")
+                text: !panel.profileOptions.length
+                        ? qsTr("No export profile is available for this file in the bundled FFmpeg.")
+                      : panel.videoProfile && !video.count ? qsTr("Choose a file with a supported SDR video track.")
+                      : panel.job.profile === WebmConverter.WebM
+                        ? (audio.currentValue >= 0 ? qsTr("WebM · VP9 video · Opus stereo at 128 kb/s")
+                                                   : qsTr("WebM · VP9 video · No audio"))
+                      : panel.job.profile === WebmConverter.MP4
+                        ? qsTr("MP4 · H.264 video · AAC stereo at 160 kb/s")
+                      : panel.job.profile === WebmConverter.MkvCopy
+                        ? qsTr("MKV · Selected streams copied without re-encoding")
+                      : panel.job.profile === WebmConverter.Mp3Audio ? qsTr("MP3 · Stereo audio at 192 kb/s")
+                      : panel.job.profile === WebmConverter.SrtSubtitle ? qsTr("SRT · Text subtitles")
+                                                                         : qsTr("SUP · Bitmap subtitles")
                 color: "#ffb78f"
             }
             GridLayout {
@@ -94,38 +138,65 @@ Dialog {
                 columnSpacing: 12
                 rowSpacing: 8
 
-                Label { text: qsTr("Video") }
+                Label { text: qsTr("Export profile") }
+                ComboBox {
+                    id: profile
+                    objectName: "exportProfile"
+                    Layout.fillWidth: true
+                    model: panel.profileOptions
+                    textRole: "label"
+                    valueRole: "value"
+                    onActivated: panel.prepare(currentValue)
+                }
+                Label { text: qsTr("Video"); visible: panel.videoProfile }
                 ComboBox {
                     id: video
                     objectName: "convertVideo"
                     Layout.fillWidth: true
+                    visible: panel.videoProfile
                     Accessible.name: qsTr("Video track")
                     enabled: panel.editable && count > 1
                     palette.dark: "#b9bac7"
-                    model: panel.tracks.filter(t => t.video && t.available && !t.hdr)
+                    model: panel.tracks.filter(t => t.video
+                                                    && (panel.job.profile === WebmConverter.MkvCopy
+                                                        || (t.available && !t.hdr)))
                            .map(t => ({ label: panel.trackLabel(t), index: t.index, selected: t.selected }))
                     textRole: "label"
                     valueRole: "index"
                     displayText: count ? currentText : qsTr("No supported SDR video")
                 }
-                Label { text: qsTr("Audio") }
+                Label { text: qsTr("Audio"); visible: panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio }
                 ComboBox {
                     id: audio
                     objectName: "convertAudio"
                     Layout.fillWidth: true
+                    visible: panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio
                     Accessible.name: qsTr("Audio track")
                     enabled: panel.editable && count > 1
                     palette.dark: "#b9bac7"
                     model: [{ label: qsTr("No audio"), index: -1 }].concat(
-                        panel.tracks.filter(t => t.audio && t.available)
+                        panel.tracks.filter(t => t.audio
+                                                && (panel.job.profile === WebmConverter.MkvCopy || t.available))
                         .map(t => ({ label: panel.trackLabel(t), index: t.index, selected: t.selected })))
+                    textRole: "label"
+                    valueRole: "index"
+                }
+                Label { text: qsTr("Subtitle"); visible: !panel.videoProfile && panel.job.profile !== WebmConverter.Mp3Audio }
+                ComboBox {
+                    id: subtitle
+                    objectName: "exportSubtitle"
+                    Layout.fillWidth: true
+                    visible: !panel.videoProfile && panel.job.profile !== WebmConverter.Mp3Audio
+                    model: panel.tracks.filter(t => panel.job.profile === WebmConverter.SrtSubtitle
+                                                    ? t.textSubtitle : t.bitmapSubtitle)
+                           .map(t => ({ label: panel.trackLabel(t), index: t.index, selected: t.selected }))
                     textRole: "label"
                     valueRole: "index"
                 }
             }
             Label {
                 Layout.fillWidth: true
-                visible: panel.omitted.length > 0
+                visible: panel.videoProfile && panel.omitted.length > 0
                 text: qsTr("Omitted tracks") + "\n" + panel.omitted.map(t => panel.trackLabel(t)).join("\n")
                 textFormat: Text.PlainText
                 color: "#b9bac7"
@@ -154,6 +225,13 @@ Dialog {
                 }
             }
             Label {
+                Layout.fillWidth: true
+                visible: panel.queueMessage.length > 0
+                text: panel.queueMessage
+                color: "#ffb78f"
+                wrapMode: Text.Wrap
+            }
+            Label {
                 visible: panel.job.pendingJobs.length > 0
                 text: qsTr("Queued conversions")
                 font.weight: Font.DemiBold
@@ -167,7 +245,7 @@ Dialog {
                     Layout.fillWidth: true
                     Label {
                         Layout.fillWidth: true
-                        text: pendingRow.modelData.destination
+                        text: pendingRow.modelData.profileName + " · " + pendingRow.modelData.destination
                         textFormat: Text.PlainText
                         elide: Text.ElideMiddle
                     }
@@ -268,6 +346,28 @@ Dialog {
         Button {
             Layout.bottomMargin: 16
             Layout.rightMargin: 18
+            visible: panel.editable
+            enabled: panel.profileOptions.length > 0 && panel.output.toString().length > 0
+                     && (panel.videoProfile ? video.count > 0
+                         : panel.job.profile === WebmConverter.Mp3Audio ? audio.currentValue >= 0
+                                                                        : subtitle.currentValue >= 0)
+            text: qsTr("Queue export")
+            onClicked: {
+                panel.queueMessage = panel.job.enqueueProfile(
+                    panel.job.source, panel.job.profile,
+                    panel.videoProfile ? video.currentValue : -1,
+                    panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio
+                        ? audio.currentValue : -1,
+                    panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio
+                        ? -1 : subtitle.currentValue,
+                    panel.output)
+                if (!panel.queueMessage.length)
+                    panel.queueMessage = qsTr("Added to the conversion queue.")
+            }
+        }
+        Button {
+            Layout.bottomMargin: 16
+            Layout.rightMargin: 18
             visible: panel.job.busy || panel.pending
             enabled: panel.job.state !== WebmConverter.Cancelling
             text: panel.pending ? qsTr("Discard") : qsTr("Cancel conversion")
@@ -278,9 +378,16 @@ Dialog {
             Layout.rightMargin: 18
             objectName: "startConversion"
             visible: panel.editable
-            enabled: video.count > 0 && panel.output.toString().length > 0
-            text: panel.job.state === WebmConverter.Failed ? qsTr("Retry") : qsTr("Start")
-            onClicked: panel.job.start(video.currentValue, audio.currentValue, panel.output)
+            enabled: panel.profileOptions.length > 0 && panel.output.toString().length > 0
+                     && (panel.videoProfile ? video.count > 0
+                         : panel.job.profile === WebmConverter.Mp3Audio ? audio.currentValue >= 0
+                                                                        : subtitle.currentValue >= 0)
+            text: panel.job.state === WebmConverter.Failed ? qsTr("Retry") : qsTr("Export")
+            onClicked: panel.job.startProfile(panel.job.profile, panel.videoProfile ? video.currentValue : -1,
+                                               panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio
+                                               ? audio.currentValue : -1,
+                                               panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio
+                                               ? -1 : subtitle.currentValue, panel.output)
         }
         PrimaryButton {
             Layout.bottomMargin: 16

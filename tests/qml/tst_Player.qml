@@ -147,8 +147,8 @@ TestCase {
 
     function test_editionAndLocalFiles() {
         const window = launch()
-        compare(window.extraMediaActions.length, entryPoint === "Pro" ? 2 : 0)
-        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 8 : 6)
+        compare(window.extraMediaActions.length, entryPoint === "Pro" ? 3 : 0)
+        compare(findChild(window, "mediaMenu").count, entryPoint === "Pro" ? 9 : 6)
         verify(findChild(window, "addFolderAction").enabled)
         const player = findChild(window, "player")
         mouseClick(findChild(window, "muteButton"))

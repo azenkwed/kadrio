@@ -19,8 +19,12 @@ class WebmConverter : public QObject
     Q_PROPERTY(QString message READ message NOTIFY changed)
     Q_PROPERTY(int progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(qint64 elapsedMs READ elapsedMs NOTIFY progressChanged)
+    Q_PROPERTY(Profile profile READ profile NOTIFY changed)
 
 public:
+    enum Profile { WebM, MP4, MkvCopy, Mp3Audio, SrtSubtitle, SupSubtitle };
+    Q_ENUM(Profile)
+
     enum State { Idle, Checking, Encoding, Verifying, Cancelling, Cancelled, Failed,
                  AwaitingDestination, Finished };
     Q_ENUM(State)
@@ -39,10 +43,17 @@ public:
     QString message() const { return m_message; }
     int progress() const { return m_progress; }
     qint64 elapsedMs() const { return m_elapsedUs / 1000; }
+    Profile profile() const { return m_profile; }
+    Q_INVOKABLE bool profileAvailable(Profile profile) const;
 
     Q_INVOKABLE void prepare(const QVariantMap &source);
+    Q_INVOKABLE void prepareProfile(const QVariantMap &source, Profile profile);
     Q_INVOKABLE void start(int video, int audio, const QUrl &destination);
+    Q_INVOKABLE void startProfile(Profile profile, int video, int audio, int subtitle,
+                                  const QUrl &destination);
     Q_INVOKABLE QString enqueue(const QVariantMap &source, int video, int audio, const QUrl &destination);
+    Q_INVOKABLE QString enqueueProfile(const QVariantMap &source, Profile profile, int video, int audio,
+                                       int subtitle, const QUrl &destination);
     Q_INVOKABLE QVariantMap enqueueFolder(const QUrl &folder);
     Q_INVOKABLE void removePending(int index);
     Q_INVOKABLE void next();
@@ -64,11 +75,14 @@ private:
     void publish();
     void loadJournal();
     void saveJournal() const;
+    void discoverCapabilities();
 
     struct Job {
         QVariantMap source;
         int video;
         int audio;
+        int subtitle;
+        Profile profile;
         QUrl destination;
         QString temporaryPath;
     };
@@ -78,11 +92,20 @@ private:
     QVariantList m_completed;
     QString m_tool;
     QString m_journalPath;
+    QString m_h264Encoder;
+    bool m_webmAvailable = true;
+    bool m_mkvAvailable = true;
+    bool m_aacAvailable = true;
+    bool m_mp3Available = true;
+    bool m_srtAvailable = true;
+    bool m_supAvailable = true;
     State m_state = Idle;
     QVariantMap m_source;
     QUrl m_destination;
     int m_video = -1;
     int m_audio = -1;
+    int m_subtitle = -1;
+    Profile m_profile = WebM;
     qint64 m_durationUs = 0;
     qint64 m_elapsedUs = 0;
     qint64 m_recordUs = -1;

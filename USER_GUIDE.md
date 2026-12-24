@@ -1,6 +1,6 @@
 # Kadrio user guide
 
-**Kadrio** and **Kadrio Pro** play local audio and video. **Pro** also converts videos to WebM while you keep watching.
+**Kadrio** and **Kadrio Pro** play local audio and video. **Pro** also exports video, audio and subtitles while you keep watching.
 
 [Install](#install-and-start) · [Formats](#supported-media) · [Playback](#open-and-play-media) · [Subtitles](#subtitles) · [Playlists](#playlists) · [Shortcuts](#keyboard-shortcuts) · [Conversion](#convert-in-kadrio-pro) · [Help](#troubleshooting)
 
@@ -141,26 +141,34 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 
 ## Convert in Kadrio Pro
 
-Pro exports **WebM**. Select an SDR video track with at most 35,389,440 pixels per frame (8192 × 4320). Audio-only files cannot be converted.
+Pro exports video, audio and subtitles. Available profiles depend on the source tracks and bundled FFmpeg.
 
 | Setting | Output |
 | --- | --- |
-| Video | One video track encoded as VP9 at CRF 32 |
-| Audio | One track encoded as stereo Opus at 128 kb/s, or **No audio** |
-| Other tracks | Omitted, including subtitles and attachments |
-| Destination | An unused `.webm` filename on a local filesystem that supports hard links |
+| WebM | SDR video encoded as VP9 at CRF 32; optional stereo Opus at 128 kb/s |
+| MP4 | SDR video encoded as H.264; optional stereo AAC at 160 kb/s |
+| MKV | Selected video and optional audio streams copied without re-encoding |
+| MP3 | One selected audio track exported as stereo MP3 at 192 kb/s |
+| SRT | One selected text subtitle track exported as SubRip text |
+| SUP | One selected bitmap subtitle track exported as PGS |
+| Destination | An unused local file with the profile's extension; the filesystem must support hard links |
 
-1. Open a video and choose **Media → Convert**.
-2. Check the selected video and audio tracks. Review **Omitted tracks** before starting.
-3. Choose **Browse** to change the destination, then **Start**.
+WebM and MP4 require SDR video no larger than 8192 × 4320 pixels. Audio extraction creates stereo MP3. Exporting styled ASS text as SRT keeps text and timing but removes styling; SUP preserves bitmap graphics.
+
+1. Open a file and choose **Media → Convert**. Profiles requiring unsupported source tracks or missing FFmpeg encoders are hidden.
+2. Select an export profile and its video, audio or subtitle tracks. Review **Omitted tracks** for video exports.
+3. Choose **Browse** to change the destination, then **Export** or **Queue export**.
 4. Choose **Hide** to keep watching. Reopen **Media → Conversion progress** to check or cancel the job.
-5. After verification, choose **Play result** to open the output or **New conversion** to use the current playlist item.
+5. After verification, choose **Play result** for video output or **New conversion** to use the current playlist item.
+
+Exporting an ASS or styled subtitle track to SRT keeps its text and timing but removes styling. SUP keeps bitmap subtitle graphics.
 
 ### Manage the conversion queue
 
 | Goal | Action |
 | --- | --- |
-| Queue another video | Choose **Media → Queue current video** and a destination. Pro saves the current track selection and runs one job at a time in submission order. |
+| Queue the selected profile | Choose **Queue export** in the dialog. Pro saves the profile, selected tracks and destination, then runs one job at a time in submission order. |
+| Queue a WebM video | Choose **Media → Queue current video** and a destination. |
 | Batch a folder | Choose **Media → Queue folder for WebM conversion**. Pro checks supported SDR videos in the folder and subfolders, then places each output next to its source. |
 | Stop a job | Choose **Remove** for a queued job or **Cancel conversion** for the active one. The original file stays intact. |
 | Recover after failure | Correct the problem and choose **Retry**, or choose **Start next** to continue the queue. |

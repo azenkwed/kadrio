@@ -103,15 +103,17 @@ At natural end of input, drain delayed decoder frames, the resampler and both ou
 
 ### Profiles and track selection
 
-Show a source summary, input track selectors, profile, destination and final output summary before enabling **Start**. Default to the playing item's selected tracks when opening from the player. Otherwise use the file defaults. Require a real video stream for video profiles. Permit silent video. List omitted streams, including subtitles and attachments, before submission.
+Show a source summary, input track selectors, profile, destination and final output summary before enabling **Export**. Default to the playing item's selected tracks when opening from the player. Otherwise use the file defaults. Require a real video stream for video profiles. Permit silent video. List omitted streams, including subtitles and attachments, before submission.
 
 | Starting profile | Output rules | Availability |
 | --- | --- | --- |
 | MP4 for sharing | H.264, 8-bit 4:2:0, optional AAC stereo at 160 kb/s, fast start | Enable with a tested H.264 encoder, AAC when needed and MP4 muxer |
 | WebM | VP9 with optional Opus stereo at 128 kb/s | Require VP9, Opus when needed and WebM muxer |
 | Copy to MKV | Copy selected compatible audio and video packets without re-encoding | Require Matroska muxer and compatible streams |
+| Extract audio | One selected track encoded as stereo MP3 at 192 kb/s | Require an available audio decoder, MP3 encoder and muxer |
+| Export subtitles | Text to SRT; bitmap subtitles to SUP | Require a supported text or PGS source and matching muxer |
 
-Keep profiles in versioned data owned by the Pro module. Each declares its container, extension, encoders, supported inputs and filters. Store quality settings per encoder because constant rate factor (CRF) scales differ. Start with libvpx-vp9 at CRF 32 with no bitrate target. If the distribution model permits libx264, use CRF 23 and the medium preset for MP4. Preserve source timing, aspect ratio and size, padding to even dimensions where required. Reject unsupported HDR conversions until tone mapping is specified.
+Keep typed profiles owned by the Pro module. Each declares its container, extension, encoders, supported inputs and filters. Probe the bundled tool's encoders and muxers before showing a profile. Store quality settings per encoder because constant rate factor (CRF) scales differ. Use libvpx-vp9 at CRF 32 with no bitrate target. Use libx264 at CRF 23 and the medium preset for MP4 when available, or a tested H.264 encoder with an explicit bitrate. Preserve source timing, aspect ratio and size, padding to even dimensions where required. Reject unsupported HDR conversions until tone mapping is specified.
 
 Test real sample encodes against the packaged tool. A listed encoder can still fail on the target machine. Explain unavailable profiles and allow another selection. Never silently change format, track or quality. Require at least one working video re-encode profile in every Pro release. See the [FFmpeg encoder reference](https://ffmpeg.org/ffmpeg-codecs.html).
 

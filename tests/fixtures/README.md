@@ -48,6 +48,13 @@ ffmpeg -i rotated-vfr.mp4 -i captions.srt -map 0:v -map 1:s -c:v copy -c:s mov_t
 ffmpeg -i rotated-vfr.mp4 -i captions.srt -i dialogue.ass -map 0:v -map 1:s -map 2:s -c copy -metadata:s:s:0 language=eng timed.mkv
 ```
 
+`export-subtitles.mkv` combines the rotated H.264 sample, `captions.srt` and `bar.sup` to test text and bitmap subtitle exports in Pro.
+
+```sh
+ffmpeg -i rotated-vfr.mp4 -i captions.srt -i bar.sup -map 0:v:0 -map 1:s:0 -map 2:s:0 \
+  -c copy -f matroska export-subtitles.mkv
+```
+
 `styled.ass` moves a red rectangle across a transparent canvas. The Python script generates `bar.sup`, which shows a white bar for 600 ms, and uses FFmpeg to create `disc-subs.mkv` with DVD and DVB versions. The DVB region has two transparent columns so FFmpeg 6 can read the row terminators. Run these commands from this directory with FFmpeg on the path.
 
 ```sh

@@ -1,6 +1,6 @@
 # Kadrio
 
-Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also converts local SDR video to WebM.
+Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and Qt Quick. Both editions play local files with synchronized audio and video, pause and seek, and show track details. Kadrio Pro also exports video, audio and subtitles.
 
 [User guide](USER_GUIDE.md) · [Subtitles](USER_GUIDE.md#subtitles) · [Roadmap](#missing-features-by-priority) · [Installation](USER_GUIDE.md#install-and-start) · [Playlists](USER_GUIDE.md#playlists) · [Keyboard shortcuts](USER_GUIDE.md#keyboard-shortcuts) · [Pro conversion](USER_GUIDE.md#convert-in-kadrio-pro) · [Troubleshooting](USER_GUIDE.md#troubleshooting)
 
@@ -20,7 +20,7 @@ For **MOV, M4A or 3GP**, choose **Media → Open files → All files** or drag t
 
 **Subtitles** work in both editions. Open an SRT, WebVTT, ASS or PGS (.sup) file, or choose an embedded text or bitmap track under **Video → Subtitles**. Press **V** to hide or show captions and **Ctrl+Shift+T** to adjust [timing and style](USER_GUIDE.md#subtitles).
 
-**Pro conversion** exports SDR video to WebM with VP9 video and optional stereo Opus audio.
+**Pro export** creates WebM or MP4 video, copies selected streams to MKV, extracts audio to MP3, or exports text and bitmap subtitles to SRT and SUP.
 
 Both editions try hardware decoding for HD video and fall back to software decoding if the selected backend cannot handle a file. Supported backends are D3D11VA on Windows, VideoToolbox on macOS, and VA-API or CUDA on Linux. For compatible SDR video, native YUV frames can go directly to the video output without an intermediate RGBA conversion. See [hardware decoding](USER_GUIDE.md#hardware-decoding) for settings and platform details.
 
@@ -45,7 +45,7 @@ cmake --install build/basic
 
 On macOS, run `open install/basic/Kadrio.app`. On Linux and Windows, launch `Kadrio` or `Kadrio.exe` from `install/basic/bin/`. These development installs use the local Qt and FFmpeg shared libraries.
 
-Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `install/pro/Kadrio Pro.app`. Pro requires an FFmpeg executable with the WebM muxer, libvpx-vp9 and libopus at build time. CMake looks in `FFMPEG_ROOT/bin` and on the build machine's path. Set `-DKADRIO_FFMPEG=/absolute/path/to/ffmpeg` to choose a specific build. Pro runs the copy beside the player executable. Basic only needs the playback libraries.
+Replace `basic` with `pro` to build the separate Pro edition. Its macOS app is `install/pro/Kadrio Pro.app`. Pro requires an FFmpeg executable with the WebM muxer, libvpx-vp9 and libopus. CMake looks in `FFMPEG_ROOT/bin` and on the build machine's path. Set `-DKADRIO_FFMPEG=/absolute/path/to/ffmpeg` to choose a specific build. Pro runs the copy beside the player executable and shows export profiles only when its required encoders and muxers are present. Basic only needs the playback libraries.
 
 ### Clean build outputs
 
@@ -102,15 +102,15 @@ Playback decodes audio to the selected device format and presents timestamped fr
 
 Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. Pro saves its conversion queue between launches. After an interrupted conversion, it rechecks the source and restarts that job from the beginning. **Media → Queue folder for WebM conversion** adds supported SDR videos from a folder and its subfolders; each output is placed beside its source with `-converted.webm` appended to the filename.
 
-## Convert a video in Pro
+## Export media in Pro
 
-1. Open [the two-track clip](tests/fixtures/tracks.mp4) and choose **Media → Convert**.
-2. Select the German audio track or choose **No audio**. The dialog starts with the player's current tracks and lists what will be omitted.
-3. Choose an unused `.webm` filename and select **Start**. Pro converts one file at a time using VP9 at CRF 32 with optional stereo Opus at 128 kb/s.
-4. Choose **Hide** to keep using the player. Reopen the conversion from **Media** to check progress or cancel. Switching playlist items leaves the conversion running.
-5. After verification, choose **Play result** to open the output or **New conversion** to use the current playlist item.
+1. Open a file and choose **Media → Convert**. The export profile list shows formats supported by the source and bundled FFmpeg.
+2. Select video, audio or subtitle tracks for the chosen profile. MP4 uses H.264 and optional stereo AAC; MKV copies selected video and audio streams; MP3 extracts one audio track; SRT and SUP export text and bitmap subtitles.
+3. Choose an unused filename with the profile's extension and select **Export** or **Queue export**. WebM uses VP9 at CRF 32 with optional stereo Opus at 128 kb/s.
+4. Choose **Hide** to keep using the player. Reopen the export dialog to check progress or cancel. Switching playlist items leaves the job running.
+5. After verification, choose **Play result** for video output or **New conversion** to export the current playlist item again.
 
-Use **Media → Queue current video** to add the current video with the selected audio track, or **Media → Queue folder for WebM conversion** to batch a folder. Jobs run in submission order, one at a time. If a job fails, retry it or choose **Start next**. Queued and completed jobs are saved between launches. On quit, Pro can save the queue; an interrupted active conversion restarts from the beginning after checking the source again.
+Use **Media → Queue current video** to add the current video as WebM, **Queue export** to enqueue the selected profile, or **Media → Queue folder for WebM conversion** to batch a folder. Jobs run in submission order, one at a time. If a job fails, retry it or choose **Start next**. Queued and completed jobs are saved between launches. On quit, Pro can save the queue; an interrupted active conversion restarts from the beginning after checking the source again.
 
 The encoder writes to a private folder beside the destination. Pro checks the WebM header, tracks, duration and decoded samples before publishing the file. Publication requires a filesystem that supports hard links. If another file takes the name during conversion, choose **Save as** on the same filesystem to keep the verified result. Cancelling removes the temporary output.
 
@@ -120,10 +120,9 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | MP4 export, MKV stream copy, audio extraction and subtitle export | Pro |
-| 2 | About dialog, versioned packages and update checks | Both |
-| 3 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
-| 4 | Additional file formats, network streams, disc playback and HDR output | Both |
+| 1 | About dialog, versioned packages and update checks | Both |
+| 2 | Picture-in-picture, screenshots, picture controls, equalizer and surround output | Both |
+| 3 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
 
