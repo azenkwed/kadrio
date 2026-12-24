@@ -306,7 +306,7 @@ void PlayerController::enqueueFolder(const QUrl &folder)
         watcher->deleteLater();
         const auto paths = watcher->result();
         if (paths.isEmpty()) {
-            m_error = tr("No readable media files found. Choose a local folder with MP4, MKV, WebM, MP3 or WAV files.");
+            m_error = tr("No readable media files found. Choose a folder with supported audio or video files.");
             emit errorChanged();
         } else {
             const int first = m_playlist.size();
@@ -325,7 +325,7 @@ void PlayerController::enqueueFolder(const QUrl &folder)
             || root.startsWith("//") || !QFileInfo(root).isDir()) {
             return paths;
         }
-        const QStringList extensions{"mp4", "mkv", "webm", "mp3", "wav"};
+        const QStringList extensions{"mp4", "m4v", "mov", "mkv", "webm", "m4a", "3gp", "3g2", "mp3", "wav"};
         for (const auto &entry : QDirListing(root, QDirListing::IteratorFlag::Recursive)) {
             if (cancelled->load()) {
                 return QStringList{};

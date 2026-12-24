@@ -6,17 +6,17 @@ Kadrio is a desktop media player built with a C17 engine, FFmpeg libraries, and 
 
 ## Supported media
 
-Kadrio and Kadrio Pro play the same local files. The **Media files** filter and **Add folder** recognize these five formats.
+Kadrio and Kadrio Pro play the same local files. The **Media files** filter and **Add folder** recognize the formats listed here.
 
 | Format | Extension | Example video | Example audio |
 | --- | --- | --- | --- |
-| MPEG-4 | `.mp4` | H.264 (AVC) | AAC |
+| MPEG-4 | `.mp4`, `.m4v`, `.mov`, `.m4a`, `.3gp`, `.3g2` | H.264 (AVC) | AAC |
 | Matroska | `.mkv` | H.264 (AVC) | AAC |
 | WebM | `.webm` | VP9 | Opus |
 | MP3 | `.mp3` | — | MP3 |
 | WAV | `.wav` | — | PCM |
 
-For **MOV, M4A or 3GP**, choose **Media → Open files → All files** or drag the file into the window. Folder scans skip these extensions. Playback depends on the codecs inside the file and the FFmpeg decoders in your build. See the [user guide](USER_GUIDE.md#supported-media) for more codec examples and playback limits.
+Playback depends on the codecs inside the file and the FFmpeg decoders in your build. See the [user guide](USER_GUIDE.md#supported-media) for more codec examples and playback limits.
 
 **Subtitles** work in both editions. Open an SRT, WebVTT, ASS or PGS (.sup) file, or choose an embedded text or bitmap track under **Video → Subtitles**. Press **V** to hide or show captions and **Ctrl+Shift+T** to adjust [timing and style](USER_GUIDE.md#subtitles).
 
@@ -106,7 +106,7 @@ Open **View → Picture-in-picture** to keep a compact, always-on-top video wind
 
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
-Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, MKV, WebM, MP3 and WAV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
+Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, WebM, M4A, 3GP, 3G2, MP3 and WAV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 

@@ -86,7 +86,7 @@ ApplicationWindow {
         property bool enqueue: false
         title: enqueue ? qsTr("Add to playlist") : qsTr("Open files")
         fileMode: FileDialog.OpenFiles
-        nameFilters: [qsTr("Media files (*.mp4 *.mkv *.webm *.mp3 *.wav)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Media files (*.mp4 *.m4v *.mov *.mkv *.webm *.m4a *.3gp *.3g2 *.mp3 *.wav)"), qsTr("All files (*)")]
         onAccepted: enqueue ? player.enqueueFiles(selectedFiles) : player.openFiles(selectedFiles)
     }
 

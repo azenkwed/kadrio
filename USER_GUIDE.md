@@ -22,18 +22,15 @@ Release filenames include the operating system, version and edition, such as `ka
 
 ## Supported media
 
-The **Media files** filter and **Add folder** recognize the same five extensions. For other compatible files, select **All files** in the Open dialog or drag them into the window.
+The **Media files** filter and **Add folder** recognize MP4, M4V, MOV, MKV, WebM, M4A, 3GP, 3G2, MP3 and WAV. For other compatible files, select **All files** in the Open dialog or drag them into the window.
 
 | Format | Extension | Example video | Example audio | Folder scan |
 | --- | --- | --- | --- | --- |
-| MP4 | `.mp4` | H.264 | AAC | Yes |
+| MP4 and related containers | `.mp4`, `.m4v`, `.mov`, `.m4a`, `.3gp`, `.3g2` | H.264 | AAC | Yes |
 | Matroska | `.mkv` | H.264 | AAC | Yes |
 | WebM | `.webm` | VP9 | Opus | Yes |
 | MP3 | `.mp3` | — | MP3 | Yes |
 | WAV | `.wav` | — | PCM | Yes |
-| QuickTime | `.mov` | H.264 | AAC | No |
-| MPEG-4 audio | `.m4a` | — | AAC | No |
-| 3GPP | `.3gp` | H.264 | AAC | No |
 
 The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vorbis, AV1/Opus and MPEG-4 Part 2/AAC. Playback depends on the tracks inside each file and the decoders in your build. A FLAC track in MKV can play even though standalone `.flac` files are unsupported.
 

@@ -1,6 +1,6 @@
 # Playback
 
-Kadrio plays local audio and video files. Drop files onto the window, use **Media → Add files**, or add a folder. Folder scans include readable MP4, MKV, WebM, MP3 and WAV files, sorted by path.
+Kadrio plays local audio and video files. Drop files onto the window, use **Media → Add files**, or add a folder. Folder scans include readable MP4, M4V, MOV, MKV, WebM, M4A, 3GP, 3G2, MP3 and WAV files, sorted by path.
 
 ## Controls
 
