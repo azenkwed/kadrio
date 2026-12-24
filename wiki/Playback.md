@@ -14,6 +14,8 @@ The Playback menu includes speed, repeat, shuffle and frame stepping. The playli
 
 Save the current video frame as a PNG with **Video → Save screenshot** or **Ctrl+Alt+S**.
 
+Choose **View → Picture-in-picture** to open a compact, always-on-top video window. It follows the active video while the main player remains available.
+
 ## Audio output and sync
 
 Open **Audio → Output device and sync** to follow the system default or choose a specific output device. Set audio delay there to adjust manual A/V sync. Kadrio reconnects when a selected output device becomes available again.

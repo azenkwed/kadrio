@@ -102,6 +102,8 @@ Choose **Media → Open recent** to reopen one of the last ten files. Unfinished
 
 Open **View → Preferences** to manage recent files and resume positions separately. Turning off either option clears the corresponding records. **Clear recent files and resume positions** removes both histories while keeping your saved playlists and audio settings. Basic and Pro store settings and file paths separately on this computer.
 
+Choose **View → Picture-in-picture** to keep a compact, always-on-top video window visible while you use other applications. It follows the active video and hides when you close the PiP window.
+
 ## Playlists
 
 Open **View → Playlist** to see the queue. Playback advances automatically when an item finishes.

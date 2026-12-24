@@ -348,6 +348,36 @@ ApplicationWindow {
         shortcut: "F"
         onTriggered: window.fullScreen ? window.showNormal() : window.showFullScreen()
     }
+    Action {
+        id: pictureInPictureAction
+        objectName: "pictureInPictureAction"
+        text: pipWindow.visible ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture")
+        enabled: player.hasVideo
+        onTriggered: pipWindow.visible = !pipWindow.visible
+    }
+    Window {
+        id: pipWindow
+        objectName: "pictureInPicture"
+        title: qsTr("%1 — Picture-in-picture").arg(Qt.application.name)
+        width: 480
+        height: 270
+        minimumWidth: 240
+        minimumHeight: 135
+        color: "black"
+        flags: Qt.Window | Qt.WindowStaysOnTopHint
+        SoftwareVideo {
+            id: pipVideo
+            anchors.fill: parent
+        }
+        Connections {
+            target: player.videoSink
+            function onVideoFrameChanged(frame) {
+                pipVideo.videoSink.setVideoFrame(frame)
+            }
+        }
+        onVisibleChanged: if (visible && player.videoSink)
+                              pipVideo.videoSink.setVideoFrame(player.videoSink.videoFrame)
+    }
     Shortcut {
         sequence: "Escape"
         enabled: window.fullScreen && !inspector.visible && !audioSettings.visible
@@ -775,6 +805,7 @@ ApplicationWindow {
         }
         Menu {
             title: qsTr("View")
+            MenuItem { action: pictureInPictureAction }
             MenuItem { action: playlistAction }
             MenuItem { action: detailsAction }
             MenuItem {

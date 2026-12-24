@@ -102,6 +102,8 @@ Choose **Help → About Kadrio** to see the installed version or check GitHub Re
 
 Save the current video frame as a PNG with **Video → Save screenshot** or **Ctrl+Alt+S**.
 
+Open **View → Picture-in-picture** to keep a compact, always-on-top video window visible while you use other applications. It follows the active video and hides automatically when you close the PiP window.
+
 Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
 Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, MKV, WebM, MP3 and WAV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
@@ -128,7 +130,7 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Picture-in-picture, picture controls, equalizer and surround output | Both |
+| 1 | Picture controls, equalizer and surround output | Both |
 | 2 | Additional file formats, network streams, disc playback and HDR output | Both |
 
 ## Website and downloads
