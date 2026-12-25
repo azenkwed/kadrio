@@ -53,6 +53,7 @@ Choose **Media → Open network stream** to enter an HTTP/HTTPS media URL or HLS
 | --- | --- |
 | Play files now | Choose **Media → Open files** or drop files into the window. Playback starts with the first new item. |
 | Pause or resume | Click the video, use the play button or press **Space**. |
+| Enter fullscreen | Double-click the video or press **F**. The playlist closes when fullscreen starts. |
 | Jump to a scene | Drag the timeline and release. While paused, the picture updates without playing sound. |
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
 | Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |
@@ -101,6 +102,7 @@ Use the **Playback** menu in either edition. These controls apply to the current
 - **Previous frame** and **Next frame** pause the video and move silently to an adjacent frame. Kadrio uses actual frame timestamps, so steps can vary in length. Press **Space** to resume.
 - **Repeat → Current item** restarts the item when it ends. You can still skip to another item. **All items** wraps around the queue. **Off** stops at the end.
 - **Shuffle** plays each queue entry once in a randomized order with the current item first. **Previous item** retraces that order. Repeat All loops through the same order. The visible queue and saved playlists keep their original order.
+- **Previous item** and **Next item** move through the playlist. Use the center transport buttons or **Playback → Previous item / Next item**; the keyboard shortcuts are **Ctrl+←** and **Ctrl+→**.
 
 ## History and preferences
 
@@ -121,6 +123,7 @@ Choose **Media → Saved playlists** to save the current queue under a new name.
 - **Add files** appends individual files without interrupting playback.
 - **Add folder** scans the folder and its subfolders in the background. Kadrio adds readable matches in alphabetical order by path, skipping hidden entries and symbolic links. If the list was empty, press **Play** to begin.
 - **Select an item** to play it. Use its **…** menu to move it up or down or remove it from the playlist. Removing an entry leaves the file on disk.
+- Choose **Clear playlist** to stop playback and remove every queued item. This does not delete media files or saved playlists.
 
 ## Keyboard shortcuts
 

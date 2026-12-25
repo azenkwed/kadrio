@@ -152,6 +152,7 @@ public:
     Q_INVOKABLE void enqueueFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void moveItem(int from, int to);
     Q_INVOKABLE void removeItem(int index);
+    Q_INVOKABLE void clearPlaylist();
     Q_INVOKABLE void playDemo();
     Q_INVOKABLE void playSilently();
     Q_INVOKABLE void select(int index);

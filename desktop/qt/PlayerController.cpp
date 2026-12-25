@@ -315,6 +315,27 @@ void PlayerController::removeItem(int index)
     emit playlistChanged();
 }
 
+void PlayerController::clearPlaylist()
+{
+    if (m_playlist.isEmpty() && !m_folderScan) {
+        return;
+    }
+    if (m_folderScan) {
+        *m_folderScan = true;
+        m_folderScan.reset();
+        emit addingFolderChanged();
+    }
+    if (m_inspection) {
+        *m_inspection = true;
+        m_inspection.reset();
+    }
+    m_playlist.clear();
+    m_order.clear();
+    setCurrentItem(-1, false);
+    emit playlistChanged();
+    emit navigationChanged();
+}
+
 void PlayerController::openFiles(const QList<QUrl> &urls)
 {
     appendFiles(urls, true, Sources::LocalFiles);
@@ -337,26 +358,31 @@ void PlayerController::enqueueFolder(const QUrl &folder, bool disc)
     }
     dismissError();
     m_folderScan = std::make_shared<std::atomic_bool>(false);
+    const auto scan = m_folderScan;
     emit addingFolderChanged();
     auto *watcher = new QFutureWatcher<QStringList>(this);
-    connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher, disc] {
+    connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher, disc, scan] {
         watcher->deleteLater();
         const auto paths = watcher->result();
-        if (paths.isEmpty()) {
-            m_error = disc ? tr("Choose an unencrypted DVD or Blu-ray folder containing VIDEO_TS or BDMV/STREAM.")
-                           : tr("No readable media files found. Choose a folder with supported audio or video files.");
-            emit errorChanged();
-        } else {
-            const int first = m_playlist.size();
-            for (const auto &path : paths) {
-                m_playlist.append({m_nextId++, QFileInfo(path).fileName(), path});
+        if (!scan->load()) {
+            if (paths.isEmpty()) {
+                m_error = disc ? tr("Choose an unencrypted DVD or Blu-ray folder containing VIDEO_TS or BDMV/STREAM.")
+                               : tr("No readable media files found. Choose a folder with supported audio or video files.");
+                emit errorChanged();
+            } else {
+                const int first = m_playlist.size();
+                for (const auto &path : paths) {
+                    m_playlist.append({m_nextId++, QFileInfo(path).fileName(), path});
+                }
+                finishAppend(first, disc);
             }
-            finishAppend(first, disc);
         }
-        m_folderScan.reset();
-        emit addingFolderChanged();
+        if (m_folderScan == scan) {
+            m_folderScan.reset();
+            emit addingFolderChanged();
+        }
     });
-    watcher->setFuture(QtConcurrent::run([folder, disc, cancelled = m_folderScan] {
+    watcher->setFuture(QtConcurrent::run([folder, disc, cancelled = scan] {
         QStringList paths;
         const QString root = folder.toLocalFile();
         if (!folder.isLocalFile() || !folder.host().isEmpty() || !QFileInfo(root).isAbsolute()

@@ -9,6 +9,7 @@ Rectangle {
     required property PlayerController controller
     required property Action addFilesAction
     required property Action addFolderAction
+    required property Action clearPlaylistAction
     signal closeRequested()
 
     color: "#1d1e29"
@@ -22,6 +23,12 @@ Rectangle {
                 text: qsTr("Playlist")
                 font.pixelSize: 18
                 font.weight: Font.DemiBold
+            }
+            IconButton {
+                action: pane.clearPlaylistAction
+                objectName: "clearPlaylistButton"
+                text: qsTr("Clear playlist")
+                path: "M4 7H20 M9 7V4H15V7 M7 7L8 20H16L17 7 M10 11V17 M14 11V17"
             }
             IconButton {
                 text: qsTr("Close playlist")

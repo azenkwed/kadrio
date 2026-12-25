@@ -10,6 +10,7 @@ Item {
     required property Action openFilesAction
     required property Action playDemoAction
     required property Action toggleAction
+    required property Action fullscreenAction
     required property Action skipAction
     required property real progress
     required property bool showTitle
@@ -50,8 +51,16 @@ Item {
         }
     }
     TapHandler {
+        objectName: "videoClickHandler"
         enabled: stage.hasItem
-        onTapped: stage.toggleAction.trigger()
+        exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
+        onSingleTapped: stage.toggleAction.trigger()
+        onDoubleTapped: {
+            if (stage.controller.hasVideo)
+                stage.fullscreenAction.trigger()
+            else
+                stage.toggleAction.trigger()
+        }
     }
     Rectangle {
         anchors.fill: parent

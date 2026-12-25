@@ -383,6 +383,13 @@ ApplicationWindow {
         enabled: player.hasNext
         onTriggered: player.next()
     }
+    Action {
+        id: clearPlaylistAction
+        objectName: "clearPlaylistAction"
+        text: qsTr("Clear playlist")
+        enabled: player.playlist.length > 0 || player.addingFolder
+        onTriggered: player.clearPlaylist()
+    }
     readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
     Shortcut {
         sequence: "["
@@ -851,6 +858,7 @@ ApplicationWindow {
             MenuItem { action: stopAction }
             MenuItem { action: previousAction }
             MenuItem { action: nextAction }
+            MenuItem { action: clearPlaylistAction }
             MenuSeparator {}
             MenuItem { action: backAction }
             MenuItem { action: forwardAction }
@@ -976,7 +984,11 @@ ApplicationWindow {
     }
 
     Timer { id: reveal; interval: 1000 }
-    onFullScreenChanged: reveal.stop()
+    onFullScreenChanged: {
+        reveal.stop()
+        if (fullScreen)
+            playlistAction.checked = false
+    }
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -995,6 +1007,7 @@ ApplicationWindow {
                 openFilesAction: openAction
                 playDemoAction: demoAction
                 toggleAction: playAction
+                fullscreenAction: fullScreenAction
                 skipAction: nextAction
                 progress: timeline.position
                 showTitle: window.showControls && (!player.hasVideo || !player.playing)
@@ -1068,6 +1081,11 @@ ApplicationWindow {
                             anchors.centerIn: parent
                             spacing: 12
                             IconButton {
+                                objectName: "previousItemButton"
+                                action: previousAction
+                                path: "M5 5V19 M19 5L8 12L19 19Z"
+                            }
+                            IconButton {
                                 action: backAction
                                 anchors.verticalCenter: parent.verticalCenter
                                 path: "M12 5L3 12L12 19Z M21 5L12 12L21 19Z"
@@ -1085,6 +1103,11 @@ ApplicationWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 path: "M3 5L12 12L3 19Z M12 5L21 12L12 19Z"
                                 filled: true
+                            }
+                            IconButton {
+                                objectName: "nextItemButton"
+                                action: nextAction
+                                path: "M5 5L16 12L5 19Z M19 5V19"
                             }
                         }
                         Row {
@@ -1126,6 +1149,7 @@ ApplicationWindow {
             controller: player
             addFilesAction: enqueueAction
             addFolderAction: folderAction
+            clearPlaylistAction: clearPlaylistAction
             onCloseRequested: playlistAction.trigger()
             visible: playlistAction.checked
             Layout.preferredWidth: Math.min(288, window.width * 0.31)
