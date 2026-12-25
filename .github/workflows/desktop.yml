@@ -63,8 +63,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libass-dev libxcb-cursor0 libxkbcommon-x11-0 patchelf
-          if [ "${{ matrix.edition }}" = pro ]; then sudo apt-get install -y ffmpeg; fi
+          sudo apt-get install -y libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev libass-dev libxcb-cursor0 libxkbcommon-x11-0 patchelf ffmpeg
       - name: Cache Windows subtitle libraries
         if: runner.os == 'Windows'
         uses: actions/cache@v4
@@ -110,6 +109,16 @@ jobs:
         run: |
           cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON \
             "-DKADRIO_RELEASE_VERSION=$RELEASE_VERSION"
+      - name: Capture FFmpeg capability manifest
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python scripts/capture_ffmpeg_capabilities.py --ffmpeg ffmpeg --ffplay ffplay --output capability-manifest.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Capture FFmpeg capability manifest
+        if: runner.os != 'Windows'
+        shell: bash
+        run: python3 scripts/capture_ffmpeg_capabilities.py --ffmpeg ffmpeg --ffplay ffplay --output capability-manifest.json
       - run: cmake --build --preset ${{ matrix.edition }}
       - run: ctest --preset ${{ matrix.edition }}
         env:
@@ -179,6 +188,12 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name -of csv=p=0 check.webm | tr -d '\r' > codecs.txt
           diff -u <(printf 'vp9\nopus\n') codecs.txt
           "$tool" -v error -xerror -i check.webm -f null -
+      - name: Include capability manifest in package
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then package_root="$PREFIX/bin"; else package_root="$PREFIX"; fi
+          mkdir -p "$package_root/share/kadrio"
+          cp capability-manifest.json "$package_root/share/kadrio/ffmpeg-capabilities.json"
       - name: Archive application
         if: github.event_name != 'pull_request'
         shell: bash
