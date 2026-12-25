@@ -94,7 +94,7 @@ After all six builds and both sanitizer jobs pass, Desktop publishes the tagged 
 
 ## Try playback
 
-Drop [the sample MP4](tests/fixtures/av.mp4) onto the window to play it. If no audio device is available, choose **Play without audio** in the message above the controls. Choose **Media → Play demo** for a 90-second animated test scene. Press **Space** to pause or resume. Drag the timeline or use the arrow keys to seek. Press **F** for fullscreen and **Escape** to exit.
+Drop [the sample MP4](tests/fixtures/av.mp4) onto the window to play it. If no audio device is available, choose **Play without audio** in the message above the controls. Choose **Media → Play demo** for a 90-second animated test scene. Press **Space** to pause or resume. Drag the timeline or use the arrow keys to seek. Double-click the video or press **F** for fullscreen; the playlist closes when fullscreen starts. Press **Escape** to exit.
 
 Choose **Audio → Audio track** to change languages while playing or paused. Try [the two-track clip](tests/fixtures/tracks.mp4) to switch between a tone and silence. The player preserves the current position. It also handles quarter-turn rotation, non-square pixels and variable frame durations.
 
@@ -116,7 +116,7 @@ Choose **Video → Picture controls** to adjust brightness, contrast or saturati
 
 Open **View → Picture-in-picture** to keep a compact, always-on-top video window visible while you use other applications. It follows the active video and hides automatically when you close the PiP window.
 
-Use **Media → Add files** to queue files without interrupting playback. Open **View → Playlist** and use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
+Use **Media → Add files** to queue files without interrupting playback. Use the previous and next transport buttons or **Ctrl+Left** and **Ctrl+Right** to move between queued items. Open **View → Playlist** and use **Clear playlist** to stop playback and empty the queue; this does not delete media files or saved playlists. Use the menu beside any item to move or remove it. With the list focused, use **Up** and **Down** to browse, **Enter** to play, **Alt+Up** or **Alt+Down** to reorder, and **Delete** or **Backspace** to remove an entry. If a file fails to open, choose **Retry** or **Skip** to continue to the next item.
 
 Choose **Media → Add folder** or **Add folder** in the playlist to include subfolders. Kadrio appends readable MP4, M4V, MOV, MKV, MKA, WebM, M4A, 3GP, 3G2, AVI, TS, MTS, M2TS, MPG, MPEG, MP3, WAV, FLAC, OGG, OGA, OPUS, AAC, ASF and WMV files in alphabetical order by path. Hidden entries and symbolic links are skipped. Playback continues while Kadrio scans. If the playlist was empty, press **Play** to start the first file.
 

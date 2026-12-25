@@ -53,12 +53,11 @@ Choose **Media → Open network stream** to enter an HTTP/HTTPS media URL or HLS
 | --- | --- |
 | Play files now | Choose **Media → Open files** or drop files into the window. Playback starts with the first new item. |
 | Pause or resume | Click the video, use the play button or press **Space**. |
-| Enter fullscreen | Double-click the video or press **F**. The playlist closes when fullscreen starts. |
 | Jump to a scene | Drag the timeline and release. While paused, the picture updates without playing sound. |
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
 | Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |
 | Adjust sound | Use the volume slider or speaker button. Moving the slider also unmutes playback. |
-| Watch fullscreen | Press **F**. Move the mouse to show the translucent controls at the bottom. They hide after one second without movement, even when paused. Press **Esc** to exit. |
+| Watch fullscreen | Double-click the video or press **F**. The playlist closes when fullscreen starts. Move the mouse to show the translucent controls at the bottom. They hide after one second without movement, even when paused. Press **Esc** to exit. |
 | Inspect a file | Open **View → File details** for the path, size, duration, format, codecs, resolution, languages and selected tracks. |
 
 ## Hardware decoding
