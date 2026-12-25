@@ -4,6 +4,10 @@ Drop local files onto the window, use **Media → Add files**, or add a folder. 
 
 Choose **Media → Open network stream** for HTTP/HTTPS media, including unencrypted HLS and DASH streams when supported by the installed FFmpeg libraries. Referenced resources must also use HTTP/HTTPS. URLs with embedded credentials are rejected.
 
+Choose **Media → Open disc folder** and select a mounted, unencrypted disc or its VIDEO_TS or BDMV folder. Kadrio queues DVD title parts (skipping menu VOBs) or Blu-ray M2TS clips in filename order. Chapters, menus, seamless branching and decryption are unavailable.
+
+Software playback maps PQ and HLG to SDR. When available, it uses HDR10+ MaxSCL or Dolby Vision source peak data for compatible base layers. Full dynamic metadata rendering and Dolby Vision reshaping are unavailable. Pro can encode PQ and HLG as 10-bit VP9 WebM or copy streams to MKV. WebM does not preserve dynamic metadata.
+
 ## Controls
 
 - **Space** pauses or resumes playback.

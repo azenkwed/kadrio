@@ -164,6 +164,9 @@ jobs:
       - name: Check packaged converter and edition boundary
         shell: bash
         run: |
+          stage="$PREFIX"
+          if [ "$RUNNER_OS" = Windows ]; then stage="$PREFIX/bin"; fi
+          python3 packaging/audit.py "$stage" "${{ matrix.edition }}"
           tool="$PREFIX/bin/kadrio-ffmpeg"
           if [ "$RUNNER_OS" = macOS ]; then tool="$PREFIX/$APP_NAME.app/Contents/MacOS/kadrio-ffmpeg"; fi
           if [ "$RUNNER_OS" = Windows ]; then tool="$tool.exe"; fi
@@ -238,13 +241,14 @@ jobs:
           clang -std=c17 "${flags[@]}" engine/core/session.c tests/test_session.c -o test_session
           clang -std=c17 "${flags[@]}" -c engine/core/output.c -o output.o
           clang++ -std=c++20 "${flags[@]}" output.o tests/test_output.cpp -o test_output
-          for test in reader stream; do
+          for test in reader stream playback_probe; do
             clang -std=c17 "${flags[@]}" engine/ffmpeg/*.c "tests/test_$test.c" \
-              $media_flags -o "test_$test"
+              $media_flags -lm -o "test_$test"
           done
           ./test_session
           timeout 30 ./test_output
           ./test_reader tests/fixtures/av.mp4 tests/fixtures/corrupt.mp4
+          timeout 120 ./test_playback_probe cycles tests/fixtures/av.mp4
           ./test_stream tests/fixtures/av.mp4 tests/fixtures/tone.wav
 
   pages:

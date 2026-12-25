@@ -149,7 +149,7 @@ TestCase {
         const window = launch()
         compare(window.extraMediaActions.length, entryPoint === "Pro" ? 3 : 0)
         const mediaMenu = findChild(window, "mediaMenu")
-        compare(mediaMenu.count, 7 + window.extraMediaActions.length)
+        compare(mediaMenu.count, 8 + window.extraMediaActions.length)
         verify(findChild(window, "networkStreamAction").enabled)
         verify(findChild(window, "addFolderAction").enabled)
         const player = findChild(window, "player")

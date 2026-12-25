@@ -12,7 +12,11 @@
 #include <libavutil/samplefmt.h>
 #include <libswscale/swscale.h>
 
+#include <libavutil/hdr_dynamic_metadata.h>
+#include <libavutil/dovi_meta.h>
+#include <math.h>
 #include <errno.h>
+#include <string.h>
 
 typedef struct {
     AVStream *stream;
@@ -25,6 +29,9 @@ typedef struct {
 typedef struct {
     AVFrame *frame;
     AVFrame *rgba;
+    enum AVColorTransferCharacteristic lut_transfer;
+    float linear[4096];
+    uint8_t srgb[4096];
     AVFrame *pending;
     AVFrame *download;
     kadrio_frame previous;
@@ -210,6 +217,73 @@ static bool native_video(AVFrame *src, kadrio_frame *frame)
     return true;
 }
 
+// ST 2084 returns absolute luminance in cd/m².
+static double pq_nits(double code)
+{
+    double p = pow(code, 32.0 / 2523);
+    return 10000 * pow(fmax(p - 3424.0 / 4096, 0) / (2413.0 / 128 - 2392.0 / 128 * p), 16384.0 / 2610);
+}
+
+static float scene_peak(const AVFrame *src)
+{
+    const AVFrameSideData *side = av_frame_get_side_data(src, AV_FRAME_DATA_DYNAMIC_HDR_PLUS);
+    if (side && side->size >= sizeof(AVDynamicHDRPlus)) {
+        const AVDynamicHDRPlus *meta = (const AVDynamicHDRPlus *)side->data;
+        if (meta->num_windows) {
+            double peak = 0;
+            for (int c = 0; c < 3; ++c)
+                peak = fmax(peak, av_q2d(meta->params[0].maxscl[c]) * 10000);
+            if (peak > 0 && peak <= 10000)
+                return (float)fmax(peak, 203);
+        }
+    }
+    side = av_frame_get_side_data(src, AV_FRAME_DATA_DOVI_METADATA);
+    if (side && side->size >= sizeof(AVDOVIMetadata)) {
+        const AVDOVIMetadata *meta = (const AVDOVIMetadata *)side->data;
+        if (meta->color_offset <= side->size && sizeof(AVDOVIColorMetadata) <= side->size - meta->color_offset) {
+            int peak = av_dovi_get_color(meta)->source_max_pq;
+            if (peak > 0 && peak <= 4095)
+                return (float)fmax(203, pq_nits(peak / 4095.0));
+        }
+    }
+    return 1000;
+}
+
+static uint8_t encode_sdr(const output *out, float value)
+{
+    return out->srgb[av_clip((int)(value * 4095 + 0.5f), 0, 4095)];
+}
+
+static void tone_map(output *out, const AVFrame *src, AVFrame *dst)
+{
+    if (out->lut_transfer != src->color_trc) {
+        for (int i = 0; i < 4096; ++i) {
+            double v = i / 4095.0;
+            double hlg = v <= 0.5 ? v * v / 3 : (exp((v - 0.55991073) / 0.17883277) + 0.28466892) / 12;
+            out->linear[i] = (float)(src->color_trc == AVCOL_TRC_SMPTE2084 ? pq_nits(v) : 1000 * pow(hlg, 1.2));
+            out->srgb[i] = (uint8_t)(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1.0 / 2.4) - 0.055) + 0.5);
+        }
+        out->lut_transfer = src->color_trc;
+    }
+    const float peak = scene_peak(src);
+    const float shoulder = 100 / (peak * peak);
+    for (int y = 0; y < dst->height; ++y) {
+        uint8_t *pixel = dst->data[0] + y * dst->linesize[0];
+        const uint16_t *rgb = (const uint16_t *)pixel;
+        // Compact RGB48 to RGBA in place after reading each input pixel.
+        for (int x = 0; x < dst->width; ++x, rgb += 3, pixel += 4) {
+            float r = out->linear[rgb[0] >> 4], g = out->linear[rgb[1] >> 4], b = out->linear[rgb[2] >> 4];
+            float luma = 0.2627f * r + 0.6780f * g + 0.0593f * b;
+            float gain = (1 + luma * shoulder) / (100 + luma);
+            // Linear BT.2020 to BT.709 primaries.
+            pixel[0] = encode_sdr(out, gain * (1.6605f*r - 0.5876f*g - 0.0728f*b));
+            pixel[1] = encode_sdr(out, gain * (-0.1246f*r + 1.1329f*g - 0.0083f*b));
+            pixel[2] = encode_sdr(out, gain * (-0.0182f*r - 0.1006f*g + 1.1187f*b));
+            pixel[3] = 255;
+        }
+    }
+}
+
 static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
 {
     AVFrame *dst = out->rgba;
@@ -242,9 +316,11 @@ static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
         && !frame->rotation && native_video(src, frame)) {
         return 0;
     }
-    if (dst->width != width || dst->height != src->height) {
+    const bool hdr = src->color_trc == AVCOL_TRC_SMPTE2084 || src->color_trc == AVCOL_TRC_ARIB_STD_B67;
+    const enum AVPixelFormat format = hdr ? AV_PIX_FMT_RGB48 : AV_PIX_FMT_RGBA;
+    if (dst->width != width || dst->height != src->height || dst->format != format) {
         av_frame_unref(dst);
-        dst->format = AV_PIX_FMT_RGBA;
+        dst->format = format;
         dst->width = (int)width;
         dst->height = src->height;
         int result = av_frame_get_buffer(dst, 32);
@@ -253,12 +329,12 @@ static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
         }
     }
     out->scaler = sws_getCachedContext(out->scaler, src->width, src->height, src->format,
-                                      dst->width, dst->height, AV_PIX_FMT_RGBA, SWS_BILINEAR,
+                                      dst->width, dst->height, format, SWS_BILINEAR,
                                       NULL, NULL, NULL);
     if (!out->scaler) {
         return AVERROR(ENOMEM);
     }
-    int matrix = SWS_CS_DEFAULT;
+    int matrix = hdr ? SWS_CS_BT2020 : SWS_CS_DEFAULT;
     switch (src->colorspace) {
     case AVCOL_SPC_BT709: matrix = SWS_CS_ITU709; break;
     case AVCOL_SPC_BT2020_NCL: matrix = SWS_CS_BT2020; break;
@@ -278,6 +354,8 @@ static int convert_video(output *out, AVFrame *src, kadrio_frame *frame)
     if (rows != src->height) {
         return AVERROR_INVALIDDATA;
     }
+    if (hdr)
+        tone_map(out, src, dst);
     frame->width = dst->width;
     frame->height = dst->height;
     frame->stride = dst->linesize[0];
@@ -421,6 +499,13 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
         result = AVERROR_STREAM_NOT_FOUND;
         goto done;
     }
+    // Each playback worker needs just one rendition of a manifest.
+    if (request && (!strcmp(input->iformat->name, "hls") || !strcmp(input->iformat->name, "dash"))) {
+        for (unsigned i = 0; i < input->nb_streams; ++i) {
+            if ((int)i != video_index && (int)i != audio_index)
+                input->streams[i]->discard = AVDISCARD_ALL;
+        }
+    }
     if (request && request->start_us > 0) {
         int index = video_index >= 0 ? video_index : audio_index;
         int64_t preroll = request->kind == KADRIO_AUDIO ? 200000 : 0;
@@ -458,7 +543,7 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
         }
     }
     if (result == AVERROR_EOF) {
-        result = input->pb->error;
+        result = input->pb ? input->pb->error : 0;
         if (result == 0 && video.codec) {
             result = submit(&video, NULL, &out);
         }

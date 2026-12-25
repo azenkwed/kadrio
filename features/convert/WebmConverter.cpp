@@ -88,7 +88,7 @@ void removeOwnedTemporaryDirectory(const QString &temporaryPath, const QUrl &des
 }
 
 QString checkSource(const QVariantMap &source, WebmConverter::Profile profile, int video, int audio,
-                    int subtitle, qint64 &durationUs)
+                    int subtitle, qint64 &durationUs, int &transfer)
 {
     const auto path = source.value("path").toString();
     kadrio_media_info info{};
@@ -114,10 +114,12 @@ QString checkSource(const QVariantMap &source, WebmConverter::Profile profile, i
             return WebmConverter::tr("Choose a valid video and an available audio track or no audio.");
         }
         const auto &track = info.tracks[video];
-        if (profile != WebmConverter::MkvCopy && (track.hdr || track.width <= 0 || track.height <= 0
+        if (profile != WebmConverter::MkvCopy && ((profile == WebmConverter::MP4 && track.hdr) || track.width <= 0 || track.height <= 0
             || qint64(track.width) * track.height > KADRIO_MAX_PIXELS)) {
-            return WebmConverter::tr("This profile requires SDR video up to 8192 × 4320 pixels.");
+            return WebmConverter::tr("Choose WebM or MKV for HDR. Video must fit within 8192 × 4320 pixels.");
         }
+        if (track.hdr)
+            transfer = track.color_transfer;
         durationUs = track.end_us;
         if (audio >= 0) {
             const auto audioEnd = info.tracks[audio].end_us;
@@ -158,7 +160,7 @@ bool hasSample(const QByteArray &path, kadrio_track_kind kind)
     return kadrio_read_stream(path.constData(), &request, sample, &found, nullptr) && found;
 }
 
-bool verifyWebm(const std::shared_ptr<QTemporaryDir> &directory, bool audio, qint64 durationUs)
+bool verifyWebm(const std::shared_ptr<QTemporaryDir> &directory, bool audio, qint64 durationUs, int transfer)
 {
     const auto path = directory->filePath("output.webm");
     // The inspector uses the same demuxer for Matroska and WebM.
@@ -170,6 +172,7 @@ bool verifyWebm(const std::shared_ptr<QTemporaryDir> &directory, bool audio, qin
     kadrio_media_info info{};
     const auto encoded = path.toUtf8();
     if (!kadrio_read_file(encoded.constData(), &info, nullptr, nullptr, nullptr)
+        || (transfer && info.tracks[0].color_transfer != transfer)
         || info.track_count != (audio ? 2 : 1)
         || info.video_index != 0 || std::strcmp(info.tracks[0].codec, "vp9")
         || (audio && (info.audio_index != 1 || std::strcmp(info.tracks[1].codec, "opus")
@@ -189,7 +192,7 @@ bool verifyExport(WebmConverter::Profile profile, const std::shared_ptr<QTempora
     const auto path = directory->filePath("output." + extensionForProfile(profile));
     const auto encoded = path.toUtf8();
     if (profile == WebmConverter::WebM)
-        return verifyWebm(directory, audio >= 0, durationUs);
+        return verifyWebm(directory, audio >= 0, durationUs, source.value("exportTransfer").toInt());
 
     if (profile == WebmConverter::SrtSubtitle) {
         bool found = false;
@@ -236,6 +239,8 @@ bool verifyExport(WebmConverter::Profile profile, const std::shared_ptr<QTempora
         kadrio_media_info original{};
         const auto sourcePath = source.value("path").toString().toUtf8();
         if (!kadrio_read_file(sourcePath.constData(), &original, nullptr, nullptr, nullptr)
+            || video < 0 || video >= original.track_count
+            || (original.tracks[video].hdr && output.tracks[0].color_transfer != original.tracks[video].color_transfer)
             || std::strcmp(output.tracks[0].codec, original.tracks[video].codec)) {
             return false;
         }
@@ -431,7 +436,7 @@ QVariantMap WebmConverter::enqueueFolder(const QUrl &folderUrl)
         }
         const auto &videoTrack = info.tracks[info.video_index];
         if (videoTrack.kind != KADRIO_VIDEO || !videoTrack.decoder_available
-            || videoTrack.attached_picture || videoTrack.hdr || videoTrack.width <= 0
+            || videoTrack.attached_picture || videoTrack.width <= 0
             || videoTrack.height <= 0 || qint64(videoTrack.width) * videoTrack.height > KADRIO_MAX_PIXELS) {
             ++skipped;
             continue;
@@ -641,7 +646,7 @@ void WebmConverter::startProfile(Profile profile, int video, int audio, int subt
     m_hasActive = true;
     saveJournal();
     setState(Checking);
-    using Check = QPair<QString, qint64>;
+    struct Check { QString error; qint64 duration = 0; int transfer = 0; };
     auto *watcher = new QFutureWatcher<Check>(this);
     connect(watcher, &QFutureWatcher<Check>::finished, this, [this, watcher] {
         watcher->deleteLater();
@@ -649,16 +654,17 @@ void WebmConverter::startProfile(Profile profile, int video, int audio, int subt
             m_hasActive = false;
             saveJournal();
             setState(Cancelled);
-        } else if (!watcher->result().first.isEmpty()) {
-            setState(Failed, watcher->result().first);
+        } else if (!watcher->result().error.isEmpty()) {
+            setState(Failed, watcher->result().error);
         } else {
-            m_durationUs = watcher->result().second;
+            m_durationUs = watcher->result().duration;
+            m_source.insert("exportTransfer", watcher->result().transfer);
             launch();
         }
     });
     watcher->setFuture(QtConcurrent::run([source = m_source, profile, video, audio, subtitle] {
         Check result;
-        result.first = checkSource(source, profile, video, audio, subtitle, result.second);
+        result.error = checkSource(source, profile, video, audio, subtitle, result.duration, result.transfer);
         return result;
     }));
 }
@@ -684,8 +690,15 @@ void WebmConverter::launch()
             args << "-map" << QString("0:%1").arg(m_audio)
                  << "-c:a" << "libopus" << "-ac" << "2" << "-b:a" << "128k";
         args << "-map_chapters" << "-1" << "-c:v" << "libvpx-vp9" << "-crf" << "32"
-             << "-b:v" << "0" << "-threads:v" << "2" << "-pix_fmt" << "yuv420p"
-             << "-fps_mode" << "passthrough" << "-f" << "webm";
+             << "-b:v" << "0" << "-threads:v" << "2";
+        const int transfer = m_source.value("exportTransfer").toInt();
+        if (transfer) {
+            args << "-profile:v" << "2" << "-pix_fmt" << "yuv420p10le"
+                 << "-color_trc" << (transfer == KADRIO_COLOR_TRANSFER_PQ ? "smpte2084" : "arib-std-b67");
+        } else {
+            args << "-pix_fmt" << "yuv420p";
+        }
+        args << "-fps_mode" << "passthrough" << "-f" << "webm";
     } else if (m_profile == MP4) {
         args << "-map" << QString("0:%1").arg(m_video);
         if (m_audio >= 0)

@@ -1,6 +1,8 @@
 #include "PlayerController.h"
 #include "MediaPlayback.h"
 
+#include <QDir>
+#include <QRegularExpression>
 #include <QDirListing>
 #include <QFileInfo>
 #include <QImageWriter>
@@ -328,7 +330,7 @@ void PlayerController::enqueueFiles(const QList<QUrl> &urls)
     appendFiles(urls, false, Sources::LocalFiles);
 }
 
-void PlayerController::enqueueFolder(const QUrl &folder)
+void PlayerController::enqueueFolder(const QUrl &folder, bool disc)
 {
     if (addingFolder()) {
         return;
@@ -337,27 +339,51 @@ void PlayerController::enqueueFolder(const QUrl &folder)
     m_folderScan = std::make_shared<std::atomic_bool>(false);
     emit addingFolderChanged();
     auto *watcher = new QFutureWatcher<QStringList>(this);
-    connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher] {
+    connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher, disc] {
         watcher->deleteLater();
         const auto paths = watcher->result();
         if (paths.isEmpty()) {
-            m_error = tr("No readable media files found. Choose a folder with supported audio or video files.");
+            m_error = disc ? tr("Choose an unencrypted DVD or Blu-ray folder containing VIDEO_TS or BDMV/STREAM.")
+                           : tr("No readable media files found. Choose a folder with supported audio or video files.");
             emit errorChanged();
         } else {
             const int first = m_playlist.size();
             for (const auto &path : paths) {
                 m_playlist.append({m_nextId++, QFileInfo(path).fileName(), path});
             }
-            finishAppend(first, false);
+            finishAppend(first, disc);
         }
         m_folderScan.reset();
         emit addingFolderChanged();
     });
-    watcher->setFuture(QtConcurrent::run([folder, cancelled = m_folderScan] {
+    watcher->setFuture(QtConcurrent::run([folder, disc, cancelled = m_folderScan] {
         QStringList paths;
         const QString root = folder.toLocalFile();
         if (!folder.isLocalFile() || !folder.host().isEmpty() || !QFileInfo(root).isAbsolute()
             || root.startsWith("//") || !QFileInfo(root).isDir()) {
+            return paths;
+        }
+        if (disc) {
+            // Queue DVD title parts in disc order, skipping menu VOBs.
+            const QDir base(root);
+            const QRegularExpression title("^VTS_[0-9]{2}_[1-9]\\.VOB$",
+                                           QRegularExpression::CaseInsensitiveOption);
+            for (const auto &subdir : {"VIDEO_TS", "BDMV/STREAM", "STREAM", "."}) {
+                const QDir dir(base.filePath(subdir));
+                if (QFileInfo(dir.absolutePath()).isSymLink()
+                    || (QString::fromLatin1(subdir) == "BDMV/STREAM" && QFileInfo(base.filePath("BDMV")).isSymLink()))
+                    continue;
+                for (const auto &file : dir.entryInfoList(QDir::Files | QDir::Readable | QDir::NoSymLinks,
+                                                         QDir::Name | QDir::IgnoreCase)) {
+                    if (cancelled->load())
+                        return QStringList{};
+                    if (title.match(file.fileName()).hasMatch()
+                        || file.suffix().compare("m2ts", Qt::CaseInsensitive) == 0)
+                        paths.append(file.absoluteFilePath());
+                }
+                if (!paths.isEmpty())
+                    break;
+            }
             return paths;
         }
         const QStringList extensions{

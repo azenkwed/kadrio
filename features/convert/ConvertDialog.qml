@@ -37,7 +37,7 @@ Dialog {
         const hasText = tracks.some(t => t.textSubtitle)
         const hasBitmap = tracks.some(t => t.bitmapSubtitle)
         let options = []
-        if (tracks.some(t => t.video && t.available && !t.hdr)
+        if (tracks.some(t => t.video && t.available)
             && job.profileAvailable(WebmConverter.WebM))
             options.push({ label: qsTr("WebM · VP9"), value: WebmConverter.WebM })
         if (tracks.some(t => t.video && t.available && !t.hdr)
@@ -118,7 +118,7 @@ Dialog {
             Label {
                 text: !panel.profileOptions.length
                         ? qsTr("No export profile is available for this file in the bundled FFmpeg.")
-                      : panel.videoProfile && !video.count ? qsTr("Choose a file with a supported SDR video track.")
+                      : panel.videoProfile && !video.count ? qsTr("Choose a file with a supported video track.")
                       : panel.job.profile === WebmConverter.WebM
                         ? (audio.currentValue >= 0 ? qsTr("WebM · VP9 video · Opus stereo at 128 kb/s")
                                                    : qsTr("WebM · VP9 video · No audio"))
@@ -159,11 +159,11 @@ Dialog {
                     palette.dark: "#b9bac7"
                     model: panel.tracks.filter(t => t.video
                                                     && (panel.job.profile === WebmConverter.MkvCopy
-                                                        || (t.available && !t.hdr)))
+                                                        || (t.available && (panel.job.profile === WebmConverter.WebM || !t.hdr))))
                            .map(t => ({ label: panel.trackLabel(t), index: t.index, selected: t.selected }))
                     textRole: "label"
                     valueRole: "index"
-                    displayText: count ? currentText : qsTr("No supported SDR video")
+                    displayText: count ? currentText : qsTr("No supported video")
                 }
                 Label { text: qsTr("Audio"); visible: panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio }
                 ComboBox {

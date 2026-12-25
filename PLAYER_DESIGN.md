@@ -20,7 +20,7 @@ The first implemented target is a macOS desktop build playing local SDR files in
 | Choose an output profile, queue jobs, cancel, retry and reveal results | Absent | Yes |
 | Runtime command line tools | None | Bundled ffmpeg |
 
-Start with MP4 and MKV containing H.264 and AAC, WebM containing VP9 and Opus, and standalone MP3 and WAV. Test these specific combinations. A container extension alone cannot guarantee playback. Both editions display external and embedded text and bitmap subtitles. HTTP/HTTPS media and HLS/DASH references are supported through an HTTP(S)-only protocol allowlist. HDR10 PQ and HLG frames preserve BT.2020 transfer metadata in the native P010 video path; the software-rendered fallback and disc playback remain deferred.
+Start with MP4 and MKV containing H.264 and AAC, WebM containing VP9 and Opus, and standalone MP3 and WAV. Test these specific combinations. A container extension alone cannot guarantee playback. Both editions display external and embedded text and bitmap subtitles. HTTP/HTTPS media and HLS/DASH references are supported through an HTTP(S)-only protocol allowlist. HDR10 PQ and HLG frames preserve BT.2020 transfer metadata in the native P010 video path. Software playback maps HDR to SDR. Mounted disc folders play in file order. See [qualification notes](QUALIFICATION.md).
 
 **A complete Pro workflow.** While watching a film with two audio tracks, choose **Media → Convert** and select the second track. Review which tracks will be omitted, select the WebM preset and save as `Film-converted.webm`. The movie keeps playing. Switching to another playlist item leaves the job intact. On success, **Play result** opens the new file only when requested. Cancelling leaves the original and the playlist untouched.
 

@@ -309,6 +309,11 @@ ApplicationWindow {
         player.enqueueFolder(folder)
     }
     FolderDialog {
+        id: discPicker
+        title: qsTr("Open DVD or Blu-ray folder")
+        onAccepted: player.enqueueFolder(selectedFolder, true)
+    }
+    FolderDialog {
         id: folderPicker
         title: qsTr("Add folder and subfolders to playlist")
         onAccepted: window.addFolder(selectedFolder)
@@ -822,6 +827,11 @@ ApplicationWindow {
             }
             MenuItem { action: enqueueAction }
             MenuItem { action: folderAction }
+            MenuItem {
+                text: qsTr("Open disc folder…")
+                enabled: !player.addingFolder
+                onTriggered: discPicker.open()
+            }
             MenuItem {
                 action: Action {
                     text: qsTr("Saved playlists…")

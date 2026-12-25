@@ -41,7 +41,9 @@ The Windows reader decoded these examples and MKV samples with HEVC/FLAC, VP8/Vo
 - **Video** — Hardware and software decoding, including silent video, variable frame rates, quarter-turn rotation and non-square pixels. HDR10 (PQ) and HLG output use the native GPU video path and require HDR enabled in the operating system.
 - **Audio** — Audio-only files, selectable tracks and output devices. Kadrio supports mono and stereo, plus optional 5.1 or 7.1 output on compatible devices.
 - **Network** — Open HTTP/HTTPS media, including unencrypted HLS and DASH streams when supported by the installed FFmpeg libraries. Referenced resources must use HTTP/HTTPS. URLs with embedded credentials are blocked.
-- **Limits** — Optical discs, Dolby Vision, HDR10+ and HDR output through the software-rendered fallback are unsupported. Pro exports SDR video only.
+- **Limits** — Software playback maps PQ and HLG to SDR. When available, it uses HDR10+ MaxSCL or Dolby Vision source peak data for compatible base layers. Full dynamic metadata rendering and Dolby Vision reshaping are unavailable. Pro can encode PQ and HLG as 10-bit VP9 WebM or copy streams to MKV. WebM does not preserve dynamic metadata.
+
+Choose **Media → Open disc folder** and select a mounted, unencrypted disc or its VIDEO_TS or BDMV folder. Kadrio queues DVD title parts (skipping menu VOBs) or Blu-ray M2TS clips in filename order. Chapters, menus, seamless branching and decryption are unavailable.
 
 ## Open and play media
 
@@ -156,7 +158,7 @@ Pro exports video, audio and subtitles. Available profiles depend on the source 
 
 | Setting | Output |
 | --- | --- |
-| WebM | SDR video encoded as VP9 at CRF 32; optional stereo Opus at 128 kb/s |
+| WebM | SDR or PQ/HLG video encoded as VP9 at CRF 32; optional stereo Opus at 128 kb/s |
 | MP4 | SDR video encoded as H.264; optional stereo AAC at 160 kb/s |
 | MKV | Selected video and optional audio streams copied without re-encoding |
 | MP3 | One selected audio track exported as stereo MP3 at 192 kb/s |
@@ -164,7 +166,7 @@ Pro exports video, audio and subtitles. Available profiles depend on the source 
 | SUP | One selected bitmap subtitle track exported as PGS |
 | Destination | An unused local file with the profile's extension; the filesystem must support hard links |
 
-WebM and MP4 require SDR video no larger than 8192 × 4320 pixels. Audio extraction creates stereo MP3. Exporting styled ASS text as SRT keeps text and timing but removes styling; SUP preserves bitmap graphics.
+WebM and MP4 support up to 8192 × 4320 pixels. MP4 requires SDR. HDR WebM requires a 10-bit VP9 encoder. Audio extraction creates stereo MP3. Exporting styled ASS text as SRT keeps text and timing but removes styling; SUP preserves bitmap graphics.
 
 1. Open a file and choose **Media → Convert**. Profiles requiring unsupported source tracks or missing FFmpeg encoders are hidden.
 2. Select an export profile and its video, audio or subtitle tracks. Review **Omitted tracks** for video exports.
@@ -180,7 +182,7 @@ Exporting an ASS or styled subtitle track to SRT keeps its text and timing but r
 | --- | --- |
 | Queue the selected profile | Choose **Queue export** in the dialog. Pro saves the profile, selected tracks and destination, then runs one job at a time in submission order. |
 | Queue a WebM video | Choose **Media → Queue current video** and a destination. |
-| Batch a folder | Choose **Media → Queue folder for WebM conversion**. Pro checks supported SDR videos in the folder and subfolders, then places each output next to its source. |
+| Batch a folder | Choose **Media → Queue folder for WebM conversion**. Pro checks supported SDR and HDR videos in the folder and subfolders, then places each output next to its source. |
 | Stop a job | Choose **Remove** for a queued job or **Cancel conversion** for the active one. The original file stays intact. |
 | Recover after failure | Correct the problem and choose **Retry**, or choose **Start next** to continue the queue. |
 | Resolve a filename conflict | Choose **Save as** on the same filesystem to keep the verified output without overwriting the existing file. |

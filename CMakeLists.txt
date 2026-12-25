@@ -28,6 +28,10 @@ foreach(component IN ITEMS avformat avcodec swscale swresample avutil)
     target_link_libraries(kadrio_ffmpeg PRIVATE "${FFMPEG_${component}_LIBRARY}")
 endforeach()
 
+if(UNIX)
+    target_link_libraries(kadrio_ffmpeg PRIVATE m)
+endif()
+
 find_package(Qt6 6.8 REQUIRED COMPONENTS Concurrent Multimedia Quick QuickControls2)
 find_path(ASS_INCLUDE_DIR ass/ass.h HINTS "$ENV{LIBASS_ROOT}/include" REQUIRED)
 find_library(ASS_LIBRARY NAMES ass libass HINTS "$ENV{LIBASS_ROOT}/lib" REQUIRED)

@@ -282,7 +282,7 @@ static int read_bitmaps(AVFormatContext *input, const subtitle_request *request,
         av_packet_unref(packet);
     }
     if (result == AVERROR_EOF) {
-        result = input->pb->error;
+        result = input->pb ? input->pb->error : 0;
     }
 done:
     av_packet_free(&packet);
@@ -354,7 +354,7 @@ static int read_cues(AVFormatContext *input, const subtitle_request *request, vo
         av_packet_unref(packet);
     }
     av_packet_free(&packet);
-    return result == AVERROR_EOF ? input->pb->error : result;
+    return result == AVERROR_EOF ? (input->pb ? input->pb->error : 0) : result;
 }
 
 static bool read_input(const char *path, kadrio_media_info *info,

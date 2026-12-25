@@ -547,6 +547,20 @@ private slots:
         QCOMPARE(player.durationMs(), 1280);
     }
 
+    void discFolderSkipsMenusAndPlaysTitlePartsInOrder()
+    {
+        QTemporaryDir folder;
+        QVERIFY(QDir(folder.path()).mkdir("VIDEO_TS"));
+        for (auto part : {"VTS_01_2.VOB", "VTS_01_0.VOB", "VTS_01_1.VOB"})
+            QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "av.mp4"),
+                                folder.filePath(QStringLiteral("VIDEO_TS/") + part)));
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.enqueueFolder(QUrl::fromLocalFile(folder.path()), true);
+        QTRY_VERIFY(!player.addingFolder());
+        QCOMPARE(player.playlist(), QStringList({"VTS_01_1.VOB", "VTS_01_2.VOB"}));
+        QTRY_VERIFY(player.playing());
+    }
+
     void folderSelectsFirstItemWithoutAutoplayAndReportsEmptyFolders()
     {
         QTemporaryDir folder;

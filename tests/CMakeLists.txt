@@ -23,6 +23,12 @@ target_link_libraries(test_stream PRIVATE kadrio_ffmpeg)
 add_test(NAME stream COMMAND test_stream
     "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/av.mp4" "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/tone.wav")
 
+add_executable(test_playback_probe test_playback_probe.c)
+set_target_properties(test_playback_probe PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_link_libraries(test_playback_probe PRIVATE kadrio_ffmpeg)
+add_test(NAME reader_cycles COMMAND test_playback_probe cycles "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/av.mp4")
+set_tests_properties(reader_cycles PROPERTIES TIMEOUT 90)
+
 qt_add_executable(test_controller test_controller.cpp)
 target_compile_definitions(test_controller PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/")
 target_link_libraries(test_controller PRIVATE kadrio_ui Qt6::Test)

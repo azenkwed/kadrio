@@ -148,7 +148,7 @@ public:
 
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void openNetworkUrl(const QString &url);
-    Q_INVOKABLE void enqueueFolder(const QUrl &folder);
+    Q_INVOKABLE void enqueueFolder(const QUrl &folder, bool disc = false);
     Q_INVOKABLE void enqueueFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void moveItem(int from, int to);
     Q_INVOKABLE void removeItem(int index);

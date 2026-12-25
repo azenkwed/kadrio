@@ -4,7 +4,7 @@ Pro exports local video, audio and subtitle files while playback continues. Choo
 
 | Profile | Output | Behavior |
 | --- | --- | --- |
-| WebM | `.webm` | VP9 video and optional stereo Opus audio |
+| WebM | `.webm` | VP9 video (10-bit for PQ and HLG) and optional stereo Opus audio |
 | MP4 | `.mp4` | H.264 video and optional stereo AAC audio |
 | MKV stream copy | `.mkv` | Copies the selected video and audio streams without re-encoding |
 | MP3 audio | `.mp3` | Extracts the selected audio track as stereo MP3 |
@@ -17,4 +17,4 @@ The original media file is kept unchanged. Pro verifies completed exports before
 
 ## Folder queue
 
-Choose **Media → Queue folder for WebM conversion** to add supported SDR videos from a folder and its subfolders. Output files are placed beside their sources with `-converted.webm` appended to the base name.
+Choose **Media → Queue folder for WebM conversion** to add supported SDR and HDR videos from a folder and its subfolders. Output files are placed beside their sources with `-converted.webm` appended to the base name.

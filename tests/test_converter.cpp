@@ -111,6 +111,30 @@ private slots:
         QCOMPARE(result.tracks[0].height, 72);
     }
 
+    void exportsHdrWebm()
+    {
+        for (auto name : {"smpte2084.webm", "arib-std-b67.webm"}) {
+            QTemporaryDir folder;
+            WebmConverter job;
+            const auto source = inspect(QStringLiteral(FIXTURE_DIR) + name);
+            QVERIFY(!source.isEmpty());
+            const auto target = destination(folder);
+            QVERIFY(job.enqueue(source, 0, -1, target).isEmpty());
+            QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 20000);
+            QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+            kadrio_media_info info{};
+            int frames = 0;
+            const auto receive = [](const kadrio_frame *frame, void *count) {
+                if (frame->rgba && frame->rgba[3] == 255)
+                    ++*static_cast<int *>(count);
+                return true;
+            };
+            QVERIFY(kadrio_read_file(target.toLocalFile().toUtf8().constData(), &info, receive, &frames, nullptr));
+            QCOMPARE(frames, 10);
+            QCOMPARE(info.tracks[0].color_transfer, name[0] == 's' ? KADRIO_COLOR_TRANSFER_PQ : KADRIO_COLOR_TRANSFER_HLG);
+        }
+    }
+
     void exportsMp4MkvAndAudio()
     {
         QTemporaryDir folder;

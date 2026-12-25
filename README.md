@@ -28,7 +28,9 @@ Playback depends on the codecs inside the file and the FFmpeg decoders in your b
 
 Both editions try hardware decoding for HD video and fall back to software decoding if the selected backend cannot handle a file. Supported backends are D3D11VA on Windows, VideoToolbox on macOS, and VA-API or CUDA on Linux. For compatible SDR video, native YUV frames can go directly to the video output without an intermediate RGBA conversion. See [hardware decoding](USER_GUIDE.md#hardware-decoding) for settings and platform details.
 
-HDR10 (PQ) and HLG P010 frames preserve BT.2020 and transfer metadata through Qt's native video output. HDR requires a GPU-backed Qt video path and an HDR-capable display with HDR enabled in the operating system. The software-rendered fallback, Dolby Vision and HDR10+ are not supported. Pro export remains SDR-only.
+HDR10 (PQ) and HLG P010 frames preserve BT.2020 and transfer metadata through Qt's native video output. HDR requires a GPU-backed Qt video path and an HDR-capable display with HDR enabled in the operating system. Software playback maps PQ and HLG to SDR. When available, it uses HDR10+ MaxSCL or Dolby Vision source peak data for compatible base layers. Full dynamic metadata rendering and Dolby Vision reshaping are unavailable. Pro can encode PQ and HLG as 10-bit VP9 WebM or copy streams to MKV. WebM does not preserve dynamic metadata.
+
+Choose **Media → Open disc folder** and select a mounted, unencrypted disc or its VIDEO_TS or BDMV folder. Kadrio queues DVD title parts (skipping menu VOBs) or Blu-ray M2TS clips in filename order. Chapters, menus, seamless branching and decryption are unavailable.
 
 ## Build and run
 
@@ -122,7 +124,7 @@ Choose **Media → Open network stream** for HTTP/HTTPS media, HLS or DASH. All 
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 
-Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. Pro saves its conversion queue between launches. After an interrupted conversion, it rechecks the source and restarts that job from the beginning. **Media → Queue folder for WebM conversion** adds supported SDR videos from a folder and its subfolders; each output is placed beside its source with `-converted.webm` appended to the filename.
+Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. Pro saves its conversion queue between launches. After an interrupted conversion, it rechecks the source and restarts that job from the beginning. **Media → Queue folder for WebM conversion** adds supported SDR and HDR videos from a folder and its subfolders; each output is placed beside its source with `-converted.webm` appended to the filename.
 
 ## Export media in Pro
 
@@ -142,7 +144,7 @@ The proposed order favors everyday playback and reliability. Release dates are o
 
 | Priority | Feature | Edition |
 | --- | --- | --- |
-| 1 | Optical disc playback and HDR through software rendering or for dynamic HDR formats | Both |
+| 1 | Disc navigation and full dynamic HDR rendering | Both |
 
 ## Website and downloads
 

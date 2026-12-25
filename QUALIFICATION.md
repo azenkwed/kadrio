@@ -1,0 +1,28 @@
+# Playback qualification
+
+## Windows development run
+
+Windows x64, Ryzen 9 5950X, MSVC 14.42, Qt 6.8.3, Debug, FFmpeg n8.1.4-43-gfc652537fd-20261222. Both CTest suites passed (Basic 7, Pro 9). With the Qt SDK on PATH, set QT_PLUGIN_PATH to its plugins directory and QML_IMPORT_PATH to its qml directory so Qt Quick Test can load the offscreen platform.
+
+The reader_cycles test reopens the 1.28 s MP4 100 times, seeks to 535 ms and decodes each stream to completion. The native sanitizer jobs repeat this check. It measures reader lifetime separately from the Qt controller's rapid seek and stop test.
+
+Run the following from the build directory (use the tests subdirectory on platforms that put executables there).
+
+```sh
+./test_playback_probe hls https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8
+./test_playback_probe dash https://demo.unified-streaming.com/k8s/live/stable/live.isml/.mpd
+```
+
+Both live feeds produced 76 video frames and 142 audio blocks in separate reader passes. A moving local FFmpeg DASH and HLS presentation also passed. This checks decode and timestamp progress. The two workers can start at different live edges. Verify their sync on the playback device.
+
+## Device measurements
+
+Generate the reference with `python scripts/sync_check.py generate build/flash-click.mkv`. It contains ten minutes of 1080p30 video with a one-frame flash and a 40 ms tone every two seconds. Record the full screen and speaker output together with a calibrated capture device, first during ordinary playback and again during a Pro conversion. Keep the screen filling the capture, with quiet audio between clicks. Use a constant capture rate of at least 60 fps. Run `python scripts/sync_check.py score capture.mkv` on each recording. Record the machine, OS, build, audio device, display, clip, conversion profile and both results. The 95th percentile of absolute offsets after startup must be at most 50 ms.
+
+Scoring the generated source itself measured 0.02 ms at the 95th percentile over 299 pairs after startup. Physical output sync, HDR display accuracy, authored disc playback and clean-machine installations remain unverified. The disc controller test uses a mock VIDEO_TS directory. Windows package checks used existing staged copies.
+
+## Distribution review
+
+The Windows SDK reports shared libraries, version 3 enabled and libx264 and libx265 disabled. Linux distribution and Homebrew builds can differ. Keep the existing package sources and check the actual FFmpeg configuration, Qt module licenses and transitive libraries for each platform. The package audit records file digests and checks edition boundaries. [Component references](packaging/THIRD_PARTY.md) are an inventory starting point. Collect the matching license texts, copyright notices, corresponding sources, patches and build instructions for each shipped version. Review GPL-enabled configurations separately before relying on an LGPL distribution model. See [FFmpeg licensing](https://ffmpeg.org/legal.html) and [Qt obligations](https://www.qt.io/development/open-source-lgpl-obligations).
+
+[Wonderful Apps Limited uses Kadrio AI](https://www.kadrioai.com/home/terms-of-use). The public name search cannot establish trademark availability in the intended markets.

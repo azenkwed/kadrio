@@ -61,3 +61,14 @@ ffmpeg -i rotated-vfr.mp4 -i captions.srt -i bar.sup -map 0:v:0 -map 1:s:0 -map 
 python generate_pgs.py
 ffmpeg -i rotated-vfr.mp4 -i bar.sup -i styled.ass -map 0:v -map 1:s -map 2:s -c copy graphics.mkv
 ```
+
+## HDR clips
+
+The 128 × 72 clips use FFmpeg testsrc2 and contain ten VP9 profile 2 frames. Generate each with TRANSFER set to smpte2084 or arib-std-b67. The copy pass ensures that the WebM container carries the transfer and primaries.
+
+```sh
+ffmpeg -f lavfi -i testsrc2=size=128x72:rate=10:duration=1 -pix_fmt yuv420p10le -colorspace bt2020nc -color_primaries bt2020 -color_trc "$TRANSFER" -c:v libvpx-vp9 -profile:v 2 -threads 2 temp.webm
+ffmpeg -i temp.webm -c copy -color_trc "$TRANSFER" -color_primaries bt2020 "$TRANSFER.webm"
+```
+
+These synthetic inputs exercise tagged transfer functions and output decoding. They are unsuitable for grading display accuracy.

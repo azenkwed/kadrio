@@ -21,7 +21,7 @@ Main {
         Action {
             text: qsTr("Queue current video…")
             enabled: window.playback.currentSourceLocal
-                     && (window.playback.fileDetails.tracks?.some(t => t.video && t.selected && !t.hdr) ?? false)
+                     && (window.playback.fileDetails.tracks?.some(t => t.video && t.selected) ?? false)
             onTriggered: {
                 queuePicker.source = window.playback.fileDetails
                 queuePicker.open()
