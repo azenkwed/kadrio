@@ -421,13 +421,20 @@ QVariantMap WebmConverter::enqueueFolder(const QUrl &folderUrl)
     const QSet<QString> formats{"mp4", "mkv", "mov", "m4v", "webm", "3gp"};
     QDirIterator iterator(root.absoluteFilePath(), QDir::Files | QDir::Readable | QDir::NoSymLinks,
                           QDirIterator::Subdirectories);
+    QStringList paths;
     while (iterator.hasNext()) {
         const QFileInfo file(iterator.next());
-        if (!formats.contains(file.suffix().toCaseFolded()))
-            continue;
-
+        if (formats.contains(file.suffix().toCaseFolded()))
+            paths.append(file.absoluteFilePath());
+    }
+    // Filesystem enumeration order varies across machines and after recovery.
+    std::sort(paths.begin(), paths.end(), [](const QString &a, const QString &b) {
+        const int order = a.compare(b, Qt::CaseInsensitive);
+        return order == 0 ? a < b : order < 0;
+    });
+    for (const auto &inputPath : paths) {
+        const QFileInfo file(inputPath);
         kadrio_media_info info{};
-        const auto inputPath = file.absoluteFilePath();
         const auto encodedPath = inputPath.toUtf8();
         if (!kadrio_read_file(encodedPath.constData(), &info, nullptr, nullptr, nullptr)
             || info.video_index < 0 || info.video_index >= info.track_count) {

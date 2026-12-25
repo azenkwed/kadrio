@@ -381,8 +381,8 @@ private slots:
         QTemporaryDir folder;
         const auto input = folder.filePath("inputs");
         QVERIFY(QDir().mkpath(input));
-        QVERIFY(QFile::copy(movie, input + "/one.mp4"));
         QVERIFY(QFile::copy(movie, input + "/two.mkv"));
+        QVERIFY(QFile::copy(movie, input + "/one.mp4"));
         QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "corrupt.mp4"), input + "/bad.mp4"));
         const auto journal = folder.filePath("jobs.json");
         WebmConverter job(QCoreApplication::applicationFilePath(), journal);
