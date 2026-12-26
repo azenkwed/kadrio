@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include <QTemporaryDir>
+#include <QThreadPool>
 #include <QVideoFrame>
 #include <QVideoSink>
 #include <QtTest>
@@ -521,6 +522,23 @@ private slots:
             QVERIFY(player.paused());
             QCOMPARE(player.positionMs(), 750);
         }
+    }
+
+    void clearPlaylistDiscardsPendingFolderResults()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.playDemo();
+        player.enqueueFolder(QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR)));
+        QVERIFY(player.addingFolder());
+        QVERIFY(QThreadPool::globalInstance()->waitForDone(5000));
+        // The scan is complete but the queued result has not been delivered.
+        player.clearPlaylist();
+        QCoreApplication::processEvents();
+        QVERIFY(!player.addingFolder());
+        QVERIFY(!player.playing());
+        QVERIFY(player.playlist().isEmpty());
+        QCOMPARE(player.currentIndex(), -1);
+        QVERIFY(player.error().isEmpty());
     }
 
     void folderAddsNestedMediaInPathOrderWithoutInterruptingPlayback()

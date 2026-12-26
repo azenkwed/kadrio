@@ -1056,10 +1056,12 @@ ApplicationWindow {
                         }
                     }
                     Item {
+                        id: transport
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
                         Row {
+                            id: fileButtons
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
                             IconButton {
@@ -1072,13 +1074,17 @@ ApplicationWindow {
                                 path: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
                             }
                             IconButton {
+                                objectName: "stopButton"
                                 action: stopAction
                                 path: "M6 6H18V18H6Z"
                                 filled: true
                             }
                         }
                         Row {
-                            anchors.centerIn: parent
+                            id: playbackButtons
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: Math.max(fileButtons.width + 6,
+                                        Math.min((parent.width - width) / 2, audioButtons.x - width - 6))
                             spacing: 12
                             IconButton {
                                 objectName: "previousItemButton"
@@ -1111,10 +1117,12 @@ ApplicationWindow {
                             }
                         }
                         Row {
+                            id: audioButtons
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
                             IconButton {
+                                id: muteButton
                                 objectName: "muteButton"
                                 action: muteAction
                                 path: "M3 9H7L12 5V19L7 15H3Z " + (muteAction.checked || volume.value === 0
@@ -1123,7 +1131,9 @@ ApplicationWindow {
                             TrackSlider {
                                 id: volume
                                 objectName: "volume"
-                                visible: controls.width >= 610
+                                visible: transport.width >= fileButtons.width + playbackButtons.width
+                                         + muteButton.width + width + fullscreenButton.width
+                                         + 2 * audioButtons.spacing + 12
                                 width: 90
                                 anchors.verticalCenter: parent.verticalCenter
                                 Accessible.name: qsTr("Volume")
@@ -1135,6 +1145,7 @@ ApplicationWindow {
                                 }
                             }
                             IconButton {
+                                id: fullscreenButton
                                 action: fullScreenAction
                                 path: window.fullScreen ? "M4 9H9V4 M15 4V9H20 M4 15H9V20 M15 20V15H20"
                                                        : "M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"

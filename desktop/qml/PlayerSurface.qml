@@ -51,16 +51,26 @@ Item {
         }
     }
     TapHandler {
+        id: videoClick
         objectName: "videoClickHandler"
+        property bool pending: false
         enabled: stage.hasItem
         exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
-        onSingleTapped: stage.toggleAction.trigger()
+        onPressedChanged: if (pressed) pending = true
+        onSingleTapped: if (pending) stage.toggleAction.trigger()
         onDoubleTapped: {
+            if (!pending)
+                return
             if (stage.controller.hasVideo)
                 stage.fullscreenAction.trigger()
             else
                 stage.toggleAction.trigger()
         }
+    }
+    Connections {
+        target: stage.controller
+        // The playlist can advance while Qt waits for a second click.
+        function onCurrentIndexChanged() { videoClick.pending = false }
     }
     Rectangle {
         anchors.fill: parent

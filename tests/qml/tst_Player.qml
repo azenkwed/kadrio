@@ -120,6 +120,70 @@ TestCase {
         tryCompare(settings, "visible", false)
     }
 
+    function test_pendingClickDoesNotPauseNextItem() {
+        const window = launch()
+        const player = window.playback
+        const surface = findChild(window, "softwareVideo").parent
+        player.playDemo()
+        player.playDemo()
+        player.previous()
+        mouseClick(surface, 120, 120)
+        player.seek(player.durationMs)
+        tryCompare(player, "currentIndex", 1)
+        wait(Qt.styleHints.mouseDoubleClickInterval + 100)
+        verify(player.playing)
+        mouseClick(surface, 120, 120)
+        tryCompare(player, "paused", true)
+    }
+
+    function test_doubleTapVideoKeepsPauseAndClosesPlaylist() {
+        const window = launch()
+        const player = window.playback
+        player.openFiles([Qt.resolvedUrl("../fixtures/rotated-vfr.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        mouseClick(findChild(window, "playlistButton"))
+        const list = findChild(window, "playlist")
+        verify(list.visible)
+        const surface = findChild(window, "softwareVideo").parent
+        waitForRendering(surface)
+        const taps = touchEvent(surface)
+        taps.press(0, surface, 120, 120).commit()
+        taps.release(0, surface, 120, 120).commit()
+        wait(40)
+        taps.press(0, surface, 120, 120).commit()
+        taps.release(0, surface, 120, 120).commit()
+        tryCompare(window, "fullScreen", true)
+        verify(!list.visible)
+        verify(player.paused)
+    }
+
+    function test_playlistControlsFitAndNavigate() {
+        const window = launch()
+        const player = window.playback
+        player.playDemo()
+        player.playDemo()
+        mouseClick(findChild(window, "playlistButton"))
+        const previous = findChild(window, "previousItemButton")
+        const next = findChild(window, "nextItemButton")
+        const stop = findChild(window, "stopButton")
+        const mute = findChild(window, "muteButton")
+        for (const width of [885, window.minimumWidth]) {
+            window.width = width
+            waitForRendering(previous)
+            verify(stop.mapToItem(previous, stop.width, 0).x <= 0)
+            verify(next.mapToItem(mute, next.width, 0).x <= 0)
+        }
+        mouseClick(previous)
+        compare(player.currentIndex, 0)
+        mouseClick(next)
+        compare(player.currentIndex, 1)
+        mouseClick(findChild(window, "clearPlaylistButton"))
+        compare(player.playlist.length, 0)
+        verify(!player.playing)
+        verify(!previous.enabled && !next.enabled)
+    }
+
     function test_fullscreenControlsFollowMouseMovement() {
         const window = launch()
         const timeline = findChild(window, "timeline")
