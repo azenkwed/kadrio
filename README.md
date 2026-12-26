@@ -18,7 +18,10 @@ Both editions can open HTTP/HTTPS media URLs, including unencrypted HLS playlist
 | MP3 | `.mp3` | — | MP3 |
 | WAV | `.wav` | — | PCM |
 | Audio | `.flac`, `.ogg`, `.oga`, `.opus`, `.aac` | — | FLAC, Vorbis, Opus or AAC |
-| Windows Media | `.asf`, `.wmv` | WMV | WMA |
+| Windows Media | `.asf`, `.wmv`, `.wma` | WMV | WMA |
+| Flash Video, NUT, Ogg video | `.flv`, `.nut`, `.ogv` | FLV1, MPEG-4 Part 2, Theora | — |
+| AIFF, Core Audio, WavPack | `.aif`, `.aiff`, `.caf`, `.wv` | — | PCM, WavPack |
+| Dolby Digital audio | `.ac3`, `.eac3` | — | AC-3, E-AC-3 |
 
 Playback depends on the codecs inside the file and the FFmpeg decoders in your build. See the [user guide](USER_GUIDE.md#supported-media) for more codec examples and playback limits.
 
@@ -96,7 +99,7 @@ After all six builds and both sanitizer jobs pass, Desktop publishes the tagged 
 
 Drop [the sample MP4](tests/fixtures/av.mp4) onto the window to play it. If no audio device is available, choose **Play without audio** in the message above the controls. Choose **Media → Play demo** for a 90-second animated test scene. Press **Space** to pause or resume. Drag the timeline or use the arrow keys to seek. Double-click the video or press **F** for fullscreen; the playlist closes when fullscreen starts. Press **Escape** to exit.
 
-Choose **Audio → Audio track** to change languages while playing or paused. Try [the two-track clip](tests/fixtures/tracks.mp4) to switch between a tone and silence. The player preserves the current position. It also handles quarter-turn rotation, non-square pixels and variable frame durations.
+Choose **Video → Video track** to change angles in a [multi-video file](tests/fixtures/angles.mp4). Choose **Audio → Audio track** to change languages while playing or paused. Try [the two-track clip](tests/fixtures/tracks.mp4) to switch between a tone and silence. The player preserves the current position. It also handles quarter-turn rotation, non-square pixels and variable frame durations.
 
 Use **Media → Open recent** to resume an unfinished file and **Media → Saved playlists** to save or append a queue. Manage [history and preferences](USER_GUIDE.md#history-and-preferences) under **View → Preferences**.
 

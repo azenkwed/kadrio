@@ -508,13 +508,19 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
     }
     if (request && request->start_us > 0) {
         int index = video_index >= 0 ? video_index : audio_index;
-        int64_t preroll = request->kind == KADRIO_AUDIO ? 200000 : 0;
-        int64_t start = av_sat_add64(out.origin_us, FFMAX(0, request->start_us - preroll));
-        int64_t timestamp = av_rescale_q_rnd(start, AV_TIME_BASE_Q,
-            input->streams[index]->time_base, AV_ROUND_DOWN);
-        result = av_seek_frame(input, index, timestamp, AVSEEK_FLAG_BACKWARD);
-        if (result < 0) {
-            goto done;
+        // MPEG timestamp searches can land between keyframes. Decode from
+        // an earlier GOP so a paused seek can display the target picture.
+        const bool mpeg = !strcmp(input->iformat->name, "mpeg")
+            || !strcmp(input->iformat->name, "mpegts");
+        int64_t preroll = request->kind == KADRIO_AUDIO ? 200000 : (mpeg ? 2000000 : 0);
+        if (request->start_us > preroll) {
+            int64_t start = av_sat_add64(out.origin_us, request->start_us - preroll);
+            int64_t timestamp = av_rescale_q_rnd(start, AV_TIME_BASE_Q,
+                input->streams[index]->time_base, AV_ROUND_DOWN);
+            result = av_seek_frame(input, index, timestamp, AVSEEK_FLAG_BACKWARD);
+            if (result < 0) {
+                goto done;
+            }
         }
     }
     result = open_decoder(input, video_index, &video, request && request->hardware_decode);

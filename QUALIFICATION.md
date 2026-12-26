@@ -2,6 +2,16 @@
 
 ## Windows development run
 
+### v0.2.0 playback work, 26 December 2026
+
+Windows 11 x64, MSVC 19.42, Qt 6.8.3, Debug, FFmpeg n8.1.4-49-gaa9f7a5289-20261226. The SDK inventory matched all 18 local demuxer families in the reader. FFmpeg decoded all 22 new synthetic clips to completion. The [format generator](tests/fixtures/generate_formats.py) and [fixture notes](tests/fixtures/README.md) describe their sources.
+
+All seven Basic and nine Pro CTest suites passed, along with six Python tests. The controller tests exercised 20 format samples through open, pause, seek and EOF. They also checked six- and eight-channel playback and stereo downmix with a fake sink, switching between video angles, software playback of HD FFV1 with acceleration enabled, and recovery from missing decoders, incomplete headers and blocked inputs. The Qt Quick test selected a different angle through the Video menu.
+
+These are development builds. Repeat the checks with the downloadable packages on each platform and record physical audio routing, display output and GPU behavior separately.
+
+### Earlier baseline
+
 Windows x64, Ryzen 9 5950X, MSVC 14.42, Qt 6.8.3, Debug, FFmpeg n8.1.4-43-gfc652537fd-20261222. Both CTest suites passed (Basic 7, Pro 9). With the Qt SDK on PATH, set QT_PLUGIN_PATH to its plugins directory and QML_IMPORT_PATH to its qml directory so Qt Quick Test can load the offscreen platform.
 
 The reader_cycles test reopens the 1.28 s MP4 100 times, seeks to 535 ms and decodes each stream to completion. The native sanitizer jobs repeat this check. It measures reader lifetime separately from the Qt controller's rapid seek and stop test.

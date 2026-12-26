@@ -46,20 +46,20 @@ public:
                 channelCounts.append(6);
             }
         }
-        channelCounts.append(surround && m_device.preferredFormat().channelCount() >= 6
-                             ? m_device.preferredFormat().channelCount() : 2);
+        // Exhaust supported rates for each layout before reducing the channel count.
+        channelCounts.append(2);
         channelCounts.append(1);
-        for (int rate : {m_device.preferredFormat().sampleRate(), 48000, 44100}) {
-            const int mediaRate = qRound(rate / speed);
-            if (mediaRate < 8000 || mediaRate > 384000) {
+        for (int channels : channelCounts) {
+            if (channels > m_device.maximumChannelCount()) {
                 continue;
             }
-            format.setSampleRate(rate);
-            for (int channels : channelCounts) {
-                if (channels > m_device.maximumChannelCount() || channels < 1 || channels > 8) {
+            format.setChannelConfig(QAudioFormat::defaultChannelConfigForChannelCount(channels));
+            for (int rate : {m_device.preferredFormat().sampleRate(), 48000, 44100}) {
+                const int mediaRate = qRound(rate / speed);
+                if (mediaRate < 8000 || mediaRate > 384000) {
                     continue;
                 }
-                format.setChannelConfig(QAudioFormat::defaultChannelConfigForChannelCount(channels));
+                format.setSampleRate(rate);
                 for (auto sample : {QAudioFormat::Int16, QAudioFormat::Float}) {
                     format.setSampleFormat(sample);
                     if (m_device.isFormatSupported(format)) {

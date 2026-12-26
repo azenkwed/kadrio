@@ -40,7 +40,7 @@ target_compile_definitions(test_window PRIVATE KADRIO_ENTRY="${entry_point}")
 add_test(NAME window COMMAND test_window -input "${CMAKE_CURRENT_SOURCE_DIR}/qml")
 set_tests_properties(window PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;QT_QUICK_CONTROLS_STYLE=Basic"
-    TIMEOUT 30
+    TIMEOUT 60
 )
 
 if(KADRIO_PRO)

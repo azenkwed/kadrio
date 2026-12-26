@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +47,28 @@ def capture(executable, options):
     return results
 
 
+def playback_inventory(capabilities):
+    """Compare the actual FFmpeg build with the reader, without implying playback success."""
+    reader = Path(__file__).resolve().parents[1] / "engine/ffmpeg/reader.c"
+    source = reader.read_text(encoding="utf-8").replace("\\\n", "")
+    definition = next(line for line in source.splitlines() if line.startswith("#define MEDIA_FORMATS "))
+    allowed = set("".join(re.findall(r'"([^"]+)"', definition)).split(","))
+    demuxers = set(re.findall(r"^ *D[ d.]* +([^\s=]+)", capabilities["-demuxers"]["output"], re.M))
+    local = {name for name in demuxers if allowed.intersection(name.split(","))}
+    decoders = re.findall(r"^\s*([AVS])[A-Z.]{5}\s+([^\s=]+)", capabilities["-decoders"]["output"], re.M)
+    if not local or not decoders:
+        raise ValueError("Could not read FFmpeg playback inventory")
+    return {
+        "local_demuxers": sorted(local),
+        "missing_local_aliases": sorted(allowed.difference(*(name.split(",") for name in local))),
+        "outside_local_allowlist": sorted(demuxers - local),
+        "decoder_candidates": {
+            kind: sorted(name for flag, name in decoders if flag == code)
+            for code, kind in (("V", "video"), ("A", "audio"), ("S", "subtitle"))
+        },
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ffmpeg", default="ffmpeg", help="FFmpeg executable or path")
@@ -71,6 +94,7 @@ def main():
             "capabilities": capture(ffmpeg, ["-version", "-protocols", "-demuxers", "-decoders", "-encoders", "-muxers", "-filters"]),
         },
     }
+    manifest["playback_inventory"] = playback_inventory(manifest["ffmpeg"]["capabilities"])
     if ffplay:
         manifest["ffplay"] = {
             "executable": ffplay.name,

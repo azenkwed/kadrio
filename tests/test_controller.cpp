@@ -15,15 +15,15 @@ public:
     QList<Device> outputs{{"speakers", "Speakers", true}, {"phones", "Headphones", false}};
     QByteArray activeId;
     QList<Device> devices() const override { return outputs; }
-    QAudioFormat configure(const QByteArray &id, double, bool) override
+    QAudioFormat configure(const QByteArray &id, double, bool surround) override
     {
         activeId = id;
         if (id.isEmpty()) {
             return {};
         }
         QAudioFormat format;
-        format.setSampleRate(48000);
-        format.setChannelCount(2);
+        format.setSampleRate(rate);
+        format.setChannelCount(surround ? channels : 2);
         format.setSampleFormat(sampleFormat);
         return format;
     }
@@ -53,6 +53,7 @@ public:
     QByteArray pcm;
     qint64 processed = 0;
     int writes = 0, resets = 0, limit = 8192;
+    int rate = 48000, channels = 2;
     bool paused = false, empty = false, disconnected = false;
     qreal volume = 0;
 };
@@ -62,6 +63,24 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void softwareOnlyCodecPlaysWithAccelerationEnabled()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.setHardwareDecoding(true);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "formats/software.mkv"))});
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.videoDecoder(), "Software");
+        player.togglePlayback();
+        player.seek(535);
+        QTRY_COMPARE(video.videoFrame().startTime(), 520000);
+        const auto image = video.videoFrame().toImage();
+        QCOMPARE(image.size(), QSize(1280, 720));
+        QVERIFY(image.pixelColor(640, 360).blue() > 200);
+        QVERIFY(player.hardwareDecoding());
+    }
+
     void hdDecoderSwitchKeepsPositionAndOldFramesReadable()
     {
         QTemporaryDir directory;
@@ -787,6 +806,43 @@ private slots:
         QCOMPARE(audio->writes, 0);
     }
 
+    void switchesVideoWithoutMovingTheClock()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "angles.mp4"))});
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.videoIndex(), 1);
+        QCOMPARE(player.videoTracks().size(), 2);
+        QCOMPARE(video.videoFrame().size(), QSize(96, 54));
+        player.togglePlayback();
+        player.seek(535);
+        const int writes = audio->writes;
+        player.selectVideo(0);
+        QTRY_COMPARE(player.videoIndex(), 0);
+        QCOMPARE(video.videoFrame().size(), QSize(64, 48));
+        QCOMPARE(video.videoFrame().startTime(), 520000);
+        QCOMPARE(player.positionMs(), 535);
+        QCOMPARE(player.audioIndex(), 2);
+        QVERIFY(player.paused());
+        QCOMPARE(audio->writes, writes);
+        player.togglePlayback();
+        player.selectVideo(1);
+        QTRY_COMPARE(player.videoIndex(), 1);
+        QCOMPARE(video.videoFrame().size(), QSize(96, 54));
+        QVERIFY(player.playing());
+        player.stop();
+        player.selectVideo(2);
+        QCOMPARE(player.videoIndex(), 1);
+        player.selectVideo(0);
+        QCOMPARE(player.videoIndex(), 0);
+        QVERIFY(!player.playing());
+        player.togglePlayback();
+        QTRY_COMPARE(video.videoFrame().size(), QSize(64, 48));
+    }
+
     void switchesAudioAtTheCurrentPosition()
     {
         auto *audio = new FakeAudio;
@@ -1010,6 +1066,104 @@ private slots:
         QVERIFY(!player.error().isEmpty());
         player.dismissError();
         QVERIFY(player.error().isEmpty());
+    }
+
+    void surroundOutputAndStereoDownmix()
+    {
+        for (int channels : {6, 8}) {
+            auto *audio = new FakeAudio;
+            audio->rate = channels == 6 ? 48000 : 44100;
+            audio->channels = channels;
+            PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+            player.setSurroundEnabled(true);
+            const auto path = QStringLiteral(FIXTURE_DIR "formats/tone.")
+                + (channels == 6 ? "ac3" : "flac");
+            player.openFiles({QUrl::fromLocalFile(path)});
+            QTRY_VERIFY(audio->pcm.size() >= audio->rate * channels * 2);
+            QVERIFY(audio->pcm.count(char(0)) < audio->pcm.size());
+            const auto bytes = audio->pcm.size();
+            player.setSurroundEnabled(false);
+            QTRY_COMPARE(audio->pcm.size(), bytes * 2 / channels);
+            QVERIFY(audio->pcm.count(char(0)) < audio->pcm.size());
+        }
+    }
+
+    void localFormats_data()
+    {
+        QTest::addColumn<QString>("file");
+        QTest::addColumn<bool>("picture");
+        for (const auto &ext : {"avi", "flv", "mpg", "nut", "ogv", "ts", "webm", "wmv"}) {
+            QTest::newRow(ext) << QString("picture.%1").arg(ext) << true;
+        }
+        for (const auto &ext : {"aac", "ac3", "aiff", "caf", "eac3", "flac", "m4a",
+                                "mp3", "ogg", "opus", "wma", "wv"}) {
+            QTest::newRow(ext) << QString("tone.%1").arg(ext) << false;
+        }
+    }
+
+    void localFormats()
+    {
+        QFETCH(QString, file);
+        QFETCH(bool, picture);
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "formats/") + file)});
+        QTRY_VERIFY(!player.opening());
+        QVERIFY2(player.playing(), qPrintable(player.error()));
+        QCOMPARE(player.hasVideo(), picture);
+        player.togglePlayback();
+        player.seek(300);
+        QCOMPARE(player.positionMs(), 300);
+        if (picture) {
+            QTRY_VERIFY(video.videoFrame().isValid());
+            QCOMPARE(video.videoFrame().size(), QSize(96, 64));
+        }
+        player.togglePlayback();
+        if (!picture) {
+            QTRY_VERIFY(audio->pcm.size() > 4096);
+            QVERIFY(audio->pcm.count(char(0)) < audio->pcm.size());
+            audio->processed = 1500000;
+            audio->empty = true;
+        }
+        QTRY_VERIFY(player.ended() || !player.error().isEmpty());
+        QVERIFY2(player.ended(), qPrintable(player.error()));
+    }
+
+    void invalidInputsCanBeReplaced()
+    {
+        QTemporaryDir directory;
+        QFile source(QStringLiteral(FIXTURE_DIR "tone.wav"));
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        QByteArray wav = source.readAll();
+        const auto format = wav.indexOf("fmt ");
+        QVERIFY(format >= 0);
+        wav.replace(format + 8, 2, QByteArray::fromHex("fefe"));
+        QFile unknown(directory.filePath("unknown.wav"));
+        QVERIFY(unknown.open(QIODevice::WriteOnly));
+        QCOMPARE(unknown.write(wav), wav.size());
+        unknown.close();
+        QFile truncated(directory.filePath("partial.mp4"));
+        QVERIFY(truncated.open(QIODevice::WriteOnly));
+        QFile movie(QStringLiteral(FIXTURE_DIR "av.mp4"));
+        QVERIFY(movie.open(QIODevice::ReadOnly));
+        QCOMPARE(truncated.write(movie.read(32)), 32);
+        truncated.close();
+
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        for (const auto &path : {unknown.fileName(), truncated.fileName(),
+                                 QStringLiteral(FIXTURE_DIR "external.ffconcat")}) {
+            player.openFiles({QUrl::fromLocalFile(path)});
+            QTRY_VERIFY(!player.opening());
+            QVERIFY(player.error().contains(QFileInfo(path).fileName()));
+            if (path == unknown.fileName()) {
+                QVERIFY2(player.error().contains("decoder"), qPrintable(player.error()));
+            }
+            player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+            QTRY_VERIFY(player.playing());
+            QVERIFY(player.error().isEmpty());
+        }
     }
 
     void corruptMediaCanBeReplaced()

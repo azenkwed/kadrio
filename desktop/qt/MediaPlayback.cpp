@@ -75,7 +75,7 @@ kadrio_pcm_format pcmFormat(const QAudioFormat &format)
 } // namespace
 
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
-                             bool video, int audioIndex, bool silent, const QByteArray &deviceId,
+                             int videoIndex, int audioIndex, bool silent, const QByteArray &deviceId,
                              int delayMs, double speed, bool hardware, bool acceptYuv,
                              int brightness, int contrast, int saturation, bool surround,
                              int bass, int mid, int treble)
@@ -83,6 +83,7 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
       m_hardware(hardware), m_acceptYuv(acceptYuv), m_brightness(brightness),
       m_contrast(contrast), m_saturation(saturation), m_bass(bass), m_mid(mid), m_treble(treble)
 {
+    const bool video = videoIndex >= 0;
     if (m_audio) {
         if (silent) {
             m_format.setSampleFormat(QAudioFormat::Int16);
@@ -113,7 +114,7 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
         return;
     }
     if (video) {
-        decode(path, KADRIO_VIDEO, startUs);
+        decode(path, KADRIO_VIDEO, startUs, videoIndex);
     }
     if (m_audio) {
         configureEqualizer();

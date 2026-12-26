@@ -58,7 +58,9 @@ class PlayerController : public QObject
     Q_PROPERTY(QString details READ details NOTIFY mediaChanged)
     Q_PROPERTY(QVariantMap fileDetails READ fileDetails NOTIFY mediaChanged)
     Q_PROPERTY(QVariantList audioTracks READ audioTracks NOTIFY mediaChanged)
+    Q_PROPERTY(QVariantList videoTracks READ videoTracks NOTIFY mediaChanged)
     Q_PROPERTY(int audioIndex READ audioIndex NOTIFY mediaChanged)
+    Q_PROPERTY(int videoIndex READ videoIndex NOTIFY mediaChanged)
     Q_PROPERTY(QVideoSink *videoSink READ videoSink WRITE setVideoSink NOTIFY videoSinkChanged)
     Q_PROPERTY(qreal volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
@@ -124,7 +126,9 @@ public:
     QString details() const { return m_details; }
     QVariantMap fileDetails() const;
     QVariantList audioTracks() const;
+    QVariantList videoTracks() const;
     int audioIndex() const { return m_loaded ? m_info.audio_index : -1; }
+    int videoIndex() const { return m_loaded ? m_info.video_index : -1; }
     QVideoSink *videoSink() const { return m_videoSink; }
     void setVideoSink(QVideoSink *sink);
     qreal volume() const { return m_volume; }
@@ -157,6 +161,7 @@ public:
     Q_INVOKABLE void playSilently();
     Q_INVOKABLE void select(int index);
     Q_INVOKABLE void selectAudio(int streamIndex);
+    Q_INVOKABLE void selectVideo(int streamIndex);
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void stop();
     Q_INVOKABLE void seek(qint64 positionMs);
@@ -182,6 +187,8 @@ signals:
     void equalizerChanged();
 
 private:
+    QVariantList streamTracks(kadrio_track_kind kind) const;
+    void selectStream(kadrio_track_kind kind, int index);
     int adjacentIndex(int direction) const;
     void shuffleFrom(quint64 firstId);
     void rememberPosition();
@@ -236,6 +243,7 @@ private:
     bool m_loaded = false;
     kadrio_media_info m_info{};
     int m_pendingAudio = -1;
+    int m_pendingVideo = -1;
     bool m_hasVideo = false;
     bool m_hardwareDecoding = true;
     bool m_hardwareFailed = false;

@@ -86,7 +86,7 @@ ApplicationWindow {
         property bool enqueue: false
         title: enqueue ? qsTr("Add to playlist") : qsTr("Open files")
         fileMode: FileDialog.OpenFiles
-        nameFilters: [qsTr("Media files (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Media files (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut)"), qsTr("All files (*)")]
         onAccepted: enqueue ? player.enqueueFiles(selectedFiles) : player.openFiles(selectedFiles)
     }
     Dialog {
@@ -933,6 +933,26 @@ ApplicationWindow {
             title: qsTr("Video")
             MenuItem { action: screenshotAction }
             MenuItem { action: pictureSettingsAction }
+            Menu {
+                id: videoMenuTracks
+                objectName: "videoTracksMenu"
+                title: qsTr("Video track")
+                enabled: count > 0
+                Instantiator {
+                    model: player.videoTracks
+                    delegate: MenuItem {
+                        required property var modelData
+                        text: modelData.label
+                        enabled: modelData.available
+                        checkable: true
+                        checked: player.videoIndex === modelData.streamIndex
+                        onToggled: checked = Qt.binding(() => player.videoIndex === modelData.streamIndex)
+                        onTriggered: player.selectVideo(modelData.streamIndex)
+                    }
+                    onObjectAdded: (index, item) => videoMenuTracks.insertItem(index, item)
+                    onObjectRemoved: (index, item) => videoMenuTracks.removeItem(item)
+                }
+            }
             Menu {
                 id: subtitleMenu
                 objectName: "subtitleMenu"

@@ -1,5 +1,16 @@
 # Reader fixtures
 
+Run `python tests/fixtures/generate_formats.py` from the repository root with a full FFmpeg build to regenerate the one-second format fixtures. The AC-3 and FLAC clips exercise six and eight channels respectively. Tests use the committed clips and require no encoder.
+
+Generate `angles.mp4` with the second video stream marked as default.
+
+```sh
+ffmpeg -f lavfi -i color=red:s=64x48:r=25:d=3 -f lavfi -i color=blue:s=96x54:r=25:d=3 \
+  -f lavfi -i sine=d=3 -map 0:v -map 1:v -map 2:a -metadata:s:v:0 language=eng \
+  -metadata:s:v:1 language=deu -disposition:v:0 0 -disposition:v:1 default \
+  -c:v mpeg4 -c:a aac -b:a 32k angles.mp4
+```
+
 `hd.mp4` is a one-second red H.264 clip for decoder switching, paused playback, and frame lifetime tests. It was generated with `ffmpeg -f lavfi -i color=red:s=1280x720:r=25:d=1 -c:v h264_nvenc -pix_fmt yuv420p -g 25 -bf 2 hd.mp4`.
 
 Generate `av.mp4` in this directory with FFmpeg using the built-in test pattern and sine source.

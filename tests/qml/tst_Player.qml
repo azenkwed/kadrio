@@ -343,6 +343,27 @@ TestCase {
         window.close()
     }
 
+    function test_videoTrackMenu() {
+        const window = launch()
+        const player = findChild(window, "player")
+        player.muted = true
+        player.openFiles([Qt.resolvedUrl("../fixtures/angles.mp4")])
+        tryCompare(player, "opening", false)
+        if (player.audioUnavailable)
+            player.playSilently()
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        const menu = findChild(window, "videoTracksMenu")
+        tryCompare(menu, "count", 2)
+        verify(menu.itemAt(1).checked)
+        verify(menu.itemAt(0).text.includes("ENG"))
+        menu.itemAt(0).click()
+        tryCompare(player, "videoIndex", 0)
+        verify(menu.itemAt(0).checked)
+        verify(player.paused)
+        window.close()
+    }
+
     function test_fileDetailsShortcut() {
         const window = launch()
         const player = findChild(window, "player")

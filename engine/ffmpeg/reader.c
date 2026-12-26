@@ -19,7 +19,8 @@
 #include <windows.h>
 #endif
 
-#define MEDIA_FORMATS "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,flac,ogg,mp3,aac,asf,wav"
+#define MEDIA_FORMATS "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,flac,ogg,mp3,aac,asf,wav," \
+                      "flv,aiff,caf,wv,ac3,eac3,nut"
 static const char network_protocols[] = "http,https,tcp,tls";
 
 static int file_identity(const char *path, kadrio_media_info *info)
@@ -369,6 +370,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
         }
         return false;
     }
+    bool opening_media = false;
     AVFormatContext *input = NULL;
     AVIOContext *io = NULL;
     AVDictionary *options = NULL;
@@ -426,6 +428,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
                              external ? "srt,webvtt,ass,sup" : media_formats, 0);
     }
     if (result >= 0) {
+        opening_media = !subtitles;
         result = avformat_open_input(&input, remote ? path : NULL, NULL, &options);
     }
     if (result >= 0) {
@@ -433,6 +436,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
     }
     if (result >= 0 && !external) {
         result = inspect_tracks(input, info);
+        opening_media = false;
     }
     if (result >= 0 && subtitles) {
         int index = subtitles->index;
@@ -474,7 +478,14 @@ done:
     av_free(url);
     if (error) {
         error->message[0] = '\0';
-        if (result < 0) {
+        if (result == AVERROR_DECODER_NOT_FOUND) {
+            av_strlcpy(error->message, "No usable audio or video decoder was found for this media.",
+                       sizeof(error->message));
+        } else if (opening_media && (result == AVERROR_INVALIDDATA || result == AVERROR(EINVAL)
+                                    || result == AVERROR_EOF)) {
+            av_strlcpy(error->message, "Unsupported format or incomplete media header. "
+                       "Check the file or try another format.", sizeof(error->message));
+        } else if (result < 0) {
             av_strerror(result, error->message, sizeof(error->message));
         }
     }

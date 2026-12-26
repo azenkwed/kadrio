@@ -55,6 +55,7 @@ Choose **Media → Open network stream** to enter an HTTP/HTTPS media URL or HLS
 | Pause or resume | Click the video, use the play button or press **Space**. |
 | Jump to a scene | Drag the timeline and release. While paused, the picture updates without playing sound. |
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
+| Change video angle | Choose **Video → Video track**. The menu shows language, codec, resolution and the default track. Switching preserves your position and pause state. |
 | Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |
 | Adjust sound | Use the volume slider or speaker button. Moving the slider also unmutes playback. |
 | Watch fullscreen | Double-click the video or press **F**. The playlist closes when fullscreen starts. Move the mouse to show the translucent controls at the bottom. They hide after one second without movement, even when paused. Press **Esc** to exit. |
