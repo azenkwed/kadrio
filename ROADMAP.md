@@ -2,6 +2,13 @@
 
 As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/tag/v0.1.32) is available for Windows, macOS and Linux. The [desktop workflow passed](https://github.com/azenkwed/kadrio/actions/runs/51880067463). The main remaining work is to verify playback and conversion in the packages people download, especially on real audio and video hardware.
 
+## Feature proposals
+
+These designs have no assigned release date or milestone.
+
+- [Animated GIF export](docs/animated-gif-export.md) lets Pro users select 3–10 seconds and keep the full frame or crop to 9:16 or 1:1.
+- [Manual playlist ordering](docs/playlist-reordering.md) adds mouse dragging alongside the existing keyboard shortcuts and row menu in both editions.
+
 ## Proposed milestones
 
 Version numbers indicate a suggested order. Release dates are open. Both editions share playback work. Only Pro includes conversion.
