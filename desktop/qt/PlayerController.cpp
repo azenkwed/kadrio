@@ -1065,13 +1065,15 @@ void PlayerController::togglePlayback()
     } else {
         const bool atEnd = m_playback.duration_us && m_playback.position_us >= m_playback.duration_us;
         kadrio_session_play(m_session.get());
-        if (m_audioUnavailable) {
+        const bool retryingAudio = m_audioUnavailable;
+        if (retryingAudio) {
             m_audioUnavailable = false;
             dismissError();
-            emit mediaChanged();
         }
         if (!m_playlist[index].path.isEmpty() && (!m_streams || atEnd)) {
             startStreams();
+            if (retryingAudio)
+                emit mediaChanged();
             return;
         }
         m_audio->setPaused(false);
@@ -1196,9 +1198,11 @@ void PlayerController::tick()
             m_opening = false;
             m_loaded = m_audioUnavailable = true;
             m_error = tr("Audio unavailable. Reconnect the device, choose another output in Audio or press Play to retry.");
+            // A preview can request silent playback directly from mediaChanged.
+            // Publish the paused state before that handler decides how to resume.
+            publish();
             emit errorChanged();
             emit mediaChanged();
-            publish();
             return;
         }
         if (!update.ready) {

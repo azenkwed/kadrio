@@ -1004,6 +1004,28 @@ private slots:
         QVERIFY(player.playing());
     }
 
+    void previewCanStartSilentlyFromMediaChanged()
+    {
+        auto *audio = new FakeAudio;
+        audio->outputs.clear();
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        int retries = 0;
+        connect(&player, &PlayerController::mediaChanged, &player, [&] {
+            if (player.audioUnavailable()) {
+                ++retries;
+                player.playSilently();
+            }
+        });
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "angles.mp4"))});
+        QTRY_COMPARE(retries, 1);
+        QTRY_VERIFY(video.videoFrame().isValid());
+        QCOMPARE(video.videoFrame().size(), QSize(96, 54));
+        QVERIFY(!player.audioUnavailable());
+        QCOMPARE(audio->writes, 0);
+    }
+
     void deviceFailureOffersSilentPlayback()
     {
         auto *audio = new FakeAudio;
