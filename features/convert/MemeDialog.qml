@@ -74,9 +74,10 @@ Dialog {
 
     function begin(row = null) {
         editing = row
-        sw = 0
-        sh = 0
         source = row ? row.clipSource : player.fileDetails
+        const dimensions = track?.dimensions?.split("x") ?? []
+        sw = Number(dimensions[0]) || 0
+        sh = Number(dimensions[1]) || 0
         originalPath = player.fileDetails.path || ""
         resume = player.playing
         if (resume) player.togglePlayback()
