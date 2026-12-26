@@ -1079,11 +1079,13 @@ private slots:
             const auto path = QStringLiteral(FIXTURE_DIR "formats/tone.")
                 + (channels == 6 ? "ac3" : "flac");
             player.openFiles({QUrl::fromLocalFile(path)});
-            QTRY_VERIFY(audio->pcm.size() >= audio->rate * channels * 2);
+            // AC-3 pads this fixture to 32 blocks of 1536 samples. Wait for
+            // the complete output before restarting with a stereo sink.
+            const int frames = channels == 6 ? 32 * 1536 : 44100;
+            QTRY_COMPARE(audio->pcm.size(), frames * channels * 2);
             QVERIFY(audio->pcm.count(char(0)) < audio->pcm.size());
-            const auto bytes = audio->pcm.size();
             player.setSurroundEnabled(false);
-            QTRY_COMPARE(audio->pcm.size(), bytes * 2 / channels);
+            QTRY_COMPARE(audio->pcm.size(), frames * 2 * 2);
             QVERIFY(audio->pcm.count(char(0)) < audio->pcm.size());
         }
     }
