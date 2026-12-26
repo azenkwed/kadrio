@@ -1,31 +1,32 @@
-# Export a video clip as an animated GIF
+# Meme clip export
 
-**Proposed for Kadrio Pro on Windows, macOS and Linux.** The requested behavior is a 2–10 second selection with full-frame, portrait 9:16 and square 1:1 framing. The editor shows a video frame with a movable crop rectangle over it so users can position the exact region to export. Edition, defaults and output settings below are proposed design choices. No release milestone is assigned.
+**Proposed for Kadrio Pro on Windows, macOS and Linux.** One editor exports a video section as an animated GIF or MP4 meme clip. It combines trim handles, a precise movable crop frame, preview and optional captions. The initial selection is five seconds. GIF clips must be 2–10 seconds. MP4 defaults to 2–10 seconds and can enable a longer duration for ordinary social clips.
 
 ## Example
 
-At 00:42 in a landscape video, choose **Media → Export animated GIF**. The editor opens on a five-second range. Choose **9:16**, drag the portrait rectangle over the subject and preview the loop. Choose **Export** to save a silent, repeating 360 × 640 GIF from 00:42 up to 00:47. The original video stays intact.
+At 00:42 in a landscape video, choose **Media → Export meme clip**. Choose **Portrait 9:16**, drag the crop frame over the subject, and move the timeline handles to 00:42 and 00:47. Add an optional caption, choose MP4 with audio muted, and preview the loop. Export creates a new file, then offers **Play result** and **Reveal file**. The source stays intact.
 
 ## Editor
 
-Use the same editor from the Media menu and the **Animated GIF** profile in **Media → Convert**.
+Use the same editor from the Media menu and the **Meme clip** export profile.
 
 | Area | Controls and behavior |
 | --- | --- |
-| Preview | Show a frame from the selected video with a clearly visible crop rectangle overlaid on it and a dimmed area outside the rectangle. Drag the rectangle to move the exported region precisely. Drag a corner to resize it. **Play loop** repeatedly previews just the selection. **Pause** and scrubbing work without sound. |
-| Timeline | Show a selected interval with distinct start and end handles, the playhead, and the video timeline. Drag either handle to adjust that endpoint. Drag the interval between the handles to move the whole selection while keeping its duration. |
-| Timing | Expose editable **Start** and **End** fields in hours, minutes, seconds and milliseconds. Show the resulting duration beside them. |
-| Framing | Offer **Full frame**, **Portrait 9:16**, **Square 1:1** and **Reset crop**. Show final pixel dimensions beside the chosen option. |
-| Output | Show destination, resolution, frame rate and duration before encoding. Offer **Export**, **Queue export** and **Cancel**. |
+| Preview | Show a video frame with a clear crop rectangle and dimmed outside area. Drag the rectangle to place the exact exported region. Drag its corners to resize while preserving the chosen ratio. Provide a play/pause loop preview with optional MP4 audio. |
+| Timeline | Show distinct start and end handles and the playhead. Drag either handle to edit that endpoint. Drag between handles to move the complete selection without changing its duration. |
+| Time fields | Show editable start, end and duration. Reject a typed range outside its allowed duration. Keyboard nudges use one displayed frame. |
+| Framing | Offer **Full frame**, **Portrait 9:16**, **Square 1:1**, **Landscape 16:9**, **Freeform**, and named social presets. Show output dimensions. |
+| Captions | Offer optional top or bottom text, font, size, color, outline and safe margins. Preview captions within the crop. |
+| Output | Choose GIF or MP4. Show dimensions, frame rate, audio mode, estimated file size and relevant quality controls before export. Offer **Export**, **Queue export** and **Cancel**. |
 
 Pause the player when opening the editor. Keep the editor's playhead independent. On closing, restore the original playback position and play/pause state if the same item is still loaded. An export continues in the background when the user changes playlist items.
 
 ## Time selection
 
-- Accept a seekable local video track with a known playable span of at least 2,000 ms. Initially select the current video track. Exclude cover art, live inputs and audio-only files. Explain why an ineligible source cannot be exported.
+- Accept a seekable local video track with a known playable span of at least two seconds. Select the current video track initially. Exclude cover art, live inputs and audio-only files with a clear explanation.
 - Use the displayed media timeline. Start is inclusive and end is exclusive. Never include a frame from the next scene just because its timestamp equals the end.
 - For a video starting at zero, initialize duration to the smaller of 5,000 ms and the available video length. Start at the current position, shifted back only as far as necessary to fit. Apply the same rule relative to the selected track's first playable timestamp when it starts late. Ignore trailing audio.
-- Keep the duration between **2,000 and 10,000 ms inclusive**. Constrain dragged handles at the boundary. Show an inline error and disable both export actions for invalid typed values. Never silently change a typed interval.
+- GIF duration must be **2–10 seconds inclusive**. MP4 uses the same range by default and offers **Allow longer MP4 clips**. The longer limit follows available source duration. Constrain handles to valid duration. If typed values are invalid, show an inline error and disable export. Never silently change typed times.
 - Arrow keys nudge a focused handle by one displayed frame. Use presentation timestamps for variable-rate media. Scrubbing or playing the loop cannot change either endpoint.
 
 ## Cropping and output
@@ -37,25 +38,45 @@ Render a video frame in the preview with the crop rectangle positioned over the 
 | Full frame (default) | Entire displayed picture, original aspect ratio | 640 × 360 |
 | Portrait 9:16 | Largest centered 9:16 rectangle | 360 × 640 |
 | Square 1:1 | Largest centered square | 640 × 640 |
+| Landscape 16:9 | Largest centered 16:9 rectangle | 640 × 360 |
+| Freeform | Entire picture initially, then user-adjustable | 640-pixel maximum long edge |
 
 Drag inside the rectangle to move it precisely over the desired part of the frame. Drag a corner to resize with the ratio locked. Keep the entire crop inside the picture. Arrow keys move a focused crop by one display pixel, Shift+Arrow by ten. Provide keyboard-accessible size controls. Reset recenters the largest crop for the current ratio. Full frame disables crop handles.
 
 Store one fixed crop for the whole clip in normalized display coordinates. Resizing the window must preserve it. Preview and export share the same transform and rounding. Scale proportionally to a maximum long edge of 640 pixels without enlarging the crop. For 9:16 use the largest integer multiple of 9 × 16 that fits. Prevent resizing below that minimum. Show small-source output dimensions before export.
 
-Export a silent GIF with infinite looping and a target of 15 frames per second. Sample by presentation time, starting with the picture visible at the in-point. Quantize cumulative frame boundaries to centiseconds so individual delay rounding does not accumulate. Match the requested total duration within 10 ms. Generate a palette from the selected, cropped frames and apply dithering. For HDR, use the player's SDR mapping when supported. Otherwise disable export for that track and explain why.
+Each named platform preset supplies a documented aspect ratio, maximum dimensions and frame rate. The user can move the crop inside the preset. **Custom** retains the chosen ratio and size without claiming platform optimization.
+
+## Captions
+
+Captions are optional and applied after crop and scale so preview placement matches the exported file. Offer top or bottom positions, a small set of readable bundled fonts, size, text color, outline color and width, and safe margins. Do not silently add an external watermark. Warn if text is likely to exceed the frame. Verify legibility against light and dark backgrounds. Caption content and styling remain editable in queued jobs.
+
+## Export formats
+
+### GIF
+
+Export silently with infinite looping and a target of 15 frames per second. Sample by presentation time, starting with the picture visible at the in-point. Quantize cumulative frame boundaries to centiseconds so individual delay rounding does not accumulate. Match the requested total duration within 10 ms. Generate a palette from selected, cropped and captioned frames, then apply dithering. Show an estimated output size and offer **Smaller file**, **Balanced** and **Higher color quality**. Explain that GIF uses a limited palette. For HDR, use the player's SDR mapping when supported. Otherwise disable export for that track and explain why.
+
+### MP4
+
+Use H.264 video in MP4 with a 30 fps default. Offer **Mute** or the selected source audio track, with mute as the meme default. Do not include an audio track when muted. Resample variable-frame-rate input predictably and keep the preview's trim and crop. Show estimated size based on duration, resolution, quality and audio. Offer **Smaller file**, **Balanced** and **Higher quality**. Preserve SDR color correctly. Where supported, map HDR to SDR and identify that choice before export.
 
 ## Pro integration
 
-- Add a GIF profile after the existing values in [WebmConverter](../features/convert/WebmConverter.h) to preserve saved profile IDs. Keep all encoder dependencies and the editor under [features/convert](../features/convert/). Basic must still build without that directory.
-- Check the bundled encoder, GIF muxer and required filters, including palette generation and application. Use the existing argument-list runner and serial queue. Seek with enough preroll to decode the first visible frame, then trim precisely. Bound memory by processing the cropped, scaled frames for the selected range only.
-- Persist source identity, video stream index, trim points, crop mode and rectangle, output dimensions, frame rate and destination. Retry and recovery must restore the same edit. Reject a changed source or missing track before encoding.
-- Suggest a name such as `movie-00h00m42s.gif`. Use the queue's temporary output, cancellation, collision handling and **Save as** flow. Validate the complete animation, dimensions, delays, loop metadata and absence of audio before publishing. Offer **Reveal file** on success.
+- Add a **Meme clip** job type without changing saved profile identifiers. Keep the editor and implementation under [features/convert](../features/convert/), so Basic still builds without that directory.
+- Check bundled encoders, muxers and GIF palette filters at runtime. Disable unavailable outputs with an explanation. Use the existing serial queue, process runner, temporary output, cancellation, conflict handling and recovery.
+- Persist source identity, video stream, trim, crop, output size, preset, captions, format, quality, frame rate, audio mode and destination. Restore the exact edit on retry. Reject a changed source or missing track before encoding.
+- Suggest a name such as `movie-00h00m42s-meme.gif` or `.mp4`. Cancelled or failed jobs do not publish partial outputs.
+- Validate the finished GIF's frame count, dimensions, delays, looping and absence of audio. Validate MP4 duration, streams, dimensions, frame rate, audio mode and complete decode.
+- After success, offer **Play result**, **Reveal file** and **New meme clip**. Keep the source unchanged.
 
 ## Acceptance tests
 
-1. A 1.999-second video is ineligible. A 2-second video exports in full. An exactly 10-second range succeeds. A 10.001-second typed range cannot be queued.
+1. A 1.999-second video is ineligible. A two-second selection succeeds for both formats. A ten-second GIF succeeds. A 10.001-second default range is rejected. Longer MP4 works only with **Allow longer MP4 clips** enabled.
 2. Opening at 58 seconds in a 60-second video selects 55–60 seconds. Moving the range against either end keeps its length.
-3. Use a labeled grid with colored corners to verify all three output sizes above. Move a square to the right edge, resize the window and compare the preview with decoded GIF frames. Repeat with portrait rotation and non-square pixels.
-4. Use a variable-rate clip with a scene change at the out-point. Check the first and last pictures, total delay, infinite looping and absence of audio. Repeat with a non-default video stream.
-5. Queue two different crops from one source, restart and verify that each retains its own settings. Cancel mid-export and simulate disk exhaustion, missing tools and a competing destination. No partial result may appear or existing file be replaced.
-6. Exercise keyboard-only editing in Qt Quick Test, validate generated GIFs independently in Pro integration tests, and confirm Basic contains no GIF export action.
+3. Use a labeled grid with colored corners to verify all five crop modes. Move the frame to each edge, resize the window and compare preview with decoded output. Repeat with rotation and non-square pixels.
+4. Use variable-frame-rate media with a scene change at the out-point. Check first and last frames, total duration, GIF looping and absent audio. Check MP4 muted and audio-enabled exports.
+5. Test each social preset's dimensions and frame rate. Compare estimated and actual size for each quality choice.
+6. Verify captions in preview and output against bright and dark scenes. Check queue persistence and exact recovery of crop, timing, captions, preset, audio mode and format.
+7. Cancel export, simulate disk exhaustion, missing tools and competing destinations. Ensure there are no partial results and existing files remain intact. Play the published result from the completion action.
+8. Test keyboard-only crop, timing, caption and format editing. Verify Basic has no Meme clip export action.

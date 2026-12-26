@@ -6,7 +6,7 @@ As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/ta
 
 These designs have no assigned release date or milestone.
 
-- [Animated GIF export](docs/animated-gif-export.md) lets Pro users select 3–10 seconds and keep the full frame or crop to 9:16 or 1:1.
+- [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 2–10 second GIFs and GIF or MP4 meme clips, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
 - [Manual playlist ordering](docs/playlist-reordering.md) adds mouse dragging alongside the existing keyboard shortcuts and row menu in both editions.
 
 ## Proposed milestones
