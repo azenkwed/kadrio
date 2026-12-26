@@ -1,0 +1,64 @@
+# Kadrio roadmap to 1.0
+
+As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/tag/v0.1.32) is available for Windows, macOS and Linux. The [desktop workflow passed](https://github.com/azenkwed/kadrio/actions/runs/51880067463). The main remaining work is to verify playback and conversion in the packages people download, especially on real audio and video hardware.
+
+## Proposed milestones
+
+Version numbers indicate a suggested order. Release dates are open. Both editions share playback work. Only Pro includes conversion.
+
+| Target | Work remaining | How to verify it |
+| --- | --- | --- |
+| v0.2.0 | Expand playback compatibility. Compare each package's FFmpeg capabilities with the formats, codecs and track choices available in Kadrio. | Test representative files through the GUI, including multiple tracks, unusual channel layouts and unsupported inputs. Record results and deliberate exclusions in the [FFplay parity tracker](FFPLAY_PARITY.md). |
+| v0.3.0 | Improve HTTP(S), HLS and DASH reliability. Evaluate RTMP, UDP, SRT and RIST individually. | Test live sync, timeouts, cancellation and reconnection on controlled streams. Document which protocols the player accepts. |
+| v0.4.0 | Expand subtitle coverage and assess disc navigation and dynamic HDR. | Check text and bitmap timing, styling and forced tracks. Test mounted disc folders and HDR output on physical devices. |
+| v0.5.0 | Verify Pro exports, batch jobs and recovery with each bundled FFmpeg build. | Check every enabled profile and repeat failure and recovery tests on each platform. |
+| v0.9.0 | Qualify release candidates on clean machines and complete distribution review. | Record results for both editions against the checklist below. |
+| v1.0.0 | Publish stable Basic and Pro builds. | Match the downloads, checksums, supported features and known limitations to the tested packages. |
+
+### Features that could follow 1.0
+
+- **Disc navigation.** Kadrio queues files from unencrypted DVD and Blu-ray folders in filename order. Menus, chapters and seamless branching remain open.
+- **Dynamic HDR.** Kadrio supports HDR10 and HLG output and can map them to SDR in software. Full HDR10+ dynamic metadata rendering and Dolby Vision reshaping remain open.
+
+Deferring these enhancements still leaves the existing disc and HDR paths to verify.
+
+## Release checklist
+
+Record the build, platform, device and results in [QUALIFICATION.md](QUALIFICATION.md). Use the [acceptance tests in the implementation plan](PLAYER_DESIGN.md#6-implementation-order-and-acceptance-tests) for expected behavior.
+
+### Playback in both editions
+
+- [ ] Measure physical screen and speaker output during ten minutes of 1080p30 playback. After startup, the 95th percentile of absolute A/V offset must be at most 50 ms.
+- [ ] Repeat the measurement during a Pro conversion and meet the same target.
+- [ ] Verify HDR10 and HLG on HDR displays and check software tone mapping on SDR displays.
+- [ ] Verify live HLS and DASH playback on devices, including sustained sync and recovery after interruption. Existing reader probes confirm decoding and timestamp progress only.
+- [ ] Check playback from real, unencrypted DVD and Blu-ray folder layouts.
+
+### Pro conversion
+
+- [ ] Test WebM, MP4, MKV, MP3, SRT and SUP wherever enabled. Verify selected tracks, timing and full media decoding or subtitle readability. Hide unavailable profiles.
+- [ ] Check cancellation, disk exhaustion, encoder crashes, interrupted queue recovery and destination conflicts. Confirm playback continues and existing files remain intact.
+
+### Packaging and distribution
+
+- [ ] Install and launch both editions on clean Windows, macOS and Linux systems without developer tools. Confirm Basic excludes the converter and Pro still plays media if its encoder is missing.
+- [ ] Archive each package's FFmpeg capability manifest and compare it with the published feature list.
+- [ ] Review the shipped Qt modules, FFmpeg builds, codecs and dependencies. Collect applicable notices, license texts, sources, patches and build instructions using the [component inventory](packaging/THIRD_PARTY.md).
+- [ ] Confirm availability of the Kadrio name in the intended markets.
+- [ ] Complete applicable signing and notarization steps and verify the downloaded packages on each platform.
+
+## Completion estimates at v0.1.32
+
+The initial engineering estimate was **80–85% overall** toward the proposed 1.0 scope. These figures are subjective estimates, independent of test coverage. Use the checklist and recorded results to decide release readiness.
+
+| Area | Estimated completion |
+| --- | ---: |
+| Core playback engine | 95% |
+| Desktop interface | 90% |
+| Playlist and media management | 90% |
+| Pro conversion | 90% |
+| FFplay feature parity | 65% |
+| Automated testing | 85% |
+| Packaging and continuous integration | 90% |
+| Production qualification | 55% |
+| Commercial readiness | 50% |

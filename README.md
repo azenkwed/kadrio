@@ -138,13 +138,9 @@ Use **Media → Queue current video** to add the current video as WebM, **Queue 
 
 The encoder writes to a private folder beside the destination. Pro checks the WebM header, tracks, duration and decoded samples before publishing the file. Publication requires a filesystem that supports hard links. If another file takes the name during conversion, choose **Save as** on the same filesystem to keep the verified result. Cancelling removes the temporary output.
 
-## Missing features by priority
+## Roadmap to 1.0
 
-The proposed order favors everyday playback and reliability. Release dates are open.
-
-| Priority | Feature | Edition |
-| --- | --- | --- |
-| 1 | Disc navigation and full dynamic HDR rendering | Both |
+The next priorities are playback compatibility, reliable streaming and verification of Pro exports on Windows, macOS and Linux. See the [proposed milestones and release checklist](ROADMAP.md) for what remains in each edition and which features could follow 1.0.
 
 ## Website and downloads
 
