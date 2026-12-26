@@ -111,6 +111,61 @@ private slots:
         QCOMPARE(result.tracks[0].height, 72);
     }
 
+    void exportsMemeClips()
+    {
+        QTemporaryDir folder;
+        auto source = inspect(QStringLiteral(FIXTURE_DIR "angles.mp4"));
+        QVariantMap clip{{"start", 250}, {"end", 2250}, {"x", 0.25}, {"y", 0.0},
+                         {"w", 0.5}, {"h", 1.0}, {"width", 48}, {"height", 54}, {"quality", 1}};
+        WebmConverter job;
+        for (bool gif : {true, false}) {
+            const auto profile = gif ? WebmConverter::MemeGif : WebmConverter::MemeMp4;
+            const auto url = destination(folder, gif ? "clip.gif" : "clip.mp4");
+            source["clip"] = clip;
+            job.prepareProfile(source, profile);
+            job.startProfile(profile, 1, gif ? -1 : 2, -1, url);
+            QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 20000);
+            QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+            QVERIFY(QFileInfo::exists(url.toLocalFile()));
+        }
+        clip["end"] = 2293;
+        source["clip"] = clip;
+        QVERIFY(job.enqueueProfile(source, WebmConverter::MemeGif, 1, -1, -1,
+                                   destination(folder, "fraction.gif")).isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 15000);
+        QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+        clip["end"] = 2249;
+        source["clip"] = clip;
+        job.prepareProfile(source, WebmConverter::MemeGif);
+        job.startProfile(WebmConverter::MemeGif, 1, -1, -1, destination(folder, "short.gif"));
+        QTRY_COMPARE(job.state(), WebmConverter::Failed);
+    }
+
+    void queuedClipKeepsRevisedSettings()
+    {
+        QTemporaryDir folder;
+        const auto target = destination(folder, "pending.gif");
+        auto source = inspect(QStringLiteral(FIXTURE_DIR "angles.mp4"));
+        QVariantMap clip{{"start", 0}, {"end", 2000}, {"x", 0.0}, {"y", 0.0},
+                         {"w", 1.0}, {"h", 1.0}, {"width", 96}, {"height", 54}};
+        source["clip"] = clip;
+        {
+            WebmConverter job;
+            job.prepare(source);
+            job.start(1, -1, QUrl());
+            QCOMPARE(job.state(), WebmConverter::Failed);
+            QVERIFY(job.enqueueProfile(source, WebmConverter::MemeGif, 1, -1, -1, target).isEmpty());
+            clip["caption"] = "One more time!";
+            clip["end"] = 2750;
+            QVERIFY(job.reviseClip(target, clip, -1).isEmpty());
+        }
+        WebmConverter restored;
+        QCOMPARE(restored.pendingJobs().size(), 1);
+        const auto edit = restored.pendingJobs().first().toMap()["clipSource"].toMap()["clip"].toMap();
+        QCOMPARE(edit["caption"].toString(), "One more time!");
+        QCOMPARE(edit["end"].toInt(), 2750);
+    }
+
     void exportsHdrWebm()
     {
         for (auto name : {"smpte2084.webm", "arib-std-b67.webm"}) {

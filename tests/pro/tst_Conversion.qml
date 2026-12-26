@@ -6,6 +6,37 @@ TestCase {
     name: "Conversion"
     when: windowShown
 
+    function test_memeClip() {
+        const component = Qt.createComponent("Kadrio", entryPoint)
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        const player = window.playback
+        player.muted = true
+        player.openFiles([Qt.resolvedUrl("../fixtures/angles.mp4")])
+        tryCompare(player, "loaded", true)
+        if (player.playing) player.togglePlayback()
+        findChild(window, "memeAction").trigger()
+        const editor = findChild(window, "memeDialog")
+        tryCompare(editor, "opened", true)
+        tryVerify(() => editor.outW > 0, 5000, editor.reason)
+        const shape = findChild(editor, "clipShape")
+        shape.currentIndex = 2
+        shape.activated(2)
+        editor.move(0, 0)
+        editor.adjust(false, 2000)
+        compare(editor.span, 2000)
+        compare(editor.outW, editor.outH)
+        findChild(editor, "clipCaption").text = "Hi!"
+        const job = findChild(window, "converter")
+        editor.submit(testOutput.toString().replace("result.webm", "caption.gif"))
+        tryCompare(job, "busy", false, 15000)
+        compare(job.state, WebmConverter.Finished, job.message)
+        player.openFiles([job.destination])
+        tryCompare(player, "loaded", true)
+        compare(player.fileDetails.tracks[0].dimensions, "54x54")
+        window.close()
+    }
+
     function test_convertWhileChangingPlaylistItem() {
         const component = Qt.createComponent("Kadrio", entryPoint)
         compare(component.status, Component.Ready, component.errorString())

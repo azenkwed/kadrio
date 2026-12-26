@@ -20,7 +20,7 @@
 #endif
 
 #define MEDIA_FORMATS "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,flac,ogg,mp3,aac,asf,wav," \
-                      "flv,aiff,caf,wv,ac3,eac3,nut"
+                      "flv,aiff,caf,wv,ac3,eac3,nut,gif"
 static const char network_protocols[] = "http,https,tcp,tls";
 
 static int file_identity(const char *path, kadrio_media_info *info)

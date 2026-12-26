@@ -31,6 +31,12 @@ Main {
             objectName: "queueFolderAction"
             text: qsTr("Queue folder for WebM conversion…")
             onTriggered: folderPicker.open()
+        },
+        Action {
+            objectName: "memeAction"
+            text: qsTr("Export meme clip…")
+            enabled: window.playback.currentSourceLocal && window.playback.hasVideo
+            onTriggered: meme.begin()
         }
     ]
 
@@ -78,11 +84,20 @@ Main {
                 Qt.callLater(() => window.close())
         }
     }
+    MemeDialog {
+        id: meme
+        objectName: "memeDialog"
+        player: window.playback
+        job: converter
+        onSubmitted: panel.open()
+    }
     ConvertDialog {
         id: panel
         objectName: "convertDialog"
         job: converter
         player: window.playback
+        onEditClip: { panel.close(); meme.begin() }
+        onReviseClip: row => { panel.close(); meme.begin(row) }
     }
 
     property bool quitting: false

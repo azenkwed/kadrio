@@ -2,7 +2,7 @@ find_program(KADRIO_FFMPEG NAMES ffmpeg HINTS "$ENV{FFMPEG_ROOT}/bin" REQUIRED)
 
 qt_add_library(kadrio_convert STATIC WebmConverter.cpp WebmConverter.h)
 target_include_directories(kadrio_convert PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(kadrio_convert PUBLIC Qt6::Core PRIVATE Qt6::Concurrent kadrio_ffmpeg)
+target_link_libraries(kadrio_convert PUBLIC Qt6::Core PRIVATE Qt6::Gui Qt6::Concurrent kadrio_ffmpeg)
 
 function(bundle_converter target)
     set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${KADRIO_FFMPEG}")

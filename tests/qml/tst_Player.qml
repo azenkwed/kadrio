@@ -211,7 +211,7 @@ TestCase {
 
     function test_editionAndLocalFiles() {
         const window = launch()
-        compare(window.extraMediaActions.length, entryPoint === "Pro" ? 3 : 0)
+        compare(window.extraMediaActions.length, entryPoint === "Pro" ? 4 : 0)
         const mediaMenu = findChild(window, "mediaMenu")
         compare(mediaMenu.count, 8 + window.extraMediaActions.length)
         verify(findChild(window, "networkStreamAction").enabled)

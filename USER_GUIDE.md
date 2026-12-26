@@ -155,6 +155,15 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | Alt+↑ / Alt+↓ | Move the highlighted item up or down |
 | Delete / Backspace | Remove the highlighted item |
 
+## Export a meme clip in Kadrio Pro
+
+1. Open a local SDR video and choose **Media → Export meme clip**. The editor starts with up to five seconds at the current position. It pauses the original player while you edit.
+2. Scrub to the moment you want and choose **Set start**. Drag either end of the orange selection or drag its middle to move the whole range. You can also enter seconds with millisecond precision.
+3. Choose a framing preset. Drag inside the orange rectangle to position it and drag a corner to resize it. With the rectangle focused, arrow keys move one pixel, Shift moves ten pixels and Ctrl+Arrow resizes. **Freeform** lets you change width and height independently.
+4. Type a caption, adjust its placement and outline, then select **Play loop**. The size estimate varies with motion and image detail.
+5. Choose **GIF** for a silent 2–10 second loop at 15 fps, or **MP4** for H.264 at 30 fps. MP4 starts muted. Enable **Include selected audio** or **Allow longer MP4 clips** as needed.
+6. Choose **Export** and pick an unused filename. If a conversion is running, choose **Queue export**. Pending clips can be edited until encoding starts. After export, choose **Play result** or **Reveal file**.
+
 ## Convert in Kadrio Pro
 
 Pro exports video, audio and subtitles. Available profiles depend on the source tracks and bundled FFmpeg.

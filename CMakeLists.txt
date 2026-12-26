@@ -52,7 +52,7 @@ if(KADRIO_PRO)
     set(product_name "Kadrio Pro")
     set(entry_point Pro)
     add_subdirectory(features/convert)
-    list(APPEND player_qml features/convert/Pro.qml features/convert/ConvertDialog.qml)
+    list(APPEND player_qml features/convert/Pro.qml features/convert/ConvertDialog.qml features/convert/MemeDialog.qml)
     set(edition_sources features/convert/ConvertTypes.h)
 endif()
 

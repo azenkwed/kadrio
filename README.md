@@ -131,6 +131,8 @@ Hardware decoding and direct YUV presentation are implemented for the platform b
 
 ## Export media in Pro
 
+Choose **Media → Export meme clip** for a [cropped, captioned GIF or MP4](USER_GUIDE.md#export-a-meme-clip-in-kadrio-pro). Select a local SDR video at least two seconds long.
+
 1. Open a file and choose **Media → Convert**. The export profile list shows formats supported by the source and bundled FFmpeg.
 2. Select video, audio or subtitle tracks for the chosen profile. MP4 uses H.264 and optional stereo AAC; MKV copies selected video and audio streams; MP3 extracts one audio track; SRT and SUP export text and bitmap subtitles.
 3. Choose an unused filename with the profile's extension and select **Export** or **Queue export**. WebM uses VP9 at CRF 32 with optional stereo Opus at 128 kb/s.

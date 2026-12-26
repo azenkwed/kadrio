@@ -423,7 +423,7 @@ void PlayerController::enqueueFolder(const QUrl &folder, bool disc)
             "mp4", "m4v", "mov", "mkv", "mka", "webm", "m4a", "3gp", "3g2", "avi",
             "ts", "mts", "m2ts", "mpg", "mpeg", "mp3", "wav", "flac", "ogg", "oga",
             "opus", "aac", "asf", "wmv", "wma", "ogv", "flv", "aiff", "aif", "caf",
-            "wv", "ac3", "eac3", "nut"};
+            "wv", "ac3", "eac3", "nut", "gif"};
         for (const auto &entry : QDirListing(root, QDirListing::IteratorFlag::Recursive)) {
             if (cancelled->load()) {
                 return QStringList{};
@@ -795,6 +795,7 @@ QVariantMap PlayerController::fileDetails() const
             {"index", i}, {"video", track.kind == KADRIO_VIDEO && !track.attached_picture},
             {"audio", track.kind == KADRIO_AUDIO}, {"hdr", track.hdr},
             {"textSubtitle", track.text_subtitle}, {"bitmapSubtitle", track.bitmap_subtitle},
+            {"endMs", qint64(track.end_us > 0 ? track.end_us / 1000 : 0)},
             {"dimensions", QStringLiteral("%1x%2").arg(track.width).arg(track.height)},
             {"available", selectable(track)},
             {"title", tr("%1 · %2").arg(kind, QString::fromUtf8(track.codec).toUpper())},

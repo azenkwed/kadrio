@@ -1,6 +1,6 @@
 # Meme clip export
 
-**Proposed for Kadrio Pro on Windows, macOS and Linux.** One editor exports a video section as an animated GIF or MP4 meme clip. It combines trim handles, a precise movable crop frame, preview and optional captions. The initial selection is five seconds. GIF clips must be 2–10 seconds. MP4 defaults to 2–10 seconds and can enable a longer duration for ordinary social clips.
+**Kadrio Pro on Windows, macOS and Linux.** See the [user guide](../USER_GUIDE.md#export-a-meme-clip-in-kadrio-pro) for the current controls. One editor exports a video section as an animated GIF or MP4 meme clip. It combines trim handles, a precise movable crop frame, preview and optional captions. The initial selection is five seconds. GIF clips must be 2–10 seconds. MP4 defaults to 2–10 seconds and can enable a longer duration for ordinary social clips.
 
 ## Example
 
@@ -8,13 +8,13 @@ At 00:42 in a landscape video, choose **Media → Export meme clip**. Choose **P
 
 ## Editor
 
-Use the same editor from the Media menu and the **Meme clip** export profile.
+Choose **Media → Export meme clip** or **Export meme clip** in the conversion dialog.
 
 | Area | Controls and behavior |
 | --- | --- |
 | Preview | Show a video frame with a clear crop rectangle and dimmed outside area. Drag the rectangle to place the exact exported region. Drag its corners to resize while preserving the chosen ratio. Provide a play/pause loop preview with optional MP4 audio. |
 | Timeline | Show distinct start and end handles and the playhead. Drag either handle to edit that endpoint. Drag between handles to move the complete selection without changing its duration. |
-| Time fields | Show editable start, end and duration. Reject a typed range outside its allowed duration. Keyboard nudges use one displayed frame. |
+| Time fields | Edit start and end in seconds with millisecond precision. The duration updates automatically. |
 | Framing | Offer **Full frame**, **Portrait 9:16**, **Square 1:1**, **Landscape 16:9**, **Freeform**, and named social presets. Show output dimensions. |
 | Captions | Offer optional top or bottom text, font, size, color, outline and safe margins. Preview captions within the crop. |
 | Output | Choose GIF or MP4. Show dimensions, frame rate, audio mode, estimated file size and relevant quality controls before export. Offer **Export**, **Queue export** and **Cancel**. |
@@ -27,7 +27,7 @@ Pause the player when opening the editor. Keep the editor's playhead independent
 - Use the displayed media timeline. Start is inclusive and end is exclusive. Never include a frame from the next scene just because its timestamp equals the end.
 - For a video starting at zero, initialize duration to the smaller of 5,000 ms and the available video length. Start at the current position, shifted back only as far as necessary to fit. Apply the same rule relative to the selected track's first playable timestamp when it starts late. Ignore trailing audio.
 - GIF duration must be **2–10 seconds inclusive**. MP4 uses the same range by default and offers **Allow longer MP4 clips**. The longer limit follows available source duration. Constrain handles to valid duration. If typed values are invalid, show an inline error and disable export. Never silently change typed times.
-- Arrow keys nudge a focused handle by one displayed frame. Use presentation timestamps for variable-rate media. Scrubbing or playing the loop cannot change either endpoint.
+- Use the start and end fields for precise keyboard adjustments. Use presentation timestamps for variable-rate media. Scrubbing or playing the loop cannot change either endpoint.
 
 ## Cropping and output
 
@@ -43,23 +43,23 @@ Render a video frame in the preview with the crop rectangle positioned over the 
 
 Drag inside the rectangle to move it precisely over the desired part of the frame. Drag a corner to resize with the ratio locked. Keep the entire crop inside the picture. Arrow keys move a focused crop by one display pixel, Shift+Arrow by ten. Provide keyboard-accessible size controls. Reset recenters the largest crop for the current ratio. Full frame disables crop handles.
 
-Store one fixed crop for the whole clip in normalized display coordinates. Resizing the window must preserve it. Preview and export share the same transform and rounding. Scale proportionally to a maximum long edge of 640 pixels without enlarging the crop. For 9:16 use the largest integer multiple of 9 × 16 that fits. Prevent resizing below that minimum. Show small-source output dimensions before export.
+Store one fixed crop for the whole clip in normalized display coordinates. Resizing the window must preserve it. Preview and export share the same transform and rounding. Scale proportionally without enlarging the crop. Start with a 640-pixel long edge and allow smaller sizes or up to 1280 for MP4. For 9:16 use the largest integer multiple of 9 × 16 that fits. Prevent resizing below that minimum. Show small-source output dimensions before export.
 
-Each named platform preset supplies a documented aspect ratio, maximum dimensions and frame rate. The user can move the crop inside the preset. **Custom** retains the chosen ratio and size without claiming platform optimization.
+Reels / Shorts uses 9:16, Square post uses 1:1 and Landscape post uses 16:9. Selecting a preset sets the maximum long edge to 640 pixels for GIF or 1280 for MP4. Frame rates follow the output format. The user can move the crop inside the preset. **Custom** retains the chosen ratio and size without claiming platform optimization.
 
 ## Captions
 
-Captions are optional and applied after crop and scale so preview placement matches the exported file. Offer top or bottom positions, a small set of readable bundled fonts, size, text color, outline color and width, and safe margins. Do not silently add an external watermark. Warn if text is likely to exceed the frame. Verify legibility against light and dark backgrounds. Caption content and styling remain editable in queued jobs.
+Captions are optional and applied after crop and scale so preview placement matches the exported file. Offer top or bottom positions, a choice of system fonts, size, text color, outline color and width, and safe margins. Do not silently add an external watermark. Warn if text is likely to exceed the frame. Verify legibility against light and dark backgrounds. Caption content and styling remain editable in queued jobs.
 
 ## Export formats
 
 ### GIF
 
-Export silently with infinite looping and a target of 15 frames per second. Sample by presentation time, starting with the picture visible at the in-point. Quantize cumulative frame boundaries to centiseconds so individual delay rounding does not accumulate. Match the requested total duration within 10 ms. Generate a palette from selected, cropped and captioned frames, then apply dithering. Show an estimated output size and offer **Smaller file**, **Balanced** and **Higher color quality**. Explain that GIF uses a limited palette. For HDR, use the player's SDR mapping when supported. Otherwise disable export for that track and explain why.
+Export silently with infinite looping and a target of 15 frames per second. Sample by presentation time, starting with the picture visible at the in-point. Quantize cumulative frame boundaries to centiseconds so individual delay rounding does not accumulate. Match the requested total duration within 10 ms. Generate a palette from selected, cropped and captioned frames, then apply dithering. Show an estimated output size and offer **Smaller file**, **Balanced** and **Higher color quality**. Explain that GIF uses a limited palette. HDR tracks require a separate SDR conversion before editing.
 
 ### MP4
 
-Use H.264 video in MP4 with a 30 fps default. Offer **Mute** or the selected source audio track, with mute as the meme default. Do not include an audio track when muted. Resample variable-frame-rate input predictably and keep the preview's trim and crop. Show estimated size based on duration, resolution, quality and audio. Offer **Smaller file**, **Balanced** and **Higher quality**. Preserve SDR color correctly. Where supported, map HDR to SDR and identify that choice before export.
+Use H.264 video in MP4 with a 30 fps default. Offer **Mute** or the selected source audio track, with mute as the meme default. Do not include an audio track when muted. Resample variable-frame-rate input predictably and keep the preview's trim and crop. Show estimated size based on duration, resolution, quality and audio. Offer **Smaller file**, **Balanced** and **Higher quality**. Preserve SDR color correctly. The editor accepts SDR video.
 
 ## Pro integration
 

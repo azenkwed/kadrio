@@ -2,6 +2,10 @@
 #include "media/reader.h"
 
 #include <QCoreApplication>
+#include <QBuffer>
+#include <QDesktopServices>
+#include <QPainter>
+#include <QPainterPath>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -19,6 +23,62 @@
 #include <filesystem>
 
 namespace {
+bool isClip(WebmConverter::Profile profile)
+{
+    return profile == WebmConverter::MemeGif || profile == WebmConverter::MemeMp4;
+}
+
+bool validClip(const QVariantMap &clip, qint64 limitMs, bool gif, int audio)
+{
+    const qint64 start = clip.value("start").toLongLong();
+    const qint64 end = clip.value("end").toLongLong();
+    const int width = clip.value("width").toInt();
+    const int height = clip.value("height").toInt();
+    const double x = clip.value("x").toDouble(), y = clip.value("y").toDouble();
+    const double w = clip.value("w").toDouble(), h = clip.value("h").toDouble();
+    const int quality = clip.value("quality").toInt();
+    return start >= 0 && end <= limitMs && end - start >= 2000
+        && (end - start <= 10000 || (!gif && clip.value("longer").toBool()))
+        && (!gif || audio == -1) && width >= 2 && height >= 2 && width <= 1280 && height <= 1280
+        && (gif || (!(width % 2) && !(height % 2)))
+        && x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1.000001 && y + h <= 1.000001
+        && quality >= 0 && quality <= 2;
+}
+
+QByteArray renderCaption(const QVariantMap &clip)
+{
+    const auto text = clip.value("caption").toString().trimmed();
+    const int w = clip.value("width").toInt(), h = clip.value("height").toInt();
+    if (text.isEmpty() || w < 2 || h < 2 || w > 1280 || h > 1280)
+        return {};
+    QImage layer(w, h, QImage::Format_ARGB32_Premultiplied);
+    layer.fill(Qt::transparent);
+    QPainter painter(&layer);
+    painter.setRenderHint(QPainter::Antialiasing);
+    QFont font(clip.value("font").toString());
+    font.setBold(true);
+    int size = std::max(2, std::min(w, h) * qBound(5, clip.value("size").toInt(), 25) / 100);
+    QPainterPath letters;
+    do {
+        font.setPixelSize(size--);
+        letters = QPainterPath();
+        letters.addText(0, 0, font, text.left(180));
+    } while (size > 0 && letters.boundingRect().width() > w * .88);
+    const auto bounds = letters.boundingRect();
+    const double margin = h * qBound(3, clip.value("margin").toInt(), 25) / 100.0;
+    painter.translate(w / 2.0 - bounds.center().x(), clip.value("top").toBool()
+                      ? margin - bounds.top() : h - margin - bounds.bottom());
+    painter.strokePath(letters, QPen(QColor(clip.value("outline").toString()),
+                       font.pixelSize() * clip.value("stroke").toDouble() / 100,
+                       Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.fillPath(letters, QColor(clip.value("color").toString()));
+    painter.end();
+    QBuffer buffer;
+    buffer.open(QIODevice::WriteOnly);
+    layer.save(&buffer, "PNG");
+    return buffer.data();
+}
+
 QString bundledTool()
 {
 #ifdef Q_OS_WIN
@@ -47,6 +107,8 @@ QString extensionForProfile(WebmConverter::Profile profile)
     case WebmConverter::Mp3Audio: return "mp3";
     case WebmConverter::SrtSubtitle: return "srt";
     case WebmConverter::SupSubtitle: return "sup";
+    case WebmConverter::MemeMp4: return "mp4";
+    case WebmConverter::MemeGif: return "gif";
     }
     return {};
 }
@@ -60,6 +122,8 @@ QString nameForProfile(WebmConverter::Profile profile)
     case WebmConverter::Mp3Audio: return WebmConverter::tr("MP3 audio");
     case WebmConverter::SrtSubtitle: return WebmConverter::tr("SRT subtitles");
     case WebmConverter::SupSubtitle: return WebmConverter::tr("SUP subtitles");
+    case WebmConverter::MemeMp4: return WebmConverter::tr("MP4 clip");
+    case WebmConverter::MemeGif: return WebmConverter::tr("Animated GIF");
     }
     return {};
 }
@@ -103,7 +167,7 @@ QString checkSource(const QVariantMap &source, WebmConverter::Profile profile, i
         return WebmConverter::tr("The file has changed. Open it again before converting.");
     }
     const bool videoProfile = profile == WebmConverter::WebM || profile == WebmConverter::MP4
-        || profile == WebmConverter::MkvCopy;
+        || profile == WebmConverter::MkvCopy || isClip(profile);
     if (videoProfile) {
         if (video < 0 || video >= info.track_count || info.tracks[video].kind != KADRIO_VIDEO
             || info.tracks[video].attached_picture
@@ -117,6 +181,14 @@ QString checkSource(const QVariantMap &source, WebmConverter::Profile profile, i
         if (profile != WebmConverter::MkvCopy && ((profile == WebmConverter::MP4 && track.hdr) || track.width <= 0 || track.height <= 0
             || qint64(track.width) * track.height > KADRIO_MAX_PIXELS)) {
             return WebmConverter::tr("Choose WebM or MKV for HDR. Video must fit within 8192 × 4320 pixels.");
+        }
+        if (isClip(profile)) {
+            const auto clip = source.value("clip").toMap();
+            const auto end = track.end_us > 0 ? track.end_us : info.duration_us;
+            if (track.hdr || !validClip(clip, end / 1000, profile == WebmConverter::MemeGif, audio))
+                return WebmConverter::tr("Choose a valid crop and time range on an SDR video.");
+            durationUs = (clip.value("end").toLongLong() - clip.value("start").toLongLong()) * 1000;
+            return {};
         }
         if (track.hdr)
             transfer = track.color_transfer;
@@ -191,6 +263,31 @@ bool verifyExport(WebmConverter::Profile profile, const std::shared_ptr<QTempora
 {
     const auto path = directory->filePath("output." + extensionForProfile(profile));
     const auto encoded = path.toUtf8();
+    if (isClip(profile)) {
+        const auto clip = source.value("clip").toMap();
+        const bool gif = profile == WebmConverter::MemeGif;
+        kadrio_media_info info{};
+        int frames = 0;
+        auto count = [](const kadrio_frame *frame, void *data) {
+            if (frame->kind == KADRIO_VIDEO)
+                ++*static_cast<int *>(data);
+            return true;
+        };
+        if (!kadrio_read_file(encoded.constData(), &info, count, &frames, nullptr)
+            || frames < 2 || info.video_index != 0 || info.track_count != (audio >= 0 ? 2 : 1)
+            || std::strcmp(info.tracks[0].codec, gif ? "gif" : "h264")
+            || info.tracks[0].width != clip.value("width").toInt()
+            || info.tracks[0].height != clip.value("height").toInt()
+            || std::abs(info.duration_us - durationUs) > (gif ? 10000 : 100000))
+            return false;
+        if (gif) {
+            if (frames != (durationUs * 15 + 500000) / 1000000) return false;
+            QFile output(path);
+            return output.open(QIODevice::ReadOnly)
+                && output.read(2048).contains(QByteArray::fromHex("4e45545343415045322e3003010000"));
+        }
+        return audio < 0 || (info.audio_index == 1 && !std::strcmp(info.tracks[1].codec, "aac"));
+    }
     if (profile == WebmConverter::WebM)
         return verifyWebm(directory, audio >= 0, durationUs, source.value("exportTransfer").toInt());
 
@@ -279,11 +376,13 @@ bool WebmConverter::profileAvailable(Profile profile) const
 {
     switch (profile) {
     case WebM: return m_webmAvailable;
+    case MemeMp4:
     case MP4: return !m_h264Encoder.isEmpty() && m_aacAvailable;
     case MkvCopy: return m_mkvAvailable;
     case Mp3Audio: return m_mp3Available;
     case SrtSubtitle: return m_srtAvailable;
     case SupSubtitle: return m_supAvailable;
+    case MemeGif: return m_gifAvailable;
     }
     return false;
 }
@@ -317,6 +416,9 @@ void WebmConverter::discoverCapabilities()
     m_mp3Available = has(encoders, "libmp3lame") && has(muxers, "mp3");
     m_srtAvailable = has(encoders, "srt") && has(muxers, "srt");
     m_supAvailable = has(muxers, "sup");
+    const auto filters = query({"-hide_banner", "-filters"});
+    m_gifAvailable = has(encoders, "gif") && has(muxers, "gif")
+        && has(filters, "palettegen") && has(filters, "paletteuse");
     emit changed();
 }
 
@@ -376,6 +478,8 @@ QVariantList WebmConverter::pendingJobs() const
         jobs.append(QVariantMap{{"name", job.source.value("name")},
                                 {"destination", job.destination.toLocalFile()},
                                 {"profileName", nameForProfile(job.profile)},
+                                {"clipSource", isClip(job.profile) ? job.source : QVariantMap{}},
+                                {"audioIndex", job.audio},
                                 {"profile", int(job.profile)}});
     }
     return jobs;
@@ -391,7 +495,7 @@ QString WebmConverter::enqueueProfile(const QVariantMap &source, Profile profile
 {
     if (!profileAvailable(profile))
         return tr("This export profile is not available in the bundled FFmpeg.");
-    const bool videoProfile = profile == WebM || profile == MP4 || profile == MkvCopy;
+    const bool videoProfile = profile == WebM || profile == MP4 || profile == MkvCopy || isClip(profile);
     if (source.isEmpty() || (videoProfile && video < 0) || !validDestination(destination, profile)) {
         return tr("Choose valid tracks and an unused local .%1 filename.").arg(extensionForProfile(profile));
     }
@@ -401,6 +505,9 @@ QString WebmConverter::enqueueProfile(const QVariantMap &source, Profile profile
                        [&](const Job &job) { return destinationKey(job.destination) == target; })) {
         return tr("That filename is already reserved by a conversion.");
     }
+    if (isClip(profile) && !validClip(source.value("clip").toMap(),
+                                      source.value("durationMs").toLongLong(), profile == MemeGif, audio))
+        return tr("Check the clip duration and crop.");
     m_pending.append({source, video, audio, subtitle, profile, destination});
     saveJournal();
     emit changed();
@@ -513,10 +620,10 @@ void WebmConverter::loadJournal()
         job.profile = Profile(object.value("profile").toInt(WebM));
         job.destination = QUrl(object.value("destination").toString());
         job.temporaryPath = object.value("temporaryPath").toString();
-        const bool videoProfile = job.profile == WebM || job.profile == MP4 || job.profile == MkvCopy;
+        const bool videoProfile = job.profile == WebM || job.profile == MP4 || job.profile == MkvCopy || isClip(job.profile);
         const bool validSelection = videoProfile ? job.video >= 0
             : job.profile == Mp3Audio ? job.audio >= 0 : job.subtitle >= 0;
-        return job.profile >= WebM && job.profile <= SupSubtitle && !job.source.isEmpty()
+        return job.profile >= WebM && job.profile <= MemeMp4 && !job.source.isEmpty()
             && job.destination.isLocalFile() && validSelection;
     };
     const auto object = document.object();
@@ -584,6 +691,47 @@ void WebmConverter::setState(State state, const QString &message)
         }
     }
     emit changed();
+}
+
+QUrl WebmConverter::clipDestination(const QString &path, qint64 start, bool gif) const
+{
+    const QFileInfo file(path);
+    return QUrl::fromLocalFile(file.dir().filePath(file.completeBaseName()
+        + QString("-meme-%1ms.").arg(start) + (gif ? "gif" : "mp4")));
+}
+
+QString WebmConverter::captionImage(const QVariantMap &clip) const
+{
+    const auto png = renderCaption(clip);
+    return png.isEmpty() ? QString() : "data:image/png;base64," + QString::fromLatin1(png.toBase64());
+}
+
+QString WebmConverter::reviseClip(const QUrl &destination, const QVariantMap &clip, int audio)
+{
+    for (auto &job : m_pending) {
+        if (job.destination != destination || !isClip(job.profile))
+            continue;
+        if (!validClip(clip, job.source.value("durationMs").toLongLong(), job.profile == MemeGif, audio))
+            return tr("Check the clip duration and crop.");
+        job.source.insert("clip", clip);
+        job.audio = audio;
+        saveJournal();
+        emit changed();
+        return {};
+    }
+    return tr("This job has left the queue. Open a new clip to make another copy.");
+}
+
+void WebmConverter::retryClip()
+{
+    if (isClip(m_profile) && (m_state == Failed || m_state == Cancelled))
+        startProfile(m_profile, m_video, m_audio, -1, m_destination);
+}
+
+void WebmConverter::revealResult() const
+{
+    if (m_state == Finished)
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(m_destination.toLocalFile()).absolutePath()));
 }
 
 void WebmConverter::prepare(const QVariantMap &source)
@@ -688,10 +836,63 @@ void WebmConverter::launch()
     saveJournal();
     QStringList args{"-hide_banner", "-loglevel", "error", "-xerror", "-n", "-nostats",
                      "-progress", "pipe:1", "-protocol_whitelist", "file",
-                     "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,srt,ass,ssa,webvtt,sup",
+                     "-format_whitelist", "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpegts,mpeg,flv,asf,nut,ogg,gif,srt,ass,ssa,webvtt,sup",
                      "-i", m_source.value("path").toString()};
     const auto output = m_directory->filePath("output." + extensionForProfile(m_profile));
-    if (m_profile == WebM) {
+    if (isClip(m_profile)) {
+        const auto clip = m_source.value("clip").toMap();
+        const int quality = clip.value("quality").toInt();
+        const bool gif = m_profile == MemeGif;
+        const int fps = gif ? 15 : 30;
+        const QString duration = QString::number(m_durationUs / 1000000.0, 'f', 3);
+        const auto start = clip.value("start").toLongLong();
+        const auto preroll = std::min<qint64>(start, 2000);
+        const auto offset = QString::number(preroll / 1000.0, 'f', 3);
+        const int input = args.indexOf("-i");
+        args.insert(input, "-ss");
+        args.insert(input + 1, QString::number((start - preroll) / 1000.0, 'f', 3));
+        auto fraction = [&](const char *key) { return QString::number(clip.value(key).toDouble(), 'f', 9); };
+        QString graph = QString("[0:%1]settb=AVTB,setpts=PTS-" + offset + "/TB,trim=end=%2,fps=%3:start_time=0:round=up,"
+                                "crop=iw*%4:ih*%5:iw*%6:ih*%7:exact=1,"
+                                "scale=%8:%9:flags=lanczos,setsar=1")
+            .arg(m_video).arg(duration).arg(fps).arg(fraction("w"), fraction("h"), fraction("x"), fraction("y"))
+            .arg(clip.value("width").toInt()).arg(clip.value("height").toInt());
+        if (!clip.value("caption").toString().trimmed().isEmpty()) {
+            const auto image = renderCaption(clip);
+            QFile file(m_directory->filePath("caption.png"));
+            if (image.isEmpty() || !file.open(QIODevice::WriteOnly) || file.write(image) != image.size()) {
+                setState(Failed, tr("Could not save the caption layer."));
+                return;
+            }
+            file.close();
+            args << "-i" << file.fileName();
+            graph += "[base];[base][1:v]overlay=0:0:format=auto";
+        }
+        // Use the last GIF delay to absorb fractional frames. A delay below
+        // two centiseconds is often interpreted as 100 ms by GIF players.
+        const auto frames = (m_durationUs * fps + 500000) / 1000000;
+        if (gif) {
+            graph += QString(",tpad=stop_mode=clone:stop=2,trim=end_frame=%1").arg(frames);
+            graph += QString(",split[a][b];[a]palettegen=max_colors=%1[p];[b][p]paletteuse=dither=%2")
+                .arg(quality == 0 ? 64 : quality == 1 ? 128 : 256)
+                .arg(quality == 0 ? "bayer" : "sierra2_4a");
+        }
+        args << "-filter_complex" << graph + "[out]" << "-map" << "[out]"
+             << "-map_metadata" << "-1" << "-map_chapters" << "-1" << "-t" << duration;
+        if (gif) {
+            const auto delay = (m_durationUs + 5000) / 10000 - ((frames - 1) * 100 + fps / 2) / fps;
+            args << "-an" << "-c:v" << "gif" << "-loop" << "0" << "-final_delay"
+                 << QString::number(std::max<qint64>(1, delay)) << "-f" << "gif";
+        } else {
+            if (m_audio >= 0)
+                args << "-map" << QString("0:%1").arg(m_audio)
+                     << "-af" << "atrim=start=" + offset + ",asetpts=PTS-" + offset + "/TB"
+                     << "-c:a" << "aac" << "-ac" << "2" << "-b:a" << "128k";
+            args << "-c:v" << m_h264Encoder << "-pix_fmt" << "yuv420p"
+                 << "-b:v" << QString::number(600 << quality) + "k"
+                 << "-movflags" << "+faststart" << "-f" << "mp4";
+        }
+    } else if (m_profile == WebM) {
         args << "-map" << QString("0:%1").arg(m_video);
         if (m_audio >= 0)
             args << "-map" << QString("0:%1").arg(m_audio)

@@ -9,6 +9,9 @@ Dialog {
 
     required property WebmConverter job
     required property PlayerController player
+    signal editClip()
+    signal reviseClip(var row)
+    readonly property bool clipJob: job.profile === WebmConverter.MemeGif || job.profile === WebmConverter.MemeMp4
     property url output
     property string queueMessage
     Connections {
@@ -30,7 +33,7 @@ Dialog {
     readonly property bool finished: job.state === WebmConverter.Finished
     readonly property bool editable: !job.busy && !pending && !finished
     readonly property var tracks: job.source.tracks ?? []
-    readonly property string extension: ["webm", "mp4", "mkv", "mp3", "srt", "sup"][job.profile]
+    readonly property string extension: ["webm", "mp4", "mkv", "mp3", "srt", "sup", "gif", "mp4"][job.profile]
     readonly property var profileOptions: {
         const hasVideo = tracks.some(t => t.video)
         const hasAudio = tracks.some(t => t.audio && t.available)
@@ -116,7 +119,9 @@ Dialog {
                 font.weight: Font.DemiBold
             }
             Label {
-                text: !panel.profileOptions.length
+                text: panel.clipJob ? (panel.job.profile === WebmConverter.MemeGif ? "GIF" : "MP4")
+                        + " · " + qsTr("Meme clip")
+                      : !panel.profileOptions.length
                         ? qsTr("No export profile is available for this file in the bundled FFmpeg.")
                       : panel.videoProfile && !video.count ? qsTr("Choose a file with a supported video track.")
                       : panel.job.profile === WebmConverter.WebM
@@ -131,7 +136,23 @@ Dialog {
                                                                          : qsTr("SUP · Bitmap subtitles")
                 color: "#ffb78f"
             }
+            Button {
+                visible: panel.player.currentSourceLocal && panel.player.hasVideo
+                text: panel.clipJob ? qsTr("New meme clip…") : qsTr("Export meme clip…")
+                onClicked: panel.editClip()
+            }
+            Button {
+                visible: panel.finished
+                text: qsTr("Reveal file")
+                onClicked: panel.job.revealResult()
+            }
+            Button {
+                visible: panel.clipJob && panel.editable
+                text: qsTr("Retry clip")
+                onClicked: panel.job.retryClip()
+            }
             GridLayout {
+                visible: !panel.clipJob
                 columns: 2
                 Layout.topMargin: 6
                 Layout.fillWidth: true
@@ -216,7 +237,7 @@ Dialog {
                     wrapMode: Text.WrapAnywhere
                 }
                 Button {
-                    visible: panel.editable || panel.pending
+                    visible: (panel.editable && !panel.clipJob) || panel.pending
                     text: panel.pending ? qsTr("Save as…") : qsTr("Browse…")
                     onClicked: {
                         picker.selectedFile = panel.output
@@ -248,6 +269,11 @@ Dialog {
                         text: pendingRow.modelData.profileName + " · " + pendingRow.modelData.destination
                         textFormat: Text.PlainText
                         elide: Text.ElideMiddle
+                    }
+                    Button {
+                        visible: !!pendingRow.modelData.clipSource?.clip
+                        text: qsTr("Edit")
+                        onClicked: panel.reviseClip(pendingRow.modelData)
                     }
                     Button {
                         text: qsTr("Remove")
@@ -346,7 +372,7 @@ Dialog {
         Button {
             Layout.bottomMargin: 16
             Layout.rightMargin: 18
-            visible: panel.editable
+            visible: panel.editable && !panel.clipJob
             enabled: panel.profileOptions.length > 0 && panel.output.toString().length > 0
                      && (panel.videoProfile ? video.count > 0
                          : panel.job.profile === WebmConverter.Mp3Audio ? audio.currentValue >= 0
@@ -377,7 +403,7 @@ Dialog {
             Layout.bottomMargin: 16
             Layout.rightMargin: 18
             objectName: "startConversion"
-            visible: panel.editable
+            visible: panel.editable && !panel.clipJob
             enabled: panel.profileOptions.length > 0 && panel.output.toString().length > 0
                      && (panel.videoProfile ? video.count > 0
                          : panel.job.profile === WebmConverter.Mp3Audio ? audio.currentValue >= 0

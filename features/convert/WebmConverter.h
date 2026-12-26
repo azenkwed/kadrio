@@ -22,7 +22,7 @@ class WebmConverter : public QObject
     Q_PROPERTY(Profile profile READ profile NOTIFY changed)
 
 public:
-    enum Profile { WebM, MP4, MkvCopy, Mp3Audio, SrtSubtitle, SupSubtitle };
+    enum Profile { WebM, MP4, MkvCopy, Mp3Audio, SrtSubtitle, SupSubtitle, MemeGif, MemeMp4 };
     Q_ENUM(Profile)
 
     enum State { Idle, Checking, Encoding, Verifying, Cancelling, Cancelled, Failed,
@@ -51,6 +51,12 @@ public:
     Q_INVOKABLE void start(int video, int audio, const QUrl &destination);
     Q_INVOKABLE void startProfile(Profile profile, int video, int audio, int subtitle,
                                   const QUrl &destination);
+    Q_INVOKABLE QUrl localUrl(const QString &path) const { return QUrl::fromLocalFile(path); }
+    Q_INVOKABLE QUrl clipDestination(const QString &path, qint64 start, bool gif) const;
+    Q_INVOKABLE QString captionImage(const QVariantMap &clip) const;
+    Q_INVOKABLE void retryClip();
+    Q_INVOKABLE QString reviseClip(const QUrl &destination, const QVariantMap &clip, int audio);
+    Q_INVOKABLE void revealResult() const;
     Q_INVOKABLE QString enqueue(const QVariantMap &source, int video, int audio, const QUrl &destination);
     Q_INVOKABLE QString enqueueProfile(const QVariantMap &source, Profile profile, int video, int audio,
                                        int subtitle, const QUrl &destination);
@@ -99,6 +105,7 @@ private:
     bool m_mp3Available = true;
     bool m_srtAvailable = true;
     bool m_supAvailable = true;
+    bool m_gifAvailable = false;
     State m_state = Idle;
     QVariantMap m_source;
     QUrl m_destination;
