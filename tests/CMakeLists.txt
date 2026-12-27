@@ -28,6 +28,12 @@ set_target_properties(test_playback_probe PROPERTIES AUTOMOC OFF AUTOUIC OFF)
 target_link_libraries(test_playback_probe PRIVATE kadrio_ffmpeg)
 add_test(NAME reader_cycles COMMAND test_playback_probe cycles "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/av.mp4")
 set_tests_properties(reader_cycles PROPERTIES TIMEOUT 90)
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME network_playback COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/network_playback.py" $<TARGET_FILE:test_playback_probe>)
+    set_tests_properties(network_playback PROPERTIES TIMEOUT 90)
+endif()
 
 qt_add_executable(test_controller test_controller.cpp)
 target_compile_definitions(test_controller PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/")

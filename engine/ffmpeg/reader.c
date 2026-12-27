@@ -123,6 +123,17 @@ static int open_network_input(AVFormatContext *ctx, AVIOContext **io, const char
     if (result >= 0) {
         result = av_dict_set(opts, "rw_timeout", "15000000", 0);
     }
+    // Resume seekable responses only. Restarting a live stream or retrying
+    // normal EOF can replay samples from the wrong timeline.
+    if (result >= 0) {
+        result = av_dict_set(opts, "reconnect", "1", 0);
+    }
+    if (result >= 0) {
+        result = av_dict_set(opts, "reconnect_on_http_error", "502,503,504", 0);
+    }
+    if (result >= 0) {
+        result = av_dict_set(opts, "reconnect_delay_max", "1", 0);
+    }
     if (result >= 0) {
         result = avio_open2(io, url, flags, &ctx->interrupt_callback, opts);
     }
@@ -478,7 +489,10 @@ done:
     av_free(url);
     if (error) {
         error->message[0] = '\0';
-        if (result == AVERROR_DECODER_NOT_FOUND) {
+        if (result == AVERROR(ETIMEDOUT)) {
+            av_strlcpy(error->message, "Network timeout. Check your connection and try again.",
+                       sizeof(error->message));
+        } else if (result == AVERROR_DECODER_NOT_FOUND) {
             av_strlcpy(error->message, "No usable audio or video decoder was found for this media.",
                        sizeof(error->message));
         } else if (opening_media && (result == AVERROR_INVALIDDATA || result == AVERROR(EINVAL)

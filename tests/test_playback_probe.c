@@ -30,6 +30,14 @@ int main(int argc, char **argv)
         return 2;
     bool cycles = !strcmp(argv[1], "cycles");
     kadrio_error error = {0};
+    if (!strcmp(argv[1], "cancel") || !strcmp(argv[1], "inspect")) {
+        kadrio_media_info info;
+        stats s = {.deadline = time(NULL) + (!strcmp(argv[1], "cancel") ? 2 : 30)};
+        if (kadrio_inspect_file(argv[2], &info, expired, &s, &error))
+            return 0;
+        fprintf(stderr, "%s\n", error.message);
+        return expired(&s) ? 3 : 1;
+    }
     for (int i = 0; i < (cycles ? 100 : 1); ++i) {
         kadrio_media_info info;
         stats s = {.deadline = time(NULL) + 60};

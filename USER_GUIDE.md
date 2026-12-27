@@ -49,6 +49,8 @@ Choose **Media → Open disc folder** and select a mounted, unencrypted disc or 
 
 Choose **Media → Open network stream** to enter an HTTP/HTTPS media URL or HLS/DASH playlist URL. The player remembers it in recent files. Referenced resources must also use HTTP/HTTPS. Pro conversion is limited to local files.
 
+The player retries temporary HTTP 502, 503 and 504 responses. If a download stops early, it can resume when the server supports byte ranges. A stalled network operation times out after about 15 seconds. Opening a playlist can involve several requests, so the total wait can be longer. If a live stream stops, reopen it to join the current broadcast.
+
 | Goal | Action |
 | --- | --- |
 | Play files now | Choose **Media → Open files** or drop files into the window. Playback starts with the first new item. |

@@ -4,6 +4,10 @@
 
 **Baseline reviewed:** 2026-12-25, repository commit 4061f4c. Keep this file current with every parity change; record the commit, platform and test evidence in the relevant row.
 
+## 0.3.0 network playback work
+
+The [loopback test](tests/network_playback.py) exercises HTTP inspection in the native reader. It checks recovery from a temporary 503 and a dropped transfer, bounded failure on persistent 503, immediate failure on 404, cancellation and timeout. Both Windows development builds passed. Sustained live HLS/DASH sync and recovery after a playlist interruption remain open.
+
 ## 0.2.0 local playback qualification
 
 The desktop matrix runs [check_playback.py](scripts/check_playback.py) before archiving each edition. The package check requires H.264, MPEG-4 Part 2, VP9, FFV1, AAC, AC-3, FLAC and Opus decoder entries. It reports missing container aliases separately because FFmpeg groups related formats. Compare the archived manifest with the job log for each platform.

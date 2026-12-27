@@ -3,8 +3,9 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtMultimedia
 
-Item {
+Rectangle {
     id: stage
+    color: controller.hasVideo ? "black" : "transparent"
 
     required property PlayerController controller
     required property Action openFilesAction
@@ -46,7 +47,7 @@ Item {
         height: 165
         visible: stage.controller.hasVideo && stage.showTitle
         gradient: Gradient {
-            GradientStop { position: 0; color: "#ec0b0d1a" }
+            GradientStop { position: 0; color: "#ec000000" }
             GradientStop { position: 1; color: "transparent" }
         }
     }

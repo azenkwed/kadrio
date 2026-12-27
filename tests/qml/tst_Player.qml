@@ -280,6 +280,22 @@ TestCase {
             return image.red(x, y) > 160 && image.green(x, y) < 70
         })
         compare(player.positionMs, 535)
+        // Force letterboxing and then pillarboxing around the paused 16:9 frame.
+        window.width = 800
+        window.height = 800
+        tryVerify(() => video.height > video.width * 9 / 16 + 20)
+        function blackMargin(horizontal) {
+            const image = grabImage(video.parent)
+            // The window grab includes the menu bar. Sample clear of the title too.
+            const x = horizontal ? image.width - 15 : 5
+            const y = Math.floor(image.height * (horizontal ? 0.15 : 0.5))
+            return image.red(x, y) === 0 && image.green(x, y) === 0 && image.blue(x, y) === 0
+        }
+        tryVerify(() => blackMargin(true))
+        window.width = 1280
+        window.height = 540
+        tryVerify(() => video.width > video.height * 16 / 9 + 20)
+        tryVerify(() => blackMargin(false))
         const volume = findChild(window, "volume")
         mouseClick(volume, volume.width * 0.3, volume.height / 2)
         verify(!player.muted)
