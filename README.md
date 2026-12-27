@@ -141,7 +141,7 @@ Choose **Media → Export meme clip** for a [cropped, captioned GIF or MP4](USER
 
 Use **Media → Queue current video** to add the current video as WebM, **Queue export** to enqueue the selected profile, or **Media → Queue folder for WebM conversion** to batch a folder. Jobs run in submission order, one at a time. If a job fails, retry it or choose **Start next**. Queued and completed jobs are saved between launches. On quit, Pro can save the queue; an interrupted active conversion restarts from the beginning after checking the source again.
 
-The encoder writes to a private folder beside the destination. Pro checks the WebM header, tracks, duration and decoded samples before publishing the file. Publication requires a filesystem that supports hard links. If another file takes the name during conversion, choose **Save as** on the same filesystem to keep the verified result. Cancelling removes the temporary output.
+Pro encodes and checks the result in the system temporary folder. Keep enough free space there for the full export. Pro then copies the verified file to the destination in the background and renames it when the transfer finishes. If the transfer fails or another file takes the name, choose **Save as** to retry on another drive or in another folder without encoding again.
 
 ## Roadmap to 1.0
 

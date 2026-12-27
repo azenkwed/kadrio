@@ -6,6 +6,7 @@
 #include <QUrl>
 #include <QVariantMap>
 #include <memory>
+#include <atomic>
 
 class WebmConverter : public QObject
 {
@@ -26,7 +27,7 @@ public:
     Q_ENUM(Profile)
 
     enum State { Idle, Checking, Encoding, Verifying, Cancelling, Cancelled, Failed,
-                 AwaitingDestination, Finished };
+                 AwaitingDestination, Finished, Saving };
     Q_ENUM(State)
 
     explicit WebmConverter(QObject *parent = nullptr);
@@ -79,6 +80,8 @@ private:
     void readDiagnostics();
     void processFinished(int code, QProcess::ExitStatus status);
     void publish();
+    void saved();
+    std::shared_ptr<std::atomic_bool> m_cancelSave;
     void loadJournal();
     void saveJournal() const;
     void discoverCapabilities();

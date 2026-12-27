@@ -20,7 +20,16 @@
 
 #include <algorithm>
 #include <cstring>
-#include <filesystem>
+#include <QScopeGuard>
+#include <QUuid>
+#include <system_error>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#else
+#include <stdio.h>
+#include <cerrno>
+#include <fcntl.h>
+#endif
 
 namespace {
 bool isClip(WebmConverter::Profile profile)
@@ -144,7 +153,7 @@ void removeOwnedTemporaryDirectory(const QString &temporaryPath, const QUrl &des
     const QFileInfo destination(destinationUrl.toLocalFile());
     const auto parent = temporary.dir().canonicalPath();
     if (!temporary.isDir() || temporary.isSymLink() || parent.isEmpty()
-        || parent != destination.dir().canonicalPath()
+        || (parent != QDir::temp().canonicalPath() && parent != destination.dir().canonicalPath())
         || !temporary.fileName().startsWith(".kadrio-")) {
         return;
     }
@@ -459,6 +468,8 @@ WebmConverter::WebmConverter(const QString &tool, const QString &journalPath, QO
 
 WebmConverter::~WebmConverter()
 {
+    if (m_cancelSave)
+        m_cancelSave->store(true);
     m_process.disconnect(this);
     if (m_process.state() != QProcess::NotRunning) {
         m_process.kill();
@@ -468,7 +479,8 @@ WebmConverter::~WebmConverter()
 
 bool WebmConverter::busy() const
 {
-    return m_state == Checking || m_state == Encoding || m_state == Verifying || m_state == Cancelling;
+    return m_state == Checking || m_state == Encoding || m_state == Verifying
+        || m_state == Saving || m_state == Cancelling;
 }
 
 QVariantList WebmConverter::pendingJobs() const
@@ -826,8 +838,7 @@ void WebmConverter::startProfile(Profile profile, int video, int audio, int subt
 
 void WebmConverter::launch()
 {
-    const auto folder = QFileInfo(m_destination.toLocalFile()).dir();
-    m_directory = std::make_shared<QTemporaryDir>(folder.filePath(".kadrio-XXXXXX"));
+    m_directory = std::make_shared<QTemporaryDir>(QDir::temp().filePath(".kadrio-XXXXXX"));
     if (!m_directory->isValid()) {
         setState(Failed, tr("Cannot create a temporary file. %1").arg(m_directory->errorString()));
         return;
@@ -1018,16 +1029,73 @@ void WebmConverter::processFinished(int code, QProcess::ExitStatus status)
 
 void WebmConverter::publish()
 {
-    // One filesystem operation creates the destination or fails if it exists.
-    // Removing the private directory afterwards unlinks only the temporary name.
-    std::error_code error;
-    std::filesystem::create_hard_link(QFileInfo(m_directory->filePath(
-                                          "output." + extensionForProfile(m_profile))).filesystemFilePath(),
-                                      QFileInfo(m_destination.toLocalFile()).filesystemFilePath(), error);
-    if (error) {
-        setState(AwaitingDestination, tr("Could not save here. Choose a new name on the same drive or discard the verified file."));
-        return;
-    }
+    const auto cancel = m_cancelSave = std::make_shared<std::atomic_bool>(false);
+    const auto target = m_destination.toLocalFile();
+    const auto name = "output." + extensionForProfile(m_profile);
+    auto watcher = new QFutureWatcher<QString>(this);
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher] {
+        const auto error = watcher->result();
+        watcher->deleteLater();
+        m_cancelSave.reset();
+        if (error.isEmpty()) {
+            saved();
+        } else if (m_state == Cancelling) {
+            m_hasActive = false;
+            saveJournal();
+            setState(Cancelled);
+        } else {
+            setState(AwaitingDestination, tr("Could not save the export. %1 Choose Save as to retry.").arg(error));
+        }
+    });
+    setState(Saving);
+    watcher->setFuture(QtConcurrent::run([directory = m_directory, name, target, cancel]() -> QString {
+        QFile input(directory->filePath(name));
+        if (cancel->load())
+            return tr("Cancelled");
+        if (!input.open(QIODevice::ReadOnly))
+            return input.errorString();
+        const auto staging = QFileInfo(target).dir().filePath(
+            ".kadrio-" + QUuid::createUuid().toString(QUuid::WithoutBraces) + ".part");
+        QFile output(staging);
+        if (!output.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+            return output.errorString();
+        auto cleanup = qScopeGuard([&] { output.remove(); });
+        QByteArray buffer(1024 * 1024, Qt::Uninitialized);
+        while (!cancel->load()) {
+            const auto count = input.read(buffer.data(), buffer.size());
+            if (count < 0)
+                return input.errorString();
+            if (!count)
+                break;
+            if (output.write(buffer.constData(), count) != count)
+                return output.errorString();
+        }
+        if (!output.flush())
+            return output.errorString();
+        output.close();
+        if (cancel->load())
+            return tr("Cancelled");
+        if (output.error() != QFileDevice::NoError)
+            return output.errorString();
+        // Commit on the destination filesystem without replacing a racing writer.
+#ifdef Q_OS_WIN
+        if (!MoveFileExW(qUtf16Printable(QDir::toNativeSeparators(staging)),
+                         qUtf16Printable(QDir::toNativeSeparators(target)), 0))
+            return QString::fromStdString(std::system_category().message(GetLastError()));
+#elif defined(Q_OS_MACOS)
+        if (renamex_np(QFile::encodeName(staging), QFile::encodeName(target), RENAME_EXCL))
+            return QString::fromStdString(std::system_category().message(errno));
+#else
+        if (renameat2(AT_FDCWD, QFile::encodeName(staging), AT_FDCWD, QFile::encodeName(target), RENAME_NOREPLACE))
+            return QString::fromStdString(std::system_category().message(errno));
+#endif
+        cleanup.dismiss();
+        return {};
+    }));
+}
+
+void WebmConverter::saved()
+{
     m_progress = 100;
     emit progressChanged();
     m_completed.append(QVariantMap{{"name", QFileInfo(m_destination.toLocalFile()).fileName()},
@@ -1048,7 +1116,7 @@ void WebmConverter::saveAs(const QUrl &destination)
         return;
     }
     if (!validDestination(destination, m_profile)) {
-        setState(AwaitingDestination, tr("Choose an unused .%1 filename on the same drive.")
+        setState(AwaitingDestination, tr("Choose an unused .%1 filename.")
                  .arg(extensionForProfile(m_profile)));
         return;
     }
@@ -1080,6 +1148,8 @@ void WebmConverter::cancel()
     if (!busy() || m_state == Cancelling) {
         return;
     }
+    if (m_cancelSave)
+        m_cancelSave->store(true);
     setState(Cancelling);
     if (m_process.state() != QProcess::NotRunning) {
         m_process.write("q\n");

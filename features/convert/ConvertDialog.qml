@@ -327,6 +327,7 @@ Dialog {
                         return panel.job.source.durationMs ? qsTr("Converting · %1%").arg(panel.job.progress)
                             : qsTr("Converted %1 seconds").arg(Math.floor(panel.job.elapsedMs / 1000))
                     case WebmConverter.Verifying: return qsTr("Checking the converted file…")
+                    case WebmConverter.Saving: return qsTr("Saving the verified file…")
                     case WebmConverter.Cancelling: return qsTr("Cancelling…")
                     case WebmConverter.Cancelled: return qsTr("Conversion cancelled")
                     case WebmConverter.Finished: return qsTr("Conversion complete")

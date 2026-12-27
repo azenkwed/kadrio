@@ -6,6 +6,7 @@
 #include <QJsonObject>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QScopeGuard>
 #include <QtTest>
 #include <cstdio>
 
@@ -39,11 +40,12 @@ int fakeEncoder(const QString &output)
     QThread::msleep(25);
     std::printf("000\nprogress=continue\n");
     std::fflush(stdout);
-    if (output.contains("cancel-job")) {
+    const auto mode = qgetenv("KADRIO_TEST_ENCODER_MODE");
+    if (mode == "cancel-job") {
         return std::getchar() == 'q' ? 0 : 1;
     }
     std::printf("out_time_us=1280000\nprogress=end\n");
-    if (output.contains("disk-full")) {
+    if (mode == "disk-full") {
         std::fprintf(stderr, "No space left on device\n");
         return 1;
     }
@@ -274,7 +276,7 @@ private slots:
         QVERIFY(!QFile::exists(alternate.toLocalFile()));
         job.removePending(0);
         job.saveAs(alternate);
-        QCOMPARE(job.state(), WebmConverter::Finished);
+        QTRY_COMPARE(job.state(), WebmConverter::Finished);
         QFile other(output.toLocalFile());
         QVERIFY(other.open(QIODevice::ReadOnly));
         QCOMPARE(other.readAll(), "someone else's file");
@@ -309,14 +311,22 @@ private slots:
         QVERIFY(!QFile::exists(folder.filePath("fresh.webm")));
     }
 
+    void cancellationWinsAfterSuccessfulExit_data()
+    {
+        QTest::addColumn<int>("phase");
+        QTest::newRow("verification") << int(WebmConverter::Verifying);
+        QTest::newRow("transfer") << int(WebmConverter::Saving);
+    }
+
     void cancellationWinsAfterSuccessfulExit()
     {
+        QFETCH(int, phase);
         QTemporaryDir folder;
         const auto output = destination(folder);
         WebmConverter job;
         job.prepare(inspect(movie));
         connect(&job, &WebmConverter::changed, this, [&] {
-            if (job.state() == WebmConverter::Verifying)
+            if (job.state() == phase)
                 job.cancel();
         });
         job.start(0, 1, output);
@@ -335,7 +345,9 @@ private slots:
     void incompleteJobsNeverPublish()
     {
         QFETCH(QString, mode);
-        QTemporaryDir folder(QDir::tempPath() + "/" + mode + "-XXXXXX");
+        qputenv("KADRIO_TEST_ENCODER_MODE", mode.toUtf8());
+        const auto resetMode = qScopeGuard([] { qunsetenv("KADRIO_TEST_ENCODER_MODE"); });
+        QTemporaryDir folder;
         QVERIFY(folder.isValid());
         const auto output = destination(folder);
         WebmConverter job(QCoreApplication::applicationFilePath());
