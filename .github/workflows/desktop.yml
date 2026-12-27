@@ -308,3 +308,26 @@ jobs:
           else
             gh release create "$TAG" --verify-tag --generate-notes "${files[@]}"
           fi
+
+  prune-releases:
+    needs: release
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency: prune-published-releases
+    permissions:
+      contents: write
+    steps:
+      - name: Keep the three most recently published releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/releases"
+          # Collect every page before deleting anything. Release IDs break publication-time ties.
+          gh api --paginate --slurp "$endpoint?per_page=100" |
+            jq -r 'add | map(select(.draft == false and .published_at != null)) | sort_by(.published_at, .id) | reverse | .[3:][] | [.id, .tag_name] | @tsv' > obsolete.tsv
+          while IFS=$'\t' read -r id tag; do
+            echo "Removing release $tag ($id), preserving its Git tag"
+            gh api --method DELETE "$endpoint/$id"
+          done < obsolete.tsv

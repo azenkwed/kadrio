@@ -95,6 +95,8 @@ Archive filenames include the OS, version tag and edition.
 
 After all six builds and both sanitizer jobs pass, Desktop publishes the tagged `main` build to GitHub Releases and updates the download page. A failed build keeps its tag for troubleshooting. Rerunning the workflow reuses the tag. Manually pushed `v*` tags also trigger a release build.
 
+After a successful publication, Desktop keeps the three most recently published GitHub releases, including any prereleases. It deletes older releases and their attached downloads. Drafts and Git tags are preserved, so earlier source versions remain available.
+
 ## Try playback
 
 Drop [the sample MP4](tests/fixtures/av.mp4) onto the window to play it. If no audio device is available, choose **Play without audio** in the message above the controls. Choose **Media → Play demo** for a 90-second animated test scene. Press **Space** to pause or resume. Drag the timeline or use the arrow keys to seek. Double-click the video or press **F** for fullscreen; the playlist closes when fullscreen starts. Press **Escape** to exit.
