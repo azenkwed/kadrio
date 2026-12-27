@@ -9,6 +9,16 @@ As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/ta
 - [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 2–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
 - [Manual playlist ordering](docs/playlist-reordering.md) proposes mouse dragging alongside the existing keyboard shortcuts and row menu in both editions.
 
+### Progressive playlist loading for v0.3.0
+
+When someone adds a folder in Basic or Pro, show an animated “Scanning folder…” indicator, a running count of media files found and a Cancel button in the playlist immediately, even before the first file appears.
+
+- Scan folders in the background. Show the first playable entry as soon as it is found, then append filenames in small batches of roughly 20–50. Flush partial batches regularly so slow drives show progress.
+- Let users scroll, select and play discovered files while scanning continues. Load duration, resolution and codec details separately, prioritizing visible rows.
+- On cancellation, stop adding files and keep the entries already listed. Clear the indicator on completion, cancellation or failure. Explain any scan failure in the playlist.
+
+Verify with a large nested movie folder and a slow external or network drive. Confirm that playback can start before scanning finishes, the count updates as files appear and cancelling leaves playback uninterrupted.
+
 ## 0.2.0 release notes
 
 Both editions expand local playback coverage, including WavPack, AIFF, CAF, AC-3 and E-AC-3. Use the Video menu to switch angles on files with multiple video tracks. The player can fall back to software decoding for unsupported hardware formats. Available decoders and audio layouts depend on the platform and output device.
@@ -22,7 +32,7 @@ Version numbers indicate a suggested order. Release dates are open. Both edition
 | Target | Work remaining | How to verify it |
 | --- | --- | --- |
 | v0.2.0 | Expand playback compatibility. Compare each package's FFmpeg capabilities with the formats, codecs and track choices available in Kadrio. | Test representative files through the GUI, including multiple tracks, unusual channel layouts and unsupported inputs. Record results and deliberate exclusions in the [FFplay parity tracker](FFPLAY_PARITY.md). |
-| v0.3.0 | Improve HTTP(S), HLS and DASH reliability. Evaluate RTMP, UDP, SRT and RIST individually. | Test live sync, timeouts, cancellation and reconnection on controlled streams. Document which protocols the player accepts. |
+| v0.3.0 | Add [progressive playlist loading](#progressive-playlist-loading-for-v030). Improve HTTP(S), HLS and DASH reliability. Evaluate RTMP, UDP, SRT and RIST individually. | Verify visible progress, playback and cancellation during folder scans. Test live sync, timeouts, cancellation and reconnection on controlled streams. Document which protocols the player accepts. |
 | v0.4.0 | Expand subtitle coverage and assess disc navigation and dynamic HDR. | Check text and bitmap timing, styling and forced tracks. Test mounted disc folders and HDR output on physical devices. |
 | v0.5.0 | Verify Pro exports, batch jobs and recovery with each bundled FFmpeg build. | Check every enabled profile and repeat failure and recovery tests on each platform. |
 | v0.9.0 | Qualify release candidates on clean machines and complete distribution review. | Record results for both editions against the checklist below. |
