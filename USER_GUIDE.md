@@ -106,6 +106,8 @@ Use the **Playback** menu in either edition. These controls apply to the current
 
 ## History and preferences
 
+**Export folders in Pro.** Kadrio suggests the source folder for each new export. Choose **Browse…** in the conversion dialog or select another folder when saving a meme clip. This changes only that export. Preferences does not yet include a default export folder.
+
 Choose **Media → Open recent** to reopen one of the last ten files. Unfinished files resume where you left off, even when opened from a different playlist. **Stop** or finishing the file clears its saved position. If the file duration has changed, playback starts at the beginning.
 
 Open **View → Preferences** to manage recent files and resume positions separately. Turning off either option clears the corresponding records. **Clear recent files and resume positions** removes both histories while keeping your saved playlists and audio settings. Basic and Pro store settings and file paths separately on this computer.
