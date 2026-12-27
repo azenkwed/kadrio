@@ -1,5 +1,9 @@
 # Playback qualification
 
+## Installed packages, 27 December 2026
+
+[Desktop run 52146155492](https://github.com/azenkwed/kadrio/actions/runs/52146155492) at `8d2758b` passed the installed GUI checks on Windows and macOS in both editions. macOS Basic reported VideoToolbox on HD H.264 and software decoding on FFV1. Linux found all 19 demuxer families but failed to load the Qt Quick Basic style at startup. The packaging fix collects dependencies from the deployed plugins and sets relative library paths.
+
 ## Windows development run
 
 ### Package playback checks, 27 December 2026

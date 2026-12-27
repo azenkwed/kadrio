@@ -138,6 +138,20 @@ jobs:
               done
             patchelf --force-rpath --set-rpath '$ORIGIN/../lib' "$executable"
           done
+          # QML style plugins are loaded at runtime, outside the player's link graph.
+          qt_lib="$(qmake -query QT_INSTALL_LIBS)"
+          while IFS= read -r -d '' plugin; do
+            LD_LIBRARY_PATH="$qt_lib" ldd "$plugin" |
+              awk '/libQt6.*\.so.* => \// {print $1, $3}' >> qt-plugin-libs.txt
+            relative="$(realpath --relative-to="$(dirname "$plugin")" "$PREFIX/lib")"
+            patchelf --set-rpath "\$ORIGIN/$relative" "$plugin"
+          done < <(find "$PREFIX/qml" "$PREFIX/plugins" -type f -name '*.so' -print0)
+          sort -u qt-plugin-libs.txt | while read -r name source; do
+            if [ ! -e "$PREFIX/lib/$name" ]; then
+              cp -L "$source" "$PREFIX/lib/$name"
+              patchelf --set-rpath '$ORIGIN' "$PREFIX/lib/$name"
+            fi
+          done
           env -u LD_LIBRARY_PATH ldd "$PREFIX/bin/$APP_NAME" | tee player-dependencies.txt
           if grep -q 'not found' player-dependencies.txt; then exit 1; fi
           grep -E "$PREFIX/(bin/\.\./)?lib/libavformat" player-dependencies.txt
