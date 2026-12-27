@@ -158,11 +158,13 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 ## Export a meme clip in Kadrio Pro
 
 1. Open a local SDR video and choose **Media → Export meme clip**. The editor starts with up to five seconds at the current position. It pauses the original player while you edit.
-2. Scrub to the moment you want and choose **Set start**. Drag either end of the orange selection or drag its middle to move the whole range. You can also enter seconds with millisecond precision.
+2. Drag the white marker on the upper timeline to find a moment in the full video, then choose **Set start**. On the lower timeline, drag the thin markers at either end of the orange selection. The left marker previews the first frame and the right marker previews the frame just before the cut. You can grab slightly to either side of each line. Drag the middle to move the whole clip or type times in seconds to three decimal places.
 3. Choose a framing preset. Drag inside the orange rectangle to position it and drag a corner to resize it. With the rectangle focused, arrow keys move one pixel, Shift moves ten pixels and Ctrl+Arrow resizes. **Freeform** lets you change width and height independently.
 4. Type a caption, adjust its placement and outline, then select **Play loop**. The size estimate varies with motion and image detail.
 5. Choose **GIF** for a silent 2–10 second loop at 15 fps, or **MP4** for H.264 at 30 fps. MP4 starts muted. Enable **Include selected audio** or **Allow longer MP4 clips** as needed.
-6. Choose **Export** and pick an unused filename. If a conversion is running, choose **Queue export**. Pending clips can be edited until encoding starts. After export, choose **Play result** or **Reveal file**.
+6. Choose **Export** and pick an unused filename. If a conversion is running, choose **Queue export**. Pending clips can be edited until encoding starts. The export panel shows the queue and offers **Play result** or **Reveal file** for the latest result. Find earlier exports in their destination folders.
+
+For selections up to 10 seconds long, the lower timeline shows up to 30 seconds around your clip. While you drag, the last frame stays visible until the next one is ready. If you move quickly, the preview may skip intermediate frames and catch up when you stop.
 
 ## Convert in Kadrio Pro
 

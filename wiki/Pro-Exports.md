@@ -15,6 +15,22 @@ Select the desired tracks, choose an unused filename with the matching extension
 
 The original media file is kept unchanged. Pro verifies completed exports before publishing them. Subtitle styling may not carry over to SRT because the format does not preserve all source styling.
 
+## Make a GIF or MP4 meme clip
+
+Open a local SDR video at least two seconds long and choose **Media → Export meme clip**. Playback pauses while you edit. The initial selection is five seconds, or the whole video if it is shorter.
+
+1. **Find the scene.** Drag the white marker on the upper timeline to move through the full video. Choose **Set start** to move the selection to that point.
+2. **Trim the clip.** Drag the slim markers at the ends of the orange selection on the lower timeline. The left marker shows the first frame. The right marker shows the picture just before the cut. Grab slightly to either side of the line or type seconds to three decimal places in **Start (s)** and **End (s)**.
+3. **Move the selection.** Drag the orange middle to keep the duration. For clips up to 10 seconds, the lower timeline shows up to 30 seconds around the selection. When you drag quickly, the previous picture stays visible while the next frame loads. Pause briefly to see the exact frame at the marker.
+4. **Frame the subject.** Keep the full frame or choose 9:16, 1:1, 16:9 or **Freeform**. Drag inside the crop to move it and use the corners to resize. Add a caption if you want one.
+5. **Preview and save.** Choose **Play loop** to check the cut. GIFs are silent, run at 15 fps and last 2–10 seconds. MP4 clips run at 30 fps and start muted. For MP4 you can enable **Include selected audio** or **Allow longer MP4 clips**. Choose **Export** or **Queue export** and select an unused filename.
+
+### Finding your export
+
+The export panel shows queued jobs. Use **Play result** or **Reveal file** for the latest clip. Earlier exports are in their destination folders.
+
+Pro encodes and verifies the clip in the system temporary folder before copying it to your destination. If the transfer fails, choose **Save as…** to save the verified clip elsewhere without encoding it again.
+
 ## Folder queue
 
 Choose **Media → Queue folder for WebM conversion** to add supported SDR and HDR videos from a folder and its subfolders. Output files are placed beside their sources with `-converted.webm` appended to the base name.

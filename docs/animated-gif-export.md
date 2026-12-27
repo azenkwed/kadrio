@@ -23,6 +23,9 @@ Pause the player when opening the editor. Keep the editor's playhead independent
 
 ## Time selection
 
+- Use a full-video scrubber above the trim timeline. For selections of 10 seconds or less, center a 30-second window on the selection when opening the editor, clamped to the source bounds. Keep the window steady while both endpoints fit. Use the full timeline for longer selections.
+- Draw slim vertical markers with a 22-pixel grab area. Align the selection edges with the centers of the markers. Dragging the start requests the picture at the start time. Dragging the end requests the picture one millisecond before the exclusive end.
+- Keep the last decoded picture visible while seeking. During rapid drags, let the current decode finish and retain only the newest pending position. Settle on the final requested frame when dragging stops. Clear pending requests when closing the editor.
 - Accept a seekable local video track with a known playable span of at least two seconds. Select the current video track initially. Exclude cover art, live inputs and audio-only files with a clear explanation.
 - Use the displayed media timeline. Start is inclusive and end is exclusive. Never include a frame from the next scene just because its timestamp equals the end.
 - For a video starting at zero, initialize duration to the smaller of 5,000 ms and the available video length. Start at the current position, shifted back only as far as necessary to fit. Apply the same rule relative to the selected track's first playable timestamp when it starts late. Ignore trailing audio.
