@@ -11,12 +11,22 @@ Expand **View → Preferences…** (`Ctrl+,`) into one resizable dialog. Keep pl
 | Section | Controls |
 |---|---|
 | General | Resume unfinished files, remember the last 10 files, clear history |
-| Appearance | Theme dropdown and a preview of the player controls |
+| Appearance | Language dropdown, theme dropdown and a preview of the player controls |
 | Playback | Hardware decoding, current decoder and links to the existing audio, picture and subtitle controls |
 | Save locations | Screenshot folder in both editions, plus export folders in Pro |
 | Meme clips (Pro) | Starting format, crop shape, duration, quality and MP4 audio |
 
 Use **Apply**, **OK** and **Cancel**. Apply saves and stays open. OK saves and closes. Cancel, Escape and closing the window discard changes since the last Apply. **Restore section defaults** resets the visible section in the draft. Confirm history deletion separately, including when disabling history would erase entries. Resetting preferences must never delete exported files.
+
+## Language
+
+Offer a **Language** dropdown in General or Appearance. Include **System default** and each language Kadrio ships with. On first launch, detect the operating system's preferred UI language and use the best available translation. Fall back to English when that language is unavailable. Do not select a language from the media filename or content.
+
+Choosing a language explicitly overrides the system setting and persists across launches. Selecting **System default** tracks the operating system's current preferred language on the next launch. Apply updates translated labels and messages without restarting where Qt supports safe translator replacement. If a restart is required for a translation pack, say so before Apply and offer **Restart now** and **Later**. Never interrupt playback or an export to change language.
+
+Translate the app UI, menus, dialogs, settings, validation errors, export status and accessibility labels. Keep paths, filenames, codec names, technical values and user-authored captions unchanged. Format dates, numbers and durations with the chosen locale where that improves readability. Preserve keyboard shortcuts and make translated shortcuts conflict-free.
+
+Ship English first. Add translations as maintained translation catalogs, and show only complete or supported languages in the dropdown. Missing translation strings fall back to English. Test right-to-left layout before listing a right-to-left language as supported. Changing language must not change the theme, export paths, playback state, queue or job snapshots.
 
 ## Save locations
 
@@ -60,6 +70,8 @@ Use defaults for new clips only. Fit the initial selection within the source and
 Persist validated values per user through the existing Qt settings store. Store folder modes separately from paths so inherited rows follow future changes. Keep the shared dialog and theme list in the desktop layer. Register Pro sections and profile mappings from the conversion module. Basic must build with that module absent.
 
 - Restart each edition and verify saved values, Cancel, section reset and fallback from an unknown theme. Confirm Basic exposes screenshots and appearance without Pro controls.
+- Start with a non-English system language. Verify the best shipped translation loads, English is used when no translation exists, an explicit override persists, and **System default** follows a changed operating system language on next launch.
+- Switch language during playback and during an active export. Verify text changes safely and playback, queued job destinations, captions, paths and filenames remain intact.
 - From one network source, export a GIF, an MP4 meme, a regular MP4, audio and subtitles. Verify each suggested path, then override one and confirm the next export uses its configured default.
 - Switch between GIF and MP4, change the Video default and test a separate MP4 clip override. Confirm inherited paths update and explicit choices survive.
 - Test duplicate batch names, a disconnected share, a read-only folder and a destination taken during transfer. Playback stays responsive, existing files survive and Save As reuses the verified result.
