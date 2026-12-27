@@ -324,6 +324,33 @@ private slots:
         QCOMPARE(player.playlist().size(), 3);
     }
 
+    void preferencesSurviveRestartAndRejectInvalidValues()
+    {
+        QTemporaryDir directory;
+        const auto settings = directory.filePath("player.ini");
+        const auto folder = directory.filePath("Exports 2026");
+        {
+            PlayerLibrary library;
+            library.load(settings);
+            QCOMPARE(library.options().value("language").toString(), "system");
+            library.setOptions({{"language", "en"}, {"theme", "missing"}, {"clipSeconds", 7},
+                                {"clipShape", 90}, {"audioMode", "custom"}, {"audioPath", "relative"},
+                                {"gifMode", "custom"}, {"gifPath", folder}});
+        }
+        PlayerLibrary restored;
+        restored.load(settings);
+        const auto options = restored.options();
+        QCOMPARE(restored.uiLanguage(), "en");
+        QCOMPARE(options.value("language").toString(), "en");
+        QCOMPARE(options.value("theme").toString(), "kadrio-dark");
+        QCOMPARE(options.value("clipSeconds").toInt(), 7);
+        QVERIFY(!options.contains("clipShape"));
+        QVERIFY(!options.contains("audioMode"));
+        QCOMPARE(options.value("gifMode").toString(), "custom");
+        QCOMPARE(options.value("gifPath").toString(), folder);
+        QCOMPARE(restored.fileUrl(folder, "movie.gif").toLocalFile(), folder + "/movie.gif");
+    }
+
     void historyOptionsAreIndependent()
     {
         QTemporaryDir directory;

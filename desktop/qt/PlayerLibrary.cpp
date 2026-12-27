@@ -1,8 +1,135 @@
 #include "PlayerLibrary.h"
+#include <QDir>
+#include <QFutureWatcher>
+#include <QLocale>
+#include <QStandardPaths>
+#include <QtConcurrentRun>
+
+QStringList PlayerLibrary::languages() const
+{
+    // QQmlApplicationEngine loads qml_<locale>.qm beside the root QML module.
+    QStringList result{"system", "en"};
+    for (const auto &file : QDir(":/qt/qml/Kadrio/i18n").entryList({"qml_*.qm"}, QDir::Files)) {
+        const auto code = QFileInfo(file).baseName().mid(4);
+        if (QLocale(code).language() != QLocale::C && !result.contains(code))
+            result.append(code);
+    }
+    return result;
+}
+
+QString PlayerLibrary::languageName(const QString &code) const
+{
+    if (code == "system")
+        return tr("System default");
+    const QLocale locale(code);
+    return code.contains('_') ? locale.nativeLanguageName() + " (" + locale.nativeTerritoryName() + ")"
+                              : locale.nativeLanguageName();
+}
+
+QString PlayerLibrary::uiLanguage() const
+{
+    const auto available = languages();
+    const auto choice = m_options.value("language", "system").toString();
+    if (choice != "system" && available.contains(choice))
+        return choice;
+    for (QString code : QLocale::system().uiLanguages()) {
+        code.replace('-', '_');
+        if (available.contains(code))
+            return code;
+        const auto base = code.section('_', 0, 0);
+        if (available.contains(base))
+            return base;
+    }
+    return "en";
+}
+
+void PlayerLibrary::setOptions(const QVariantMap &options)
+{
+    m_options = options;
+    if (!languages().contains(m_options.value("language").toString()))
+        m_options["language"] = "system";
+    m_options["theme"] = "kadrio-dark";
+    auto validate = [this](const QString &key, int low, int high) {
+        bool ok = false;
+        const auto value = m_options.value(key).toInt(&ok);
+        if (!ok || value < low || value > high)
+            m_options.remove(key);
+        else
+            m_options[key] = value;
+    };
+    validate("section", 0, 4);
+    validate("clipSeconds", 2, 10);
+    validate("clipQuality", 0, 2);
+    validate("clipFormat", 0, 1);
+    validate("clipShape", 0, 4);
+    for (const auto &key : m_options.keys()) {
+        if (!key.endsWith("Mode"))
+            continue;
+        const auto mode = m_options.value(key).toString();
+        const auto path = m_options.value(key.chopped(4) + "Path").toString();
+        if (mode != "source" && !(mode == "custom" && QDir::isAbsolutePath(QDir::fromNativeSeparators(path))))
+            m_options.remove(key);
+    }
+    store("preferences", m_options);
+    emit optionsChanged();
+}
+
+QString PlayerLibrary::picturesFolder() const
+{
+    return QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+}
+
+QString PlayerLibrary::sourceFolder(const QString &path) const
+{
+    const auto local = QDir::fromNativeSeparators(path);
+    return QDir::isAbsolutePath(local) ? QFileInfo(local).absolutePath() : QString();
+}
+
+QUrl PlayerLibrary::fileUrl(const QString &folder, const QString &name) const
+{
+    const auto local = QDir::fromNativeSeparators(folder);
+    if (!QDir::isAbsolutePath(local))
+        return {};
+    return QUrl::fromLocalFile(name.isEmpty() ? local : QDir(local).filePath(name));
+}
+
+QString PlayerLibrary::localPath(const QUrl &url) const
+{
+    return QDir::toNativeSeparators(url.toLocalFile());
+}
+
+void PlayerLibrary::checkLocation(const QUrl &url, const QJSValue &callback,
+                                  const QString &filename, const QStringList &reserved)
+{
+    // A disconnected mapped drive can block even a simple directory lookup.
+    auto *watcher = new QFutureWatcher<QString>(this);
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [watcher, callback] {
+        watcher->deleteLater();
+        const auto result = watcher->result();
+        callback.call({QJSValue(!result.isEmpty()), QJSValue(result)});
+    });
+    watcher->setFuture(QtConcurrent::run([url, filename, reserved] {
+        const QFileInfo folder(url.toLocalFile());
+        if (!url.isLocalFile() || !folder.isDir() || !folder.isWritable())
+            return QString();
+        if (filename.isEmpty())
+            return folder.filePath();
+        const QFileInfo original(filename);
+        const QDir dir(folder.filePath());
+        for (int n = 1; ; ++n) {
+            const auto name = n == 1 ? filename : original.completeBaseName() + "-" + QString::number(n)
+                + "." + original.suffix();
+            const QFileInfo file(dir.filePath(name));
+            if (!file.exists() && !file.isSymLink() && !reserved.contains(file.filePath(), Qt::CaseInsensitive))
+                return name;
+        }
+    }));
+}
 
 void PlayerLibrary::load(const QString &path)
 {
     m_settings = std::make_unique<QSettings>(path, QSettings::IniFormat);
+    setOptions(setting("preferences").toMap());
     m_resumeEnabled = setting("resume", true).toBool();
     m_recentEnabled = setting("history", true).toBool();
     m_recent = setting("recent").toStringList();

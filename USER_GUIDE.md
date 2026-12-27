@@ -106,7 +106,15 @@ Use the **Playback** menu in either edition. These controls apply to the current
 
 ## History and preferences
 
-**Export folders in Pro.** Kadrio suggests the source folder for each new export. Choose **Browse…** in the conversion dialog or select another folder when saving a meme clip. This changes only that export. Preferences does not yet include a default export folder.
+Open **View → Preferences** (`Ctrl+,`). Choose **Apply** to save and keep editing or **OK** to save and close. **Cancel** discards changes since the last Apply. **Restore section defaults** resets only the current section for review.
+
+**Save locations.** Both editions start screenshots in Pictures. Select **Browse…** beside Screenshots to use another folder. In Pro, set **Default export folder** once or choose separate folders for Video, Audio, Animated GIFs, MP4 meme clips and Subtitles. Scroll down for the full list. MP4 meme clips follow Video unless you override them. **Reset** restores inheritance. The initial export location is **Beside source**.
+
+For example, to keep GIFs from a network drive on your computer, select **Browse…** beside **Animated GIFs**, choose a local folder and click **Apply**. Changing the destination when saving an individual file leaves your defaults intact. Jobs already queued keep their destinations.
+
+**Appearance** offers System default or English and a preview of Kadrio Dark. English is the first available language and is used when the system language has no translation. **Playback** contains hardware decoding and links to audio, picture and subtitle controls.
+
+**Meme clips** in Pro sets the format, crop shape, duration (2–10 seconds), quality and MP4 audio for new clips. GIFs are always silent. Editing a queued clip retains its saved settings.
 
 Choose **Media → Open recent** to reopen one of the last ten files. Unfinished files resume where you left off, even when opened from a different playlist. **Stop** or finishing the file clears its saved position. If the file duration has changed, playback starts at the beginning.
 

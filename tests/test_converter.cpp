@@ -443,24 +443,47 @@ private slots:
         QVERIFY(!QFile::exists(output.toLocalFile()));
     }
 
+    void profileFoldersAndManualExtensions()
+    {
+        QTemporaryDir folder;
+        WebmConverter job(QCoreApplication::applicationFilePath(), folder.filePath("jobs.json"));
+        const auto input = folder.filePath("movie.mp4");
+        const auto path = folder.path();
+        QVERIFY(job.setProperty("folders", QVariantMap{{"gif", path}, {"clip", path + "/clips"},
+            {"video", path + "/video"}, {"audio", path + "/audio"}, {"subtitle", path + "/subs"}}));
+        QCOMPARE(job.clipDestination(input, 100, true).toLocalFile(), path + "/movie-meme-100ms.gif");
+        QCOMPARE(job.clipDestination(input, 100, false).toLocalFile(), path + "/clips/movie-meme-100ms.mp4");
+        QCOMPARE(job.suggestedDestination(input, WebmConverter::Mp3Audio).toLocalFile(), path + "/audio/movie-converted.mp3");
+        QCOMPARE(job.suggestedDestination(input, WebmConverter::SrtSubtitle).toLocalFile(), path + "/subs/movie-converted.srt");
+        const auto video = job.suggestedDestination(input, WebmConverter::MP4);
+        QCOMPARE(video.toLocalFile(), path + "/video/movie-converted.mp4");
+        QCOMPARE(job.withExtension(video, WebmConverter::WebM).toLocalFile(), path + "/video/movie-converted.webm");
+    }
+
     void folderBatchQueuesPlayableVideos()
     {
         QTemporaryDir folder;
         const auto input = folder.filePath("inputs");
         QVERIFY(QDir().mkpath(input));
         QVERIFY(QFile::copy(movie, input + "/two.mkv"));
+        QVERIFY(QFile::copy(movie, input + "/two.mp4"));
         QVERIFY(QFile::copy(movie, input + "/one.mp4"));
         QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "corrupt.mp4"), input + "/bad.mp4"));
         const auto journal = folder.filePath("jobs.json");
         WebmConverter job(QCoreApplication::applicationFilePath(), journal);
+        job.setProperty("folders", QVariantMap{{"video", folder.path()}});
+        QFile taken(folder.filePath("two-converted.webm"));
+        QVERIFY(taken.open(QIODevice::WriteOnly));
         const auto result = job.enqueueFolder(QUrl::fromLocalFile(input));
-        QCOMPARE(result.value("added").toInt(), 2);
+        QCOMPARE(result.value("added").toInt(), 3);
         QCOMPARE(result.value("skipped").toInt(), 1);
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Failed, 15000);
-        QCOMPARE(job.pendingJobs().size(), 1);
-        QVERIFY(job.pendingJobs().at(0).toMap().value("destination").toString().endsWith("two-converted.webm"));
+        job.setProperty("folders", QVariantMap());
+        QCOMPARE(job.pendingJobs().size(), 2);
+        QCOMPARE(job.pendingJobs().at(0).toMap().value("destination").toString(), folder.filePath("two-converted-2.webm"));
+        QCOMPARE(job.pendingJobs().at(1).toMap().value("destination").toString(), folder.filePath("two-converted-3.webm"));
         WebmConverter recovered(QCoreApplication::applicationFilePath(), journal);
-        QCOMPARE(recovered.pendingJobs().size(), 2);
+        QCOMPARE(recovered.pendingJobs().size(), 3);
     }
 
     void missingEncoderReportsRepair()

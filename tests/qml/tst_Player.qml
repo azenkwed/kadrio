@@ -76,6 +76,21 @@ TestCase {
         tryCompare(menu, "count", 0)
     }
 
+    function test_saveLocationChecksAvoidReservedNames() {
+        const window = launch()
+        const library = window.playback.library
+        const directory = library.sourceFolder(library.localPath(testOutput))
+        let name = ""
+        library.checkLocation(library.fileUrl(directory), (ok, unused) => {
+            if (ok) name = unused
+        }, "result.webm", [directory + "/result.webm"])
+        tryVerify(() => name.length > 0)
+        compare(name, "result-2.webm")
+        let unavailable = false
+        library.checkLocation(library.fileUrl(directory + "/missing"), ok => unavailable = !ok)
+        tryVerify(() => unavailable)
+    }
+
     function test_saveAndAppendPlaylistAndChangePreferences() {
         failOnWarning(/Binding loop detected for property "implicitWidth"/)
         const window = launch()
@@ -91,13 +106,36 @@ TestCase {
         tryCompare(dialog, "visible", false)
         compare(player.playlist.length, 2)
         keyClick(Qt.Key_Comma, Qt.ControlModifier)
-        tryCompare(findChild(window, "preferences"), "opened", true)
+        const prefs = findChild(window, "preferences")
+        tryCompare(prefs, "opened", true)
+        waitForRendering(window.contentItem)
+        if (entryPoint === "Main") compare(prefs.sections.length, 4)
+        mouseClick(findChild(prefs.contentItem, "preferencesSection1"))
+        compare(findChild(window, "themePicker").currentText, "Kadrio Dark")
+        compare(findChild(window, "languagePicker").currentIndex, 0)
+        mouseClick(findChild(prefs.contentItem, "preferencesSection3"))
+        compare(findChild(prefs.contentItem, "screenshotFolderMode").currentIndex, 0)
+        prefs.change("screenshotMode", "source")
+        keyClick(Qt.Key_Escape)
+        tryCompare(prefs, "visible", false)
+        verify(!player.library.options.screenshotMode)
+        prefs.open()
+        tryCompare(prefs, "opened", true)
+        compare(prefs.section, 3)
+        mouseClick(findChild(prefs.contentItem, "preferencesSection2"))
         verify(player.hardwareDecoding)
         mouseClick(findChild(window, "hardwareDecoding"))
-        verify(!player.hardwareDecoding)
+        verify(player.hardwareDecoding)
+        mouseClick(findChild(prefs.contentItem, "preferencesSection0"))
         mouseClick(findChild(window, "resumeEnabled"))
-        verify(!player.library.resumeEnabled)
         mouseClick(findChild(window, "recentEnabled"))
+        mouseClick(findChild(window, "applyPreferences"))
+        const confirmation = findChild(window, "confirmHistory")
+        tryCompare(confirmation, "opened", true)
+        verify(player.library.recentEnabled)
+        confirmation.accept()
+        verify(!player.hardwareDecoding)
+        verify(!player.library.resumeEnabled)
         verify(!player.library.recentEnabled)
     }
 

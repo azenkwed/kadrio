@@ -115,7 +115,7 @@ Item {
                 font.weight: Font.DemiBold
                 background: Rectangle {
                     radius: 8
-                    color: openButton.hovered ? "#ffc19d" : "#ffad83"
+                    color: openButton.hovered ? "#ffc19d" : Theme.colors.accent
                     border.width: openButton.visualFocus ? 2 : 0
                     border.color: "white"
                 }
@@ -175,7 +175,7 @@ Item {
         visible: dropZone.containsDrag
         color: "#33121328"
         border.width: 3
-        border.color: "#ffad83"
+        border.color: Theme.colors.accent
     }
     SubtitleLayer {
         objectName: "subtitleLayer"

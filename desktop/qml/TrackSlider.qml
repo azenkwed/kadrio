@@ -18,7 +18,7 @@ Slider {
             width: slider.visualPosition * parent.width
             height: parent.height
             radius: parent.radius
-            color: "#ffad83"
+            color: Theme.colors.accent
         }
     }
     handle: Rectangle {
@@ -27,7 +27,7 @@ Slider {
         width: 12
         height: 12
         radius: 6
-        color: slider.pressed || slider.visualFocus ? "white" : "#ffad83"
+        color: slider.pressed || slider.visualFocus ? "white" : Theme.colors.accent
         scale: slider.hovered || slider.visualFocus ? 1.3 : 1
         visible: slider.enabled
     }

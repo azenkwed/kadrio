@@ -14,17 +14,28 @@ ApplicationWindow {
     visible: true
     title: hasItem ? player.playlist[player.currentIndex] + " — " + Qt.application.name
                    : Qt.application.name
-    color: "#14151e"
-    palette.window: "#1d1e29"
-    palette.windowText: "#f4f3fa"
-    palette.button: "#30313f"
-    palette.buttonText: "#f4f3fa"
-    palette.light: "#3d3f51"
-    palette.midlight: "#444557"
-    palette.base: "#181923"
-    palette.text: "#f4f3fa"
-    palette.highlight: "#664940"
+    property var exportRows: []
+    property Component clipPreferences: null
+    color: Theme.colors.background
+    palette.window: Theme.colors.window
+    palette.windowText: Theme.colors.text
+    palette.button: Theme.colors.button
+    palette.buttonText: Theme.colors.text
+    palette.light: Theme.colors.light
+    palette.midlight: Theme.colors.midlight
+    palette.base: Theme.colors.base
+    palette.text: Theme.colors.text
+    palette.highlight: Theme.colors.highlight
     palette.highlightedText: "white"
+    palette.placeholderText: "#b9bac7"
+
+    Connections {
+        target: player.library
+        function onOptionsChanged() {
+            Qt.uiLanguage = player.library.uiLanguage
+            Theme.selected = player.library.options.theme
+        }
+    }
 
     property list<Action> extraMediaActions
     readonly property alias playback: player
@@ -127,14 +138,15 @@ ApplicationWindow {
             player.subtitles.openFile(selectedFile)
         }
     }
-    FileDialog {
+    DestinationPicker {
         id: screenshotPicker
+        player: window.playback
         title: qsTr("Save screenshot")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "png"
         nameFilters: [qsTr("PNG image (*.png)")]
         onAccepted: {
-            screenshotStatus = player.saveScreenshot(selectedFile.toLocalFile())
+            screenshotStatus = player.saveScreenshot(player.library.localPath(selectedFile))
                     ? qsTr("Screenshot saved.") : qsTr("Could not save the current video frame.")
             screenshotResult.open()
         }
@@ -169,7 +181,15 @@ ApplicationWindow {
         text: qsTr("Save screenshot…")
         enabled: player.hasVideo && !player.opening
         shortcut: "Ctrl+Alt+S"
-        onTriggered: screenshotPicker.open()
+        onTriggered: {
+            const library = player.library
+            const options = library.options
+            const folder = options.screenshotMode === "custom" ? options.screenshotPath
+                         : options.screenshotMode === "source" ? library.sourceFolder(player.fileDetails.path || "")
+                         : library.picturesFolder
+            const filename = "Kadrio-" + player.positionMs + "ms.png"
+            screenshotPicker.choose(library.fileUrl(folder, filename), filename)
+        }
     }
     Action {
         id: pictureSettingsAction
@@ -671,59 +691,15 @@ ApplicationWindow {
         checkable: true
         shortcut: "Ctrl+L"
     }
-    Dialog {
+    PreferencesDialog {
         id: preferences
         objectName: "preferences"
-        title: qsTr("Preferences")
-        implicitWidth: 440
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        focus: true
-        padding: 20
-        standardButtons: Dialog.Close
-        contentItem: ColumnLayout {
-            spacing: 8
-            CheckBox {
-                objectName: "hardwareDecoding"
-                text: qsTr("Use hardware decoding for HD video")
-                checked: player.hardwareDecoding
-                onToggled: player.hardwareDecoding = checked
-            }
-            Label {
-                visible: player.hasVideo && player.videoDecoder.length > 0
-                text: qsTr("Current decoder: %1").arg(player.videoDecoder)
-                color: "#b9bac7"
-            }
-            CheckBox {
-                objectName: "resumeEnabled"
-                text: qsTr("Resume unfinished files")
-                checked: player.library.resumeEnabled
-                onToggled: player.library.resumeEnabled = checked
-            }
-            CheckBox {
-                objectName: "recentEnabled"
-                text: qsTr("Remember the last 10 files")
-                checked: player.library.recentEnabled
-                onToggled: player.library.recentEnabled = checked
-            }
-            Label {
-                text: qsTr("Turning off an option deletes its history.")
-                color: "#b9bac7"
-            }
-            Button {
-                objectName: "clearHistory"
-                text: qsTr("Clear recent files and resume positions")
-                onClicked: player.library.clearHistory()
-            }
-            Button {
-                text: qsTr("Audio output and sync…")
-                onClicked: {
-                    preferences.close()
-                    audioSettings.open()
-                }
-            }
-        }
+        player: window.playback
+        exportRows: window.exportRows
+        clipPage: window.clipPreferences
+        onAudioRequested: audioSettings.open()
+        onPictureRequested: pictureSettings.open()
+        onSubtitlesRequested: subtitleSettings.open()
     }
     Dialog {
         id: savedLists

@@ -13,6 +13,8 @@ Dialog {
     signal reviseClip(var row)
     readonly property bool clipJob: job.profile === WebmConverter.MemeGif || job.profile === WebmConverter.MemeMp4
     property url output
+    property bool manualFolder: false
+    property int suggestionRequest: 0
     property string queueMessage
     Connections {
         target: panel.job
@@ -62,11 +64,25 @@ Dialog {
     readonly property var omitted: tracks.filter(t => t.index !== video.currentValue
                                                 && t.index !== audio.currentValue)
 
-    function prepare(selectedProfile = WebmConverter.WebM) {
+    function prepare(selectedProfile = WebmConverter.WebM, switching = false) {
+        const previous = output
+        manualFolder = switching && manualFolder
         const preferred = profileOptions.some(p => p.value === selectedProfile)
                            ? selectedProfile : (profileOptions[0]?.value ?? selectedProfile)
         job.prepareProfile(player.fileDetails, preferred)
-        output = job.destination
+        output = manualFolder ? job.withExtension(previous, preferred) : job.destination
+        const serial = ++suggestionRequest
+        if (!manualFolder && output.toString()) {
+            const library = player.library
+            const path = library.localPath(output)
+            const directory = library.sourceFolder(path)
+            const original = output.toString()
+            library.checkLocation(library.fileUrl(directory), (ok, name) => {
+                if (serial !== suggestionRequest || manualFolder || job.busy || output.toString() !== original) return
+                if (ok) output = library.fileUrl(directory, name)
+                else queueMessage = qsTr("Folder unavailable or read-only: %1. Use Browse to choose another folder or retry.").arg(directory)
+            }, path.split(/[\\/]/).pop(), picker.reserved)
+        }
         profile.currentIndex = Math.max(0, profile.model.findIndex(p => p.value === preferred))
         video.currentIndex = Math.max(0, video.model.findIndex(t => t.selected))
         audio.currentIndex = Math.max(0, audio.model.findIndex(t => t.selected))
@@ -87,8 +103,10 @@ Dialog {
     modal: true
     focus: true
 
-    Dialogs.FileDialog {
+    DestinationPicker {
         id: picker
+        reserved: panel.job.pendingJobs.map(row => row.destination)
+        player: panel.player
         title: qsTr("Choose an export file")
         fileMode: Dialogs.FileDialog.SaveFile
         defaultSuffix: panel.extension
@@ -96,6 +114,8 @@ Dialog {
         options: Dialogs.FileDialog.DontConfirmOverwrite
         onAccepted: {
             panel.output = selectedFile
+            panel.queueMessage = ""
+            panel.manualFolder = true
             if (panel.pending)
                 panel.job.saveAs(selectedFile)
         }
@@ -167,7 +187,7 @@ Dialog {
                     model: panel.profileOptions
                     textRole: "label"
                     valueRole: "value"
-                    onActivated: panel.prepare(currentValue)
+                    onActivated: panel.prepare(currentValue, true)
                 }
                 Label { text: qsTr("Video"); visible: panel.videoProfile }
                 ComboBox {
@@ -232,7 +252,7 @@ Dialog {
                 Layout.fillWidth: true
                 Label {
                     Layout.fillWidth: true
-                    text: decodeURIComponent(panel.output.toString().replace(/^file:\/\//, ""))
+                    text: panel.player.library.localPath(panel.output)
                     textFormat: Text.PlainText
                     wrapMode: Text.WrapAnywhere
                 }
@@ -240,8 +260,7 @@ Dialog {
                     visible: (panel.editable && !panel.clipJob) || panel.pending
                     text: panel.pending ? qsTr("Save as…") : qsTr("Browse…")
                     onClicked: {
-                        picker.selectedFile = panel.output
-                        picker.open()
+                        picker.choose(panel.output)
                     }
                 }
             }
@@ -312,7 +331,7 @@ Dialog {
     }
 
     component PrimaryButton: Button {
-        palette.button: "#ffad83"
+        palette.button: Theme.colors.accent
         palette.buttonText: "#201d28"
         font.weight: Font.DemiBold
         opacity: enabled ? 1 : 0.45

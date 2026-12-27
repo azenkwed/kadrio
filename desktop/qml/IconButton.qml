@@ -19,7 +19,7 @@ ToolButton {
     ToolTip.text: text
     background: Rectangle {
         radius: width / 2
-        color: control.primary ? (control.down ? "#ec936a" : control.hovered ? "#ffc3a0" : "#ffad83")
+        color: control.primary ? (control.down ? "#ec936a" : control.hovered ? "#ffc3a0" : Theme.colors.accent)
                                : control.down ? "#464755" : control.hovered ? "#30323e" : "transparent"
         border.width: control.visualFocus ? 2 : 0
         border.color: "white"

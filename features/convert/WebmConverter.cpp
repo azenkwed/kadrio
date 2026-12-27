@@ -577,7 +577,11 @@ QVariantMap WebmConverter::enqueueFolder(const QUrl &folderUrl)
                                  {"identity", QString::fromLatin1(info.identity)},
                                  {"sizeBytes", qint64(info.size_bytes)},
                                  {"modifiedSeconds", qint64(info.modified_seconds)}};
-        const auto output = QUrl::fromLocalFile(file.dir().filePath(file.completeBaseName() + "-converted.webm"));
+        const auto output = outputPath(inputPath, WebM, "-converted", true);
+        const QFileInfo directory(QFileInfo(output.toLocalFile()).absolutePath());
+        if (!directory.isDir() || !directory.isWritable())
+            return {{"added", added}, {"skipped", skipped},
+                    {"error", tr("Cannot write to %1. Already queued %2 videos.").arg(directory.filePath()).arg(added)}};
         if (enqueue(source, info.video_index, audio, output).isEmpty())
             ++added;
         else
@@ -707,9 +711,44 @@ void WebmConverter::setState(State state, const QString &message)
 
 QUrl WebmConverter::clipDestination(const QString &path, qint64 start, bool gif) const
 {
+    return outputPath(path, gif ? MemeGif : MemeMp4, QString("-meme-%1ms").arg(start));
+}
+
+QUrl WebmConverter::suggestedDestination(const QString &path, Profile profile) const
+{
+    return outputPath(path, profile, "-converted");
+}
+
+QUrl WebmConverter::withExtension(const QUrl &file, Profile profile) const
+{
+    const QFileInfo info(file.toLocalFile());
+    return QUrl::fromLocalFile(info.dir().filePath(info.completeBaseName() + "." + extensionForProfile(profile)));
+}
+
+QUrl WebmConverter::outputPath(const QString &path, Profile profile, const QString &suffix, bool batch) const
+{
+    const auto category = profile == MemeGif ? "gif" : profile == MemeMp4 ? "clip"
+        : profile == Mp3Audio ? "audio" : (profile == SrtSubtitle || profile == SupSubtitle) ? "subtitle" : "video";
+    const auto folder = QDir::fromNativeSeparators(m_folders.value(category).toString());
     const QFileInfo file(path);
-    return QUrl::fromLocalFile(file.dir().filePath(file.completeBaseName()
-        + QString("-meme-%1ms.").arg(start) + (gif ? "gif" : "mp4")));
+    const auto dir = QDir::isAbsolutePath(folder) ? QDir(folder) : file.dir();
+    const auto stem = file.completeBaseName() + suffix;
+    for (int n = 1; ; ++n) {
+        const auto name = stem + (n == 1 ? QString() : "-" + QString::number(n)) + "." + extensionForProfile(profile);
+        const QFileInfo target(dir.filePath(name));
+        // Interactive dialogs probe for collisions asynchronously, including on mapped drives.
+        if (!batch)
+            return QUrl::fromLocalFile(target.filePath());
+        if (target.exists() || target.isSymLink())
+            continue;
+        const auto url = QUrl::fromLocalFile(target.filePath());
+        const auto key = destinationKey(url);
+        if ((busy() || m_state == AwaitingDestination) && destinationKey(m_destination) == key)
+            continue;
+        if (std::none_of(m_pending.cbegin(), m_pending.cend(),
+                         [&](const Job &job) { return destinationKey(job.destination) == key; }))
+            return url;
+    }
 }
 
 QString WebmConverter::captionImage(const QVariantMap &clip) const
@@ -758,9 +797,7 @@ void WebmConverter::prepareProfile(const QVariantMap &source, Profile profile)
     }
     m_source = source;
     m_profile = profile;
-    const QFileInfo file(source.value("path").toString());
-    m_destination = source.isEmpty() ? QUrl() : QUrl::fromLocalFile(
-        file.dir().filePath(file.completeBaseName() + "-converted." + extensionForProfile(profile)));
+    m_destination = source.isEmpty() ? QUrl() : suggestedDestination(source.value("path").toString(), profile);
     m_progress = 0;
     m_elapsedUs = 0;
     emit sourceChanged();

@@ -33,4 +33,10 @@ Pro encodes and verifies the clip in the system temporary folder before copying 
 
 ## Folder queue
 
-Choose **Media → Queue folder for WebM conversion** to add supported SDR and HDR videos from a folder and its subfolders. Output files are placed beside their sources with `-converted.webm` appended to the base name.
+Choose **Media → Queue folder for WebM conversion** to add supported SDR and HDR videos from a folder and its subfolders. Outputs use the Video folder, initially beside each source.
+
+## Set default folders and clip options
+
+Open **View → Preferences → Save locations** (`Ctrl+,`). Use **Browse…** beside **Default export folder** or choose separate folders for Video, Audio, Animated GIFs, MP4 meme clips and Subtitles. MP4 clips follow Video unless you override them. Click **Apply**. Jobs already in the queue keep their destinations.
+
+In **Meme clips**, choose the initial format, crop shape, duration (2–10 seconds), quality and MP4 audio. These choices apply to new clips.

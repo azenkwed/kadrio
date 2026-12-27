@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QRegularExpression>
 #include <QDirListing>
+#include <QFile>
 #include <QFileInfo>
 #include <QImageWriter>
 #include <QFutureWatcher>
@@ -547,8 +548,14 @@ bool PlayerController::saveScreenshot(const QString &path) const
     if (!frame.isValid()) {
         return false;
     }
-    QImageWriter writer(path, "png");
-    return writer.write(frame.toImage());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly))
+        return false;
+    QImageWriter writer(&file, "png");
+    if (writer.write(frame.toImage()) && file.flush())
+        return true;
+    file.remove();
+    return false;
 }
 
 void PlayerController::setVolume(qreal volume)

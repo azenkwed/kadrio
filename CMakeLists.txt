@@ -39,6 +39,9 @@ qt_standard_project_setup(REQUIRES 6.8)
 
 set(player_qml
     desktop/qml/Main.qml
+    desktop/qml/PreferencesDialog.qml
+    desktop/qml/DestinationPicker.qml
+    desktop/qml/Theme.qml
     desktop/qml/PlayerSurface.qml
     desktop/qml/PlaylistPane.qml
     desktop/qml/FileDetails.qml
@@ -52,7 +55,7 @@ if(KADRIO_PRO)
     set(product_name "Kadrio Pro")
     set(entry_point Pro)
     add_subdirectory(features/convert)
-    list(APPEND player_qml features/convert/Pro.qml features/convert/ConvertDialog.qml features/convert/MemeDialog.qml)
+    list(APPEND player_qml features/convert/Pro.qml features/convert/ConvertDialog.qml features/convert/MemeDialog.qml features/convert/ClipDefaults.qml)
     set(edition_sources features/convert/ConvertTypes.h)
 endif()
 
@@ -61,6 +64,7 @@ foreach(file IN LISTS player_qml)
     set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${name}")
 endforeach()
 
+set_source_files_properties(desktop/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(kadrio_ui STATIC
     URI Kadrio
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"

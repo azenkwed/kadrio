@@ -1,6 +1,6 @@
 # Preferences, export folders and themes
 
-**Status** — Proposed for Windows, macOS and Linux.
+**Status** — Implemented in Basic and Pro with Kadrio Dark and English. Additional translation catalogs, themes and cross-platform acceptance checks remain open.
 
 Someone watching a film on a network drive should be able to save GIFs to a local folder, send audio to Music and keep video exports beside the film. They should set these choices once and still be able to change the destination for a single export.
 

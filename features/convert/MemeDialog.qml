@@ -83,20 +83,27 @@ Dialog {
         originalPath = player.fileDetails.path || ""
         resume = player.playing
         if (resume) player.togglePlayback()
-        endMs = Math.min(lengthMs, player.positionMs + 5000)
-        startMs = Math.max(0, endMs - 5000)
+        const defaults = player.library.options
+        const duration = (defaults.clipSeconds ?? 5) * 1000
+        endMs = Math.min(lengthMs, player.positionMs + duration)
+        startMs = Math.max(0, endMs - duration)
         problem = ""
         looping = false
         initializing = true
         initialPreviewMs = -1
-        format.currentIndex = job.profileAvailable(WebmConverter.MemeGif) ? 0 : 1
         if (!row) {
+            const choice = defaults.clipFormat ?? 0
+            const available = job.profileAvailable(choice ? WebmConverter.MemeMp4 : WebmConverter.MemeGif)
+            format.currentIndex = available ? choice : 1 - choice
+            if (!available) problem = qsTr("Your preferred format is unavailable. Check the selected format before exporting.")
             longer.checked = false
-            sound.checked = false
+            sound.checked = defaults.clipAudio ?? false
             caption.clear()
             preset.currentIndex = 0
-            shape.currentIndex = 0
-            resolution.currentIndex = 2
+            shape.currentIndex = defaults.clipShape ?? 0
+            quality.currentIndex = defaults.clipQuality ?? 1
+            resolution.currentIndex = gif ? 2 : 4
+            resetCrop()
         }
         if (row) {
             const c = source.clip
@@ -193,8 +200,10 @@ Dialog {
         } else resetCrop()
     }
     onAspectChanged: if (aspect > 0) restoreCrop()
-    Dialogs.FileDialog {
+    DestinationPicker {
         id: save
+        reserved: editor.job.pendingJobs.map(row => row.destination)
+        player: editor.player
         title: qsTr("Save meme clip")
         fileMode: Dialogs.FileDialog.SaveFile
         defaultSuffix: editor.gif ? "gif" : "mp4"
@@ -227,7 +236,7 @@ Dialog {
             anchors.centerIn: parent
             width: 4
             height: parent.height
-            color: marker.dragging || marker.activeFocus || !marker.trim ? "white" : "#ffad83"
+            color: marker.dragging || marker.activeFocus || !marker.trim ? "white" : Theme.colors.accent
             border.color: "#101016"
             radius: 1
             Rectangle {
@@ -270,7 +279,7 @@ Dialog {
                         width: editor.crop.width * canvas.width
                         height: editor.crop.height * canvas.height
                         color: "transparent"
-                        border.color: "#ffad83"
+                        border.color: Theme.colors.accent
                         border.width: 2
                         activeFocusOnTab: true
                         Keys.onPressed: event => {
@@ -310,7 +319,7 @@ Dialog {
                                 readonly property bool rightSide: index % 2 === 1
                                 readonly property bool bottomSide: index >= 2
                                 width: 14; height: 14; radius: 4
-                                color: "#ffad83"
+                                color: Theme.colors.accent
                                 x: rightSide ? box.width-width : 0
                                 y: bottomSide ? box.height-height : 0
                                 MouseArea {
@@ -504,7 +513,7 @@ Dialog {
                     x: range.first.visualPosition * parent.width
                     width: (range.second.visualPosition-range.first.visualPosition)*parent.width
                     height: parent.height
-                    color: "#ffad83"
+                    color: Theme.colors.accent
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.SizeHorCursor
@@ -595,8 +604,7 @@ Dialog {
                         editor.submit(editor.job.localUrl(editor.editing.destination))
                         return
                     }
-                    save.selectedFile = editor.job.clipDestination(editor.source.path, editor.startMs, editor.gif)
-                    save.open()
+                    save.choose(editor.job.clipDestination(editor.source.path, editor.startMs, editor.gif))
                 }
             }
         }

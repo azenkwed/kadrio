@@ -11,6 +11,7 @@
 class WebmConverter : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QVariantMap folders MEMBER m_folders NOTIFY foldersChanged)
     Q_PROPERTY(QVariantList pendingJobs READ pendingJobs NOTIFY changed)
     Q_PROPERTY(QVariantList completedJobs READ completedJobs NOTIFY changed)
     Q_PROPERTY(State state READ state NOTIFY changed)
@@ -53,6 +54,8 @@ public:
     Q_INVOKABLE void startProfile(Profile profile, int video, int audio, int subtitle,
                                   const QUrl &destination);
     Q_INVOKABLE QUrl localUrl(const QString &path) const { return QUrl::fromLocalFile(path); }
+    Q_INVOKABLE QUrl suggestedDestination(const QString &path, Profile profile) const;
+    Q_INVOKABLE QUrl withExtension(const QUrl &file, Profile profile) const;
     Q_INVOKABLE QUrl clipDestination(const QString &path, qint64 start, bool gif) const;
     Q_INVOKABLE QString captionImage(const QVariantMap &clip) const;
     Q_INVOKABLE void retryClip();
@@ -69,6 +72,7 @@ public:
     Q_INVOKABLE void discard();
 
 signals:
+    void foldersChanged();
     void changed();
     void sourceChanged();
     void progressChanged();
@@ -95,7 +99,9 @@ private:
         QUrl destination;
         QString temporaryPath;
     };
+    QVariantMap m_folders;
     QList<Job> m_pending;
+    QUrl outputPath(const QString &path, Profile profile, const QString &suffix, bool batch = false) const;
     Job m_active;
     bool m_hasActive = false;
     QVariantList m_completed;

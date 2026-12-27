@@ -6,6 +6,39 @@ TestCase {
     name: "Conversion"
     when: windowShown
 
+    function test_exportFoldersFollowPreferences() {
+        const component = Qt.createComponent("Kadrio", entryPoint)
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        const prefs = findChild(window, "preferences")
+        const job = findChild(window, "converter")
+        prefs.open()
+        tryCompare(prefs, "opened", true)
+        waitForRendering(window.contentItem)
+        mouseClick(findChild(prefs.contentItem, "preferencesSection3"))
+        compare(prefs.section, 3)
+        const folder = window.playback.library.localPath(Qt.resolvedUrl("../fixtures"))
+        prefs.change("defaultPath", folder)
+        prefs.change("defaultMode", "custom")
+        compare(prefs.effectiveFolder("clip"), folder)
+        prefs.change("videoMode", "source")
+        compare(prefs.effectiveFolder("clip"), "")
+        compare(job.folders.gif, "")
+        mouseClick(findChild(prefs.contentItem, "preferencesSection4"))
+        compare(prefs.section, 4)
+        compare(findChild(window, "defaultClipDuration").value, 5)
+        prefs.change("clipSeconds", 3)
+        mouseClick(findChild(window, "applyPreferences"))
+        compare(window.playback.library.options.clipSeconds, 3)
+        compare(job.folders.gif, folder)
+        compare(job.folders.clip, "")
+        compare(job.folders.audio, folder)
+        prefs.resetSection()
+        compare(prefs.draft.clipSeconds, 5)
+        prefs.close()
+        window.close()
+    }
+
     function test_trimRangeOnLongTimeline() {
         const component = Qt.createComponent("Kadrio", entryPoint)
         compare(component.status, Component.Ready, component.errorString())
@@ -79,7 +112,7 @@ TestCase {
         tryCompare(job, "busy", false, 15000)
         compare(job.state, WebmConverter.Finished, job.message)
         player.openFiles([job.destination])
-        tryCompare(player, "loaded", true)
+        tryVerify(() => player.loaded && player.fileDetails.name === "caption.gif")
         compare(player.fileDetails.tracks[0].dimensions, "54x54")
         window.close()
     }

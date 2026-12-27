@@ -105,6 +105,8 @@ Choose **Video → Video track** to change angles in a [multi-video file](tests/
 
 Use **Media → Open recent** to resume an unfinished file and **Media → Saved playlists** to save or append a queue. Manage [history and preferences](USER_GUIDE.md#history-and-preferences) under **View → Preferences**.
 
+Use **View → Preferences → Save locations** to set the screenshot folder. Pro also supports a default export folder and individual video, audio, GIF, MP4 clip and subtitle folders. **Meme clips** sets starting options for new clips.
+
 The **Playback** menu includes speed, repeat, shuffle and frame stepping. Press **[** or **]** to change speed, **=** for normal speed, and **,** or **.** to inspect adjacent frames. See [playback controls](USER_GUIDE.md#playback-controls) for details.
 
 Choose **Audio → Output device and sync** to follow the system default, select a specific device, adjust audio delay or enable 5.1/7.1 output when supported by the device. Both editions [reconnect automatically](USER_GUIDE.md#audio-output-and-sync) when the selected output returns.
@@ -129,7 +131,7 @@ Choose **Media → Open network stream** for HTTP/HTTPS media, HLS or DASH. All 
 
 Playback decodes audio to the selected device format and presents timestamped frames through Qt Multimedia. Bounded queues keep memory use predictable and paused seeks discard old output. Engine and controller tests use fake devices to check buffering, cancellation, track timing and rapid seeks. The native reader test decodes the complete MP4 into test sinks and verifies frame order and the final audio sample count. See [fixture generation](tests/fixtures/README.md) and [the implementation plan](PLAYER_DESIGN.md).
 
-Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. Pro saves its conversion queue between launches. After an interrupted conversion, it rechecks the source and restarts that job from the beginning. **Media → Queue folder for WebM conversion** adds supported SDR and HDR videos from a folder and its subfolders; each output is placed beside its source with `-converted.webm` appended to the filename.
+Hardware decoding and direct YUV presentation are implemented for the platform backends listed above. Pro saves its conversion queue between launches. After an interrupted conversion, it rechecks the source and restarts that job from the beginning. **Media → Queue folder for WebM conversion** adds supported SDR and HDR videos from a folder and its subfolders. Output follows the Video folder preference, initially beside each source.
 
 ## Export media in Pro
 

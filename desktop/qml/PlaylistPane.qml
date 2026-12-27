@@ -97,7 +97,7 @@ Rectangle {
                     radius: 6
                     color: entry.highlighted ? "#3d3034" : entry.hovered ? "#292b39" : "transparent"
                     border.width: entry.ListView.isCurrentItem && playlist.activeFocus ? 1 : 0
-                    border.color: "#ffad83"
+                    border.color: Theme.colors.accent
                 }
                 contentItem: Label {
                     text: entry.text

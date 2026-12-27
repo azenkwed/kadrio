@@ -4,6 +4,15 @@ import QtQuick.Dialogs as Dialogs
 
 Main {
     id: window
+    exportRows: [
+        {key: "default", title: qsTr("Default export folder")},
+        {key: "video", title: qsTr("Video"), inherits: "default"},
+        {key: "audio", title: qsTr("Audio"), inherits: "default"},
+        {key: "gif", title: qsTr("Animated GIFs"), inherits: "default"},
+        {key: "clip", title: qsTr("MP4 meme clips"), inherits: "video"},
+        {key: "subtitle", title: qsTr("Subtitles"), inherits: "default"}
+    ]
+    clipPreferences: Component { ClipDefaults {} }
 
     extraMediaActions: [
         Action {
@@ -24,7 +33,7 @@ Main {
                      && (window.playback.fileDetails.tracks?.some(t => t.video && t.selected) ?? false)
             onTriggered: {
                 queuePicker.source = window.playback.fileDetails
-                queuePicker.open()
+                queuePicker.choose(converter.suggestedDestination(queuePicker.source.path, WebmConverter.WebM))
             }
         },
         Action {
@@ -53,8 +62,10 @@ Main {
         }
     }
 
-    Dialogs.FileDialog {
+    DestinationPicker {
         id: queuePicker
+        reserved: converter.pendingJobs.map(row => row.destination)
+        player: window.playback
         property var source
         title: qsTr("Choose an unused WebM filename")
         fileMode: Dialogs.FileDialog.SaveFile
@@ -78,6 +89,16 @@ Main {
 
     WebmConverter {
         id: converter
+        folders: {
+            const options = window.playback.library.options
+            const result = {}
+            for (const row of window.exportRows) {
+                const mode = options[row.key + "Mode"]
+                result[row.key] = mode === "custom" ? options[row.key + "Path"]
+                                : mode === "source" ? "" : result[row.inherits] || ""
+            }
+            return result
+        }
         objectName: "converter"
         onChanged: {
             if (window.quitting && !busy)
