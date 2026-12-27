@@ -657,7 +657,7 @@ void PlayerController::setEqualizerTreble(int value)
     }
 }
 
-void PlayerController::clearOutput()
+void PlayerController::clearOutput(bool keepPicture)
 {
     if (m_inspection) {
         *m_inspection = true;
@@ -667,8 +667,9 @@ void PlayerController::clearOutput()
     m_frameStart = m_frameEnd = -1;
     m_snapToFrame = false;
     m_waitingForFrame = false;
+    m_pendingPreviewMs = -1;
     m_timer.stop();
-    if (m_videoSink) {
+    if (m_videoSink && !keepPicture) {
         m_videoSink->setVideoFrame({});
     }
 }
@@ -996,9 +997,9 @@ void PlayerController::selectStream(kadrio_track_kind kind, int index)
     startStreams();
 }
 
-void PlayerController::startStreams()
+void PlayerController::startStreams(bool keepPicture)
 {
-    clearOutput();
+    clearOutput(keepPicture);
     kadrio_session_reanchor(m_session.get());
     const auto position = kadrio_session_snapshot(m_session.get()).position_us;
     const int video = m_pendingVideo >= 0 ? m_pendingVideo : (m_hasVideo ? m_info.video_index : -1);
@@ -1140,6 +1141,26 @@ void PlayerController::stepFrame(int direction)
     m_snapToFrame = true;
 }
 
+void PlayerController::previewFrame(qint64 positionMs)
+{
+    if (!m_loaded || !m_hasVideo || durationMs() <= 0 || m_audioUnavailable)
+        return;
+    if (playing())
+        togglePlayback();
+
+    // Let the current decode deliver a picture even during continuous dragging.
+    // Only the most recent pointer position needs a follow-up seek.
+    const auto target = std::clamp<qint64>(positionMs, 0, durationMs() - 1);
+    if (m_waitingForFrame) {
+        m_pendingPreviewMs = target;
+        return;
+    }
+    if (canStep() && target == this->positionMs())
+        return;
+    kadrio_session_seek(m_session.get(), target * 1000);
+    startStreams(true);
+}
+
 void PlayerController::seek(qint64 positionMs)
 {
     if (!m_loaded || durationMs() <= 0) {
@@ -1243,6 +1264,14 @@ void PlayerController::tick()
             m_waitingForFrame = m_opening = false;
             m_loaded = true;
             emit mediaChanged();
+            if (m_pendingPreviewMs >= 0 && !m_waitingForFrame) {
+                const auto target = m_pendingPreviewMs;
+                m_pendingPreviewMs = -1;
+                if (!playing() && target != positionMs()) {
+                    previewFrame(target);
+                    return;
+                }
+            }
         } else if (!update.ended && kadrio_session_snapshot(m_session.get()).position_us
                        - m_playback.position_us < 100000) {
             return;

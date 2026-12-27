@@ -165,6 +165,7 @@ public:
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void stop();
     Q_INVOKABLE void seek(qint64 positionMs);
+    Q_INVOKABLE void previewFrame(qint64 positionMs);
     Q_INVOKABLE void dismissError();
 
 signals:
@@ -198,11 +199,11 @@ private:
     void setCurrentItem(int index, bool play);
     void tick();
     void publish();
-    void startStreams();
+    void startStreams(bool keepPicture = false);
     void refreshAudioDevices();
     QByteArray outputId() const;
     void reconnectAudio();
-    void clearOutput();
+    void clearOutput(bool keepPicture = false);
     void fail(const QString &reason);
 
     std::unique_ptr<kadrio_session, decltype(&kadrio_session_destroy)> m_session{
@@ -252,6 +253,7 @@ private:
     bool m_audioUnavailable = false;
     bool m_silent = false;
     bool m_waitingForFrame = false;
+    qint64 m_pendingPreviewMs = -1;
     bool m_muted = false;
     int m_brightness = 100;
     int m_contrast = 100;

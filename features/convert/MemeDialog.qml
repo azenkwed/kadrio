@@ -17,6 +17,7 @@ Dialog {
     property string originalPath: ""
     property bool looping: false
     property bool initializing: false
+    property int initialPreviewMs: -1
     property int startMs: 0
     property int endMs: 0
     property rect crop: Qt.rect(0, 0, 1, 1)
@@ -86,6 +87,7 @@ Dialog {
         problem = ""
         looping = false
         initializing = true
+        initialPreviewMs = -1
         format.currentIndex = job.profileAvailable(WebmConverter.MemeGif) ? 0 : 1
         if (!row) {
             longer.checked = false
@@ -148,8 +150,9 @@ Dialog {
     }
     function scrub(ms) {
         looping = false
-        if (preview.playing) preview.togglePlayback()
-        if (preview.loaded) preview.seek(Math.max(0, Math.min(lengthMs - 1, ms)))
+        const target = clamp(ms, Math.max(0, lengthMs - 1))
+        if (initializing) initialPreviewMs = target
+        else preview.previewFrame(target)
     }
     function adjust(first, value) {
         if (lengthMs < 2000) return
@@ -172,7 +175,7 @@ Dialog {
             if (playing) togglePlayback()
             selectVideo(editor.track.index)
             if (editor.selectedAudio >= 0) selectAudio(editor.selectedAudio)
-            seek(editor.startMs)
+            previewFrame(editor.initialPreviewMs >= 0 ? editor.initialPreviewMs : editor.startMs)
             editor.restoreCrop()
         }
         onPlaybackChanged: {

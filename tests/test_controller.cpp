@@ -1004,6 +1004,33 @@ private slots:
         QVERIFY(player.playing());
     }
 
+    void draggingPreviewKeepsPictureAndFinishesAtNewestFrame()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+        QTRY_VERIFY(player.canStep());
+        const auto initial = video.videoFrame().startTime();
+        QList<qint64> pictures;
+        connect(&video, &QVideoSink::videoFrameChanged, this, [&](const QVideoFrame &frame) {
+            pictures.append(frame.isValid() ? frame.startTime() : -1);
+        });
+        player.previewFrame(535);
+        player.previewFrame(100);
+        player.previewFrame(919);
+        QVERIFY(player.paused());
+        QCOMPARE(video.videoFrame().startTime(), initial);
+        QTRY_COMPARE(video.videoFrame().startTime(), 880000);
+        QCOMPARE(pictures, QList<qint64>({520000, 880000}));
+        QCOMPARE(player.positionMs(), 919);
+        player.previewFrame(100);
+        player.previewFrame(200);
+        player.stop();
+        QVERIFY(!video.videoFrame().isValid());
+        QCOMPARE(player.positionMs(), 0);
+    }
+
     void previewCanStartSilentlyFromMediaChanged()
     {
         auto *audio = new FakeAudio;
