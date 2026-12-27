@@ -105,7 +105,7 @@ jobs:
       - name: Configure ${{ matrix.edition }}
         shell: bash
         env:
-          RELEASE_VERSION: ${{ needs.version.outputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v0.1.0' }}
+          RELEASE_VERSION: ${{ needs.version.outputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v0.2.0' }}
         run: |
           cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON \
             "-DKADRIO_RELEASE_VERSION=$RELEASE_VERSION"

@@ -9,9 +9,11 @@ As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/ta
 - [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 2–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
 - [Manual playlist ordering](docs/playlist-reordering.md) proposes mouse dragging alongside the existing keyboard shortcuts and row menu in both editions.
 
-## 0.2.0 release notes draft
+## 0.2.0 release notes
 
 Both editions expand local playback coverage, including WavPack, AIFF, CAF, AC-3 and E-AC-3. Use the Video menu to switch angles on files with multiple video tracks. The player can fall back to software decoding for unsupported hardware formats. Available decoders and audio layouts depend on the platform and output device.
+
+The [six packaged builds](https://github.com/azenkwed/kadrio/actions/runs/52146885228) passed automated playback checks. Physical A/V timing and discrete 5.1 and 7.1 speaker routing remain unverified. These checks move to v0.9.0 release qualification. Use the [measurement guide](docs/Kadrio-Physical-Playback-Guide.pdf) or its [editable worksheet](docs/Kadrio-Physical-Playback-Guide.docx).
 
 ## Proposed milestones
 

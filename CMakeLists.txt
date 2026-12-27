@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Kadrio VERSION 0.1.0 LANGUAGES C CXX)
+project(Kadrio VERSION 0.2.0 LANGUAGES C CXX)
 set(KADRIO_RELEASE_VERSION "v${PROJECT_VERSION}" CACHE STRING "Version shown by the desktop application")
 
 option(KADRIO_PRO "Build Kadrio Pro" OFF)

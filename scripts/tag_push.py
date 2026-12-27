@@ -3,6 +3,7 @@
 import os
 import re
 import subprocess
+from pathlib import Path
 
 
 def remote_tags():
@@ -15,7 +16,7 @@ def remote_tags():
     return tags
 
 
-def next_tag(tags, sha, branch, run_id):
+def next_tag(tags, sha, branch, run_id, minimum=(0, 1, 0)):
     versions = {}
     for tag, target in tags.items():
         if branch != "main" and target == sha and tag.endswith(f"-dev.{run_id}"):
@@ -31,14 +32,14 @@ def next_tag(tags, sha, branch, run_id):
     if existing:
         major, minor, patch = max(existing)
     else:
-        patch += 1
+        major, minor, patch = max(minimum, (major, minor, patch + 1))
     return f"v{major}.{minor}.{patch}"
 
 
-def tag_push(sha, branch, run_id):
+def tag_push(sha, branch, run_id, minimum=(0, 1, 0)):
     for attempt in range(5):
         tags = remote_tags()
-        tag = next_tag(tags, sha, branch, run_id)
+        tag = next_tag(tags, sha, branch, run_id, minimum)
         if tags.get(tag) == sha:
             return tag
         # Concurrent pushes can choose the same patch. Re-read the remote on conflict.
@@ -50,7 +51,11 @@ def tag_push(sha, branch, run_id):
 
 
 if __name__ == "__main__":
+    project = Path("CMakeLists.txt").read_text(encoding="utf-8")
+    version = re.search(r"project\(Kadrio\s+VERSION\s+(\d+)\.(\d+)\.(\d+)\b", project)
+    if not version:
+        raise SystemExit("Missing Kadrio project version")
     tag = tag_push(os.environ["GITHUB_SHA"], os.environ["GITHUB_REF_NAME"],
-                   os.environ["GITHUB_RUN_ID"])
+                   os.environ["GITHUB_RUN_ID"], tuple(map(int, version.groups())))
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         print(f"tag={tag}", file=output)

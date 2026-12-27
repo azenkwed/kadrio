@@ -6,6 +6,13 @@ from scripts.tag_push import next_tag, remote_tags, tag_push
 
 
 class VersionTags(unittest.TestCase):
+    def test_project_version_starts_a_new_minor_release_once(self):
+        tags = {"v0.1.51": "a"}
+        self.assertEqual(next_tag(tags, "b", "main", "1", (0, 2, 0)), "v0.2.0")
+        tags["v0.2.0"] = "b"
+        self.assertEqual(next_tag(tags, "c", "main", "2", (0, 2, 0)), "v0.2.1")
+        self.assertEqual(next_tag(tags, "a", "main", "3", (0, 2, 0)), "v0.1.51")
+
     def test_patch_order_is_numeric_and_ignores_previews(self):
         self.assertEqual(next_tag({}, "a", "main", "1"), "v0.1.0")
         tags = {"v1.2.9": "a", "v1.2.10": "b", "v2.0.0-dev.3": "c", "latest": "d"}
