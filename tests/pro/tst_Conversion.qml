@@ -6,6 +6,43 @@ TestCase {
     name: "Conversion"
     when: windowShown
 
+    function test_trimRangeOnLongTimeline() {
+        const component = Qt.createComponent("Kadrio", entryPoint)
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        const editor = findChild(window, "memeDialog")
+        const range = findChild(editor, "clipRange")
+        // Reopen a saved selection without needing a feature-length fixture.
+        const clip = Object.assign({}, editor.settings, {start: 4374946, end: 4379946})
+        editor.begin({clipSource: {durationMs: 6000000, tracks: [], clip: clip},
+                      profile: WebmConverter.MemeGif, audioIndex: -1})
+        tryCompare(editor, "opened", true)
+        compare(range.to - range.from, 30000)
+        compare(range.first.value, clip.start)
+        compare(range.second.value, clip.end)
+        fuzzyCompare(range.first.visualPosition, 12500 / 30000, 0.0001)
+        fuzzyCompare(range.second.visualPosition, 17500 / 30000, 0.0001)
+        const left = range.from
+        const handle = range.first.handle
+        mouseDrag(handle, handle.width / 2, handle.height / 2, -40, 0)
+        verify(editor.startMs < clip.start)
+        compare(editor.endMs, clip.end)
+        compare(range.from, left)
+        compare(range.first.value, editor.startMs)
+        editor.startMs = 5995000
+        editor.endMs = 6000000
+        tryCompare(range, "to", 6000000)
+        compare(range.second.visualPosition, 1)
+        compare(range.first.value, 5995000)
+        editor.startMs = 0
+        editor.endMs = 2000
+        tryCompare(range, "from", 0)
+        compare(range.first.visualPosition, 0)
+        compare(range.second.value, 2000)
+        editor.close()
+        window.close()
+    }
+
     function test_memeClip() {
         const component = Qt.createComponent("Kadrio", entryPoint)
         compare(component.status, Component.Ready, component.errorString())
@@ -19,6 +56,10 @@ TestCase {
         const editor = findChild(window, "memeDialog")
         tryCompare(editor, "opened", true)
         tryVerify(() => editor.outW > 0, 5000, editor.reason)
+        const range = findChild(editor, "clipRange")
+        compare(range.first.value, editor.startMs)
+        compare(range.second.value, editor.endMs)
+        verify(range.first.visualPosition < range.second.visualPosition)
         const shape = findChild(editor, "clipShape")
         shape.currentIndex = 2
         shape.activated(2)

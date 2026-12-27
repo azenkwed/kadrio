@@ -115,6 +115,7 @@ Dialog {
             stroke.value = c.stroke
             marginBox.value = c.margin
         }
+        range.syncSelection(true)
         open()
         if (track && !track.hdr && lengthMs >= 2000)
             preview.openFiles([job.localUrl(source.path)])
@@ -412,32 +413,39 @@ Dialog {
             objectName: "clipRange"
             Layout.fillWidth: true
             // Keep short clips easy to grab even in a feature-length file.
-            property real center: 0
-            readonly property bool zoom: editor.lengthMs > 30000 && editor.span <= 10000
-            from: zoom ? Math.min(editor.lengthMs - 30000, Math.max(0, center-15000)) : 0
-            to: zoom ? from+30000 : Math.max(1, editor.lengthMs)
+            function syncSelection(reset = false) {
+                const length = Math.max(1, editor.lengthMs)
+                const start = editor.clamp(editor.startMs, length)
+                const end = Math.max(start, editor.clamp(editor.endMs, length))
+                const windowMs = end - start <= 10000 ? Math.min(30000, length) : length
+                if (reset || to - from !== windowMs || start < from || end > to || to > length) {
+                    const left = editor.clamp(Math.round((start + end - windowMs) / 2), length - windowMs)
+                    from = left
+                    to = left + windowMs
+                }
+                // Independent value bindings can clamp one handle against the
+                // previous selection when the window jumps across the movie.
+                setValues(start, end)
+            }
             Connections {
                 target: editor
-                function onOpened() { range.center = editor.startMs }
-                function onStartMsChanged() {
-                    if (editor.startMs < range.from || editor.startMs > range.to)
-                        range.center = editor.startMs
-                }
-                function onEndMsChanged() {
-                    if (editor.endMs > range.to) range.center = editor.endMs
-                }
+                function onStartMsChanged() { Qt.callLater(range.syncSelection) }
+                function onEndMsChanged() { Qt.callLater(range.syncSelection) }
+                function onLengthMsChanged() { Qt.callLater(range.syncSelection) }
             }
             stepSize: 1
-            first.value: editor.startMs
-            second.value: editor.endMs
-            first.onMoved: editor.adjust(true, first.value)
-            second.onMoved: editor.adjust(false, second.value)
-            first.onPressedChanged: if (!first.pressed) first.value = Qt.binding(() => editor.startMs)
-            second.onPressedChanged: if (!second.pressed) second.value = Qt.binding(() => editor.endMs)
+            first.onMoved: {
+                editor.adjust(true, first.value)
+                syncSelection()
+            }
+            second.onMoved: {
+                editor.adjust(false, second.value)
+                syncSelection()
+            }
             background: Rectangle {
-                x: range.leftPadding
+                x: range.leftPadding + range.first.handle.width / 2
                 y: (range.height-height)/2
-                width: range.availableWidth
+                width: Math.max(1, range.availableWidth - range.first.handle.width)
                 height: 18
                 radius: 4
                 color: "#393745"
@@ -453,11 +461,11 @@ Dialog {
                         property int duration
                         onPressed: mouse => {
                             duration = editor.span
-                            offset = range.valueAt(mapToItem(range.background, mouse.x, 0).x/range.availableWidth)-editor.startMs
+                            offset = range.valueAt(mapToItem(range.background, mouse.x, 0).x/range.background.width)-editor.startMs
                         }
                         onPositionChanged: mouse => {
                             if (!pressed) return
-                            const at = range.valueAt(mapToItem(range.background, mouse.x, 0).x/range.availableWidth)
+                            const at = range.valueAt(mapToItem(range.background, mouse.x, 0).x/range.background.width)
                             editor.startMs = editor.clamp(Math.round(at-offset), editor.lengthMs-duration)
                             editor.endMs = editor.startMs + duration
                             editor.scrub(editor.startMs)

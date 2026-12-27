@@ -281,33 +281,6 @@ Dialog {
                     }
                 }
             }
-            Label {
-                visible: panel.job.completedJobs.length > 1 || (panel.job.busy && panel.job.completedJobs.length > 0)
-                text: qsTr("Completed conversions")
-                font.weight: Font.DemiBold
-            }
-            Repeater {
-                model: panel.job.completedJobs
-                delegate: RowLayout {
-                    id: completedRow
-                    required property var modelData
-                    visible: panel.job.completedJobs.length > 1 || panel.job.busy
-                    Layout.fillWidth: true
-                    Label {
-                        Layout.fillWidth: true
-                        text: completedRow.modelData.name
-                        textFormat: Text.PlainText
-                        elide: Text.ElideMiddle
-                    }
-                    Button {
-                        text: qsTr("Play")
-                        onClicked: {
-                            panel.player.openFiles([completedRow.modelData.destination])
-                            panel.close()
-                        }
-                    }
-                }
-            }
             ProgressBar {
                 Layout.fillWidth: true
                 visible: panel.job.busy || panel.finished
