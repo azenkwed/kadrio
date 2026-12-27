@@ -194,6 +194,15 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then package_root="$PREFIX/bin"; else package_root="$PREFIX"; fi
           mkdir -p "$package_root/share/kadrio"
           cp capability-manifest.json "$package_root/share/kadrio/ffmpeg-capabilities.json"
+      - name: Check installed player with local video and malformed input
+        shell: bash
+        run: |
+          player="$PREFIX/bin/$APP_NAME"
+          if [ "$RUNNER_OS" = Windows ]; then player="$player.exe"; fi
+          if [ "$RUNNER_OS" = macOS ]; then player="$PREFIX/$APP_NAME.app/Contents/MacOS/$APP_NAME"; fi
+          runner=()
+          if [ "$RUNNER_OS" = Linux ]; then runner=(xvfb-run -a); fi
+          "${runner[@]}" python3 scripts/check_playback.py "$player" capability-manifest.json
       - name: Archive application
         if: github.event_name != 'pull_request'
         shell: bash

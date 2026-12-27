@@ -4,6 +4,12 @@
 
 **Baseline reviewed:** 2026-12-25, repository commit 4061f4c. Keep this file current with every parity change; record the commit, platform and test evidence in the relevant row.
 
+## 0.2.0 local playback qualification
+
+The desktop matrix runs [check_playback.py](scripts/check_playback.py) before archiving each edition. The package check requires H.264, MPEG-4 Part 2, VP9, FFV1, AAC, AC-3, FLAC and Opus decoder entries. It reports missing container aliases separately because FFmpeg groups related formats. Compare the archived manifest with the job log for each platform.
+
+The installed GUI must deliver a readable frame after the clock advances for HD H.264, FFV1, WebM, multiple angles and multiple audio tracks. Malformed MP4 must raise a player error. Controller and Quick tests cover track selection separately. Silent fallback is allowed on runners without audio. These checks do not establish physical speaker routing or display accuracy. See [qualification results](QUALIFICATION.md).
+
 ## Product target
 
 Kadrio should provide the desktop experience—library, playlist, controls, track selection, subtitles, settings and conversion queue—while relying on FFmpeg’s playback and media capabilities. FFplay is the playback behavior and capability reference; Kadrio playback stays in-process on FFmpeg libraries, and the FFmpeg CLI is the conversion backend. The target capability set is the FFmpeg build actually shipped with each Kadrio release, because FFmpeg features vary by version, platform and build configuration. “Everything FFplay can play” therefore means every relevant input capability exposed by that shipped FFplay/FFmpeg build, with a working Kadrio GUI path and tested output.

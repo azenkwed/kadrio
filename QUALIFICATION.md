@@ -2,6 +2,14 @@
 
 ## Windows development run
 
+### Package playback checks, 27 December 2026
+
+Windows x64, Qt 6.8.3, MSVC 19.42, Debug. The FFmpeg SDK manifest matched all 19 reader demuxer families including GIF, with no missing aliases. Six Python tests passed. The new GUI check exercises five video inputs and requires rejection of a corrupt MP4. Run it against a staged executable with `python scripts/check_playback.py "<player path>" "<manifest path>"`.
+
+Both development builds passed all six GUI cases and their full CTest suites (Basic 7/7, Pro 9/9). The installed packages run separately in the desktop matrix.
+
+The check uses Qt Quick software rendering. A frame reaching the video sink does not establish hardware acceleration, physical display sync or discrete speaker routing. Record those observations separately with the GPU, driver, speaker configuration and selected decoder.
+
 ### v0.2.0 playback work, 26 December 2026
 
 Windows 11 x64, MSVC 19.42, Qt 6.8.3, Debug, FFmpeg n8.1.4-49-gaa9f7a5289-20261226. The SDK inventory matched all 18 local demuxer families in the reader. FFmpeg decoded all 22 new synthetic clips to completion. The [format generator](tests/fixtures/generate_formats.py) and [fixture notes](tests/fixtures/README.md) describe their sources.
