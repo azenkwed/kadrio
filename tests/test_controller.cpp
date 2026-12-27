@@ -763,6 +763,35 @@ private slots:
         QVERIFY(player.playing());
     }
 
+    void longSeeksLandOnTheRequestedFrame()
+    {
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "long-seek.mp4"))});
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.durationMs(), 7200000);
+        player.togglePlayback();
+        for (const qint64 target : {6712535, 120050, 7199870, 0, 5400321}) {
+            player.seek(target);
+            QCOMPARE(player.positionMs(), target);
+            QVERIFY(player.seeking());
+            QTRY_VERIFY(!player.seeking());
+            QVERIFY(player.paused());
+            QCOMPARE(video.videoFrame().startTime(), target / 1000 * 1000000);
+        }
+        player.togglePlayback();
+        player.seek(3500000);
+        player.seek(6900123);
+        QTRY_VERIFY(!player.seeking());
+        QVERIFY(player.playing());
+        QCOMPARE(video.videoFrame().startTime(), 6900000000LL);
+        player.seek(4500000);
+        player.stop();
+        QVERIFY(!player.seeking());
+        QVERIFY(!video.videoFrame().isValid());
+    }
+
     void pausedSeekStaysSilentAndNewestFrameWins()
     {
         auto *audio = new FakeAudio;

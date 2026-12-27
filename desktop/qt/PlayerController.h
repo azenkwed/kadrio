@@ -41,6 +41,7 @@ class PlayerController : public QObject
     Q_PROPERTY(bool paused READ paused NOTIFY playbackChanged)
     Q_PROPERTY(bool ended READ ended NOTIFY playbackChanged)
     Q_PROPERTY(qint64 positionMs READ positionMs NOTIFY playbackChanged)
+    Q_PROPERTY(bool seeking READ seeking NOTIFY playbackChanged)
     Q_PROPERTY(qint64 durationMs READ durationMs NOTIFY playbackChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     Q_PROPERTY(bool opening READ opening NOTIFY mediaChanged)
@@ -107,6 +108,7 @@ public:
     bool paused() const { return m_playback.state == KADRIO_PAUSED; }
     bool ended() const { return m_playback.state == KADRIO_ENDED; }
     qint64 positionMs() const { return m_playback.position_us / 1000; }
+    bool seeking() const { return m_seeking; }
     qint64 durationMs() const { return m_playback.duration_us / 1000; }
     QString error() const { return m_error; }
     bool opening() const { return m_opening; }
@@ -199,7 +201,7 @@ private:
     void setCurrentItem(int index, bool play);
     void tick();
     void publish();
-    void startStreams(bool keepPicture = false);
+    void startStreams(bool keepPicture = false, bool seeking = false);
     void refreshAudioDevices();
     QByteArray outputId() const;
     void reconnectAudio();
@@ -253,6 +255,7 @@ private:
     bool m_audioUnavailable = false;
     bool m_silent = false;
     bool m_waitingForFrame = false;
+    bool m_seeking = false;
     qint64 m_pendingPreviewMs = -1;
     bool m_muted = false;
     int m_brightness = 100;

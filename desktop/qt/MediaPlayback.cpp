@@ -4,9 +4,11 @@
 #include <QThreadPool>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <numbers>
+#include <mutex>
 
 namespace {
 // Qt keeps this reference for as long as a sink or a paused view needs it.
@@ -74,15 +76,31 @@ kadrio_pcm_format pcmFormat(const QAudioFormat &format)
 }
 } // namespace
 
+struct PlaybackReaders {
+    struct Track {
+        std::timed_mutex mutex;
+        kadrio_seek_reader *reader = nullptr;
+        ~Track() { kadrio_seek_reader_destroy(reader); }
+    };
+    Track video, audio;
+};
+
 MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 startUs,
                              int videoIndex, int audioIndex, bool silent, const QByteArray &deviceId,
                              int delayMs, double speed, bool hardware, bool acceptYuv,
                              int brightness, int contrast, int saturation, bool surround,
-                             int bass, int mid, int treble)
-    : m_device(device), m_speed(speed), m_audio(audioIndex >= 0), m_silent(silent),
+                             int bass, int mid, int treble, std::shared_ptr<PlaybackReaders> readers)
+    : m_device(device), m_readers(std::move(readers)), m_speed(speed), m_audio(audioIndex >= 0), m_silent(silent),
       m_hardware(hardware), m_acceptYuv(acceptYuv), m_brightness(brightness),
       m_contrast(contrast), m_saturation(saturation), m_bass(bass), m_mid(mid), m_treble(treble)
 {
+    if (!m_readers && !path.startsWith("http:", Qt::CaseInsensitive)
+        && !path.startsWith("https:", Qt::CaseInsensitive)) {
+        // Closing a mounted file can block. Never do that on the GUI thread.
+        m_readers.reset(new PlaybackReaders, [](PlaybackReaders *readers) {
+            QThreadPool::globalInstance()->start([readers] { delete readers; });
+        });
+    }
     const bool video = videoIndex >= 0;
     if (m_audio) {
         if (silent) {
@@ -138,13 +156,31 @@ void MediaPlayback::decode(const QString &path, kadrio_track_kind kind, qint64 s
                                         kind == KADRIO_VIDEO && m_hardware,
                                         kind == KADRIO_VIDEO && m_acceptYuv};
     static DecoderPool pool;
-    pool.start([output = m_output, path, request] {
+    pool.start([output = m_output, path, request, readers = m_readers] {
         if (kadrio_output_cancelled(output.get())) {
             return;
         }
         kadrio_error error{};
-        const bool ok = kadrio_read_stream(path.toUtf8().constData(), &request, kadrio_output_push,
-                                           output.get(), &error);
+        std::unique_lock<std::timed_mutex> lock;
+        kadrio_seek_reader *reader = nullptr;
+        if (readers) {
+            auto &track = request.kind == KADRIO_VIDEO ? readers->video : readers->audio;
+            lock = std::unique_lock(track.mutex, std::defer_lock);
+            // Superseded jobs must free their pool slots even if a newer
+            // generation acquired the reader first and is waiting for audio.
+            while (!lock.try_lock_for(std::chrono::milliseconds(5))) {
+                if (kadrio_output_cancelled(output.get()))
+                    return;
+            }
+            if (kadrio_output_cancelled(output.get()))
+                return;
+            if (!track.reader)
+                track.reader = kadrio_seek_reader_create(path.toUtf8().constData());
+            reader = track.reader;
+        }
+        const bool ok = reader
+            ? kadrio_seek_reader_read(reader, &request, kadrio_output_push, output.get(), &error)
+            : kadrio_read_stream(path.toUtf8().constData(), &request, kadrio_output_push, output.get(), &error);
         kadrio_output_finish(output.get(), request.kind, ok ? nullptr : &error);
     });
 }
@@ -255,7 +291,7 @@ void MediaPlayback::equalizeAudio(char *data, int bytes)
     }
 }
 
-MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapsedUs)
+MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapsedUs, bool preview)
 {
     elapsedUs = qRound64(elapsedUs * m_speed);
     Update update;
@@ -274,8 +310,15 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
         return update;
     }
     if (!m_ready) {
-        if ((!status.video_frames && !status.video_done)
-            || (!status.audio_done && status.audio_bytes < m_format.bytesForDuration(40000))) {
+        if (!status.video_frames && !status.video_done && !m_previewDelivered)
+            return update;
+        if (!status.audio_done && status.audio_bytes < m_format.bytesForDuration(40000)) {
+            // Show the exact destination as soon as video is available.
+            // The clock remains anchored until audio has buffered too.
+            if (preview && !m_previewDelivered && status.video_frames) {
+                takePicture(kadrio_session_snapshot(session).position_us, update);
+                m_previewDelivered = update.picture.isValid();
+            }
             return update;
         }
         m_ready = true;
@@ -323,6 +366,17 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
 
     const auto playback = kadrio_session_snapshot(session);
     const auto position = playback.position_us;
+    takePicture(position, update);
+    update.ended = playing && !m_audio && status.video_done && !status.video_frames
+        && position >= m_videoEndUs;
+    if (playing && m_delayed && playback.duration_us > 0 && position >= playback.duration_us) {
+        update.ended = true;
+    }
+    return update;
+}
+
+void MediaPlayback::takePicture(qint64 position, Update &update)
+{
     kadrio_picture picture{};
     if (kadrio_output_video(m_output.get(), position, &picture)) {
         if (picture.video.format != KADRIO_RGBA) {
@@ -360,10 +414,4 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
             ? INT64_MAX : picture.start_us + picture.duration_us;
         update.picture.setEndTime(m_videoEndUs);
     }
-    update.ended = playing && !m_audio && status.video_done && !status.video_frames
-        && position >= m_videoEndUs;
-    if (playing && m_delayed && playback.duration_us > 0 && position >= playback.duration_us) {
-        update.ended = true;
-    }
-    return update;
 }

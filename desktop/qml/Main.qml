@@ -1007,6 +1007,29 @@ ApplicationWindow {
                 skipAction: nextAction
                 progress: timeline.position
                 showTitle: window.showControls && (!player.hasVideo || !player.playing)
+                Timer {
+                    id: seekDelay
+                    interval: 150
+                    running: player.seeking
+                    onTriggered: seekFeedback.visible = true
+                }
+                Label {
+                    id: seekFeedback
+                    objectName: "seekFeedback"
+                    anchors.centerIn: parent
+                    visible: false
+                    padding: 12
+                    color: "white"
+                    text: qsTr("Seeking to %1…").arg(window.timeLabel(player.positionMs))
+                    background: Rectangle { radius: 6; color: "#cc000000" }
+                    Connections {
+                        target: player
+                        function onPlaybackChanged() {
+                            if (!player.seeking)
+                                seekFeedback.visible = false
+                        }
+                    }
+                }
             }
 
             FocusScope {

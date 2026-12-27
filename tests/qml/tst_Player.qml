@@ -525,6 +525,26 @@ TestCase {
         window.close()
     }
 
+    function test_jumpAcrossLongMovie() {
+        const window = launch()
+        const player = window.playback
+        const timeline = findChild(window, "timeline")
+        player.openFiles([Qt.resolvedUrl("../fixtures/long-seek.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        for (const fraction of [0.91, 0.12, 0.78]) {
+            const x = Math.round(timeline.background.x + timeline.background.width * fraction)
+            mouseClick(timeline, x, timeline.height / 2)
+            const target = Math.round((x - timeline.background.x) / timeline.background.width * timeline.to)
+            verify(Math.abs(player.positionMs - target) <= 1,
+                   "expected " + target + ", got " + player.positionMs + " at " + x
+                   + " on " + timeline.background.x + " + " + timeline.background.width)
+            tryCompare(player, "seeking", false)
+            verify(player.paused)
+        }
+        window.close()
+    }
+
     function test_transportAndPlaylist() {
         const window = launch()
         const player = findChild(window, "player")

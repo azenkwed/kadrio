@@ -9,6 +9,10 @@ As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/ta
 - [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 2–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
 - [Manual playlist ordering](docs/playlist-reordering.md) proposes mouse dragging alongside the existing keyboard shortcuts and row menu in both editions.
 
+### Seeking in v0.3.0
+
+Prioritize accurate long jumps in Basic and Pro. Align the timeline with the handle's travel, show the selected time during slow seeks and reuse open MP4 and Matroska inputs on local and mounted drives. Check forward and backward jumps, rapid changes of target, paused silence and playback after seeking. Repeat on a physical NAS to measure network latency.
+
 ### Progressive playlist loading for v0.3.0
 
 When someone adds a folder in Basic or Pro, show an animated “Scanning folder…” indicator, a running count of media files found and a Cancel button in the playlist immediately, even before the first file appears.

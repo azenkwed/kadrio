@@ -171,6 +171,14 @@ typedef struct {
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
                         kadrio_frame_sink sink, void *user, kadrio_error *error);
 
+// One serial reader per playback track. Keeps an indexed file open between
+// seeks where possible. Destroy only when no read is in progress.
+typedef struct kadrio_seek_reader kadrio_seek_reader;
+kadrio_seek_reader *kadrio_seek_reader_create(const char *path);
+void kadrio_seek_reader_destroy(kadrio_seek_reader *reader);
+bool kadrio_seek_reader_read(kadrio_seek_reader *reader, const kadrio_stream_request *request,
+                             kadrio_frame_sink sink, void *user, kadrio_error *error);
+
 #ifdef __cplusplus
 }
 #endif

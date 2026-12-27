@@ -7,9 +7,10 @@ Slider {
     implicitHeight: 28
     padding: 6
     background: Rectangle {
-        x: slider.leftPadding
+        // Qt maps pointer positions to the handle centre, including at the ends.
+        x: slider.leftPadding + slider.handle.width / 2
         y: (slider.height - height) / 2
-        width: slider.availableWidth
+        width: Math.max(0, slider.availableWidth - slider.handle.width)
         height: 4
         radius: 2
         color: "#424351"

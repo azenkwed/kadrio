@@ -64,6 +64,19 @@ int main(int argc, char **argv)
     CHECK(record.end_us == 1280000 && record.samples == 0);
     CHECK(!record.saved.owner);
 
+    kadrio_seek_reader *reader = kadrio_seek_reader_create(argv[1]);
+    CHECK(reader);
+    const int64_t jumps[] = {535000, 1123000, 301000, 0, 913000};
+    for (size_t i = 0; i < sizeof(jumps) / sizeof(jumps[0]); ++i) {
+        recording video = {0};
+        request.start_us = jumps[i];
+        CHECK(kadrio_seek_reader_read(reader, &request, receive, &video, &error));
+        CHECK(!video.invalid && video.first_us == jumps[i] / 40000 * 40000);
+        CHECK(video.end_us == 1280000);
+    }
+    kadrio_seek_reader_destroy(reader);
+    request.start_us = 535000;
+
     record = (recording){0};
     request.accept_yuv = true;
     CHECK(kadrio_read_stream(argv[1], &request, receive, &record, &error));
@@ -77,6 +90,16 @@ int main(int argc, char **argv)
     CHECK(kadrio_read_stream(argv[1], &request, receive, &record, &error));
     CHECK(!record.invalid && record.first_us == 535000 && record.samples == 35760);
     CHECK(llabs(record.end_us - 1280000) <= 1);
+    reader = kadrio_seek_reader_create(argv[1]);
+    CHECK(reader);
+    for (size_t i = 0; i < sizeof(jumps) / sizeof(jumps[0]); ++i) {
+        recording audio = {0};
+        request.start_us = jumps[i];
+        CHECK(kadrio_seek_reader_read(reader, &request, receive, &audio, &error));
+        CHECK(!audio.invalid && audio.first_us == jumps[i]);
+        CHECK(llabs(audio.end_us - 1280000) <= 1);
+    }
+    kadrio_seek_reader_destroy(reader);
 
     record = (recording){0};
     request.stream_index = 0; // A video stream cannot satisfy an audio request.

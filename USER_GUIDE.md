@@ -55,7 +55,7 @@ The player retries temporary HTTP 502, 503 and 504 responses. If a download stop
 | --- | --- |
 | Play files now | Choose **Media → Open files** or drop files into the window. Playback starts with the first new item. |
 | Pause or resume | Click the video, use the play button or press **Space**. |
-| Jump to a scene | Drag the timeline and release. While paused, the picture updates without playing sound. |
+| Jump to a scene | Click the timeline or drag and release. The time updates immediately. If loading takes a moment, “Seeking to…” shows the destination. Paused jumps stay silent. |
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
 | Change video angle | Choose **Video → Video track**. The menu shows language, codec, resolution and the default track. Switching preserves your position and pause state. |
 | Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |

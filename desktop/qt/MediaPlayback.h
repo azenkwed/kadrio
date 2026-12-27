@@ -9,7 +9,9 @@
 
 #include <array>
 
-// One instance per timeline generation. Only the queues are shared with
+struct PlaybackReaders;
+
+// One instance per timeline generation. Only queues and input readers are shared with
 // workers. No worker holds a pointer to a controller, device or QML object.
 class MediaPlayback
 {
@@ -18,7 +20,7 @@ public:
                   int videoIndex, int audioIndex, bool silent, const QByteArray &deviceId, int delayMs,
                   double speed, bool hardware, bool acceptYuv,
                   int brightness, int contrast, int saturation, bool surround,
-                  int bass, int mid, int treble);
+                  int bass, int mid, int treble, std::shared_ptr<PlaybackReaders> readers);
     ~MediaPlayback();
 
     struct Update {
@@ -31,9 +33,11 @@ public:
         bool ended = false;
     };
 
-    Update tick(kadrio_session *session, qint64 elapsedUs);
+    Update tick(kadrio_session *session, qint64 elapsedUs, bool preview);
+    std::shared_ptr<PlaybackReaders> readers() const { return m_readers; }
 
 private:
+    void takePicture(qint64 position, Update &update);
     void decode(const QString &path, kadrio_track_kind kind, qint64 startUs, int index = -1);
     bool writeAudio(int bytes);
     void equalizeAudio(char *data, int bytes);
@@ -46,6 +50,7 @@ private:
     };
 
     AudioOutput &m_device;
+    std::shared_ptr<PlaybackReaders> m_readers;
     std::shared_ptr<kadrio_output> m_output;
     QAudioFormat m_format;
     double m_speed;
@@ -55,6 +60,7 @@ private:
     bool m_audio;
     bool m_silent;
     bool m_ready = false;
+    bool m_previewDelivered = false;
     bool m_delayed = false;
     bool m_hardware;
     bool m_acceptYuv;

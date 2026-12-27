@@ -674,6 +674,7 @@ void PlayerController::clearOutput(bool keepPicture)
     m_frameStart = m_frameEnd = -1;
     m_snapToFrame = false;
     m_waitingForFrame = false;
+    m_seeking = false;
     m_pendingPreviewMs = -1;
     m_timer.stop();
     if (m_videoSink && !keepPicture) {
@@ -1004,9 +1005,11 @@ void PlayerController::selectStream(kadrio_track_kind kind, int index)
     startStreams();
 }
 
-void PlayerController::startStreams(bool keepPicture)
+void PlayerController::startStreams(bool keepPicture, bool seeking)
 {
+    auto readers = m_streams ? m_streams->readers() : nullptr;
     clearOutput(keepPicture);
+    m_seeking = seeking;
     kadrio_session_reanchor(m_session.get());
     const auto position = kadrio_session_snapshot(m_session.get()).position_us;
     const int video = m_pendingVideo >= 0 ? m_pendingVideo : (m_hasVideo ? m_info.video_index : -1);
@@ -1022,7 +1025,7 @@ void PlayerController::startStreams(bool keepPicture)
                                                 m_nativeVideo && !adjusted,
                                                 m_brightness, m_contrast, m_saturation,
                                                 m_surroundEnabled, m_equalizerBass,
-                                                m_equalizerMid, m_equalizerTreble);
+                                                m_equalizerMid, m_equalizerTreble, std::move(readers));
     m_waitingForFrame = true;
     m_clock.start();
     publish();
@@ -1185,7 +1188,7 @@ void PlayerController::seek(qint64 positionMs)
         kadrio_session_end(m_session.get());
         publish();
     } else {
-        startStreams();
+        startStreams(false, true);
     }
 }
 
@@ -1196,12 +1199,12 @@ void PlayerController::tick()
     if (!m_streams) {
         kadrio_session_advance(m_session.get(), qRound64(elapsedUs * m_speed));
     } else {
-        const auto update = m_streams->tick(m_session.get(), elapsedUs);
+        const auto update = m_streams->tick(m_session.get(), elapsedUs, m_seeking);
         if (update.retrySoftware) {
             // Restart both workers at the current clock so no picture or
             // queued sample survives a failed device or transfer.
             m_hardwareFailed = true;
-            startStreams();
+            startStreams(false, m_seeking);
             return;
         }
         if (m_opening && (update.ready || update.deviceFailed)) {
@@ -1233,10 +1236,8 @@ void PlayerController::tick()
             emit mediaChanged();
             return;
         }
-        if (!update.ready) {
-            return;
-        }
-        m_subtitles.update(kadrio_session_snapshot(m_session.get()).position_us);
+        if (update.ready)
+            m_subtitles.update(kadrio_session_snapshot(m_session.get()).position_us);
         if (update.picture.isValid()) {
             m_frameStart = update.picture.startTime();
             m_frameEnd = update.picture.endTime();
@@ -1250,6 +1251,8 @@ void PlayerController::tick()
                 m_videoSink->setVideoFrame(update.picture);
             }
         }
+        if (!update.ready)
+            return;
         m_snapToFrame = false;
         if (update.ended) {
             m_streams.reset();
@@ -1268,7 +1271,7 @@ void PlayerController::tick()
             }
             m_pendingAudio = m_pendingVideo = -1;
             m_details = describeTracks(m_info);
-            m_waitingForFrame = m_opening = false;
+            m_waitingForFrame = m_opening = m_seeking = false;
             m_loaded = true;
             emit mediaChanged();
             if (m_pendingPreviewMs >= 0 && !m_waitingForFrame) {

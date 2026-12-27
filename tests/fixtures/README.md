@@ -1,5 +1,7 @@
 # Reader fixtures
 
+`long-seek.mp4` covers two hours at one frame per second with up to 30 seconds between keyframes. Regenerate it with `ffmpeg -f lavfi -i testsrc2=s=32x24:r=1:d=7200 -c:v mpeg4 -g 30 -q:v 12 -movflags +faststart long-seek.mp4`. Its timestamps exercise long jumps without a large fixture.
+
 Run `python tests/fixtures/generate_formats.py` from the repository root with a full FFmpeg build to regenerate the one-second format fixtures. The AC-3 and FLAC clips exercise six and eight channels respectively. Tests use the committed clips and require no encoder.
 
 Generate `angles.mp4` with the second video stream marked as default.

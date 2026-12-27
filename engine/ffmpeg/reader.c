@@ -212,6 +212,41 @@ typedef struct {
     void *user;
 } interrupt_context;
 
+struct kadrio_seek_reader {
+    char *path;
+    interrupt_context interrupt;
+    AVFormatContext *input;
+    AVIOContext *io;
+    kadrio_media_info info;
+};
+
+static void close_reader(kadrio_seek_reader *reader)
+{
+    avformat_close_input(&reader->input);
+    avio_closep(&reader->io);
+}
+
+kadrio_seek_reader *kadrio_seek_reader_create(const char *path)
+{
+    if (!path)
+        return NULL;
+    kadrio_seek_reader *reader = av_mallocz(sizeof(*reader));
+    if (reader && !(reader->path = av_strdup(path))) {
+        av_free(reader);
+        return NULL;
+    }
+    return reader;
+}
+
+void kadrio_seek_reader_destroy(kadrio_seek_reader *reader)
+{
+    if (reader) {
+        close_reader(reader);
+        av_free(reader->path);
+        av_free(reader);
+    }
+}
+
 static int interrupted(void *opaque)
 {
     const interrupt_context *ctx = opaque;
@@ -372,7 +407,7 @@ static int read_cues(AVFormatContext *input, const subtitle_request *request, vo
 static bool read_input(const char *path, kadrio_media_info *info,
                        const kadrio_stream_request *request, kadrio_frame_sink sink,
                        void *user, kadrio_error *error, bool (*cancelled)(void *),
-                       const subtitle_request *subtitles)
+                       const subtitle_request *subtitles, kadrio_seek_reader *reader)
 {
     interrupt_context interrupt = {cancelled, user};
     if (interrupted(&interrupt)) {
@@ -397,6 +432,24 @@ static bool read_input(const char *path, kadrio_media_info *info,
     }
     memset(info, 0, sizeof(*info));
     const bool remote = network_url(path);
+    if (reader) {
+        // The AVIO callback also retains its opaque pointer across seeks.
+        reader->interrupt = interrupt;
+        if (reader->input) {
+            // Short seeks inside the audio preroll decode from the beginning
+            // and therefore need a fresh input at byte zero.
+            if (request->start_us > (request->kind == KADRIO_AUDIO ? 200000 : 0)) {
+                input = reader->input;
+                io = reader->io;
+                reader->input = NULL;
+                reader->io = NULL;
+                *info = reader->info;
+                result = 0;
+                goto select_track;
+            }
+            close_reader(reader);
+        }
+    }
     if (remote) {
         av_strlcpy(info->identity, "network", sizeof(info->identity));
     } else {
@@ -418,7 +471,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
         result = AVERROR(ENOMEM);
         goto done;
     }
-    input->interrupt_callback = (AVIOInterruptCB){interrupted, &interrupt};
+    input->interrupt_callback = (AVIOInterruptCB){interrupted, reader ? &reader->interrupt : &interrupt};
     if (remote) {
         // Manifest demuxers can open child streams while reading the header.
         input->io_open = open_network_input;
@@ -448,6 +501,8 @@ static bool read_input(const char *path, kadrio_media_info *info,
     if (result >= 0 && !external) {
         result = inspect_tracks(input, info);
         opening_media = false;
+        if (reader && result >= 0)
+            reader->info = *info;
     }
     if (result >= 0 && subtitles) {
         int index = subtitles->index;
@@ -459,6 +514,7 @@ static bool read_input(const char *path, kadrio_media_info *info,
         }
         goto done;
     }
+select_track:
     if (result >= 0 && request && request->select_stream) {
         int index = request->stream_index;
         if (index < 0 || index >= info->track_count
@@ -480,12 +536,23 @@ static bool read_input(const char *path, kadrio_media_info *info,
     }
     if (result >= 0 && sink) {
         result = kadrio_decode_streams(input, info, request, sink, user);
+        if (reader && io && !io->error && (io->seekable & AVIO_SEEKABLE_NORMAL)
+            && (result >= 0 || result == AVERROR_EXIT)
+            && (av_match_name("mov", input->iformat->name)
+                || av_match_name("matroska", input->iformat->name))) {
+            reader->input = input;
+            reader->io = io;
+            input = NULL;
+            io = NULL;
+        }
     }
 
 done:
     av_dict_free(&options);
     avformat_close_input(&input);
     avio_closep(&io);
+    if (reader)
+        reader->interrupt = (interrupt_context){0};
     av_free(url);
     if (error) {
         error->message[0] = '\0';
@@ -509,13 +576,13 @@ done:
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error)
 {
-    return read_input(path, info, NULL, sink, user, error, NULL, NULL);
+    return read_input(path, info, NULL, sink, user, error, NULL, NULL, NULL);
 }
 
 bool kadrio_inspect_file(const char *path, kadrio_media_info *info,
                          bool (*cancelled)(void *), void *user, kadrio_error *error)
 {
-    return read_input(path, info, NULL, NULL, user, error, cancelled, NULL);
+    return read_input(path, info, NULL, NULL, user, error, cancelled, NULL, NULL);
 }
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
@@ -523,7 +590,17 @@ bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
 {
     kadrio_media_info info;
     return read_input(path, request ? &info : NULL, request, sink, user, error,
-                      request ? request->cancelled : NULL, NULL);
+                      request ? request->cancelled : NULL, NULL, NULL);
+}
+
+bool kadrio_seek_reader_read(kadrio_seek_reader *reader, const kadrio_stream_request *request,
+                             kadrio_frame_sink sink, void *user, kadrio_error *error)
+{
+    if (!reader || !request)
+        return false;
+    kadrio_media_info info;
+    return read_input(reader->path, &info, request, sink, user, error,
+                      request->cancelled, NULL, reader);
 }
 
 bool kadrio_read_subtitles(const char *path, int stream_index, kadrio_subtitle_sink sink,
@@ -540,5 +617,5 @@ bool kadrio_read_subtitle_track(const char *path, int stream_index,
     kadrio_media_info info;
     subtitle_request request = {stream_index, callbacks};
     return read_input(path, callbacks && callbacks->text && stream_index >= -1 ? &info : NULL, NULL, NULL,
-                      user, error, cancelled, &request);
+                      user, error, cancelled, &request, NULL);
 }
