@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Templates as T
 import QtQuick.Layouts
 import QtQuick.Dialogs as Dialogs
 import QtMultimedia
@@ -210,6 +211,34 @@ Dialog {
             submitted()
         }
     }
+    component TimelineMarker: Item {
+        id: marker
+        required property T.Control slider
+        required property real fraction
+        required property bool dragging
+        property bool trim: true
+        // Keep the grab area wider than the line indicating the exact frame.
+        implicitWidth: 22
+        implicitHeight: trim ? 30 : 22
+        x: slider.leftPadding + fraction * (slider.availableWidth - width)
+        y: (slider.height - height) / 2
+        HoverHandler { cursorShape: Qt.SizeHorCursor }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 4
+            height: parent.height
+            color: marker.dragging || marker.activeFocus || !marker.trim ? "white" : "#ffad83"
+            border.color: "#101016"
+            radius: 1
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 10
+                height: 5
+                radius: 1
+                color: parent.color
+            }
+        }
+    }
     contentItem: ColumnLayout {
         spacing: 10
         RowLayout {
@@ -404,8 +433,15 @@ Dialog {
             }
         }
         Slider {
+            id: scrubber
             Layout.fillWidth: true
             Accessible.name: qsTr("Scrub video")
+            handle: TimelineMarker {
+                slider: scrubber
+                fraction: scrubber.visualPosition
+                dragging: scrubber.pressed
+                trim: false
+            }
             from: 0
             to: Math.max(editor.lengthMs, 1)
             value: preview.positionMs
@@ -415,6 +451,18 @@ Dialog {
             id: range
             objectName: "clipRange"
             Layout.fillWidth: true
+            first.handle: TimelineMarker {
+                slider: range
+                fraction: range.first.visualPosition
+                dragging: range.first.pressed
+                Accessible.name: qsTr("Clip start")
+            }
+            second.handle: TimelineMarker {
+                slider: range
+                fraction: range.second.visualPosition
+                dragging: range.second.pressed
+                Accessible.name: qsTr("Clip end")
+            }
             // Keep short clips easy to grab even in a feature-length file.
             function syncSelection(reset = false) {
                 const length = Math.max(1, editor.lengthMs)

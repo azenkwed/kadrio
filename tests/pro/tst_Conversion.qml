@@ -29,6 +29,12 @@ TestCase {
         compare(editor.endMs, clip.end)
         compare(range.from, left)
         compare(range.first.value, editor.startMs)
+        const start = editor.startMs
+        const endHandle = range.second.handle
+        mouseDrag(endHandle, endHandle.width / 2 + 5, endHandle.height / 2, 30, 0)
+        verify(editor.endMs > clip.end)
+        compare(editor.startMs, start)
+        compare(range.second.value, editor.endMs)
         editor.startMs = 5995000
         editor.endMs = 6000000
         tryCompare(range, "to", 6000000)
