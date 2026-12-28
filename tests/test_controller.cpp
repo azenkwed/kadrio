@@ -263,7 +263,7 @@ private slots:
         {
             PlayerController player(std::make_unique<FakeAudio>(), nullptr);
             player.loadSettings(settings);
-            player.setVolume(0.33);
+            player.setVolume(1.75);
             player.setMuted(true);
             player.selectAudioDevice(2);
             player.setAudioDelayMs(-50);
@@ -275,7 +275,7 @@ private slots:
         {
             PlayerController player(std::make_unique<FakeAudio>(), nullptr);
             player.loadSettings(settings);
-            QCOMPARE(player.volume(), 0.33);
+            QCOMPARE(player.volume(), 1.75);
             QVERIFY(player.muted());
             QCOMPARE(player.audioDeviceIndex(), 2);
             QCOMPARE(player.audioDelayMs(), -50);
@@ -1196,6 +1196,45 @@ private slots:
         QCOMPARE(video.videoFrame().size(), QSize(96, 54));
         QVERIFY(!player.audioUnavailable());
         QCOMPARE(audio->writes, 0);
+    }
+
+    void doubleVolumeAmplifiesSamplesWithoutRaisingSinkAboveUnity()
+    {
+        for (auto format : {QAudioFormat::Int16, QAudioFormat::Float}) {
+            auto *audio = new FakeAudio;
+            audio->sampleFormat = format;
+            PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+            const auto tone = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"));
+            player.setVolume(1);
+            player.openFiles({tone});
+            QTRY_VERIFY(audio->pcm.size() >= 8192);
+            const auto original = audio->pcm.left(8192);
+            player.setVolume(3);
+            QCOMPARE(player.volume(), 2.0);
+            QCOMPARE(audio->volume, 1.0);
+            player.setMuted(true);
+            QCOMPARE(audio->volume, 0.0);
+            player.setMuted(false);
+            QCOMPARE(audio->volume, 1.0);
+            player.openFiles({tone});
+            QTRY_VERIFY(audio->pcm.size() >= original.size());
+            QVERIFY(original != audio->pcm.left(original.size()));
+            for (int i = 0; i < original.size();) {
+                if (format == QAudioFormat::Float) {
+                    float input, output;
+                    std::memcpy(&input, original.constData() + i, sizeof(input));
+                    std::memcpy(&output, audio->pcm.constData() + i, sizeof(output));
+                    QCOMPARE(output, std::clamp(input * 2, -1.f, 1.f));
+                    i += sizeof(input);
+                } else {
+                    qint16 input, output;
+                    std::memcpy(&input, original.constData() + i, sizeof(input));
+                    std::memcpy(&output, audio->pcm.constData() + i, sizeof(output));
+                    QCOMPARE(int(output), std::clamp(input * 2, -32768, 32767));
+                    i += sizeof(input);
+                }
+            }
+        }
     }
 
     void deviceFailureOffersSilentPlayback()

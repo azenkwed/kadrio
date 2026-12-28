@@ -1152,16 +1152,39 @@ ApplicationWindow {
                                 objectName: "volume"
                                 visible: transport.width >= fileButtons.width + playbackButtons.width
                                          + muteButton.width + width + fullscreenButton.width
-                                         + 2 * audioButtons.spacing + 12
+                                         + volumePercent.width + 3 * audioButtons.spacing + 12
                                 width: 90
+                                to: 2
+                                stepSize: 0.01
+                                snapMode: Slider.SnapAlways
                                 anchors.verticalCenter: parent.verticalCenter
                                 Accessible.name: qsTr("Volume")
+                                Accessible.description: volumePercent.text
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 2
+                                    height: 10
+                                    radius: 1
+                                    color: "white"
+                                    visible: Math.abs(volume.visualPosition - 0.5) > 0.1
+                                }
                                 value: player.volume
                                 opacity: muteAction.checked ? 0.45 : 1
                                 onMoved: {
                                     player.volume = value
                                     player.muted = false
                                 }
+                            }
+                            Label {
+                                id: volumePercent
+                                objectName: "volumePercent"
+                                visible: volume.visible
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 40
+                                horizontalAlignment: Text.AlignHCenter
+                                font.pixelSize: 12
+                                color: volume.value > 1 ? Theme.colors.accent : "#eeeef5"
+                                text: qsTr("%1%").arg(Math.round(volume.value * 100))
                             }
                             IconButton {
                                 id: fullscreenButton

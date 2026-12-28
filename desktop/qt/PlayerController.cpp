@@ -122,7 +122,7 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
     if (!m_session) {
         qFatal("Could not allocate playback session");
     }
-    m_audio->setVolume(m_volume);
+    m_audio->setPlaybackVolume(m_volume, m_muted);
     connect(this, &PlayerController::playlistChanged, &m_rows, &PlaylistRows::sync);
     m_folderTimer.setInterval(30);
     connect(&m_folderTimer, &QTimer::timeout, this, &PlayerController::drainFolder);
@@ -731,10 +731,10 @@ bool PlayerController::saveScreenshot(const QString &path) const
 
 void PlayerController::setVolume(qreal volume)
 {
-    volume = std::clamp(volume, 0.0, 1.0);
+    volume = std::clamp(volume, 0.0, 2.0);
     if (volume != m_volume) {
         m_volume = volume;
-        m_audio->setVolume(m_muted ? 0 : m_volume);
+        m_audio->setPlaybackVolume(m_volume, m_muted);
         emit volumeChanged();
     }
 }
@@ -743,7 +743,7 @@ void PlayerController::setMuted(bool muted)
 {
     if (muted != m_muted) {
         m_muted = muted;
-        m_audio->setVolume(m_muted ? 0 : m_volume);
+        m_audio->setPlaybackVolume(m_volume, m_muted);
         emit mutedChanged();
     }
 }

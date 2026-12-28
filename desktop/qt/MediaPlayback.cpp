@@ -251,7 +251,8 @@ void MediaPlayback::configureEqualizer()
 
 void MediaPlayback::equalizeAudio(char *data, int bytes)
 {
-    if (m_bass == 0 && m_mid == 0 && m_treble == 0) {
+    const double boost = m_device.boost();
+    if (m_bass == 0 && m_mid == 0 && m_treble == 0 && boost == 1.0) {
         return;
     }
     const int channels = m_format.channelCount();
@@ -280,12 +281,12 @@ void MediaPlayback::equalizeAudio(char *data, int bytes)
             filter.y1[channel] = output;
             value = output;
         }
-        value = std::clamp(value, -1.0, 1.0);
+        value = std::clamp(value * boost, -1.0, 1.0);
         if (floating) {
             const float sample = float(value);
             std::memcpy(data + i * sampleBytes, &sample, sizeof(sample));
         } else {
-            const int16_t sample = int16_t(std::lround(value * 32767.0));
+            const int16_t sample = int16_t(std::min(32767L, std::lround(value * 32768.0)));
             std::memcpy(data + i * sampleBytes, &sample, sizeof(sample));
         }
     }
