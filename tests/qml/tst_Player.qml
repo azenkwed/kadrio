@@ -247,6 +247,44 @@ TestCase {
         verify(timeline.visible)
     }
 
+    function test_wheelAdjustsVolumeOnlyOverPlayer() {
+        const window = launch()
+        const player = window.playback
+        player.playDemo()
+        player.volume = 1
+        player.muted = true
+        const surface = findChild(window, "playerSurface")
+        const feedback = findChild(window, "volumeFeedback")
+        function scroll(delta) {
+            mouseWheel(surface, 100, 100, 0, delta, Qt.NoButton)
+        }
+        scroll(120)
+        compare(player.volume, 1.05)
+        verify(!player.muted)
+        verify(feedback.visible)
+        compare(feedback.text, "Volume 105%")
+        scroll(-240)
+        compare(player.volume, 0.95)
+        scroll(60)
+        compare(player.volume, 0.95)
+        scroll(60)
+        compare(player.volume, 1)
+        player.volume = 1.99
+        scroll(120)
+        compare(player.volume, 2)
+        player.volume = 0.02
+        scroll(-120)
+        compare(player.volume, 0)
+        mouseClick(findChild(window, "playlistButton"))
+        const list = findChild(window, "playlist")
+        tryCompare(list, "visible", true)
+        waitForRendering(list)
+        mouseWheel(list, 50, 50, 0, 120, Qt.NoButton)
+        compare(player.volume, 0)
+        tryCompare(feedback, "visible", false)
+        window.close()
+    }
+
     function test_bookmarkListAndSubtitleFolder() {
         const window = launch()
         const player = window.playback

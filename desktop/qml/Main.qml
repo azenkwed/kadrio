@@ -1141,8 +1141,28 @@ ApplicationWindow {
             Layout.fillHeight: true
             onMouseMoved: if (window.fullScreen) reveal.restart()
 
+            WheelHandler {
+                target: null
+                acceptedModifiers: Qt.NoModifier
+                property int remainder: 0
+                onActiveChanged: if (!active) remainder = 0
+                onWheel: event => {
+                    // A wheel notch is 120 angle units. Some mice send it in smaller parts.
+                    remainder += event.angleDelta.y
+                    const steps = Math.trunc(remainder / 120)
+                    if (!steps)
+                        return
+                    remainder -= steps * 120
+                    const percent = Math.round(player.volume * 100) + steps * 5
+                    player.volume = Math.max(0, Math.min(200, percent)) / 100
+                    player.muted = false
+                    volumeTimeout.restart()
+                }
+            }
+
             PlayerSurface {
                 id: surface
+                objectName: "playerSurface"
                 anchors.fill: parent
                 anchors.bottomMargin: window.fullScreen ? 0 : controls.height
                 overlayHeight: window.fullScreen && window.showControls ? controls.height : 0
@@ -1154,6 +1174,18 @@ ApplicationWindow {
                 skipAction: nextAction
                 progress: timeline.position
                 showTitle: window.showControls && (!player.hasVideo || !player.playing)
+                Timer { id: volumeTimeout; interval: 1200 }
+                Label {
+                    objectName: "volumeFeedback"
+                    anchors { top: parent.top; right: parent.right; margins: 20 }
+                    visible: volumeTimeout.running && !player.muted
+                    text: qsTr("Volume %1%").arg(Math.round(player.volume * 100))
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    color: player.volume > 1 ? Theme.colors.accent : "white"
+                    padding: 12
+                    background: Rectangle { color: "#dc101118"; radius: 8 }
+                }
                 Timer {
                     id: seekDelay
                     interval: 150
