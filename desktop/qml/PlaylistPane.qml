@@ -13,6 +13,16 @@ Rectangle {
     signal closeRequested()
 
     color: "#1d1e29"
+    property string kind: ""
+    readonly property bool filtered: search.text.trim().length > 0 || kind !== ""
+    function applyFilter() {
+        grip.cancelMove()
+        controller.filterPlaylist(search.text, kind)
+        const row = controller.visiblePlaylistRow(controller.currentIndex)
+        playlist.currentIndex = row >= 0 ? row : Math.min(0, playlist.count - 1)
+        playlist.positionViewAtBeginning()
+    }
+    onKindChanged: applyFilter()
 
     ColumnLayout {
         anchors { fill: parent; margins: 14 }
@@ -36,6 +46,84 @@ Rectangle {
                 onClicked: pane.closeRequested()
             }
         }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 2
+            TextField {
+                id: search
+                objectName: "playlistSearch"
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                placeholderText: qsTr("Search")
+                Accessible.name: qsTr("Search playlist")
+                selectByMouse: true
+                onTextChanged: pane.applyFilter()
+                Keys.onShortcutOverride: event => {
+                    if (event.key === Qt.Key_Escape || !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+                        event.accepted = true
+                }
+                Keys.onEscapePressed: {
+                    clear()
+                    pane.kind = ""
+                    playlist.forceActiveFocus()
+                }
+                Keys.onDownPressed: playlist.forceActiveFocus()
+                onAccepted: {
+                    if (playlist.currentItem)
+                        pane.controller.select(playlist.currentItem.queueRow)
+                    playlist.forceActiveFocus()
+                }
+            }
+            IconButton {
+                objectName: "playlistFilter"
+                text: qsTr("Filter by file extension")
+                path: "M3 5H21L14 13V19L10 21V13Z"
+                checked: pane.kind !== ""
+                onClicked: filters.popup()
+                Menu {
+                    id: filters
+                    objectName: "playlistFilters"
+                    MenuItem { text: qsTr("All files"); checked: pane.kind === ""; onTriggered: pane.kind = "" }
+                    MenuItem { text: qsTr("Audio"); checked: pane.kind === "audio"; onTriggered: pane.kind = "audio" }
+                    MenuItem { text: qsTr("Video"); checked: pane.kind === "video"; onTriggered: pane.kind = "video" }
+                }
+            }
+            IconButton {
+                objectName: "playlistSort"
+                text: qsTr("Sort playlist by name")
+                path: "M3 5H15 M3 11H12 M3 17H9 M18 6V20 M14 16L18 20L22 16"
+                enabled: !pane.filtered && !pane.controller.addingFolder && playlist.count > 1
+                onClicked: sorting.popup()
+                Menu {
+                    id: sorting
+                    objectName: "playlistSortMenu"
+                    MenuItem { text: qsTr("Name A–Z"); onTriggered: pane.controller.sortPlaylist(false) }
+                    MenuItem { text: qsTr("Name Z–A"); onTriggered: pane.controller.sortPlaylist(true) }
+                }
+            }
+        }
+        RowLayout {
+            visible: pane.filtered
+            Layout.fillWidth: true
+            Label {
+                Layout.fillWidth: true
+                color: "#b9bac7"
+                elide: Text.ElideRight
+                text: qsTr("%1 · %2 of %3").arg(pane.kind === "audio" ? qsTr("Audio")
+                    : pane.kind === "video" ? qsTr("Video") : qsTr("All files"))
+                    .arg(playlist.count).arg(pane.controller.playlistCount)
+            }
+            IconButton {
+                objectName: "clearPlaylistFilter"
+                text: qsTr("Show all files")
+                path: "M6 6L18 18 M6 18L18 6"
+                onClicked: {
+                    search.clear()
+                    pane.kind = ""
+                    playlist.forceActiveFocus()
+                }
+            }
+        }
         ListView {
             id: playlist
             objectName: "playlist"
@@ -46,11 +134,11 @@ Rectangle {
             spacing: 4
             readonly property int rowHeight: 48
             readonly property int pitch: rowHeight + spacing
-            readonly property int gripWidth: count > 1 ? 28 : 0
+            readonly property int gripWidth: count > 1 && !pane.filtered ? 28 : 0
             readonly property string modifier: Qt.platform.os === "osx" ? "Option" : "Alt"
             onVisibleChanged: {
                 grip.cancelMove()
-                if (visible) currentIndex = pane.controller.currentIndex
+                if (visible) currentIndex = pane.controller.visiblePlaylistRow(pane.controller.currentIndex)
             }
             Keys.onShortcutOverride: event => {
                 if (grip.sourceRow >= 0 && event.key === Qt.Key_Escape)
@@ -64,12 +152,18 @@ Rectangle {
                 target: pane.controller
                 function onCurrentIndexChanged() {
                     if (grip.sourceRow < 0)
-                        playlist.currentIndex = pane.controller.currentIndex
+                        playlist.currentIndex = pane.controller.visiblePlaylistRow(pane.controller.currentIndex)
                 }
-                function onPlaylistChanged() { grip.cancelMove() }
+                function onPlaylistChanged() {
+                    grip.cancelMove()
+                    if (!pane.controller.playlistCount) {
+                        search.clear()
+                        pane.kind = ""
+                    }
+                }
             }
             function moveRow(row, offset, name) {
-                if (offset && row >= 0 && row + offset >= 0 && row + offset < count) {
+                if (!pane.filtered && offset && row >= 0 && row + offset >= 0 && row + offset < count) {
                     const title = name || itemAtIndex(row)?.fileName || ""
                     pane.controller.moveItem(row, row + offset)
                     currentIndex = row + offset
@@ -79,8 +173,8 @@ Rectangle {
                                         .arg(title).arg(currentIndex + 1).arg(count))
                 }
             }
-            function removeRow(row: int) {
-                pane.controller.removeItem(row)
+            function removeRow(row: int, queueRow: int) {
+                pane.controller.removeItem(queueRow)
                 currentIndex = Math.min(row, count - 1)
             }
             Keys.onPressed: event => {
@@ -89,9 +183,9 @@ Rectangle {
                     positionViewAtIndex(currentIndex, ListView.Contain)
                     grip.cancelMove()
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                    pane.controller.select(currentIndex)
+                    pane.controller.select(currentItem?.queueRow ?? -1)
                 else if (event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace)
-                    removeRow(currentIndex)
+                    removeRow(currentIndex, currentItem?.queueRow ?? -1)
                 else if (event.modifiers & Qt.AltModifier && event.key === Qt.Key_Up)
                     moveRow(currentIndex, -1)
                 else if (event.modifiers & Qt.AltModifier && event.key === Qt.Key_Down)
@@ -200,12 +294,13 @@ Rectangle {
             }
             Label {
                 visible: playlist.count === 0 && !pane.controller.addingFolder && !folderError.visible
-                text: qsTr("No files yet")
+                text: pane.filtered ? qsTr("No matches") : qsTr("No files yet")
                 color: "#b9bac7"
             }
             delegate: ItemDelegate {
                 id: entry
                 required property int index
+                required property int queueRow
                 required property string fileName
                 required property string summary
                 required property bool inspected
@@ -235,10 +330,10 @@ Rectangle {
                     running: playlist.visible && !playlist.moving && !entry.inspected
                              && entry.y + entry.height > playlist.contentY
                              && entry.y < playlist.contentY + playlist.height
-                    onTriggered: pane.controller.requestPlaylistDetails(entry.index)
+                    onTriggered: pane.controller.requestPlaylistDetails(entry.queueRow)
                 }
                 rightPadding: 42
-                highlighted: index === pane.controller.currentIndex
+                highlighted: queueRow === pane.controller.currentIndex
                 text: fileName
                 Accessible.name: fileName
                 background: Rectangle {
@@ -266,7 +361,7 @@ Rectangle {
                         elide: Text.ElideRight
                     }
                 }
-                onClicked: pane.controller.select(index)
+                onClicked: pane.controller.select(queueRow)
                 IconButton {
                     objectName: "itemOptions"
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -278,18 +373,18 @@ Rectangle {
                         objectName: "itemMenu"
                         MenuItem {
                             text: qsTr("Move up    %1+↑").arg(playlist.modifier)
-                            enabled: entry.index > 0
+                            enabled: !pane.filtered && entry.index > 0
                             onTriggered: playlist.moveRow(entry.index, -1)
                         }
                         MenuItem {
                             text: qsTr("Move down    %1+↓").arg(playlist.modifier)
-                            enabled: entry.index + 1 < playlist.count
+                            enabled: !pane.filtered && entry.index + 1 < playlist.count
                             onTriggered: playlist.moveRow(entry.index, 1)
                         }
                         MenuSeparator {}
                         MenuItem {
                             text: qsTr("Remove from playlist")
-                            onTriggered: playlist.removeRow(entry.index)
+                            onTriggered: playlist.removeRow(entry.index, entry.queueRow)
                         }
                     }
                 }

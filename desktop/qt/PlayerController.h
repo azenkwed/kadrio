@@ -8,6 +8,7 @@
 
 #include <QElapsedTimer>
 #include <QAbstractListModel>
+#include <QSortFilterProxyModel>
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
@@ -110,7 +111,10 @@ public:
     bool addingFolder() const { return bool(m_folderScan); }
     int folderCount() const { return m_folderCount; }
     QString folderError() const { return m_folderError; }
-    QAbstractItemModel *playlistModel() { return &m_rows; }
+    QAbstractItemModel *playlistModel() { return &m_visibleRows; }
+    Q_INVOKABLE void filterPlaylist(const QString &query, const QString &kind);
+    Q_INVOKABLE int visiblePlaylistRow(int row) const;
+    Q_INVOKABLE void sortPlaylist(bool descending);
     int playlistCount() const { return int(m_playlist.size()); }
     QString currentName() const { return m_playlist.value(currentIndex()).name; }
     QStringList playlist() const;
@@ -249,9 +253,10 @@ private:
     class PlaylistRows : public QAbstractListModel {
     public:
         explicit PlaylistRows(const QList<PlaylistItem> &items) : m_items(items) {}
-        enum Role { Summary = Qt::UserRole + 1, Inspected };
+        enum Role { Summary = Qt::UserRole + 1, Inspected, QueueRow };
         QHash<int, QByteArray> roleNames() const override {
-            return {{Qt::DisplayRole, "fileName"}, {Summary, "summary"}, {Inspected, "inspected"}};
+            return {{Qt::DisplayRole, "fileName"}, {Summary, "summary"},
+                    {Inspected, "inspected"}, {QueueRow, "queueRow"}};
         }
         int rowCount(const QModelIndex &parent = {}) const override { return parent.isValid() ? 0 : m_count; }
         QVariant data(const QModelIndex &index, int role) const override;
@@ -260,6 +265,7 @@ private:
         const QList<PlaylistItem> &m_items;
         int m_count = 0;
     } m_rows{m_playlist};
+    QSortFilterProxyModel m_visibleRows;
     QList<quint64> m_order;
     RepeatMode m_repeat = RepeatOff;
     bool m_shuffle = false;

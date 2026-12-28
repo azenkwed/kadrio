@@ -34,6 +34,7 @@ QVariant PlayerController::PlaylistRows::data(const QModelIndex &index, int role
     const auto &item = m_items.at(index.row());
     switch (role) {
     case Qt::DisplayRole: return item.name;
+    case QueueRow: return index.row();
     case Summary: return item.summary;
     case Inspected: return item.inspected || item.path.isEmpty();
     default: return {};
@@ -123,6 +124,7 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
         qFatal("Could not allocate playback session");
     }
     m_audio->setPlaybackVolume(m_volume, m_muted);
+    m_visibleRows.setSourceModel(&m_rows);
     connect(this, &PlayerController::playlistChanged, &m_rows, &PlaylistRows::sync);
     m_folderTimer.setInterval(30);
     connect(&m_folderTimer, &QTimer::timeout, this, &PlayerController::drainFolder);
@@ -325,6 +327,41 @@ int PlayerController::adjacentIndex(int direction) const
         }
     }
     return -1;
+}
+
+void PlayerController::filterPlaylist(const QString &query, const QString &kind)
+{
+    // Classify by extension so filtering a large folder never starts a media probe.
+    QString suffix;
+    if (kind == "audio")
+        suffix = QStringLiteral(R"(\.(mka|m4a|mp3|wav|flac|ogg|oga|opus|aac|wma|aiff?|caf|wv|ac3|eac3)$)");
+    else if (kind == "video")
+        suffix = QStringLiteral(R"(\.(mp4|m4v|mov|mkv|webm|3gp|3g2|avi|ts|mts|m2ts|mpg|mpeg|asf|wmv|ogv|flv|nut|gif|vob)$)");
+    const auto text = QRegularExpression::escape(query.trimmed());
+    // The search may overlap the extension itself (e.g. "mp4").
+    const auto pattern = text.isEmpty() ? suffix : suffix.isEmpty() ? text
+        : QStringLiteral("^(?=.*%1).*%2").arg(text, suffix);
+    m_visibleRows.setFilterRegularExpression(QRegularExpression(pattern,
+        QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption));
+}
+
+int PlayerController::visiblePlaylistRow(int row) const
+{
+    return m_visibleRows.mapFromSource(m_rows.index(row)).row();
+}
+
+void PlayerController::sortPlaylist(bool descending)
+{
+    if (m_playlist.size() < 2 || m_folderScan || !m_visibleRows.filterRegularExpression().pattern().isEmpty())
+        return;
+    const int previous = currentIndex();
+    std::stable_sort(m_playlist.begin(), m_playlist.end(), [descending](const auto &a, const auto &b) {
+        const int order = a.name.compare(b.name, Qt::CaseInsensitive);
+        return descending ? order > 0 : order < 0;
+    });
+    emit playlistChanged();
+    if (previous != currentIndex())
+        emit currentIndexChanged();
 }
 
 void PlayerController::moveItem(int from, int to)

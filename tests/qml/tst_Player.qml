@@ -512,6 +512,58 @@ TestCase {
         window.close()
     }
 
+    function test_playlistSearchFilterAndSort() {
+        const window = launch()
+        const player = window.playback
+        player.playDemo()
+        player.enqueueFiles([Qt.resolvedUrl("../fixtures/tone.wav"),
+                             Qt.resolvedUrl("../fixtures/av.mp4"),
+                             Qt.resolvedUrl("../fixtures/long-seek.mp4")])
+        mouseClick(findChild(window, "playlistButton"))
+        const list = findChild(window, "playlist")
+        const search = findChild(window, "playlistSearch")
+        const sort = findChild(window, "playlistSort")
+        tryVerify(() => search.visible && search.width > 0 && !!list.itemAtIndex(3))
+        waitForRendering(search)
+        mouseClick(search)
+        tryCompare(search, "activeFocus", true)
+        keyClick("m")
+        keyClick("p")
+        keyClick("4")
+        compare(search.text, "mp4")
+        tryCompare(list, "count", 2)
+        verify(!sort.enabled)
+        compare(list.gripWidth, 0)
+        compare(player.currentIndex, 0)
+        verify(player.playing)
+        keyClick(Qt.Key_Escape)
+        tryCompare(list, "count", 4)
+        mouseClick(findChild(window, "playlistFilter"))
+        const filters = findChild(window, "playlistFilters")
+        tryCompare(filters, "opened", true)
+        filters.itemAt(2).click()
+        tryCompare(list, "count", 2)
+        tryVerify(() => !!list.itemAtIndex(1))
+        mouseClick(list.itemAtIndex(1))
+        tryCompare(player, "currentIndex", 3)
+        list.forceActiveFocus()
+        keyClick(Qt.Key_Up)
+        keyClick(Qt.Key_Delete)
+        tryCompare(list, "count", 1)
+        compare(player.currentIndex, 2)
+        compare(player.playlist[1], "tone.wav")
+        compare(player.playlist[2], "long-seek.mp4")
+        mouseClick(findChild(window, "clearPlaylistFilter"))
+        tryCompare(list, "count", 3)
+        mouseClick(sort)
+        const menu = findChild(window, "playlistSortMenu")
+        tryCompare(menu, "opened", true)
+        menu.itemAt(1).click()
+        compare(player.playlist[0], "tone.wav")
+        compare(player.currentIndex, 1)
+        window.close()
+    }
+
     function test_playlistDrag() {
         const window = launch()
         const player = window.playback

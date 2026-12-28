@@ -737,6 +737,40 @@ private slots:
         QCOMPARE(player.playlist().size(), 1);
     }
 
+    void playlistFiltersAndSortingPreserveThePlayingCopy()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        const auto clip = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"));
+        const auto tone = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav"));
+        player.enqueueFiles({tone, clip, clip});
+        player.select(2);
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        const int resets = audio->resets;
+        const auto original = player.playlist();
+        player.filterPlaylist("MP4", "video");
+        QCOMPARE(player.playlistModel()->rowCount(), 2);
+        QCOMPARE(player.visiblePlaylistRow(2), 1);
+        QCOMPARE(player.visiblePlaylistRow(0), -1);
+        player.sortPlaylist(false);
+        QCOMPARE(player.playlist(), original);
+        player.filterPlaylist(".*", "");
+        QCOMPARE(player.playlistModel()->rowCount(), 0);
+        player.filterPlaylist("", "audio");
+        player.enqueueFiles({tone});
+        QCOMPARE(player.playlistModel()->rowCount(), 2);
+        QCOMPARE(player.visiblePlaylistRow(3), 1);
+        player.filterPlaylist("", "");
+        player.sortPlaylist(false);
+        QCOMPARE(player.playlist(), QStringList({"av.mp4", "av.mp4", "tone.wav", "tone.wav"}));
+        QCOMPARE(player.currentIndex(), 1);
+        player.sortPlaylist(true);
+        QCOMPARE(player.currentIndex(), 3);
+        QVERIFY(player.paused());
+        QCOMPARE(audio->resets, resets);
+    }
+
     void queueEditsKeepThePlayingCopyAndFollowTheNewOrder()
     {
         auto *audio = new FakeAudio;
