@@ -6,7 +6,7 @@
 
 ## 0.3.0 network playback work
 
-The [loopback test](tests/network_playback.py) exercises HTTP inspection in the native reader. It checks recovery from a temporary 503 and a dropped transfer, bounded failure on persistent 503, immediate failure on 404, cancellation and timeout. Both Windows development builds passed. Sustained live HLS/DASH sync and recovery after a playlist interruption remain open.
+The [loopback test](tests/network_playback.py) exercises HTTP inspection in the native reader. It checks recovery from a temporary 503 and a dropped transfer, bounded failure on persistent 503, immediate failure on 404, cancellation and timeout. Both Windows development builds passed. The HLS test now checks recovery from a temporary 503 during playlist refresh and segment loading, plus cancellation during a stalled segment. DASH interruption testing and sustained live HLS/DASH sync remain open.
 
 ## 0.2.0 local playback qualification
 

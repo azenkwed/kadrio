@@ -31,6 +31,13 @@ Basic and Pro now show “Scanning folder…”, a running file count and a canc
 
 Automated tests cover a nested folder with 1,000 entries, edits during import and cancellation during playback. A manual check on a slow external or network drive remains open. Check how quickly the first row appears, whether the count updates steadily and whether cancelling interrupts playback.
 
+### Streaming in v0.3.0
+
+The [loopback test](tests/network_playback.py) checks HTTP retries, timeout and cancellation. It also compares three seconds of HLS audio and video against uninterrupted playback after temporary playlist and segment failures, and checks cancellation during a stalled segment.
+
+- Exercise DASH segment failures on a build with the DASH demuxer. Check sustained live HLS and DASH sync and recovery on playback devices.
+- Evaluate RTMP, UDP, SRT and RIST individually and document each decision. Network playback currently accepts HTTP(S) only.
+
 ## 0.2.0 release notes
 
 Both editions expand local playback coverage, including WavPack, AIFF, CAF, AC-3 and E-AC-3. Use the Video menu to switch angles on files with multiple video tracks. The player can fall back to software decoding for unsupported hardware formats. Available decoders and audio layouts depend on the platform and output device.

@@ -1,5 +1,13 @@
 # Reader fixtures
 
+The loopback server in `network_playback.py` builds playlists from four one-second HLS segments. Regenerate them from the repository root with FFmpeg.
+
+```sh
+ffmpeg -f lavfi -i color=blue:s=64x48:r=10:d=4 -f lavfi -i anullsrc=r=48000:cl=stereo:d=4 \
+  -c:v libx264 -g 10 -bf 0 -c:a aac -f hls -hls_time 1 \
+  -hls_segment_filename 'tests/fixtures/hls/%d.ts' - > /dev/null
+```
+
 `long-seek.mp4` covers two hours at one frame per second with up to 30 seconds between keyframes. Regenerate it with `ffmpeg -f lavfi -i testsrc2=s=32x24:r=1:d=7200 -c:v mpeg4 -g 30 -q:v 12 -movflags +faststart long-seek.mp4`. Its timestamps exercise long jumps without a large fixture.
 
 Run `python tests/fixtures/generate_formats.py` from the repository root with a full FFmpeg build to regenerate the one-second format fixtures. The AC-3 and FLAC clips exercise six and eight channels respectively. Tests use the committed clips and require no encoder.
