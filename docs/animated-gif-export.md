@@ -52,7 +52,7 @@ Reels / Shorts uses 9:16, Square post uses 1:1 and Landscape post uses 16:9. Sel
 
 ## Captions
 
-Captions are optional and applied after crop and scale so preview placement matches the exported file. Offer top or bottom positions, a choice of system fonts, size, text color, outline color and width, and safe margins. Do not silently add an external watermark. Warn if text is likely to exceed the frame. Verify legibility against light and dark backgrounds. Caption content and styling remain editable in queued jobs.
+Preview and export use the same caption layer at the final crop dimensions. Text wraps at word boundaries while keeping the selected font size. Words wider than the available space break across lines. Each line is centered, and the full block sits at the selected top or bottom margin. If the block cannot fit, the editor shows a warning and disables export until the caption fits. Caption content and styling remain editable in queued jobs.
 
 ## Export formats
 

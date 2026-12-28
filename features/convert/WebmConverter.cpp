@@ -16,6 +16,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QSet>
+#include <QTextLayout>
 #include <QtConcurrentRun>
 
 #include <algorithm>
@@ -66,19 +67,39 @@ QByteArray renderCaption(const QVariantMap &clip)
     painter.setRenderHint(QPainter::Antialiasing);
     QFont font(clip.value("font").toString());
     font.setBold(true);
-    int size = std::max(2, std::min(w, h) * qBound(5, clip.value("size").toInt(), 25) / 100);
-    QPainterPath letters;
-    do {
-        font.setPixelSize(size--);
-        letters = QPainterPath();
-        letters.addText(0, 0, font, text.left(180));
-    } while (size > 0 && letters.boundingRect().width() > w * .88);
-    const auto bounds = letters.boundingRect();
+    font.setPixelSize(std::max(2, std::min(w, h) * qBound(5, clip.value("size").toInt(), 25) / 100));
+    const double stroke = font.pixelSize() * clip.value("stroke").toDouble() / 100;
     const double margin = h * qBound(3, clip.value("margin").toInt(), 25) / 100.0;
-    painter.translate(w / 2.0 - bounds.center().x(), clip.value("top").toBool()
-                      ? margin - bounds.top() : h - margin - bounds.bottom());
+    const double lineWidth = w * .88 - stroke;
+    if (lineWidth <= 0 || text.size() > 180)
+        return {};
+
+    QTextLayout layout(text, font);
+    QTextOption option;
+    option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    layout.setTextOption(option);
+    layout.beginLayout();
+    QPainterPath letters;
+    double y = 0;
+    for (;;) {
+        auto line = layout.createLine();
+        if (!line.isValid())
+            break;
+        line.setLineWidth(lineWidth);
+        QPainterPath row;
+        row.addText(0, y + line.ascent(), font, text.mid(line.textStart(), line.textLength()).trimmed());
+        row.translate(-row.boundingRect().center().x(), 0);
+        letters.addPath(row);
+        y += line.height() + stroke;
+    }
+    layout.endLayout();
+    const auto bounds = letters.boundingRect();
+    if (bounds.isEmpty() || bounds.width() + stroke > w || bounds.height() + stroke + margin > h)
+        return {};
+    painter.translate(w / 2.0, clip.value("top").toBool()
+                      ? margin + stroke / 2 - bounds.top() : h - margin - stroke / 2 - bounds.bottom());
     painter.strokePath(letters, QPen(QColor(clip.value("outline").toString()),
-                       font.pixelSize() * clip.value("stroke").toDouble() / 100,
+                       stroke,
                        Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     painter.fillPath(letters, QColor(clip.value("color").toString()));
     painter.end();
@@ -907,8 +928,12 @@ void WebmConverter::launch()
             .arg(clip.value("width").toInt()).arg(clip.value("height").toInt());
         if (!clip.value("caption").toString().trimmed().isEmpty()) {
             const auto image = renderCaption(clip);
+            if (image.isEmpty()) {
+                setState(Failed, tr("Caption does not fit. Shorten the text or reduce the font size."));
+                return;
+            }
             QFile file(m_directory->filePath("caption.png"));
-            if (image.isEmpty() || !file.open(QIODevice::WriteOnly) || file.write(image) != image.size()) {
+            if (!file.open(QIODevice::WriteOnly) || file.write(image) != image.size()) {
                 setState(Failed, tr("Could not save the caption layer."));
                 return;
             }

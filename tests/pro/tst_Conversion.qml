@@ -82,6 +82,57 @@ TestCase {
         window.close()
     }
 
+    Component {
+        id: captionPreview
+        Window {
+            width: 240
+            height: 240
+            visible: true
+            color: "black"
+            property alias layerImage: picture
+            Image { id: picture; anchors.fill: parent }
+        }
+    }
+
+    function test_captionWrapKeepsGlyphHeight() {
+        const component = Qt.createComponent("Kadrio", entryPoint)
+        const window = createTemporaryObject(component, null)
+        const job = findChild(window, "converter")
+        const preview = createTemporaryObject(captionPreview, null)
+        function lines(text, top) {
+            preview.layerImage.source = job.captionImage({
+                width: 240, height: 240, caption: text, font: "Arial", size: 15,
+                color: "white", outline: "black", stroke: 10, top: top, margin: 7
+            })
+            tryCompare(preview.layerImage, "status", Image.Ready)
+            waitForRendering(preview.layerImage, 500)
+            const image = grabImage(preview.layerImage)
+            const rows = []
+            let previous = -2
+            for (let y = 0; y < image.height; ++y) {
+                for (let x = 0; x < image.width; x += 3) {
+                    if (image.red(x, y) < 128) continue
+                    if (previous + 1 !== y) rows.push({start: y, height: 0})
+                    rows[rows.length - 1].height++
+                    previous = y
+                    break
+                }
+            }
+            return rows
+        }
+        const single = lines("HHHH", true)
+        compare(single.length, 1)
+        const wrapped = lines("HHHH HHHH HHHH", true)
+        verify(wrapped.length >= 2)
+        for (const row of wrapped)
+            verify(Math.abs(row.height - single[0].height) <= 1)
+        const bottom = lines("HHHHHHHHHHHH", false)
+        verify(bottom.length >= 2)
+        verify(bottom[0].start > wrapped[0].start)
+        preview.close()
+        window.close()
+    }
+
     function test_memeClip() {
         const component = Qt.createComponent("Kadrio", entryPoint)
         compare(component.status, Component.Ready, component.errorString())
@@ -106,7 +157,13 @@ TestCase {
         editor.adjust(false, 2000)
         compare(editor.span, 2000)
         compare(editor.outW, editor.outH)
-        findChild(editor, "clipCaption").text = "Hi!"
+        const caption = findChild(editor, "clipCaption")
+        caption.text = "W".repeat(180)
+        compare(editor.captionLayer, "")
+        verify(editor.reason.length > 0)
+        caption.text = "Hello from the other side!"
+        tryVerify(() => editor.captionLayer.length > 0)
+        compare(editor.settings.size, 12)
         const job = findChild(window, "converter")
         editor.submit(testOutput.toString().replace("result.webm", "caption.gif"))
         tryCompare(job, "busy", false, 15000)

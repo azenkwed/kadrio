@@ -59,13 +59,17 @@ Dialog {
         font: family.currentText, size: fontSize.value, margin: marginBox.value,
         color: ink.currentText, outline: borderColor.currentText, stroke: stroke.value, top: top.checked
     })
+    readonly property string captionLayer: caption.text.trim().length ? job.captionImage(settings) : ""
     readonly property string reason: !track || track.hdr ? qsTr("Choose a local SDR video track.")
         : lengthMs < 2000 ? qsTr("At least two seconds of video are required.")
         : !job.profileAvailable(gif ? WebmConverter.MemeGif : WebmConverter.MemeMp4)
           ? qsTr("This format is unavailable in the bundled encoder.")
         : startMs < 0 || endMs > lengthMs || span < 2000 || span > limit
           ? qsTr("Select between 2 and %1 seconds.").arg(limit / 1000)
-        : preview.error || (outW < 2 || outH < 2 ? qsTr("Waiting for a usable picture…") : "")
+        : outW < 2 || outH < 2 ? qsTr("Waiting for a usable picture…")
+        : caption.text.trim().length && !captionLayer
+          ? qsTr("Caption does not fit. Shorten the text or reduce the font size.")
+        : preview.error
     title: qsTr("Export meme clip")
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -298,7 +302,7 @@ Dialog {
                         }
                         Image {
                             anchors.fill: parent
-                            source: caption.text.length ? editor.job.captionImage(editor.settings) : ""
+                            source: editor.captionLayer
                         }
                         MouseArea {
                             anchors.fill: parent
