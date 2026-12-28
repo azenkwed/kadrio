@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtQuick.Shapes
 
 ApplicationWindow {
     id: window
@@ -16,8 +17,8 @@ ApplicationWindow {
                    : Qt.application.name
     property var exportRows: []
     property Component clipPreferences: null
-    property bool canClipBookmark: false
-    signal clipBookmarkRequested(real positionMs)
+    property bool canCreateClip: false
+    signal createClipRequested(real positionMs)
     color: Theme.colors.background
     palette.window: Theme.colors.window
     palette.windowText: Theme.colors.text
@@ -242,10 +243,10 @@ ApplicationWindow {
                     anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                     IconButton {
                         objectName: "clipBookmark"
-                        visible: window.canClipBookmark
+                        visible: window.canCreateClip
                         text: qsTr("Create meme clip from this bookmark")
                         path: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
-                        onClicked: window.clipBookmarkRequested(mark.modelData.position)
+                        onClicked: window.createClipRequested(mark.modelData.position)
                     }
                     IconButton {
                         objectName: "renameBookmark"
@@ -936,6 +937,113 @@ ApplicationWindow {
             onAccepted: player.library.remove(savedPicker.currentText)
         }
     }
+    component VideoCommand: MenuItem {
+        id: command
+        property string glyph: subMenu?.glyph ?? ""
+        property string hint: action?.shortcut || ""
+        implicitHeight: 31
+        horizontalPadding: 12
+        contentItem: RowLayout {
+            spacing: 10
+            opacity: command.enabled ? 1 : 0.45
+            Shape {
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+                scale: 0.78
+                ShapePath {
+                    strokeWidth: 1.8
+                    strokeColor: command.highlighted ? Theme.colors.accent : Theme.colors.text
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: command.glyph }
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                Layout.rightMargin: command.subMenu ? 18 : 0
+                text: command.text
+                elide: Text.ElideRight
+                color: Theme.colors.text
+            }
+            Label {
+                visible: text.length > 0
+                text: command.hint
+                color: "#b9bac7"
+                font.pixelSize: 12
+            }
+        }
+    }
+
+    component SpeedMenu: Menu {
+        id: speedMenu
+        readonly property string glyph: "M3 18A10 10 0 1 1 21 18 M12 14L18 8 M5 18H19"
+        title: qsTr("Speed (%1×)").arg(player.speed)
+        Instantiator {
+            model: window.speeds
+            delegate: MenuItem {
+                required property real modelData
+                text: modelData === 1 ? qsTr("Normal (1×)") : modelData + "×"
+                checkable: true
+                checked: player.speed === modelData
+                onToggled: checked = Qt.binding(() => player.speed === modelData)
+                onTriggered: player.speed = modelData
+            }
+            onObjectAdded: (index, item) => speedMenu.insertItem(index, item)
+            onObjectRemoved: (index, item) => speedMenu.removeItem(item)
+        }
+    }
+
+    component AudioTrackMenu: Menu {
+        id: tracksMenu
+        readonly property string glyph: "M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18"
+        title: qsTr("Audio track")
+        enabled: count > 0
+        Instantiator {
+            model: player.audioTracks
+            delegate: MenuItem {
+                required property var modelData
+                text: modelData.label
+                enabled: modelData.available
+                checkable: true
+                checked: player.audioIndex === modelData.streamIndex
+                onToggled: checked = Qt.binding(() => player.audioIndex === modelData.streamIndex)
+                onTriggered: player.selectAudio(modelData.streamIndex)
+            }
+            onObjectAdded: (index, item) => tracksMenu.insertItem(index, item)
+            onObjectRemoved: (index, item) => tracksMenu.removeItem(item)
+        }
+    }
+
+    component SubtitleMenu: Menu {
+        id: subtitleMenu
+        readonly property string glyph: "M3 5H21V19H3Z M6 12H10 M13 12H18 M6 15H18"
+        title: qsTr("Subtitles")
+        enabled: player.loaded && player.hasVideo
+        MenuItem { action: openSubtitles }
+        MenuItem { action: toggleSubtitles }
+        MenuItem { action: subtitleSettingsAction }
+        MenuItem {
+            enabled: false
+            visible: player.subtitles.loading || player.subtitles.index < 0 && player.subtitles.name.length > 0
+            text: player.subtitles.loading ? qsTr("Loading…") : player.subtitles.name
+        }
+        Instantiator {
+            model: player.subtitles.tracks
+            delegate: MenuItem {
+                required property var modelData
+                text: modelData.label
+                checkable: true
+                checked: player.subtitles.enabled && player.subtitles.index === modelData.index
+                onToggled: checked = Qt.binding(() => player.subtitles.enabled
+                                               && player.subtitles.index === modelData.index)
+                onTriggered: player.subtitles.select(modelData.index)
+            }
+            onObjectAdded: (index, item) => subtitleMenu.addItem(item)
+            onObjectRemoved: (index, item) => subtitleMenu.removeItem(item)
+        }
+    }
+
     menuBar: MenuBar {
         visible: !window.fullScreen
         Menu {
@@ -995,24 +1103,7 @@ ApplicationWindow {
             MenuItem { action: stepBack }
             MenuItem { action: stepForward }
             MenuSeparator {}
-            Menu {
-                id: speedMenu
-                objectName: "speedMenu"
-                title: qsTr("Speed (%1×)").arg(player.speed)
-                Instantiator {
-                    model: window.speeds
-                    delegate: MenuItem {
-                        required property real modelData
-                        text: modelData === 1 ? qsTr("Normal (1×)") : modelData + "×"
-                        checkable: true
-                        checked: player.speed === modelData
-                        onToggled: checked = Qt.binding(() => player.speed === modelData)
-                        onTriggered: player.speed = modelData
-                    }
-                    onObjectAdded: (index, item) => speedMenu.insertItem(index, item)
-                    onObjectRemoved: (index, item) => speedMenu.removeItem(item)
-                }
-            }
+            SpeedMenu { objectName: "speedMenu" }
             Menu {
                 id: repeatMenu
                 objectName: "repeatMenu"
@@ -1037,26 +1128,7 @@ ApplicationWindow {
         Menu {
             title: qsTr("Audio")
             MenuItem { action: audioSettingsAction }
-            Menu {
-                id: tracksMenu
-                objectName: "audioTracksMenu"
-                title: qsTr("Audio track")
-                enabled: count > 0
-                Instantiator {
-                    model: player.audioTracks
-                    delegate: MenuItem {
-                        required property var modelData
-                        text: modelData.label
-                        enabled: modelData.available
-                        checkable: true
-                        checked: player.audioIndex === modelData.streamIndex
-                        onToggled: checked = Qt.binding(() => player.audioIndex === modelData.streamIndex)
-                        onTriggered: player.selectAudio(modelData.streamIndex)
-                    }
-                    onObjectAdded: (index, item) => tracksMenu.insertItem(index, item)
-                    onObjectRemoved: (index, item) => tracksMenu.removeItem(item)
-                }
-            }
+            AudioTrackMenu { objectName: "audioTracksMenu" }
             MenuItem { action: muteAction }
         }
         Menu {
@@ -1083,34 +1155,7 @@ ApplicationWindow {
                     onObjectRemoved: (index, item) => videoMenuTracks.removeItem(item)
                 }
             }
-            Menu {
-                id: subtitleMenu
-                objectName: "subtitleMenu"
-                title: qsTr("Subtitles")
-                enabled: player.loaded && player.hasVideo
-                MenuItem { action: openSubtitles }
-                MenuItem { action: toggleSubtitles }
-                MenuItem { action: subtitleSettingsAction }
-                MenuItem {
-                    enabled: false
-                    visible: player.subtitles.loading || player.subtitles.index < 0 && player.subtitles.name.length > 0
-                    text: player.subtitles.loading ? qsTr("Loading…") : player.subtitles.name
-                }
-                Instantiator {
-                    model: player.subtitles.tracks
-                    delegate: MenuItem {
-                        required property var modelData
-                        text: modelData.label
-                        checkable: true
-                        checked: player.subtitles.enabled && player.subtitles.index === modelData.index
-                        onToggled: checked = Qt.binding(() => player.subtitles.enabled
-                                                       && player.subtitles.index === modelData.index)
-                        onTriggered: player.subtitles.select(modelData.index)
-                    }
-                    onObjectAdded: (index, item) => subtitleMenu.addItem(item)
-                    onObjectRemoved: (index, item) => subtitleMenu.removeItem(item)
-                }
-            }
+            SubtitleMenu { objectName: "subtitleMenu" }
             MenuItem { action: fullScreenAction }
         }
         Menu {
@@ -1173,7 +1218,7 @@ ApplicationWindow {
                 TapHandler {
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     acceptedButtons: Qt.RightButton
-                    enabled: player.canBookmark && player.hasVideo
+                    enabled: player.loaded && player.hasVideo
                     onPressedChanged: if (pressed) videoMenu.positionMs = player.positionMs
                     onTapped: point => videoMenu.popup(point.position.x, point.position.y)
                 }
@@ -1181,10 +1226,69 @@ ApplicationWindow {
                     id: videoMenu
                     objectName: "videoMenu"
                     property real positionMs
-                    MenuItem {
+                    width: 304
+                    margins: 6
+                    padding: 5
+                    delegate: VideoCommand {}
+                    background: Rectangle {
+                        color: Theme.colors.window
+                        border.color: Theme.colors.midlight
+                        radius: 8
+                    }
+                    VideoCommand {
+                        action: playAction
+                        glyph: player.playing ? "M8 5V19 M16 5V19" : "M6 4L20 12L6 20Z"
+                    }
+                    MenuSeparator { implicitHeight: 7 }
+                    VideoCommand {
+                        objectName: "contextBookmark"
                         text: bookmarkAction.text
+                        hint: bookmarkAction.shortcut
+                        glyph: "M6 3H18V21L12 17L6 21Z"
                         enabled: player.canBookmark
                         onTriggered: window.saveMoment(videoMenu.positionMs)
+                    }
+                    VideoCommand {
+                        action: bookmarksAction
+                        glyph: "M3 4H11V17L7 14L3 17Z M15 6H21 M15 11H21 M15 16H21"
+                    }
+                    Instantiator {
+                        model: window.canCreateClip ? 1 : 0
+                        delegate: VideoCommand {
+                            objectName: "contextClip"
+                            text: qsTr("Create meme clip…")
+                            glyph: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
+                            onTriggered: window.createClipRequested(videoMenu.positionMs)
+                        }
+                        onObjectAdded: (index, item) => videoMenu.insertItem(4, item)
+                        onObjectRemoved: (index, item) => videoMenu.removeItem(item)
+                    }
+                    VideoCommand {
+                        action: screenshotAction
+                        glyph: "M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13"
+                    }
+                    MenuSeparator { implicitHeight: 7 }
+                    SpeedMenu { objectName: "contextSpeed" }
+                    AudioTrackMenu { objectName: "contextAudio" }
+                    SubtitleMenu { objectName: "contextSubtitles" }
+                    MenuSeparator { implicitHeight: 7 }
+                    VideoCommand {
+                        action: playlistAction
+                        glyph: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
+                    }
+                    VideoCommand {
+                        action: pictureInPictureAction
+                        glyph: "M2 4H22V20H2Z M12 11H19V17H12Z"
+                    }
+                    VideoCommand {
+                        action: fullScreenAction
+                        glyph: window.fullScreen ? "M4 9H9V4 M15 4V9H20 M4 15H9V20 M15 20V15H20"
+                                                 : "M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"
+                    }
+                    MenuSeparator { implicitHeight: 7 }
+                    VideoCommand {
+                        action: detailsAction
+                        glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 11V16 M12 7V8"
                     }
                 }
                 anchors.fill: parent

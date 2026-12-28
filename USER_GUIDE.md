@@ -77,6 +77,12 @@ Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including i
 - If the selected output disappears, playback pauses. When it returns, Kadrio resumes at the same position if you were playing. A paused video stays paused. You can also choose another device or select **Play without audio**. Silent playback continues until you select an output or open another file.
 - **Audio delay** adjusts sound for videos. If you hear a word before the speaker’s lips move, try **100 ms**. If you hear it too late, try **−100 ms**. Use the arrows for 50 ms steps or type a value from −5000 to 5000 and press **Enter**. **Reset** restores zero delay. Audio-only files and Pro exports are unaffected.
 
+### Video shortcuts
+
+Right-click a video, including in fullscreen, to play or pause, save a bookmark, browse bookmarks, or save a screenshot. The **Speed**, **Audio track** and **Subtitles** submenus let you change playback settings. The same menu opens the playlist, picture-in-picture, fullscreen and file details.
+
+In Pro, **Create meme clip** opens the editor at the moment you right-clicked, even if playback continued while the menu was open. This option is available for local SDR videos at least two seconds long.
+
 ## Bookmarks
 
 While playing or pausing a local file, press **Ctrl+B** or choose **Media → Bookmark this moment**. You can also right-click the video and choose **Bookmark this moment**. Kadrio saves the position where you right-clicked, even if playback continues while you choose the command. A gold mark appears above the timeline.

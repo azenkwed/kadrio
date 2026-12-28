@@ -13,13 +13,13 @@ Main {
         {key: "subtitle", title: qsTr("Subtitles"), inherits: "default"}
     ]
     clipPreferences: Component { ClipDefaults {} }
-    canClipBookmark: {
+    canCreateClip: {
         const media = window.playback.fileDetails
         const track = media.tracks?.find(t => t.video && t.selected)
         return window.playback.currentSourceLocal && !!track && !track.hdr
                && (track.endMs || media.durationMs) >= 2000
     }
-    onClipBookmarkRequested: positionMs => meme.begin(null, positionMs)
+    onCreateClipRequested: positionMs => meme.begin(null, positionMs)
 
     extraMediaActions: [
         Action {
