@@ -2,6 +2,14 @@
 
 As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/tag/v0.1.32) is available for Windows, macOS and Linux. The [desktop workflow passed](https://github.com/azenkwed/kadrio/actions/runs/51880067463). The main remaining work is to verify playback and conversion in the packages people download, especially on real audio and video hardware.
 
+## Next step — Playlist and Bookmarks tabs
+
+In Basic and Pro, give the existing playlist pane two tabs, **Playlist** and **Bookmarks**. The Bookmarks tab replaces the separate bookmarks dialog and lists saved moments for the current movie.
+
+- Keep the playlist icon and add a bookmark icon beside it. Each icon opens the pane on its corresponding tab. **Media → Show bookmarks** and **Ctrl+Shift+B** also open the Bookmarks tab.
+- Add **Bookmark this moment** to the video's right-click menu. Save the playback time captured when the user right-clicked, even if the movie keeps playing while the menu is open.
+- Preserve the existing jump, rename and delete controls, plus the scissors button for eligible clips in Pro.
+
 ## Preferences, editor and playlist work
 
 - [Preferences, export folders and themes](docs/preferences.md) includes Kadrio Dark, system language selection with English fallback and a screenshot folder. Pro adds export folders and meme clip defaults. Additional themes and translation catalogs are future work.
