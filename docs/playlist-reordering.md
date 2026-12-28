@@ -1,10 +1,10 @@
 # Reorder playlist items manually
 
-**Proposed interaction for Basic and Pro.** Move one playlist entry to any position by dragging with the mouse or one row at a time with the keyboard. The current video or audio keeps playing.
+**Basic and Pro.** Move one playlist entry to any position by dragging with the mouse or one row at a time with the keyboard. The current video or audio keeps playing.
 
 ## Existing behavior
 
-The [playlist pane](../desktop/qml/PlaylistPane.qml) already supports **Alt+↑**, **Alt+↓** and the **Move up** and **Move down** row menu commands. Plain arrows browse the list. The proposed addition is direct dragging, with identical ordering and focus behavior across all three methods.
+The [playlist pane](../desktop/qml/PlaylistPane.qml) supports the six-dot drag grip, **Alt+↑**, **Alt+↓** and the **Move up** and **Move down** row menu commands. Plain arrows browse the list. All three methods keep focus on the moved item.
 
 ## Mouse interaction
 

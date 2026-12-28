@@ -7,7 +7,7 @@ As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/ta
 - [Preferences, export folders and themes](docs/preferences.md) includes Kadrio Dark, system language selection with English fallback and a screenshot folder. Pro adds export folders and meme clip defaults. Additional themes and translation catalogs are future work.
 
 - [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 2–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
-- [Manual playlist ordering](docs/playlist-reordering.md) proposes mouse dragging alongside the existing keyboard shortcuts and row menu in both editions.
+- [Manual playlist ordering](docs/playlist-reordering.md) supports dragging a row by its grip, keyboard shortcuts and the row menu in both editions.
 
 ### Seeking in v0.3.0
 

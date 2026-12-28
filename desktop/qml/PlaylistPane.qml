@@ -44,6 +44,18 @@ Rectangle {
             clip: true
             model: pane.controller.playlistModel
             spacing: 4
+            readonly property int rowHeight: 48
+            readonly property int pitch: rowHeight + spacing
+            readonly property int gripWidth: count > 1 ? 28 : 0
+            readonly property string modifier: Qt.platform.os === "osx" ? "Option" : "Alt"
+            onVisibleChanged: {
+                grip.cancelMove()
+                if (visible) currentIndex = pane.controller.currentIndex
+            }
+            Keys.onShortcutOverride: event => {
+                if (grip.sourceRow >= 0 && event.key === Qt.Key_Escape)
+                    event.accepted = true
+            }
             activeFocusOnTab: true
             ScrollBar.vertical: ScrollBar {}
 
@@ -51,14 +63,20 @@ Rectangle {
             Connections {
                 target: pane.controller
                 function onCurrentIndexChanged() {
-                    playlist.currentIndex = pane.controller.currentIndex
+                    if (grip.sourceRow < 0)
+                        playlist.currentIndex = pane.controller.currentIndex
                 }
+                function onPlaylistChanged() { grip.cancelMove() }
             }
-            onVisibleChanged: if (visible) currentIndex = pane.controller.currentIndex
-            function moveRow(row: int, offset: int) {
-                if (row + offset >= 0 && row + offset < count) {
+            function moveRow(row, offset, name) {
+                if (offset && row >= 0 && row + offset >= 0 && row + offset < count) {
+                    const title = name || itemAtIndex(row)?.fileName || ""
                     pane.controller.moveItem(row, row + offset)
                     currentIndex = row + offset
+                    positionViewAtIndex(currentIndex, ListView.Contain)
+                    forceActiveFocus()
+                    Accessible.announce(qsTr("%1 moved to position %2 of %3.")
+                                        .arg(title).arg(currentIndex + 1).arg(count))
                 }
             }
             function removeRow(row: int) {
@@ -66,7 +84,11 @@ Rectangle {
                 currentIndex = Math.min(row, count - 1)
             }
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                if (grip.sourceRow >= 0 && event.key === Qt.Key_Escape) {
+                    currentIndex = grip.sourceRow
+                    positionViewAtIndex(currentIndex, ListView.Contain)
+                    grip.cancelMove()
+                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
                     pane.controller.select(currentIndex)
                 else if (event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace)
                     removeRow(currentIndex)
@@ -77,6 +99,104 @@ Rectangle {
                 else
                     return
                 event.accepted = true
+            }
+            // Keep the grab on the viewport so scrolling can recycle the source delegate.
+            MouseArea {
+                id: grip
+                objectName: "playlistGrip"
+                parent: playlist
+                z: 3
+                width: playlist.gripWidth
+                height: playlist.height
+                preventStealing: true
+                hoverEnabled: true
+                property int sourceRow: -1
+                property point start
+                property string title
+                property bool movingRow: false
+                readonly property bool inside: mouseX >= 0 && mouseX < playlist.width
+                                               && mouseY >= 0 && mouseY < height
+                readonly property real scrollOffset: playlist.contentY - playlist.originY
+                function gapAt(pos: real): int {
+                    return Math.max(0, Math.min(playlist.count,
+                        Math.floor((scrollOffset + pos + playlist.pitch - playlist.rowHeight / 2) / playlist.pitch)))
+                }
+                readonly property int hoverRow: playlist.indexAt(1, mouseY + playlist.contentY)
+                cursorShape: movingRow ? Qt.ClosedHandCursor
+                                       : hoverRow >= 0 ? Qt.OpenHandCursor : Qt.ArrowCursor
+                ToolTip.visible: containsMouse && !pressed && hoverRow >= 0
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Drag to reorder (%1+↑ / %1+↓)").arg(playlist.modifier)
+                function cancelMove() {
+                    movingRow = false
+                    sourceRow = -1
+                }
+                onPressed: mouse => {
+                    const row = playlist.indexAt(1, mouse.y + playlist.contentY)
+                    if (row < 0) {
+                        mouse.accepted = false
+                        return
+                    }
+                    playlist.cancelFlick()
+                    start = Qt.point(mouse.x, mouse.y)
+                    sourceRow = row
+                    title = playlist.itemAtIndex(row).fileName
+                    playlist.currentIndex = row
+                    playlist.forceActiveFocus()
+                }
+                onPositionChanged: mouse => {
+                    if (sourceRow >= 0 && Math.abs(mouse.x - start.x) + Math.abs(mouse.y - start.y)
+                            >= Qt.styleHints.startDragDistance)
+                        movingRow = true
+                }
+                onCanceled: cancelMove()
+                onReleased: mouse => {
+                    const from = sourceRow
+                    const gap = gapAt(mouse.y)
+                    const to = gap > from ? gap - 1 : gap
+                    const commit = movingRow && mouse.x >= 0 && mouse.x < playlist.width
+                                   && mouse.y >= 0 && mouse.y < height
+                    cancelMove()
+                    if (commit)
+                        playlist.moveRow(from, to - from, title)
+                }
+                Timer {
+                    interval: 16
+                    repeat: true
+                    running: grip.movingRow && grip.inside
+                             && ((grip.mouseY < 40 && !playlist.atYBeginning)
+                                 || (grip.mouseY > grip.height - 40 && !playlist.atYEnd))
+                    onTriggered: {
+                        const speed = Math.max(0, grip.mouseY - grip.height + 40) - Math.max(0, 40 - grip.mouseY)
+                        playlist.contentY = playlist.originY + Math.max(0, Math.min(
+                            playlist.contentHeight - playlist.height, grip.scrollOffset + speed / 2))
+                    }
+                }
+            }
+            Rectangle {
+                parent: playlist
+                objectName: "insertionLine"
+                z: 5
+                visible: grip.movingRow && grip.inside
+                width: playlist.width
+                height: 3
+                y: Math.max(0, Math.min(playlist.height - height,
+                            grip.gapAt(grip.mouseY) * playlist.pitch - grip.scrollOffset - playlist.spacing))
+                color: Theme.colors.accent
+            }
+            Label {
+                parent: playlist
+                z: 4
+                visible: grip.movingRow
+                y: grip.mouseY - height / 2
+                x: 6
+                width: playlist.width - 12
+                padding: 8
+                text: grip.title
+                textFormat: Text.PlainText
+                elide: Text.ElideMiddle
+                color: "white"
+                background: Rectangle { color: "#dd464755"; radius: 6 }
             }
             Label {
                 visible: playlist.count === 0 && !pane.controller.addingFolder && !folderError.visible
@@ -90,7 +210,25 @@ Rectangle {
                 required property string summary
                 required property bool inspected
                 width: ListView.view.width
-                height: 48
+                height: playlist.rowHeight
+                leftPadding: playlist.gripWidth + 6
+                Item {
+                    width: playlist.gripWidth
+                    visible: width > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: parent.height
+                    Accessible.role: Accessible.Grip
+                    Accessible.name: qsTr("Drag to reorder %1").arg(entry.fileName)
+                    Grid {
+                        anchors.centerIn: parent
+                        columns: 2
+                        spacing: 3
+                        Repeater {
+                            model: 6
+                            Rectangle { width: 3; height: 3; radius: 1.5; color: "#b9bac7" }
+                        }
+                    }
+                }
                 Timer {
                     interval: 250
                     repeat: true
@@ -139,12 +277,12 @@ Rectangle {
                         id: options
                         objectName: "itemMenu"
                         MenuItem {
-                            text: qsTr("Move up")
+                            text: qsTr("Move up    %1+↑").arg(playlist.modifier)
                             enabled: entry.index > 0
                             onTriggered: playlist.moveRow(entry.index, -1)
                         }
                         MenuItem {
-                            text: qsTr("Move down")
+                            text: qsTr("Move down    %1+↓").arg(playlist.modifier)
                             enabled: entry.index + 1 < playlist.count
                             onTriggered: playlist.moveRow(entry.index, 1)
                         }
