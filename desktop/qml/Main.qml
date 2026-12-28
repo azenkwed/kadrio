@@ -1542,8 +1542,40 @@ ApplicationWindow {
                     Layout.minimumWidth: 0
                     currentIndex: Math.max(0, window.sideTab)
                     onCurrentIndexChanged: if (window.sideTab >= 0 && currentIndex >= 0) window.sideTab = currentIndex
-                    TabButton { objectName: "playlistTab"; text: qsTr("Playlist") }
-                    TabButton { objectName: "bookmarksTab"; text: qsTr("Bookmarks") }
+                    TabButton {
+                        objectName: "playlistTab"
+                        text: qsTr("Playlist")
+                        background: Rectangle {
+                            radius: 5
+                            color: parent.checked ? Theme.colors.highlight
+                                                  : parent.hovered ? "#22232e" : "#181923"
+                            border.width: parent.checked ? 1 : 0
+                            border.color: Theme.colors.accent
+                        }
+                        contentItem: Label {
+                            text: parent.text
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            color: parent.checked ? Theme.colors.accent : "#c7c7d2"
+                        }
+                    }
+                    TabButton {
+                        objectName: "bookmarksTab"
+                        text: qsTr("Bookmarks")
+                        background: Rectangle {
+                            radius: 5
+                            color: parent.checked ? Theme.colors.highlight
+                                                  : parent.hovered ? "#22232e" : "#181923"
+                            border.width: parent.checked ? 1 : 0
+                            border.color: Theme.colors.accent
+                        }
+                        contentItem: Label {
+                            text: parent.text
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            color: parent.checked ? Theme.colors.accent : "#c7c7d2"
+                        }
+                    }
                 }
                 IconButton {
                     text: qsTr("Close panel")
