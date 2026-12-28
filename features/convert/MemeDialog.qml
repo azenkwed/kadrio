@@ -78,7 +78,7 @@ Dialog {
     modal: true
     focus: true
 
-    function begin(row = null) {
+    function begin(row = null, bookmarkMs = null) {
         editing = row
         source = row ? row.clipSource : player.fileDetails
         const dimensions = track?.dimensions?.split("x") ?? []
@@ -89,8 +89,14 @@ Dialog {
         if (resume) player.togglePlayback()
         const defaults = player.library.options
         const duration = (defaults.clipSeconds ?? 5) * 1000
-        endMs = Math.min(lengthMs, player.positionMs + duration)
-        startMs = Math.max(0, endMs - duration)
+        if (bookmarkMs !== null) {
+            // Keep the bookmark at the in-point unless the minimum clip needs more room.
+            startMs = Math.max(0, Math.min(bookmarkMs, lengthMs - 2000))
+            endMs = Math.min(lengthMs, startMs + duration)
+        } else {
+            endMs = Math.min(lengthMs, player.positionMs + duration)
+            startMs = Math.max(0, endMs - duration)
+        }
         problem = ""
         looping = false
         initializing = true

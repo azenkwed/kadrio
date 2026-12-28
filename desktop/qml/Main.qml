@@ -16,6 +16,8 @@ ApplicationWindow {
                    : Qt.application.name
     property var exportRows: []
     property Component clipPreferences: null
+    property bool canClipBookmark: false
+    signal clipBookmarkRequested(real positionMs)
     color: Theme.colors.background
     palette.window: Theme.colors.window
     palette.windowText: Theme.colors.text
@@ -228,7 +230,7 @@ ApplicationWindow {
                     required property var modelData
                     width: ListView.view.width
                     height: 46
-                    rightPadding: 90
+                    rightPadding: bookmarkTools.width + 18
                     highlighted: ListView.isCurrentItem && bookmarkList.activeFocus
                     text: window.timeLabel(modelData.position) + "." + String(modelData.position % 1000).padStart(3, "0") + "  "
                           + (modelData.name.length ? modelData.name : qsTr("Bookmark %1").arg(index + 1))
@@ -243,7 +245,19 @@ ApplicationWindow {
                         bookmarksDialog.close()
                     }
                     Row {
+                        id: bookmarkTools
                         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        IconButton {
+                            objectName: "clipBookmark"
+                            visible: window.canClipBookmark
+                            text: qsTr("Create meme clip from this bookmark")
+                            path: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
+                            onClicked: {
+                                const position = mark.modelData.position
+                                bookmarksDialog.close()
+                                window.clipBookmarkRequested(position)
+                            }
+                        }
                         IconButton {
                             objectName: "renameBookmark"
                             text: qsTr("Rename bookmark")

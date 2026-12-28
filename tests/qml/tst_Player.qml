@@ -305,6 +305,7 @@ TestCase {
         const list = findChild(window, "bookmarkList")
         tryCompare(dialog, "opened", true)
         tryVerify(() => !!list.itemAtIndex(0))
+        compare(findChild(list.itemAtIndex(0), "clipBookmark").visible, !!findChild(window, "memeAction"))
         findChild(list.itemAtIndex(0), "renameBookmark").click()
         const rename = findChild(window, "bookmarkNameDialog")
         tryCompare(rename, "opened", true)

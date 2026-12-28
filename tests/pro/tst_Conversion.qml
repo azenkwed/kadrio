@@ -39,6 +39,44 @@ TestCase {
         window.close()
     }
 
+    function test_clipFromBookmarkKeepsPlaybackPosition() {
+        const component = Qt.createComponent("Kadrio", entryPoint)
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        const player = window.playback
+        player.openFiles([Qt.resolvedUrl("../fixtures/long-seek.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        player.seek(4000)
+        tryCompare(player, "seeking", false)
+        verify(player.addBookmark("Scene"))
+        player.seek(12000)
+        tryCompare(player, "seeking", false)
+        const original = player.positionMs
+        keyClick(Qt.Key_B, Qt.ControlModifier | Qt.ShiftModifier)
+        tryCompare(findChild(window, "bookmarksDialog"), "opened", true)
+        const list = findChild(window, "bookmarkList")
+        tryVerify(() => !!list.itemAtIndex(0))
+        const clip = findChild(list.itemAtIndex(0), "clipBookmark")
+        tryCompare(clip, "visible", true)
+        waitForRendering(clip)
+        mouseClick(clip)
+        const editor = findChild(window, "memeDialog")
+        tryCompare(editor, "opened", true)
+        compare(editor.startMs, 4000)
+        compare(editor.endMs, 9000)
+        editor.close()
+        tryCompare(editor, "visible", false)
+        verify(player.paused)
+        compare(player.positionMs, original)
+        editor.begin(null, player.durationMs - 500)
+        tryCompare(editor, "opened", true)
+        compare(editor.endMs, editor.lengthMs)
+        compare(editor.span, 2000)
+        editor.close()
+        window.close()
+    }
+
     function test_trimRangeOnLongTimeline() {
         const component = Qt.createComponent("Kadrio", entryPoint)
         compare(component.status, Component.Ready, component.errorString())

@@ -182,7 +182,7 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 
 ## Export a meme clip in Kadrio Pro
 
-1. Open a local SDR video and choose **Media → Export meme clip**. The editor starts with up to five seconds at the current position. It pauses the original player while you edit.
+1. Open a local SDR video and choose **Media → Export meme clip**. To start at a saved moment, press **Ctrl+Shift+B** and click the scissors beside the bookmark. The editor pauses playback and uses your default clip length. Near the end it shortens the clip or moves the start back just enough to include two seconds. Closing the editor returns you to your original playback position.
 2. Drag the white marker on the upper timeline to find a moment in the full video, then choose **Set start**. On the lower timeline, drag the thin markers at either end of the orange selection. The left marker previews the first frame and the right marker previews the frame just before the cut. You can grab slightly to either side of each line. Drag the middle to move the whole clip or type times in seconds to three decimal places.
 3. Choose a framing preset. Drag inside the orange rectangle to position it and drag a corner to resize it. With the rectangle focused, arrow keys move one pixel, Shift moves ten pixels and Ctrl+Arrow resizes. **Freeform** lets you change width and height independently.
 4. Type a caption, adjust its placement and outline, then select **Play loop**. Captions wrap into centered lines at the selected font size. Long words can break across lines. If the caption is too tall for the crop, shorten it or reduce **Size %** before exporting. The size estimate varies with motion and image detail.
