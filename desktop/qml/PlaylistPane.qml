@@ -63,9 +63,24 @@ Rectangle {
                 Menu {
                     id: filters
                     objectName: "playlistFilters"
-                    MenuItem { text: qsTr("All files"); checked: pane.kind === ""; onTriggered: pane.kind = "" }
-                    MenuItem { text: qsTr("Audio"); checked: pane.kind === "audio"; onTriggered: pane.kind = "audio" }
-                    MenuItem { text: qsTr("Video"); checked: pane.kind === "video"; onTriggered: pane.kind = "video" }
+                    CommandItem {
+                        glyph: "M4 4H20V20H4Z M8 9H16 M8 14H16"
+                        text: qsTr("All files")
+                        checked: pane.kind === ""
+                        onTriggered: pane.kind = ""
+                    }
+                    CommandItem {
+                        glyph: "M9 17V6L20 4V15 M9 17A3 3 0 1 1 3 17A3 3 0 1 1 9 17 M20 15A3 3 0 1 1 14 15A3 3 0 1 1 20 15"
+                        text: qsTr("Audio")
+                        checked: pane.kind === "audio"
+                        onTriggered: pane.kind = "audio"
+                    }
+                    CommandItem {
+                        glyph: "M3 6H15V18H3Z M15 10L21 7V17L15 14"
+                        text: qsTr("Video")
+                        checked: pane.kind === "video"
+                        onTriggered: pane.kind = "video"
+                    }
                 }
             }
             IconButton {
@@ -77,8 +92,16 @@ Rectangle {
                 Menu {
                     id: sorting
                     objectName: "playlistSortMenu"
-                    MenuItem { text: qsTr("Name A–Z"); onTriggered: pane.controller.sortPlaylist(false) }
-                    MenuItem { text: qsTr("Name Z–A"); onTriggered: pane.controller.sortPlaylist(true) }
+                    CommandItem {
+                        glyph: "M3 5H15 M3 11H12 M3 17H9 M18 6V20 M14 16L18 20L22 16"
+                        text: qsTr("Name A–Z")
+                        onTriggered: pane.controller.sortPlaylist(false)
+                    }
+                    CommandItem {
+                        glyph: "M3 5H9 M3 11H12 M3 17H15 M18 4V18 M14 8L18 4L22 8"
+                        text: qsTr("Name Z–A")
+                        onTriggered: pane.controller.sortPlaylist(true)
+                    }
                 }
             }
         }
@@ -350,19 +373,23 @@ Rectangle {
                     onClicked: options.popup()
                     Menu {
                         id: options
+                        width: 240
                         objectName: "itemMenu"
-                        MenuItem {
+                        CommandItem {
+                            glyph: "M12 20V4 M5 11L12 4L19 11"
                             text: qsTr("Move up    %1+↑").arg(playlist.modifier)
                             enabled: !pane.filtered && entry.index > 0
                             onTriggered: playlist.moveRow(entry.index, -1)
                         }
-                        MenuItem {
+                        CommandItem {
+                            glyph: "M12 4V20 M5 13L12 20L19 13"
                             text: qsTr("Move down    %1+↓").arg(playlist.modifier)
                             enabled: !pane.filtered && entry.index + 1 < playlist.count
                             onTriggered: playlist.moveRow(entry.index, 1)
                         }
                         MenuSeparator {}
-                        MenuItem {
+                        CommandItem {
+                            glyph: "M3 12H21"
                             text: qsTr("Remove from playlist")
                             onTriggered: playlist.removeRow(entry.index, entry.queueRow)
                         }

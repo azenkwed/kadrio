@@ -3,7 +3,6 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import QtQuick.Layouts
-import QtQuick.Shapes
 
 ApplicationWindow {
     id: window
@@ -40,6 +39,7 @@ ApplicationWindow {
         }
     }
 
+    readonly property string clipGlyph: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
     property list<Action> extraMediaActions
     readonly property alias playback: player
     readonly property bool hasItem: player.currentIndex >= 0
@@ -149,6 +149,7 @@ ApplicationWindow {
     }
     Action {
         id: bookmarkAction
+        readonly property string glyph: "M6 3H18V21L12 17L6 21Z"
         objectName: "bookmarkAction"
         text: qsTr("Bookmark this moment")
         enabled: player.canBookmark
@@ -245,7 +246,7 @@ ApplicationWindow {
                         objectName: "clipBookmark"
                         visible: window.canCreateClip
                         text: qsTr("Create meme clip from this bookmark")
-                        path: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
+                        path: window.clipGlyph
                         onClicked: window.createClipRequested(mark.modelData.position)
                     }
                     IconButton {
@@ -305,6 +306,7 @@ ApplicationWindow {
     }
     Action {
         id: openSubtitles
+        readonly property string glyph: "M3 5H16V10 M3 5V19H21V14 M6 13H10 M6 16H15 M16 7H22 M19 4V10"
         text: qsTr("Open subtitles…")
         enabled: player.loaded && player.hasVideo
         shortcut: "Ctrl+Shift+S"
@@ -315,6 +317,7 @@ ApplicationWindow {
     }
     Action {
         id: toggleSubtitles
+        readonly property string glyph: "M3 5H21V19H3Z M6 12H10 M13 12H18 M6 15H18"
         objectName: "toggleSubtitles"
         text: player.subtitles.enabled ? qsTr("Hide subtitles") : qsTr("Show subtitles")
         enabled: player.subtitles.name.length > 0
@@ -323,6 +326,7 @@ ApplicationWindow {
     }
     Action {
         id: screenshotAction
+        readonly property string glyph: "M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13"
         objectName: "screenshotAction"
         text: qsTr("Save screenshot…")
         enabled: player.hasVideo && !player.opening
@@ -339,6 +343,7 @@ ApplicationWindow {
     }
     Action {
         id: pictureSettingsAction
+        readonly property string glyph: "M4 5H20V19H4Z M4 16L9 11L13 15L16 12L20 16 M15 9H16"
         objectName: "pictureSettingsAction"
         text: qsTr("Picture controls…")
         enabled: player.hasVideo
@@ -400,6 +405,7 @@ ApplicationWindow {
     }
     Action {
         id: subtitleSettingsAction
+        readonly property string glyph: "M3 5H15 M9 5V19 M6 19H12 M16 11H22 M19 8V14 M15 18H21"
         text: qsTr("Subtitle timing and style…")
         shortcut: "Ctrl+Shift+T"
         onTriggered: subtitleSettings.open()
@@ -486,6 +492,7 @@ ApplicationWindow {
     }
     Action {
         id: folderAction
+        readonly property string glyph: "M3 19V5H10L12 8H21V19Z M9 13H15 M12 10V16"
         objectName: "addFolderAction"
         text: player.addingFolder ? qsTr("Adding folder…") : qsTr("Add folder…")
         enabled: !player.addingFolder
@@ -494,6 +501,7 @@ ApplicationWindow {
     }
     Action {
         id: openAction
+        readonly property string glyph: "M3 19V5H10L12 8H21V10 M3 19L6 11H22L19 19Z"
         text: qsTr("Open files…")
         shortcut: StandardKey.Open
         onTriggered: {
@@ -503,6 +511,7 @@ ApplicationWindow {
     }
     Action {
         id: enqueueAction
+        readonly property string glyph: "M5 21V3H14L19 8V21Z M14 3V8H19 M9 14H15 M12 11V17"
         text: qsTr("Add files…")
         shortcut: "Ctrl+Shift+O"
         onTriggered: {
@@ -512,17 +521,20 @@ ApplicationWindow {
     }
     Action {
         id: networkStreamAction
+        readonly property string glyph: "M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12 M3 12H21 M12 3Q4 12 12 21Q20 12 12 3"
         objectName: "networkStreamAction"
         text: qsTr("Open network stream…")
         onTriggered: networkPicker.open()
     }
     Action {
         id: demoAction
+        readonly property string glyph: "M3 5H21V19H3Z M10 9L15 12L10 15Z"
         text: qsTr("Play demo")
         onTriggered: player.playDemo()
     }
     Action {
         id: playAction
+        readonly property string glyph: player.playing ? "M8 5V19 M16 5V19" : "M6 4L20 12L6 20Z"
         text: !window.hasItem ? demoAction.text : player.failed ? qsTr("Retry")
               : player.playing ? qsTr("Pause") : qsTr("Play")
         enabled: !player.opening
@@ -531,12 +543,14 @@ ApplicationWindow {
     }
     Action {
         id: stopAction
+        readonly property string glyph: "M6 6H18V18H6Z"
         text: qsTr("Stop")
         enabled: window.hasItem
         onTriggered: player.stop()
     }
     Action {
         id: previousAction
+        readonly property string glyph: "M5 5V19 M19 5L8 12L19 19Z"
         text: qsTr("Previous item")
         shortcut: "Ctrl+Left"
         enabled: player.hasPrevious
@@ -544,6 +558,7 @@ ApplicationWindow {
     }
     Action {
         id: nextAction
+        readonly property string glyph: "M5 5L16 12L5 19Z M19 5V19"
         text: qsTr("Next item")
         shortcut: "Ctrl+Right"
         enabled: player.hasNext
@@ -551,6 +566,7 @@ ApplicationWindow {
     }
     Action {
         id: clearPlaylistAction
+        readonly property string glyph: "M3 6H21 M3 12H11 M3 18H11 M15 13L21 19 M15 19L21 13"
         objectName: "clearPlaylistAction"
         text: qsTr("Clear playlist")
         enabled: player.playlistCount > 0 || player.addingFolder
@@ -573,6 +589,7 @@ ApplicationWindow {
     }
     Action {
         id: stepBack
+        readonly property string glyph: "M4 4V20 M17 6L11 12L17 18"
         text: qsTr("Previous frame")
         shortcut: ","
         enabled: player.canStep
@@ -580,6 +597,7 @@ ApplicationWindow {
     }
     Action {
         id: stepForward
+        readonly property string glyph: "M20 4V20 M7 6L13 12L7 18"
         text: qsTr("Next frame")
         shortcut: "."
         enabled: player.canStep
@@ -587,6 +605,7 @@ ApplicationWindow {
     }
     Action {
         id: shuffleAction
+        readonly property string glyph: "M3 6H6C12 6 12 18 18 18H21 M18 15L21 18L18 21 M3 18H6Q8 18 10 15 M14 9Q16 6 18 6H21 M18 3L21 6L18 9"
         text: qsTr("Shuffle")
         shortcut: "S"
         checkable: true
@@ -595,6 +614,7 @@ ApplicationWindow {
     }
     Action {
         id: backAction
+        readonly property string glyph: "M12 5L3 12L12 19Z M21 5L12 12L21 19Z"
         text: qsTr("Back 5 seconds")
         shortcut: "Left"
         enabled: player.durationMs > 0
@@ -602,6 +622,7 @@ ApplicationWindow {
     }
     Action {
         id: forwardAction
+        readonly property string glyph: "M3 5L12 12L3 19Z M12 5L21 12L12 19Z"
         text: qsTr("Forward 5 seconds")
         shortcut: "Right"
         enabled: player.durationMs > 0
@@ -609,6 +630,7 @@ ApplicationWindow {
     }
     Action {
         id: muteAction
+        readonly property string glyph: "M3 9H7L12 5V19L7 15H3Z M16 10L21 15 M16 15L21 10"
         text: checked ? qsTr("Unmute") : qsTr("Mute")
         shortcut: "M"
         checkable: true
@@ -617,12 +639,15 @@ ApplicationWindow {
     }
     Action {
         id: fullScreenAction
+        readonly property string glyph: window.fullScreen ? "M4 9H9V4 M15 4V9H20 M4 15H9V20 M15 20V15H20"
+                                                          : "M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"
         text: window.fullScreen ? qsTr("Exit fullscreen") : qsTr("Fullscreen")
         shortcut: "F"
         onTriggered: window.fullScreen ? window.showNormal() : window.showFullScreen()
     }
     Action {
         id: pictureInPictureAction
+        readonly property string glyph: "M2 4H22V20H2Z M12 11H19V17H12Z"
         objectName: "pictureInPictureAction"
         text: pipWindow.visible ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture")
         enabled: player.hasVideo
@@ -653,6 +678,7 @@ ApplicationWindow {
     }
     Action {
         id: audioSettingsAction
+        readonly property string glyph: "M3 17V12A9 9 0 0 1 21 12V17 M3 13H7V20H5Q3 20 3 17 M21 13H17V20H19Q21 20 21 17"
         text: qsTr("Output device and sync…")
         shortcut: "Ctrl+Shift+A"
         onTriggered: audioSettings.open()
@@ -762,6 +788,7 @@ ApplicationWindow {
     }
     Action {
         id: detailsAction
+        readonly property string glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 11V16 M12 7V8"
         text: qsTr("File details…")
         shortcut: "Ctrl+I"
         enabled: !!inspector.media.name
@@ -769,11 +796,13 @@ ApplicationWindow {
     }
     Action {
         id: aboutAction
+        readonly property string glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 11V16 M12 7V8"
         text: qsTr("About Kadrio…")
         onTriggered: aboutDialog.open()
     }
     Action {
         id: updatesAction
+        readonly property string glyph: "M4 10A8 8 0 0 1 18 6L20 9 M20 4V9H15 M20 14A8 8 0 0 1 6 18L4 15 M4 20V15H9"
         text: qsTr("Check for updates…")
         onTriggered: {
             aboutDialog.open()
@@ -834,12 +863,14 @@ ApplicationWindow {
     property int sideTab: -1
     Action {
         id: playlistAction
+        readonly property string glyph: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
         text: qsTr("Playlist")
         shortcut: "Ctrl+L"
         onTriggered: window.sideTab = window.sideTab === 0 ? -1 : 0
     }
     Action {
         id: bookmarksAction
+        readonly property string glyph: "M3 4H11V17L7 14L3 17Z M15 6H21 M15 11H21 M15 16H21"
         text: qsTr("Show bookmarks")
         shortcut: "Ctrl+Shift+B"
         onTriggered: window.sideTab = 1
@@ -937,42 +968,9 @@ ApplicationWindow {
             onAccepted: player.library.remove(savedPicker.currentText)
         }
     }
-    component VideoCommand: MenuItem {
-        id: command
-        property string glyph: subMenu?.glyph ?? ""
-        property string hint: action?.shortcut || ""
-        implicitHeight: 31
-        horizontalPadding: 12
-        contentItem: RowLayout {
-            spacing: 10
-            opacity: command.enabled ? 1 : 0.45
-            Shape {
-                Layout.preferredWidth: 24
-                Layout.preferredHeight: 24
-                scale: 0.78
-                ShapePath {
-                    strokeWidth: 1.8
-                    strokeColor: command.highlighted ? Theme.colors.accent : Theme.colors.text
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    joinStyle: ShapePath.RoundJoin
-                    PathSvg { path: command.glyph }
-                }
-            }
-            Label {
-                Layout.fillWidth: true
-                Layout.rightMargin: command.subMenu ? 18 : 0
-                text: command.text
-                elide: Text.ElideRight
-                color: Theme.colors.text
-            }
-            Label {
-                visible: text.length > 0
-                text: command.hint
-                color: "#b9bac7"
-                font.pixelSize: 12
-            }
-        }
+    component CommandMenu: Menu {
+        width: 304
+        delegate: CommandItem {}
     }
 
     component SpeedMenu: Menu {
@@ -981,7 +979,8 @@ ApplicationWindow {
         title: qsTr("Speed (%1×)").arg(player.speed)
         Instantiator {
             model: window.speeds
-            delegate: MenuItem {
+            delegate: CommandItem {
+                glyph: speedMenu.glyph
                 required property real modelData
                 text: modelData === 1 ? qsTr("Normal (1×)") : modelData + "×"
                 checkable: true
@@ -994,14 +993,15 @@ ApplicationWindow {
         }
     }
 
-    component AudioTrackMenu: Menu {
+    component AudioTrackMenu: CommandMenu {
         id: tracksMenu
         readonly property string glyph: "M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18"
         title: qsTr("Audio track")
         enabled: count > 0
         Instantiator {
             model: player.audioTracks
-            delegate: MenuItem {
+            delegate: CommandItem {
+                glyph: tracksMenu.glyph
                 required property var modelData
                 text: modelData.label
                 enabled: modelData.available
@@ -1015,22 +1015,24 @@ ApplicationWindow {
         }
     }
 
-    component SubtitleMenu: Menu {
+    component SubtitleMenu: CommandMenu {
         id: subtitleMenu
         readonly property string glyph: "M3 5H21V19H3Z M6 12H10 M13 12H18 M6 15H18"
         title: qsTr("Subtitles")
         enabled: player.loaded && player.hasVideo
-        MenuItem { action: openSubtitles }
-        MenuItem { action: toggleSubtitles }
-        MenuItem { action: subtitleSettingsAction }
-        MenuItem {
+        CommandItem { action: openSubtitles }
+        CommandItem { action: toggleSubtitles }
+        CommandItem { action: subtitleSettingsAction }
+        CommandItem {
+            glyph: subtitleMenu.glyph
             enabled: false
             visible: player.subtitles.loading || player.subtitles.index < 0 && player.subtitles.name.length > 0
             text: player.subtitles.loading ? qsTr("Loading…") : player.subtitles.name
         }
         Instantiator {
             model: player.subtitles.tracks
-            delegate: MenuItem {
+            delegate: CommandItem {
+                glyph: subtitleMenu.glyph
                 required property var modelData
                 text: modelData.label
                 checkable: true
@@ -1046,71 +1048,77 @@ ApplicationWindow {
 
     menuBar: MenuBar {
         visible: !window.fullScreen
-        Menu {
+        CommandMenu {
             id: mediaMenu
             objectName: "mediaMenu"
             title: qsTr("Media")
-            MenuItem { action: openAction }
-            MenuItem { action: networkStreamAction }
-            Menu {
+            CommandItem { action: openAction; hint: Qt.platform.os === "osx" ? "⌘O" : "Ctrl+O" }
+            CommandItem { action: networkStreamAction }
+            CommandMenu {
                 id: recentMenu
+                readonly property string glyph: "M4 9A9 9 0 1 1 4 16 M4 4V9H9 M12 7V12L16 14"
                 objectName: "recentMenu"
                 title: qsTr("Open recent")
                 enabled: count > 0
                 Instantiator {
                     model: player.library.recentFiles
-                    delegate: MenuItem {
+                    delegate: CommandItem {
+                        glyph: demoAction.glyph
                         required property string modelData
-                        text: modelData.replace(/&/g, "&&")
+                        text: modelData
                         onTriggered: player.openRecent(modelData)
                     }
                     onObjectAdded: (index, item) => recentMenu.insertItem(index, item)
                     onObjectRemoved: (index, item) => recentMenu.removeItem(item)
                 }
             }
-            MenuItem { action: enqueueAction }
-            MenuItem { action: folderAction }
-            MenuItem {
+            CommandItem { action: enqueueAction }
+            CommandItem { action: folderAction }
+            CommandItem {
+                glyph: "M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12 M10 12A2 2 0 1 1 14 12A2 2 0 1 1 10 12"
                 text: qsTr("Open disc folder…")
                 enabled: !player.addingFolder
                 onTriggered: discPicker.open()
             }
-            MenuItem {
+            CommandItem {
+                glyph: playlistAction.glyph
                 action: Action {
                     text: qsTr("Saved playlists…")
                     shortcut: "Ctrl+Shift+L"
                     onTriggered: savedLists.open()
                 }
             }
-            MenuItem { action: demoAction }
-            MenuItem { action: bookmarkAction }
-            MenuItem { action: bookmarksAction }
+            CommandItem { action: demoAction }
+            CommandItem { action: bookmarkAction }
+            CommandItem { action: bookmarksAction }
             Component.onCompleted: {
                 for (const action of window.extraMediaActions)
                     mediaMenu.addAction(action)
             }
         }
-        Menu {
+        CommandMenu {
             title: qsTr("Playback")
-            MenuItem { action: playAction }
-            MenuItem { action: stopAction }
-            MenuItem { action: previousAction }
-            MenuItem { action: nextAction }
-            MenuItem { action: clearPlaylistAction }
+            CommandItem { action: playAction }
+            CommandItem { action: stopAction }
+            CommandItem { action: previousAction }
+            CommandItem { action: nextAction }
+            CommandItem { action: clearPlaylistAction }
             MenuSeparator {}
-            MenuItem { action: backAction }
-            MenuItem { action: forwardAction }
-            MenuItem { action: stepBack }
-            MenuItem { action: stepForward }
+            CommandItem { action: backAction }
+            CommandItem { action: forwardAction }
+            CommandItem { action: stepBack }
+            CommandItem { action: stepForward }
             MenuSeparator {}
             SpeedMenu { objectName: "speedMenu" }
             Menu {
                 id: repeatMenu
+                readonly property string glyph: "M4 11V8Q4 6 6 6H20L17 3 M20 13V16Q20 18 18 18H4L7 21 M20 6L17 9 M4 18L7 15"
                 objectName: "repeatMenu"
                 title: qsTr("Repeat")
                 Instantiator {
                     model: [qsTr("Off"), qsTr("Current item"), qsTr("All items")]
-                    delegate: MenuItem {
+                    delegate: CommandItem {
+                        glyph: repeatMenu.glyph
                         required property int index
                         required property string modelData
                         text: modelData
@@ -1123,26 +1131,28 @@ ApplicationWindow {
                     onObjectRemoved: (index, item) => repeatMenu.removeItem(item)
                 }
             }
-            MenuItem { action: shuffleAction }
+            CommandItem { action: shuffleAction }
         }
-        Menu {
+        CommandMenu {
             title: qsTr("Audio")
-            MenuItem { action: audioSettingsAction }
+            CommandItem { action: audioSettingsAction }
             AudioTrackMenu { objectName: "audioTracksMenu" }
-            MenuItem { action: muteAction }
+            CommandItem { action: muteAction }
         }
-        Menu {
+        CommandMenu {
             title: qsTr("Video")
-            MenuItem { action: screenshotAction }
-            MenuItem { action: pictureSettingsAction }
-            Menu {
+            CommandItem { action: screenshotAction }
+            CommandItem { action: pictureSettingsAction }
+            CommandMenu {
                 id: videoMenuTracks
+                readonly property string glyph: "M3 6H15V18H3Z M15 10L21 7V17L15 14"
                 objectName: "videoTracksMenu"
                 title: qsTr("Video track")
                 enabled: count > 0
                 Instantiator {
                     model: player.videoTracks
-                    delegate: MenuItem {
+                    delegate: CommandItem {
+                        glyph: videoMenuTracks.glyph
                         required property var modelData
                         text: modelData.label
                         enabled: modelData.available
@@ -1156,14 +1166,15 @@ ApplicationWindow {
                 }
             }
             SubtitleMenu { objectName: "subtitleMenu" }
-            MenuItem { action: fullScreenAction }
+            CommandItem { action: fullScreenAction }
         }
-        Menu {
+        CommandMenu {
             title: qsTr("View")
-            MenuItem { action: pictureInPictureAction }
-            MenuItem { action: playlistAction }
-            MenuItem { action: detailsAction }
-            MenuItem {
+            CommandItem { action: pictureInPictureAction }
+            CommandItem { action: playlistAction }
+            CommandItem { action: detailsAction }
+            CommandItem {
+                glyph: "M3 6H8 M12 6H21 M8 4H12V8H8Z M3 17H13 M17 17H21 M13 15H17V19H13Z"
                 action: Action {
                     text: qsTr("Preferences…")
                     shortcut: "Ctrl+,"
@@ -1171,10 +1182,10 @@ ApplicationWindow {
                 }
             }
         }
-        Menu {
+        CommandMenu {
             title: qsTr("Help")
-            MenuItem { action: aboutAction }
-            MenuItem { action: updatesAction }
+            CommandItem { action: aboutAction }
+            CommandItem { action: updatesAction }
         }
     }
 
@@ -1222,74 +1233,50 @@ ApplicationWindow {
                     onPressedChanged: if (pressed) videoMenu.positionMs = player.positionMs
                     onTapped: point => videoMenu.popup(point.position.x, point.position.y)
                 }
-                Menu {
+                CommandMenu {
                     id: videoMenu
                     objectName: "videoMenu"
                     property real positionMs
-                    width: 304
                     margins: 6
                     padding: 5
-                    delegate: VideoCommand {}
                     background: Rectangle {
                         color: Theme.colors.window
                         border.color: Theme.colors.midlight
                         radius: 8
                     }
-                    VideoCommand {
-                        action: playAction
-                        glyph: player.playing ? "M8 5V19 M16 5V19" : "M6 4L20 12L6 20Z"
-                    }
+                    CommandItem { action: playAction }
                     MenuSeparator { implicitHeight: 7 }
-                    VideoCommand {
+                    CommandItem {
                         objectName: "contextBookmark"
                         text: bookmarkAction.text
                         hint: bookmarkAction.shortcut
-                        glyph: "M6 3H18V21L12 17L6 21Z"
+                        glyph: bookmarkAction.glyph
                         enabled: player.canBookmark
                         onTriggered: window.saveMoment(videoMenu.positionMs)
                     }
-                    VideoCommand {
-                        action: bookmarksAction
-                        glyph: "M3 4H11V17L7 14L3 17Z M15 6H21 M15 11H21 M15 16H21"
-                    }
+                    CommandItem { action: bookmarksAction }
                     Instantiator {
                         model: window.canCreateClip ? 1 : 0
-                        delegate: VideoCommand {
+                        delegate: CommandItem {
                             objectName: "contextClip"
                             text: qsTr("Create meme clip…")
-                            glyph: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
+                            glyph: window.clipGlyph
                             onTriggered: window.createClipRequested(videoMenu.positionMs)
                         }
                         onObjectAdded: (index, item) => videoMenu.insertItem(4, item)
                         onObjectRemoved: (index, item) => videoMenu.removeItem(item)
                     }
-                    VideoCommand {
-                        action: screenshotAction
-                        glyph: "M3 7H8L10 4H14L16 7H21V20H3Z M16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13"
-                    }
+                    CommandItem { action: screenshotAction }
                     MenuSeparator { implicitHeight: 7 }
                     SpeedMenu { objectName: "contextSpeed" }
                     AudioTrackMenu { objectName: "contextAudio" }
                     SubtitleMenu { objectName: "contextSubtitles" }
                     MenuSeparator { implicitHeight: 7 }
-                    VideoCommand {
-                        action: playlistAction
-                        glyph: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
-                    }
-                    VideoCommand {
-                        action: pictureInPictureAction
-                        glyph: "M2 4H22V20H2Z M12 11H19V17H12Z"
-                    }
-                    VideoCommand {
-                        action: fullScreenAction
-                        glyph: window.fullScreen ? "M4 9H9V4 M15 4V9H20 M4 15H9V20 M15 20V15H20"
-                                                 : "M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"
-                    }
+                    CommandItem { action: playlistAction }
+                    CommandItem { action: pictureInPictureAction }
+                    CommandItem { action: fullScreenAction }
                     MenuSeparator { implicitHeight: 7 }
-                    VideoCommand {
-                        action: detailsAction
-                        glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 11V16 M12 7V8"
-                    }
+                    CommandItem { action: detailsAction }
                 }
                 anchors.fill: parent
                 anchors.bottomMargin: window.fullScreen ? 0 : controls.height
@@ -1404,24 +1391,24 @@ ApplicationWindow {
                             spacing: 4
                             IconButton {
                                 action: openAction
-                                path: "M3 19V5H10L12 8H21V10 M3 19L6 11H22L19 19Z"
+                                path: openAction.glyph
                             }
                             IconButton {
                                 action: playlistAction
                                 objectName: "playlistButton"
                                 checked: window.sideTab === 0
-                                path: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
+                                path: playlistAction.glyph
                             }
                             IconButton {
                                 objectName: "bookmarksButton"
                                 action: bookmarksAction
                                 checked: window.sideTab === 1
-                                path: "M6 3H18V21L12 17L6 21Z"
+                                path: bookmarkAction.glyph
                             }
                             IconButton {
                                 objectName: "stopButton"
                                 action: stopAction
-                                path: "M6 6H18V18H6Z"
+                                path: stopAction.glyph
                                 filled: true
                             }
                         }
@@ -1434,12 +1421,12 @@ ApplicationWindow {
                             IconButton {
                                 objectName: "previousItemButton"
                                 action: previousAction
-                                path: "M5 5V19 M19 5L8 12L19 19Z"
+                                path: previousAction.glyph
                             }
                             IconButton {
                                 action: backAction
                                 anchors.verticalCenter: parent.verticalCenter
-                                path: "M12 5L3 12L12 19Z M21 5L12 12L21 19Z"
+                                path: backAction.glyph
                                 filled: true
                             }
                             IconButton {
@@ -1452,13 +1439,13 @@ ApplicationWindow {
                             IconButton {
                                 action: forwardAction
                                 anchors.verticalCenter: parent.verticalCenter
-                                path: "M3 5L12 12L3 19Z M12 5L21 12L12 19Z"
+                                path: forwardAction.glyph
                                 filled: true
                             }
                             IconButton {
                                 objectName: "nextItemButton"
                                 action: nextAction
-                                path: "M5 5L16 12L5 19Z M19 5V19"
+                                path: nextAction.glyph
                             }
                         }
                         Row {
@@ -1520,8 +1507,7 @@ ApplicationWindow {
                             IconButton {
                                 id: fullscreenButton
                                 action: fullScreenAction
-                                path: window.fullScreen ? "M4 9H9V4 M15 4V9H20 M4 15H9V20 M15 20V15H20"
-                                                       : "M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"
+                                path: fullScreenAction.glyph
                             }
                         }
                     }

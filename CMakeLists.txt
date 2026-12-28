@@ -46,6 +46,8 @@ set(player_qml
     desktop/qml/PlaylistPane.qml
     desktop/qml/FileDetails.qml
     desktop/qml/Landscape.qml
+    desktop/qml/VectorIcon.qml
+    desktop/qml/CommandItem.qml
     desktop/qml/IconButton.qml
     desktop/qml/TrackSlider.qml
 )

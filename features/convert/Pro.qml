@@ -23,6 +23,7 @@ Main {
 
     extraMediaActions: [
         Action {
+            readonly property string glyph: "M3 7H21L17 3 M21 17H3L7 21 M21 7L17 11 M3 17L7 13"
             objectName: "convertAction"
             text: converter.busy ? qsTr("Conversion progress…") : qsTr("Convert…")
             enabled: (window.playback.currentSourceLocal && !!window.playback.fileDetails.name)
@@ -35,6 +36,7 @@ Main {
             }
         },
         Action {
+            readonly property string glyph: "M3 5H17V15H3Z M8 8L12 10L8 12Z M18 13V21 M14 17H22"
             text: qsTr("Queue current video…")
             enabled: window.playback.currentSourceLocal
                      && (window.playback.fileDetails.tracks?.some(t => t.video && t.selected) ?? false)
@@ -44,11 +46,13 @@ Main {
             }
         },
         Action {
+            readonly property string glyph: "M3 19V5H10L12 8H21V19Z M9 13H15 M12 10V16"
             objectName: "queueFolderAction"
             text: qsTr("Queue folder for WebM conversion…")
             onTriggered: folderPicker.open()
         },
         Action {
+            readonly property string glyph: window.clipGlyph
             objectName: "memeAction"
             text: qsTr("Export meme clip…")
             enabled: window.playback.currentSourceLocal && window.playback.hasVideo

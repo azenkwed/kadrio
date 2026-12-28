@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Shapes
 
 ToolButton {
     id: control
@@ -25,19 +24,11 @@ ToolButton {
         border.color: "white"
     }
     contentItem: Item {
-        Shape {
-            width: 24
-            height: 24
+        VectorIcon {
             anchors.centerIn: parent
-            scale: control.primary ? 1 : 0.85
-            ShapePath {
-                strokeColor: control.ink
-                fillColor: control.filled ? control.ink : "transparent"
-                strokeWidth: 1.8
-                capStyle: ShapePath.RoundCap
-                joinStyle: ShapePath.RoundJoin
-                PathSvg { path: control.path }
-            }
+            glyph: control.path
+            ink: control.ink
+            filled: control.filled
         }
     }
 }

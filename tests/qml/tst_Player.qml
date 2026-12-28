@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import QtTest
 import Kadrio
 
@@ -15,6 +16,30 @@ TestCase {
         window.requestActivate()
         tryCompare(window, "active", true)
         return window
+    }
+
+    function verifyMenuIcons(menu) {
+        for (let i = 0; i < menu.count; ++i) {
+            const item = menu.itemAt(i)
+            if (!item || !item.text)
+                continue
+            verify(item instanceof CommandItem, item.text)
+            verify(item.glyph.length > 0, item.text)
+            const icon = item.contentItem.children[0]
+            compare(icon.preferredRendererType, Shape.CurveRenderer)
+            compare(icon.scale, 1)
+            if (item.subMenu)
+                verifyMenuIcons(item.subMenu)
+        }
+    }
+
+    function test_menuCommandsHaveVectorIcons() {
+        const window = launch()
+        for (let i = 0; i < window.menuBar.count; ++i)
+            verifyMenuIcons(window.menuBar.menuAt(i))
+        verifyMenuIcons(findChild(window, "playlistFilters"))
+        verifyMenuIcons(findChild(window, "playlistSortMenu"))
+        window.close()
     }
 
     function test_playbackMenuAndFrameShortcuts() {
@@ -337,6 +362,7 @@ TestCase {
         mouseClick(surface, 120, 120, Qt.RightButton)
         const menu = findChild(window, "videoMenu")
         tryCompare(menu, "opened", true)
+        verifyMenuIcons(menu)
         compare(menu.itemAt(0).text, "Play")
         compare(!!findChild(menu, "contextClip"), !!findChild(window, "memeAction"))
         compare(findChild(menu, "contextSpeed").count, findChild(window, "speedMenu").count)
