@@ -1,5 +1,14 @@
 # Reader fixtures
 
+The DASH test serves a four-second static manifest with separate audio and video segments. Regenerate it from the repository root with FFmpeg.
+
+```sh
+ffmpeg -f lavfi -i color=blue:s=64x48:r=10:d=4 -f lavfi -i anullsrc=r=48000:cl=stereo:d=4 \
+  -c:v libx264 -g 10 -bf 0 -c:a aac -f dash -seg_duration 1 \
+  -init_seg_name 'init-$RepresentationID$.mp4' -media_seg_name '$RepresentationID$-$Number$.m4s' \
+  tests/fixtures/dash/index.mpd
+```
+
 The loopback server in `network_playback.py` builds playlists from four one-second HLS segments. Regenerate them from the repository root with FFmpeg.
 
 ```sh

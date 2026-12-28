@@ -474,6 +474,42 @@ static int submit(decoder *dec, const AVPacket *packet, output *out)
     return 0;
 }
 
+typedef struct {
+    int64_t expected_dts;
+    bool retrying;
+} dash_recovery;
+
+// Return 1 to read another packet, 0 to decode this one, or an FFmpeg error.
+// Use decode order so reordered video frames do not trigger recovery.
+static int recover_dash_gap(AVFormatContext *input, const AVPacket *packet, dash_recovery *state)
+{
+    if (packet->dts == AV_NOPTS_VALUE || packet->duration <= 0) {
+        state->expected_dts = AV_NOPTS_VALUE;
+        state->retrying = false;
+        return 0;
+    }
+    const int64_t expected = state->expected_dts;
+    if (state->retrying) {
+        // A backward seek can land in the preceding fragment. Keep decoder
+        // state and skip packets already submitted. Accept a persistent gap.
+        if (packet->dts < expected) {
+            return 1;
+        }
+        state->retrying = false;
+    } else if (expected != AV_NOPTS_VALUE) {
+        const AVRational base = input->streams[packet->stream_index]->time_base;
+        const int64_t gap = av_sat_sub64(packet->dts, expected);
+        // Ignore small timestamp irregularities. Retry once per large gap.
+        if (av_compare_ts(gap, base, 500000, AV_TIME_BASE_Q) >= 0) {
+            state->retrying = true;
+            int result = av_seek_frame(input, packet->stream_index, expected, AVSEEK_FLAG_BACKWARD);
+            return result < 0 ? result : 1;
+        }
+    }
+    state->expected_dts = av_sat_add64(packet->dts, packet->duration);
+    return 0;
+}
+
 int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
                           const kadrio_stream_request *request, kadrio_frame_sink sink, void *user)
 {
@@ -532,6 +568,10 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
         goto done;
     }
 
+    // DASH can skip a failed fragment without reporting an I/O error. Only
+    // seek within a finite presentation and only for a single selected track.
+    const bool dash_vod = request && input->duration > 0 && !strcmp(input->iformat->name, "dash");
+    dash_recovery recovery = {.expected_dts = AV_NOPTS_VALUE};
     while ((result = av_read_frame(input, packet)) >= 0) {
         if (request && request->cancelled && request->cancelled(user)) {
             result = AVERROR_EXIT;
@@ -539,6 +579,16 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
         }
         decoder *dec = packet->stream_index == video_index ? &video
             : packet->stream_index == audio_index ? &audio : NULL;
+        if (dec && dash_vod) {
+            result = recover_dash_gap(input, packet, &recovery);
+            if (result < 0) {
+                goto done;
+            }
+            if (result > 0) {
+                av_packet_unref(packet);
+                continue;
+            }
+        }
         if (dec) {
             result = packet->flags & AV_PKT_FLAG_CORRUPT
                 ? AVERROR_INVALIDDATA : submit(dec, packet, &out);

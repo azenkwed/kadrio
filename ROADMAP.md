@@ -35,7 +35,9 @@ Automated tests cover a nested folder with 1,000 entries, edits during import an
 
 The [loopback test](tests/network_playback.py) checks HTTP retries, timeout and cancellation. It also compares three seconds of HLS audio and video against uninterrupted playback after temporary playlist and segment failures, and checks cancellation during a stalled segment.
 
-- Exercise DASH segment failures on a build with the DASH demuxer. Check sustained live HLS and DASH sync and recovery on playback devices.
+On-demand DASH playback retries a gap of at least half a second once when packet timing is available. The DASH test covers temporary audio and video segment failures, a missing segment and cancellation. CTest skips it when the linked FFmpeg lacks the DASH demuxer.
+
+- Verify DASH availability in each package. Check sustained live HLS and DASH sync and recovery on playback devices.
 - Evaluate RTMP, UDP, SRT and RIST individually and document each decision. Network playback currently accepts HTTP(S) only.
 
 ## 0.2.0 release notes

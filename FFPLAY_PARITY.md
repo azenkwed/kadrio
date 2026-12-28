@@ -6,7 +6,9 @@
 
 ## 0.3.0 network playback work
 
-The [loopback test](tests/network_playback.py) exercises HTTP inspection in the native reader. It checks recovery from a temporary 503 and a dropped transfer, bounded failure on persistent 503, immediate failure on 404, cancellation and timeout. Both Windows development builds passed. The HLS test now checks recovery from a temporary 503 during playlist refresh and segment loading, plus cancellation during a stalled segment. DASH interruption testing and sustained live HLS/DASH sync remain open.
+The [loopback test](tests/network_playback.py) exercises HTTP inspection in the native reader. It checks recovery from a temporary 503 and a dropped transfer, bounded failure on persistent 503, immediate failure on 404, cancellation and timeout. Both Windows development builds passed. The HLS test now checks recovery from a temporary 503 during playlist refresh and segment loading, plus cancellation during a stalled segment.
+
+The `dash_playback` test passed with a standalone macOS reader linked against FFmpeg 6.1.1 with libxml2. After temporary HTTP 503 responses on audio and video fragments, the reader matched the uninterrupted frame counts and timestamp spans. It continued past a missing video fragment and cancelled a stalled initialization request. The local Homebrew FFmpeg 9.0.2 build lacks the DASH demuxer, so the two desktop builds skip this test. Sustained live HLS/DASH sync and recovery remain open.
 
 ## 0.2.0 local playback qualification
 

@@ -25,6 +25,7 @@ add_test(NAME stream COMMAND test_stream
 
 add_executable(test_playback_probe test_playback_probe.c)
 set_target_properties(test_playback_probe PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_include_directories(test_playback_probe PRIVATE "${FFMPEG_INCLUDE_DIR}")
 target_link_libraries(test_playback_probe PRIVATE kadrio_ffmpeg)
 add_test(NAME reader_cycles COMMAND test_playback_probe cycles "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/av.mp4")
 set_tests_properties(reader_cycles PROPERTIES TIMEOUT 90)
@@ -33,6 +34,9 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME network_playback COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/network_playback.py" $<TARGET_FILE:test_playback_probe>)
     set_tests_properties(network_playback PROPERTIES TIMEOUT 90)
+    add_test(NAME dash_playback COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/network_playback.py" $<TARGET_FILE:test_playback_probe> dash)
+    set_tests_properties(dash_playback PROPERTIES TIMEOUT 50 SKIP_RETURN_CODE 77)
 endif()
 
 qt_add_executable(test_controller test_controller.cpp)

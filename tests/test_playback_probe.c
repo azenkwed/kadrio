@@ -1,5 +1,6 @@
 #include "media/reader.h"
 
+#include <libavformat/avformat.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -28,6 +29,8 @@ int main(int argc, char **argv)
 {
     if (argc != 3)
         return 2;
+    if (!strcmp(argv[1], "supports"))
+        return av_find_input_format(argv[2]) ? 0 : 77;
     bool cycles = !strcmp(argv[1], "cycles");
     kadrio_error error = {0};
     if (!strcmp(argv[1], "cancel") || !strcmp(argv[1], "inspect")) {
