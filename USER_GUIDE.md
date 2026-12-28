@@ -133,7 +133,8 @@ Open **View → Playlist** to see the queue. Playback advances automatically whe
 Choose **Media → Saved playlists** to save the current queue under a new name. The list preserves file order and repeated entries, excluding the built-in demo. Select a saved name and choose **Add to queue** to append its files without interrupting playback. Missing files are skipped. **Delete** removes only the saved list.
 
 - **Add files** appends individual files without interrupting playback.
-- **Add folder** scans the folder and its subfolders in the background. Kadrio adds readable matches in alphabetical order by path, skipping hidden entries and symbolic links. If the list was empty, press **Play** to begin.
+- **Add folder** shows a running file count while Kadrio scans subfolders. You can play a movie as soon as it appears. Duration and format details load separately for visible local files. Choose **Cancel folder scan** (× beside the count) to keep the entries already listed and continue playback. **Clear playlist** stops playback and removes all entries.
+- Kadrio skips hidden entries and symbolic links. When the scan finishes, it sorts the new files by path unless you edited the list during the scan.
 - **Select an item** to play it. Use its **…** menu to move it up or down or remove it from the playlist. Removing an entry leaves the file on disk.
 - Choose **Clear playlist** to stop playback and remove every queued item. This does not delete media files or saved playlists.
 

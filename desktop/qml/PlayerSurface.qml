@@ -155,7 +155,7 @@ Rectangle {
         }
         Label {
             width: parent.width
-            text: stage.controller.playlist[stage.controller.currentIndex] ?? ""
+            text: stage.controller.currentName
             textFormat: Text.PlainText
             elide: Text.ElideMiddle
             color: "white"

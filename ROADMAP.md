@@ -15,13 +15,12 @@ Prioritize accurate long jumps in Basic and Pro. Align the timeline with the han
 
 ### Progressive playlist loading for v0.3.0
 
-When someone adds a folder in Basic or Pro, show an animated “Scanning folder…” indicator, a running count of media files found and a Cancel button in the playlist immediately, even before the first file appears.
+Basic and Pro now show “Scanning folder…”, a running file count and a cancel button as soon as the scan starts.
 
-- Scan folders in the background. Show the first playable entry as soon as it is found, then append filenames in small batches of roughly 20–50. Flush partial batches regularly so slow drives show progress.
-- Let users scroll, select and play discovered files while scanning continues. Load duration, resolution and codec details separately, prioritizing visible rows.
-- On cancellation, stop adding files and keep the entries already listed. Clear the indicator on completion, cancellation or failure. Explain any scan failure in the playlist.
+- The playlist adds up to 40 files at a time. Users can browse and play entries during the scan. Visible local files load duration and format details separately.
+- Cancelling keeps the entries already listed and leaves playback running. Clearing the playlist also stops the scan. An empty or unreadable folder shows an error in the playlist.
 
-Verify with a large nested movie folder and a slow external or network drive. Confirm that playback can start before scanning finishes, the count updates as files appear and cancelling leaves playback uninterrupted.
+Automated tests cover a nested folder with 1,000 entries, edits during import and cancellation during playback. A manual check on a slow external or network drive remains open. Check how quickly the first row appears, whether the count updates steadily and whether cancelling interrupts playback.
 
 ## 0.2.0 release notes
 

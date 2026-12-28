@@ -13,6 +13,48 @@
 #include <QtConcurrentRun>
 
 #include <algorithm>
+#include <mutex>
+
+struct PlayerController::FolderScan {
+    std::atomic_bool cancelled{false};
+    std::mutex mutex;
+    QStringList pending;
+    // Only the controller thread touches the fields below.
+    bool finished = false;
+    bool disc = false;
+    QStringList sorted;
+    int first = -1;
+    bool edited = false;
+};
+
+QVariant PlayerController::PlaylistRows::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || index.row() >= m_items.size())
+        return {};
+    const auto &item = m_items.at(index.row());
+    switch (role) {
+    case Qt::DisplayRole: return item.name;
+    case Summary: return item.summary;
+    case Inspected: return item.inspected || item.path.isEmpty();
+    default: return {};
+    }
+}
+
+void PlayerController::PlaylistRows::sync()
+{
+    const int size = int(m_items.size());
+    if (size > m_count) {
+        beginInsertRows({}, m_count, size - 1);
+        m_count = size;
+        endInsertRows();
+    } else if (size == m_count && size) {
+        emit dataChanged(index(0), index(size - 1));
+    } else {
+        beginResetModel();
+        m_count = size;
+        endResetModel();
+    }
+}
 
 namespace {
 struct Inspection {
@@ -81,6 +123,9 @@ PlayerController::PlayerController(std::unique_ptr<AudioOutput> audio, QObject *
         qFatal("Could not allocate playback session");
     }
     m_audio->setVolume(m_volume);
+    connect(this, &PlayerController::playlistChanged, &m_rows, &PlaylistRows::sync);
+    m_folderTimer.setInterval(30);
+    connect(&m_folderTimer, &QTimer::timeout, this, &PlayerController::drainFolder);
     connect(this, &PlayerController::currentIndexChanged, this, &PlayerController::navigationChanged);
     connect(this, &PlayerController::playlistChanged, this, &PlayerController::navigationChanged);
     m_devices = m_audio->devices();
@@ -288,6 +333,8 @@ void PlayerController::moveItem(int from, int to)
         return;
     }
     const int previous = currentIndex();
+    if (m_folderScan)
+        m_folderScan->edited = true;
     m_playlist.move(from, to);
     emit playlistChanged();
     if (previous != currentIndex()) {
@@ -311,6 +358,8 @@ void PlayerController::removeItem(int index)
         }
         m_order.removeOne(m_playlist[index].id);
     }
+    if (m_folderScan)
+        m_folderScan->edited = true;
     m_playlist.removeAt(index);
     if (index == previous) {
         // Continue only if there is a successor and playback was in progress.
@@ -328,10 +377,10 @@ void PlayerController::clearPlaylist()
     if (m_playlist.isEmpty() && !m_folderScan) {
         return;
     }
-    if (m_folderScan) {
-        *m_folderScan = true;
-        m_folderScan.reset();
-        emit addingFolderChanged();
+    cancelFolderScan();
+    if (m_rowInspection) {
+        *m_rowInspection = true;
+        m_rowInspection.reset();
     }
     if (m_inspection) {
         *m_inspection = true;
@@ -359,38 +408,155 @@ void PlayerController::enqueueFiles(const QList<QUrl> &urls)
     appendFiles(urls, false, Sources::LocalFiles);
 }
 
+void PlayerController::requestPlaylistDetails(int row)
+{
+    // Keep at most one speculative read in flight, especially on mounted drives.
+    if (m_rowInspection || m_opening || m_seeking || row < 0 || row >= playlistCount())
+        return;
+    auto &item = m_playlist[row];
+    if (item.inspected || item.path.isEmpty())
+        return;
+    if (!storedMediaUrl(item.path).isLocalFile()) {
+        item.inspected = true;
+        emit m_rows.dataChanged(m_rows.index(row), m_rows.index(row), {PlaylistRows::Inspected});
+        return;
+    }
+    const auto flag = std::make_shared<std::atomic_bool>(false);
+    m_rowInspection = flag;
+    auto *watcher = new QFutureWatcher<Inspection>(this);
+    connect(watcher, &QFutureWatcher<Inspection>::finished, this, [this, watcher, flag, id = item.id] {
+        watcher->deleteLater();
+        if (flag != m_rowInspection)
+            return;
+        m_rowInspection.reset();
+        const auto it = std::find_if(m_playlist.begin(), m_playlist.end(),
+                                     [id](const auto &entry) { return entry.id == id; });
+        if (it == m_playlist.end())
+            return;
+        it->inspected = true;
+        const auto result = watcher->result();
+        if (result.error.isEmpty()) {
+            it->summary = describeTracks(result.info);
+            if (result.info.duration_us > 0) {
+                const auto seconds = result.info.duration_us / 1000000;
+                const auto time = QStringLiteral("%1:%2:%3").arg(seconds / 3600)
+                    .arg(seconds / 60 % 60, 2, 10, QLatin1Char('0'))
+                    .arg(seconds % 60, 2, 10, QLatin1Char('0'));
+                it->summary.prepend(time + QStringLiteral(" · "));
+            }
+        }
+        const auto index = m_rows.index(int(it - m_playlist.begin()));
+        emit m_rows.dataChanged(index, index, {PlaylistRows::Summary, PlaylistRows::Inspected});
+    });
+    watcher->setFuture(QtConcurrent::run(inspect, item.path, flag));
+}
+
+void PlayerController::cancelFolderScan()
+{
+    if (!m_folderScan)
+        return;
+    m_folderScan->cancelled = true;
+    m_folderScan.reset();
+    m_folderTimer.stop();
+    emit addingFolderChanged();
+}
+
+void PlayerController::drainFolder()
+{
+    const auto scan = m_folderScan;
+    if (!scan)
+        return;
+    QStringList batch;
+    bool empty;
+    {
+        std::lock_guard lock(scan->mutex);
+        const int limit = scan->disc ? int(scan->pending.size()) : 40;
+        while (!scan->pending.isEmpty() && batch.size() < limit)
+            batch.append(scan->pending.takeFirst());
+        empty = scan->pending.isEmpty();
+    }
+    // Drain backlogs on successive event-loop turns without waiting 30 ms per batch.
+    m_folderTimer.setInterval(empty ? 30 : 1);
+    if (!batch.isEmpty()) {
+        const int first = playlistCount();
+        if (scan->first < 0)
+            scan->first = first;
+        if (first != scan->first + m_folderCount)
+            scan->edited = true;
+        for (const auto &path : batch)
+            m_playlist.append({m_nextId++, QFileInfo(path).fileName(), path});
+        m_folderCount += int(batch.size());
+        finishAppend(first, scan->disc);
+        if (scan != m_folderScan)
+            return;
+        emit folderProgressChanged();
+    }
+    if (!scan->finished || !empty || scan != m_folderScan)
+        return;
+
+    m_folderTimer.stop();
+    if (!m_folderCount) {
+        m_folderError = scan->disc
+            ? tr("Choose an unencrypted DVD or Blu-ray folder containing VIDEO_TS or BDMV/STREAM.")
+            : tr("No readable media files found. Choose a folder with supported audio or video files.");
+        m_error = m_folderError;
+        emit errorChanged();
+        emit folderProgressChanged();
+    } else if (!scan->edited && !scan->sorted.isEmpty()) {
+        // Restore path order after a multi-batch import. Keep manual edits
+        // and the identity of any movie the user started during the scan.
+        const int previous = currentIndex();
+        const auto previousId = m_currentId;
+        QHash<QString, PlaylistItem> items;
+        items.reserve(m_folderCount);
+        for (int i = 0; i < m_folderCount; ++i) {
+            const auto &item = m_playlist.at(scan->first + i);
+            items.insert(item.path, item);
+        }
+        for (int i = 0; i < m_folderCount; ++i)
+            m_playlist[scan->first + i] = items.value(scan->sorted.at(i));
+        if (scan->first == 0 && !m_opening && !m_loaded && !m_failed && previous == 0) {
+            m_currentId = m_playlist.first().id;
+            if (m_shuffle && previousId != m_currentId)
+                shuffleFrom(m_currentId);
+        }
+        emit playlistChanged();
+        if (previous != currentIndex() || previousId != m_currentId)
+            emit currentIndexChanged();
+    }
+    if (scan == m_folderScan) {
+        m_folderScan.reset();
+        emit addingFolderChanged();
+    }
+}
+
 void PlayerController::enqueueFolder(const QUrl &folder, bool disc)
 {
     if (addingFolder()) {
         return;
     }
     dismissError();
-    m_folderScan = std::make_shared<std::atomic_bool>(false);
+    m_folderScan = std::make_shared<FolderScan>();
     const auto scan = m_folderScan;
+    scan->disc = disc;
+    m_folderCount = 0;
+    m_folderError.clear();
+    m_folderTimer.start();
+    emit folderProgressChanged();
     emit addingFolderChanged();
     auto *watcher = new QFutureWatcher<QStringList>(this);
-    connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher, disc, scan] {
+    connect(watcher, &QFutureWatcher<QStringList>::finished, this, [this, watcher, scan] {
         watcher->deleteLater();
-        const auto paths = watcher->result();
-        if (!scan->load()) {
-            if (paths.isEmpty()) {
-                m_error = disc ? tr("Choose an unencrypted DVD or Blu-ray folder containing VIDEO_TS or BDMV/STREAM.")
-                               : tr("No readable media files found. Choose a folder with supported audio or video files.");
-                emit errorChanged();
-            } else {
-                const int first = m_playlist.size();
-                for (const auto &path : paths) {
-                    m_playlist.append({m_nextId++, QFileInfo(path).fileName(), path});
-                }
-                finishAppend(first, disc);
-            }
-        }
-        if (m_folderScan == scan) {
-            m_folderScan.reset();
-            emit addingFolderChanged();
-        }
+        if (scan != m_folderScan)
+            return;
+        if (!m_folderCount)
+            scan->pending = watcher->result();
+        else
+            scan->sorted = watcher->result();
+        scan->finished = true;
+        drainFolder();
     });
-    watcher->setFuture(QtConcurrent::run([folder, disc, cancelled = scan] {
+    watcher->setFuture(QtConcurrent::run([folder, disc, scan] {
         QStringList paths;
         const QString root = folder.toLocalFile();
         if (!folder.isLocalFile() || !folder.host().isEmpty() || !QFileInfo(root).isAbsolute()
@@ -409,7 +575,7 @@ void PlayerController::enqueueFolder(const QUrl &folder, bool disc)
                     continue;
                 for (const auto &file : dir.entryInfoList(QDir::Files | QDir::Readable | QDir::NoSymLinks,
                                                          QDir::Name | QDir::IgnoreCase)) {
-                    if (cancelled->load())
+                    if (scan->cancelled)
                         return QStringList{};
                     if (title.match(file.fileName()).hasMatch()
                         || file.suffix().compare("m2ts", Qt::CaseInsensitive) == 0)
@@ -426,12 +592,15 @@ void PlayerController::enqueueFolder(const QUrl &folder, bool disc)
             "opus", "aac", "asf", "wmv", "wma", "ogv", "flv", "aiff", "aif", "caf",
             "wv", "ac3", "eac3", "nut", "gif"};
         for (const auto &entry : QDirListing(root, QDirListing::IteratorFlag::Recursive)) {
-            if (cancelled->load()) {
+            if (scan->cancelled) {
                 return QStringList{};
             }
             if (extensions.contains(entry.suffix(), Qt::CaseInsensitive)
                 && !entry.isSymLink() && entry.isFile() && entry.isReadable()) {
-                paths.append(entry.filePath());
+                const auto path = entry.filePath();
+                paths.append(path);
+                std::lock_guard lock(scan->mutex);
+                scan->pending.append(path);
             }
         }
         std::sort(paths.begin(), paths.end(), [](const QString &a, const QString &b) {
@@ -509,8 +678,10 @@ void PlayerController::playDemo()
 PlayerController::~PlayerController()
 {
     rememberPosition();
+    if (m_rowInspection)
+        *m_rowInspection = true;
     if (m_folderScan) {
-        *m_folderScan = true;
+        m_folderScan->cancelled = true;
     }
     if (m_inspection) {
         *m_inspection = true;
@@ -1319,6 +1490,10 @@ void PlayerController::publish()
 
 void PlayerController::dismissError()
 {
+    if (!m_folderError.isEmpty()) {
+        m_folderError.clear();
+        emit folderProgressChanged();
+    }
     if (!m_error.isEmpty()) {
         m_error.clear();
         emit errorChanged();

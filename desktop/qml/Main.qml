@@ -12,7 +12,7 @@ ApplicationWindow {
     minimumWidth: 720
     minimumHeight: 450
     visible: true
-    title: hasItem ? player.playlist[player.currentIndex] + " — " + Qt.application.name
+    title: hasItem ? player.currentName + " — " + Qt.application.name
                    : Qt.application.name
     property var exportRows: []
     property Component clipPreferences: null
@@ -407,7 +407,7 @@ ApplicationWindow {
         id: clearPlaylistAction
         objectName: "clearPlaylistAction"
         text: qsTr("Clear playlist")
-        enabled: player.playlist.length > 0 || player.addingFolder
+        enabled: player.playlistCount > 0 || player.addingFolder
         onTriggered: player.clearPlaylist()
     }
     readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]

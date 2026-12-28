@@ -7,6 +7,7 @@
 #include "media/session.h"
 
 #include <QElapsedTimer>
+#include <QAbstractListModel>
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
@@ -35,6 +36,11 @@ class PlayerController : public QObject
     Q_PROPERTY(bool canStep READ canStep NOTIFY playbackChanged)
     Q_PROPERTY(Subtitles *subtitles READ subtitles CONSTANT)
     Q_PROPERTY(bool addingFolder READ addingFolder NOTIFY addingFolderChanged)
+    Q_PROPERTY(int folderCount READ folderCount NOTIFY folderProgressChanged)
+    Q_PROPERTY(QString folderError READ folderError NOTIFY folderProgressChanged)
+    Q_PROPERTY(QAbstractItemModel *playlistModel READ playlistModel CONSTANT)
+    Q_PROPERTY(int playlistCount READ playlistCount NOTIFY playlistChanged)
+    Q_PROPERTY(QString currentName READ currentName NOTIFY currentIndexChanged)
     Q_PROPERTY(QStringList playlist READ playlist NOTIFY playlistChanged)
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
     Q_PROPERTY(bool playing READ playing NOTIFY playbackChanged)
@@ -102,6 +108,11 @@ public:
 
     Subtitles *subtitles() { return &m_subtitles; }
     bool addingFolder() const { return bool(m_folderScan); }
+    int folderCount() const { return m_folderCount; }
+    QString folderError() const { return m_folderError; }
+    QAbstractItemModel *playlistModel() { return &m_rows; }
+    int playlistCount() const { return int(m_playlist.size()); }
+    QString currentName() const { return m_playlist.value(currentIndex()).name; }
     QStringList playlist() const;
     int currentIndex() const;
     bool playing() const { return !m_opening && m_playback.state == KADRIO_PLAYING; }
@@ -155,6 +166,8 @@ public:
     Q_INVOKABLE void openFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void openNetworkUrl(const QString &url);
     Q_INVOKABLE void enqueueFolder(const QUrl &folder, bool disc = false);
+    Q_INVOKABLE void cancelFolderScan();
+    Q_INVOKABLE void requestPlaylistDetails(int row);
     Q_INVOKABLE void enqueueFiles(const QList<QUrl> &urls);
     Q_INVOKABLE void moveItem(int from, int to);
     Q_INVOKABLE void removeItem(int index);
@@ -177,6 +190,7 @@ signals:
     void audioDevicesChanged();
     void audioDelayChanged();
     void addingFolderChanged();
+    void folderProgressChanged();
     void playlistChanged();
     void currentIndexChanged();
     void playbackChanged();
@@ -227,8 +241,25 @@ private:
         quint64 id = 0;
         QString name;
         QString path; // Empty for the built-in demo.
+        QString summary;
+        bool inspected = false;
     };
     QList<PlaylistItem> m_playlist;
+    // Expose new rows without resetting the ListView or copying every filename.
+    class PlaylistRows : public QAbstractListModel {
+    public:
+        explicit PlaylistRows(const QList<PlaylistItem> &items) : m_items(items) {}
+        enum Role { Summary = Qt::UserRole + 1, Inspected };
+        QHash<int, QByteArray> roleNames() const override {
+            return {{Qt::DisplayRole, "fileName"}, {Summary, "summary"}, {Inspected, "inspected"}};
+        }
+        int rowCount(const QModelIndex &parent = {}) const override { return parent.isValid() ? 0 : m_count; }
+        QVariant data(const QModelIndex &index, int role) const override;
+        void sync();
+    private:
+        const QList<PlaylistItem> &m_items;
+        int m_count = 0;
+    } m_rows{m_playlist};
     QList<quint64> m_order;
     RepeatMode m_repeat = RepeatOff;
     bool m_shuffle = false;
@@ -239,7 +270,13 @@ private:
     quint64 m_currentId = 0;
     quint64 m_nextId = 1;
     std::shared_ptr<std::atomic_bool> m_inspection;
-    std::shared_ptr<std::atomic_bool> m_folderScan;
+    std::shared_ptr<std::atomic_bool> m_rowInspection;
+    struct FolderScan;
+    std::shared_ptr<FolderScan> m_folderScan;
+    QTimer m_folderTimer;
+    int m_folderCount = 0;
+    QString m_folderError;
+    void drainFolder();
     quint64 m_request = 0;
     bool m_opening = false;
     bool m_failed = false;

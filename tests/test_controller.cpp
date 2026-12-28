@@ -587,6 +587,93 @@ private slots:
         QVERIFY(player.error().isEmpty());
     }
 
+    void cancellingFolderKeepsPlayableRowsAndRejectsLateResults()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        for (int i = 0; i < 95; ++i)
+            QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "av.mp4"),
+                                folder.filePath(QString::number(i) + ".mp4")));
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        const auto url = QUrl::fromLocalFile(folder.path());
+        int kept = 0;
+        const auto connection = connect(&player, &PlayerController::folderProgressChanged, [&] {
+            if (!player.addingFolder() || !player.folderCount())
+                return;
+            kept = player.folderCount();
+            QCOMPARE(player.playlistModel()->rowCount(), kept);
+            player.select(0);
+            player.cancelFolderScan();
+        });
+        player.enqueueFolder(url);
+        QTRY_VERIFY(!player.addingFolder());
+        disconnect(connection);
+        QVERIFY(kept > 0 && kept <= 40);
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.playlistCount(), kept);
+        const auto movie = player.currentName();
+        QSignalSpy inserts(player.playlistModel(), &QAbstractItemModel::rowsInserted);
+        QSignalSpy resets(player.playlistModel(), &QAbstractItemModel::modelReset);
+        player.enqueueFolder(url);
+        QTRY_VERIFY(!player.addingFolder());
+        QVERIFY(inserts.count() >= 3);
+        QCOMPARE(resets.count(), 0);
+        QCOMPARE(player.folderCount(), 95);
+        QCOMPARE(player.playlistCount(), kept + 95);
+        QCOMPARE(player.currentName(), movie);
+        QVERIFY(player.playing());
+    }
+
+    void clearingDuringFolderImportDiscardsPendingBatches()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        for (int i = 0; i < 81; ++i) {
+            QFile file(folder.filePath(QString::number(i) + ".mkv"));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.playDemo();
+        connect(&player, &PlayerController::folderProgressChanged, [&] {
+            if (player.addingFolder() && player.folderCount() > 0)
+                player.clearPlaylist();
+        });
+        player.enqueueFolder(QUrl::fromLocalFile(folder.path()));
+        QTRY_VERIFY(!player.addingFolder());
+        QVERIFY(player.folderCount() > 0 && player.folderCount() <= 40);
+        QCOMPARE(player.playlistModel()->rowCount(), 0);
+        QCOMPARE(player.currentIndex(), -1);
+        QVERIFY(!player.playing());
+    }
+
+    void largeFolderPreservesEditsMadeDuringImport()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        QVERIFY(QDir(folder.path()).mkdir("Movies"));
+        for (int i = 0; i < 1000; ++i) {
+            QFile file(folder.filePath(QStringLiteral("Movies/%1.mkv").arg(i)));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.playDemo();
+        QString moved;
+        connect(&player, &PlayerController::folderProgressChanged, [&] {
+            if (moved.isEmpty() && player.folderCount() >= 2) {
+                moved = player.playlist().at(2);
+                player.moveItem(2, 0);
+                player.removeItem(2);
+            }
+        });
+        player.enqueueFolder(QUrl::fromLocalFile(folder.path()));
+        QTRY_VERIFY_WITH_TIMEOUT(!player.addingFolder(), 10000);
+        QCOMPARE(player.folderCount(), 1000);
+        QCOMPARE(player.playlistCount(), 1000);
+        QCOMPARE(player.playlist().first(), moved);
+        QCOMPARE(player.currentIndex(), 1);
+        QVERIFY(player.playing());
+    }
+
     void folderAddsNestedMediaInPathOrderWithoutInterruptingPlayback()
     {
         QTemporaryDir folder;
@@ -602,7 +689,7 @@ private slots:
         QSignalSpy changes(&player, &PlayerController::playlistChanged);
         player.enqueueFolder(QUrl::fromLocalFile(folder.path()));
         QTRY_VERIFY(!player.addingFolder());
-        QCOMPARE(changes.count(), 1);
+        QVERIFY(changes.count() >= 1);
         QCOMPARE(player.playlist().mid(1), QStringList({"a.wav", "clip.MP4"}));
         QCOMPARE(player.currentIndex(), 0);
         QVERIFY(player.playing());
@@ -634,9 +721,11 @@ private slots:
         player.enqueueFolder(url);
         QTRY_VERIFY(!player.addingFolder());
         QVERIFY(!player.error().isEmpty());
+        QCOMPARE(player.folderError(), player.error());
         QVERIFY(player.playlist().isEmpty());
         QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "tone.wav"), folder.filePath("tone.wav")));
         player.enqueueFolder(url);
+        QVERIFY(player.folderError().isEmpty());
         QTRY_VERIFY(!player.addingFolder());
         QVERIFY(player.error().isEmpty());
         QCOMPARE(player.currentIndex(), 0);

@@ -42,7 +42,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: pane.controller.playlist
+            model: pane.controller.playlistModel
             spacing: 4
             activeFocusOnTab: true
             ScrollBar.vertical: ScrollBar {}
@@ -79,32 +79,54 @@ Rectangle {
                 event.accepted = true
             }
             Label {
-                visible: playlist.count === 0
+                visible: playlist.count === 0 && !pane.controller.addingFolder && !folderError.visible
                 text: qsTr("No files yet")
                 color: "#b9bac7"
             }
             delegate: ItemDelegate {
                 id: entry
                 required property int index
-                required property string modelData
+                required property string fileName
+                required property string summary
+                required property bool inspected
                 width: ListView.view.width
-                height: 42
+                height: 48
+                Timer {
+                    interval: 250
+                    repeat: true
+                    running: playlist.visible && !playlist.moving && !entry.inspected
+                             && entry.y + entry.height > playlist.contentY
+                             && entry.y < playlist.contentY + playlist.height
+                    onTriggered: pane.controller.requestPlaylistDetails(entry.index)
+                }
                 rightPadding: 42
                 highlighted: index === pane.controller.currentIndex
-                text: modelData
-                Accessible.name: modelData
+                text: fileName
+                Accessible.name: fileName
                 background: Rectangle {
                     radius: 6
                     color: entry.highlighted ? "#3d3034" : entry.hovered ? "#292b39" : "transparent"
                     border.width: entry.ListView.isCurrentItem && playlist.activeFocus ? 1 : 0
                     border.color: Theme.colors.accent
                 }
-                contentItem: Label {
-                    text: entry.text
-                    textFormat: Text.PlainText
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideMiddle
-                    color: entry.highlighted ? "#ffb78f" : "#eeeef5"
+                contentItem: ColumnLayout {
+                    spacing: 1
+                    Label {
+                        Layout.fillWidth: true
+                        text: entry.text
+                        textFormat: Text.PlainText
+                        elide: Text.ElideMiddle
+                        color: entry.highlighted ? "#ffb78f" : "#eeeef5"
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        visible: entry.summary.length > 0
+                        text: entry.summary
+                        textFormat: Text.PlainText
+                        font.pixelSize: 11
+                        color: "#b9bac7"
+                        elide: Text.ElideRight
+                    }
                 }
                 onClicked: pane.controller.select(index)
                 IconButton {
@@ -134,6 +156,45 @@ Rectangle {
                     }
                 }
             }
+        }
+        RowLayout {
+            objectName: "folderProgress"
+            Layout.fillWidth: true
+            visible: pane.controller.addingFolder
+            BusyIndicator {
+                running: pane.controller.addingFolder
+                Layout.preferredWidth: 24
+                Layout.preferredHeight: 24
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                Label {
+                    text: qsTr("Scanning folder…")
+                    color: "white"
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                }
+                Label {
+                    objectName: "folderCount"
+                    text: qsTr("Files found: %1").arg(pane.controller.folderCount)
+                    color: "#b9bac7"
+                }
+            }
+            IconButton {
+                objectName: "cancelFolderScan"
+                text: qsTr("Cancel folder scan")
+                path: "M6 6L18 18 M6 18L18 6"
+                onClicked: pane.controller.cancelFolderScan()
+            }
+        }
+        Label {
+            id: folderError
+            Layout.fillWidth: true
+            visible: text.length > 0
+            text: pane.controller.folderError
+            color: "#ffcab7"
+            wrapMode: Text.Wrap
         }
         Button {
             Layout.fillWidth: true
