@@ -1340,6 +1340,23 @@ bool PlayerController::currentSourceLocal() const
         && url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) != 0;
 }
 
+bool PlayerController::addBookmark(const QString &name)
+{
+    return canBookmark() && m_library.addBookmark(positionMs(), name);
+}
+
+void PlayerController::jumpToBookmark(int index)
+{
+    const auto rows = m_library.bookmarks();
+    if (index >= 0 && index < rows.size())
+        seek(rows.at(index).toMap().value("position").toLongLong());
+}
+
+void PlayerController::removeBookmark(int index)
+{
+    m_library.removeBookmark(index);
+}
+
 void PlayerController::stepFrame(int direction)
 {
     if (!canStep() || (direction != 1 && direction != -1)) {

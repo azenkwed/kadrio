@@ -3,6 +3,7 @@
 #include <QFutureWatcher>
 #include <QLocale>
 #include <QStandardPaths>
+#include <QUuid>
 #include <QtConcurrentRun>
 
 QStringList PlayerLibrary::languages() const
@@ -135,9 +136,69 @@ void PlayerLibrary::load(const QString &path)
     m_recent = setting("recent").toStringList();
     m_positions = setting("positions").toMap();
     m_lists = setting("playlists").toMap();
+    m_bookmarks = setting("bookmarks").toMap();
     emit preferencesChanged();
     emit recentFilesChanged();
     emit playlistsChanged();
+    emit bookmarksChanged();
+}
+
+QVariantList PlayerLibrary::bookmarks() const
+{
+    return m_bookmarks.value(m_bookmarkPath).toList();
+}
+
+bool PlayerLibrary::addBookmark(qint64 positionMs, const QString &name)
+{
+    if (m_bookmarkPath.isEmpty() || positionMs < 0)
+        return false;
+    auto rows = bookmarks();
+    int index = 0;
+    for (const auto &row : rows) {
+        const auto time = row.toMap().value("position").toLongLong();
+        if (time == positionMs)
+            return false;
+        if (time > positionMs)
+            break;
+        ++index;
+    }
+    const auto trimmed = name.trimmed();
+    rows.insert(index, QVariantMap{{"id", QUuid::createUuid().toString(QUuid::Id128)},
+                            {"name", trimmed}, {"position", positionMs}});
+    m_bookmarks.insert(m_bookmarkPath, rows);
+    store("bookmarks", m_bookmarks);
+    emit bookmarksChanged();
+    return true;
+}
+
+void PlayerLibrary::renameBookmark(const QString &id, const QString &name)
+{
+    auto rows = bookmarks();
+    for (auto &row : rows) {
+        auto item = row.toMap();
+        if (item.value("id").toString() != id)
+            continue;
+        item.insert("name", name.trimmed());
+        row = item;
+        m_bookmarks.insert(m_bookmarkPath, rows);
+        store("bookmarks", m_bookmarks);
+        emit bookmarksChanged();
+        return;
+    }
+}
+
+void PlayerLibrary::removeBookmark(int index)
+{
+    auto rows = bookmarks();
+    if (index < 0 || index >= rows.size())
+        return;
+    rows.removeAt(index);
+    if (rows.isEmpty())
+        m_bookmarks.remove(m_bookmarkPath);
+    else
+        m_bookmarks.insert(m_bookmarkPath, rows);
+    store("bookmarks", m_bookmarks);
+    emit bookmarksChanged();
 }
 
 QVariant PlayerLibrary::setting(const QString &key, const QVariant &fallback) const
@@ -188,6 +249,9 @@ void PlayerLibrary::clearHistory()
 void PlayerLibrary::opened(const QString &path)
 {
     m_active = path;
+    // Clearing playback history must not detach explicit bookmarks.
+    m_bookmarkPath = QDir::isAbsolutePath(path) ? path : QString();
+    emit bookmarksChanged();
     if (m_recentEnabled) {
         m_recent.removeAll(path);
         m_recent.prepend(path);
@@ -223,6 +287,8 @@ void PlayerLibrary::remember(qint64 positionUs, qint64 durationUs)
 void PlayerLibrary::leave()
 {
     m_active.clear();
+    m_bookmarkPath.clear();
+    emit bookmarksChanged();
 }
 
 bool PlayerLibrary::save(const QString &name, const QStringList &paths)

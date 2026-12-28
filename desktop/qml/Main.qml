@@ -41,7 +41,7 @@ ApplicationWindow {
     readonly property alias playback: player
     readonly property bool hasItem: player.currentIndex >= 0
     readonly property bool fullScreen: visibility === Window.FullScreen
-    readonly property bool showControls: !fullScreen || reveal.running
+    readonly property bool showControls: !fullScreen || reveal.running || volume.pressed || timeline.pressed
     property string updateStatus: ""
     property string latestVersion: ""
     property string screenshotStatus: ""
@@ -133,9 +133,144 @@ ApplicationWindow {
         id: subtitlePicker
         title: qsTr("Open subtitles")
         nameFilters: [qsTr("Subtitle files (*.srt *.vtt *.ass *.sup)")]
+        objectName: "subtitlePicker"
+        function prepareFolder() {
+            const path = player.currentSourceLocal ? player.fileDetails.path || "" : ""
+            if (path)
+                currentFolder = player.library.fileUrl(player.library.sourceFolder(path))
+        }
         onAccepted: {
             player.dismissError()
             player.subtitles.openFile(selectedFile)
+        }
+    }
+    Action {
+        id: bookmarkAction
+        objectName: "bookmarkAction"
+        text: qsTr("Bookmark this moment")
+        enabled: player.canBookmark
+        shortcut: "Ctrl+B"
+        onTriggered: {
+            bookmarkNotice.text = player.addBookmark("") ? qsTr("Bookmark saved at %1").arg(window.timeLabel(player.positionMs))
+                                                        : qsTr("Already bookmarked")
+            bookmarkNotice.show(bookmarkNotice.text, 1600)
+        }
+    }
+    ToolTip {
+        id: bookmarkNotice
+        parent: window.contentItem
+        x: (parent.width - width) / 2
+        y: 24
+    }
+    Dialog {
+        id: bookmarkName
+        objectName: "bookmarkNameDialog"
+        property string bookmarkId
+        title: qsTr("Rename bookmark")
+        width: Math.min(400, parent.width - 40)
+        focus: true
+        onOpened: { bookmarkTitle.forceActiveFocus(); bookmarkTitle.selectAll() }
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Save | Dialog.Cancel
+        contentItem: TextField {
+            id: bookmarkTitle
+            objectName: "bookmarkName"
+            placeholderText: qsTr("Name (optional)")
+            maximumLength: 100
+            onAccepted: bookmarkName.accept()
+        }
+        onAccepted: {
+            player.library.renameBookmark(bookmarkId, bookmarkTitle.text)
+        }
+    }
+    Dialog {
+        id: bookmarksDialog
+        objectName: "bookmarksDialog"
+        title: qsTr("Bookmarks")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(500, parent.width - 40)
+        height: Math.min(520, parent.height - 40)
+        modal: true
+        focus: true
+        onOpened: bookmarkList.forceActiveFocus()
+        Connections {
+            target: player
+            function onMediaChanged() {
+                if (!player.loaded) {
+                    bookmarkName.close()
+                    bookmarksDialog.close()
+                }
+            }
+        }
+        standardButtons: Dialog.Close
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                text: player.currentName
+                textFormat: Text.PlainText
+                elide: Text.ElideMiddle
+            }
+            ListView {
+                id: bookmarkList
+                objectName: "bookmarkList"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                model: player.library.bookmarks
+                clip: true
+                ScrollBar.vertical: ScrollBar {}
+                Keys.onReturnPressed: if (currentItem) currentItem.click()
+                delegate: ItemDelegate {
+                    id: mark
+                    required property int index
+                    required property var modelData
+                    width: ListView.view.width
+                    height: 46
+                    rightPadding: 90
+                    highlighted: ListView.isCurrentItem && bookmarkList.activeFocus
+                    text: window.timeLabel(modelData.position) + "." + String(modelData.position % 1000).padStart(3, "0") + "  "
+                          + (modelData.name.length ? modelData.name : qsTr("Bookmark %1").arg(index + 1))
+                    contentItem: Label {
+                        text: mark.text
+                        textFormat: Text.PlainText
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
+                    onClicked: {
+                        player.jumpToBookmark(index)
+                        bookmarksDialog.close()
+                    }
+                    Row {
+                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        IconButton {
+                            objectName: "renameBookmark"
+                            text: qsTr("Rename bookmark")
+                            path: "M4 20L5 15L17 3L21 7L9 19Z M14 6L18 10"
+                            onClicked: {
+                                bookmarkName.bookmarkId = mark.modelData.id
+                                bookmarkTitle.text = mark.modelData.name
+                                bookmarkName.open()
+                            }
+                        }
+                        IconButton {
+                            objectName: "deleteBookmark"
+                            text: qsTr("Delete bookmark")
+                            path: "M4 7H20 M9 7V4H15V7 M7 7L8 20H16L17 7 M10 11V17 M14 11V17"
+                            onClicked: player.removeBookmark(mark.index)
+                        }
+                    }
+                }
+                Label {
+                    anchors.centerIn: parent
+                    visible: bookmarkList.count === 0
+                    text: qsTr("No bookmarks for this movie yet.")
+                }
+            }
+            Button {
+                action: bookmarkAction
+            }
         }
     }
     DestinationPicker {
@@ -165,7 +300,10 @@ ApplicationWindow {
         text: qsTr("Open subtitles…")
         enabled: player.loaded && player.hasVideo
         shortcut: "Ctrl+Shift+S"
-        onTriggered: subtitlePicker.open()
+        onTriggered: {
+            subtitlePicker.prepareFolder()
+            subtitlePicker.open()
+        }
     }
     Action {
         id: toggleSubtitles
@@ -502,7 +640,7 @@ ApplicationWindow {
         sequence: "Escape"
         enabled: window.fullScreen && !inspector.visible && !audioSettings.visible
                  && !preferences.visible && !savedLists.visible && !subtitleSettings.visible
-                 && !pictureSettings.visible
+                 && !pictureSettings.visible && !bookmarksDialog.visible && !bookmarkName.visible
         onActivated: window.showNormal()
     }
     Action {
@@ -823,6 +961,15 @@ ApplicationWindow {
                 }
             }
             MenuItem { action: demoAction }
+            MenuItem { action: bookmarkAction }
+            MenuItem {
+                action: Action {
+                    text: qsTr("Show bookmarks…")
+                    shortcut: "Ctrl+Shift+B"
+                    enabled: player.canBookmark
+                    onTriggered: bookmarksDialog.open()
+                }
+            }
             Component.onCompleted: {
                 for (const action of window.extraMediaActions)
                     mediaMenu.addAction(action)
@@ -1060,6 +1207,18 @@ ApplicationWindow {
                             to: Math.max(1, player.durationMs)
                             live: false
                             onPressedChanged: if (!pressed) player.seek(value)
+                            Repeater {
+                                model: player.library.bookmarks
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: 3
+                                    height: 7
+                                    radius: 1
+                                    color: "#ffd08b"
+                                    x: timeline.background.x + timeline.background.width * modelData.position / timeline.to - width / 2
+                                    y: timeline.background.y - height - 2
+                                }
+                            }
                             Connections {
                                 target: player
                                 function onPlaybackChanged() {
@@ -1156,7 +1315,8 @@ ApplicationWindow {
                                 width: 90
                                 to: 2
                                 stepSize: 0.01
-                                snapMode: Slider.SnapAlways
+                                snapMode: Slider.NoSnap
+                                live: true
                                 anchors.verticalCenter: parent.verticalCenter
                                 Accessible.name: qsTr("Volume")
                                 Accessible.description: volumePercent.text
@@ -1168,7 +1328,11 @@ ApplicationWindow {
                                     color: "white"
                                     visible: Math.abs(volume.visualPosition - 0.5) > 0.1
                                 }
-                                value: player.volume
+                                Binding on value {
+                                    when: !volume.pressed
+                                    value: player.volume
+                                    restoreMode: Binding.RestoreNone
+                                }
                                 opacity: muteAction.checked ? 0.45 : 1
                                 onMoved: {
                                     player.volume = value

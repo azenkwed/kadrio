@@ -18,6 +18,7 @@ class PlayerLibrary : public QObject
     Q_PROPERTY(bool recentEnabled READ recentEnabled WRITE setRecentEnabled NOTIFY preferencesChanged)
     Q_PROPERTY(QStringList recentFiles READ recentFiles NOTIFY recentFilesChanged)
     Q_PROPERTY(QStringList names READ names NOTIFY playlistsChanged)
+    Q_PROPERTY(QVariantList bookmarks READ bookmarks NOTIFY bookmarksChanged)
 
 public:
     QVariantMap options() const { return m_options; }
@@ -42,6 +43,10 @@ public:
     bool save(const QString &name, const QStringList &paths);
     Q_INVOKABLE void remove(const QString &name);
     Q_INVOKABLE void clearHistory();
+    QVariantList bookmarks() const;
+    bool addBookmark(qint64 positionMs, const QString &name);
+    Q_INVOKABLE void renameBookmark(const QString &id, const QString &name);
+    void removeBookmark(int index);
 
     void opened(const QString &path);
     qint64 resumePosition(const QString &path, qint64 durationUs) const;
@@ -55,6 +60,7 @@ signals:
     void preferencesChanged();
     void recentFilesChanged();
     void playlistsChanged();
+    void bookmarksChanged();
 
 private:
     QVariantMap m_options;
@@ -62,6 +68,8 @@ private:
     QStringList m_recent;
     QVariantMap m_positions;
     QVariantMap m_lists;
+    QVariantMap m_bookmarks;
+    QString m_bookmarkPath;
     QString m_active;
     bool m_resumeEnabled = true;
     bool m_recentEnabled = true;

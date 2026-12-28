@@ -772,6 +772,43 @@ private slots:
         QCOMPARE(audio->resets, resets);
     }
 
+    void bookmarksPersistJumpAndDeleteForEachMovie()
+    {
+        QTemporaryDir directory;
+        const auto settings = directory.filePath("player.ini");
+        const auto clip = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "long-seek.mp4"));
+        {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.loadSettings(settings);
+            player.openFiles({clip});
+            QTRY_VERIFY(player.playing());
+            player.togglePlayback();
+            player.seek(8000);
+            QVERIFY(player.addBookmark());
+            QVERIFY(!player.addBookmark());
+            player.library()->clearHistory();
+            player.seek(4000);
+            QVERIFY(player.addBookmark("Scene"));
+            QCOMPARE(player.library()->bookmarks().size(), 2);
+            QCOMPARE(player.library()->bookmarks().first().toMap().value("name").toString(), "Scene");
+            player.seek(9000);
+            player.jumpToBookmark(0);
+            QCOMPARE(player.positionMs(), 4000);
+            QVERIFY(player.paused());
+            player.removeBookmark(1);
+            QCOMPARE(player.library()->bookmarks().size(), 1);
+            player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4"))});
+            QTRY_VERIFY(player.playing());
+            QVERIFY(player.library()->bookmarks().isEmpty());
+        }
+        PlayerController restored(std::make_unique<FakeAudio>(), nullptr);
+        restored.loadSettings(settings);
+        restored.openFiles({clip});
+        QTRY_VERIFY(restored.playing());
+        QCOMPARE(restored.library()->bookmarks().size(), 1);
+        QCOMPARE(restored.library()->bookmarks().first().toMap().value("position").toLongLong(), 4000);
+    }
+
     void queueEditsKeepThePlayingCopyAndFollowTheNewOrder()
     {
         auto *audio = new FakeAudio;

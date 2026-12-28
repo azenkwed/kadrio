@@ -77,6 +77,12 @@ Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including i
 - If the selected output disappears, playback pauses. When it returns, Kadrio resumes at the same position if you were playing. A paused video stays paused. You can also choose another device or select **Play without audio**. Silent playback continues until you select an output or open another file.
 - **Audio delay** adjusts sound for videos. If you hear a word before the speaker’s lips move, try **100 ms**. If you hear it too late, try **−100 ms**. Use the arrows for 50 ms steps or type a value from −5000 to 5000 and press **Enter**. **Reset** restores zero delay. Audio-only files and Pro exports are unaffected.
 
+## Bookmarks
+
+While playing or pausing a local file, press **Ctrl+B** or choose **Media → Bookmark this moment**. A gold mark appears above the timeline. Kadrio saves the exact position once, even if you press the shortcut again while paused.
+
+Press **Ctrl+Shift+B** or choose **Media → Show bookmarks** to browse the current file’s bookmarks in time order. Select a row to jump to it. Use the pencil to name a moment and the trash icon to delete it. Bookmarks survive clearing playback history and reopening Kadrio. They’re linked to the file’s path, so moving or renaming the file changes which bookmarks appear.
+
 ## Subtitles
 
 Open a video first. Both editions display one subtitle track at a time.
@@ -84,7 +90,7 @@ Open a video first. Both editions display one subtitle track at a time.
 | To use | What to do |
 | --- | --- |
 | A matching file | Put `Movie.srt`, `Movie.vtt`, `Movie.ass` or `Movie.sup` next to `Movie.mp4` before opening it. Kadrio checks in that order. |
-| A different file | Drop a subtitle file onto the video or choose **Video → Subtitles → Open subtitles**. |
+| A different file | Drop a subtitle file onto the video or choose **Video → Subtitles → Open subtitles**. For a local video, the picker starts in the video’s folder. |
 | An embedded track | Choose the track under **Video → Subtitles**. Loading may take a moment for a large movie. |
 | No captions | Press **V** to hide them. Press it again to restore the current track. |
 
@@ -166,6 +172,8 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | V | Hide or show loaded subtitles |
 | Ctrl+I | Show file details |
 | Ctrl+L | Show or hide the playlist |
+| Ctrl+B | Bookmark the current position |
+| Ctrl+Shift+B | Browse, rename or delete bookmarks |
 | Ctrl+Shift+L | Save a playlist or append a saved list |
 | Ctrl+, | Open preferences |
 | ↑ / ↓ / Enter | Browse with the arrows and play the highlighted item with Enter |

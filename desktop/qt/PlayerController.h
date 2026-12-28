@@ -56,6 +56,7 @@ class PlayerController : public QObject
     Q_PROPERTY(bool loaded READ loaded NOTIFY mediaChanged)
     Q_PROPERTY(bool hasVideo READ hasVideo NOTIFY mediaChanged)
     Q_PROPERTY(bool currentSourceLocal READ currentSourceLocal NOTIFY mediaChanged)
+    Q_PROPERTY(bool canBookmark READ canBookmark NOTIFY playbackChanged)
     Q_PROPERTY(bool hardwareDecoding READ hardwareDecoding WRITE setHardwareDecoding NOTIFY hardwareDecodingChanged)
     Q_PROPERTY(QString videoDecoder READ videoDecoder NOTIFY mediaChanged)
     Q_PROPERTY(bool nativeVideo MEMBER m_nativeVideo)
@@ -184,6 +185,10 @@ public:
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void stop();
     Q_INVOKABLE void seek(qint64 positionMs);
+    bool canBookmark() const { return m_loaded && m_info.track_count && durationMs() > 0 && currentSourceLocal(); }
+    Q_INVOKABLE bool addBookmark(const QString &name = {});
+    Q_INVOKABLE void jumpToBookmark(int index);
+    Q_INVOKABLE void removeBookmark(int index);
     Q_INVOKABLE void previewFrame(qint64 positionMs);
     Q_INVOKABLE void dismissError();
 
