@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include <QTemporaryDir>
+#include <QProcess>
 #include <QThreadPool>
 #include <QVideoFrame>
 #include <QVideoSink>
@@ -1516,6 +1517,20 @@ private slots:
         QCOMPARE(player.currentIndex(), 1);
         QCOMPARE(player.durationMs(), 90000);
         QVERIFY(!player.hasVideo());
+    }
+
+    void processExitsCleanlyWithReplayInFlight()
+    {
+        // The replay starts fresh decoder jobs just before the controller dies.
+        // Check the process exit, including teardown after Qt Test prints PASS.
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            QProcess child;
+            child.setProcessChannelMode(QProcess::MergedChannels);
+            child.start(QCoreApplication::applicationFilePath(), {"opensLocalFilesAndAdvancesOnlyOnce"});
+            QVERIFY2(child.waitForFinished(20000), qPrintable(child.errorString()));
+            const auto output = child.readAll();
+            QVERIFY2(child.exitStatus() == QProcess::NormalExit && child.exitCode() == 0, output.constData());
+        }
     }
 
     void opensLocalFilesAndAdvancesOnlyOnce()

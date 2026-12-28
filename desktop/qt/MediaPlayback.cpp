@@ -1,6 +1,7 @@
 #include "MediaPlayback.h"
 
 #include <QAbstractVideoBuffer>
+#include <QApplicationStatic>
 #include <QThreadPool>
 
 #include <algorithm>
@@ -70,6 +71,14 @@ public:
     DecoderPool() { setMaxThreadCount(std::max(2, maxThreadCount())); }
 };
 
+// A decoder can release the last reader while Qt is shutting down. Members
+// are destroyed in reverse order, so all decoders join before cleanup drains.
+struct PlaybackPools {
+    QThreadPool cleanup;
+    DecoderPool decoders;
+};
+Q_APPLICATION_STATIC(PlaybackPools, playbackPools)
+
 kadrio_pcm_format pcmFormat(const QAudioFormat &format)
 {
     return format.sampleFormat() == QAudioFormat::Float ? KADRIO_PCM_F32 : KADRIO_PCM_S16;
@@ -97,8 +106,9 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
     if (!m_readers && !path.startsWith("http:", Qt::CaseInsensitive)
         && !path.startsWith("https:", Qt::CaseInsensitive)) {
         // Closing a mounted file can block. Never do that on the GUI thread.
-        m_readers.reset(new PlaybackReaders, [](PlaybackReaders *readers) {
-            QThreadPool::globalInstance()->start([readers] { delete readers; });
+        // Capture the live pool now, without looking up Qt globals at teardown.
+        m_readers.reset(new PlaybackReaders, [cleanup = &playbackPools->cleanup](PlaybackReaders *readers) {
+            cleanup->start([readers] { delete readers; });
         });
     }
     const bool video = videoIndex >= 0;
@@ -155,8 +165,7 @@ void MediaPlayback::decode(const QString &path, kadrio_track_kind kind, qint64 s
                                         index >= 0, index, pcmFormat(m_format),
                                         kind == KADRIO_VIDEO && m_hardware,
                                         kind == KADRIO_VIDEO && m_acceptYuv};
-    static DecoderPool pool;
-    pool.start([output = m_output, path, request, readers = m_readers] {
+    playbackPools->decoders.start([output = m_output, path, request, readers = m_readers] {
         if (kadrio_output_cancelled(output.get())) {
             return;
         }
