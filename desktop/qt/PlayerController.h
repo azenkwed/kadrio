@@ -187,6 +187,7 @@ public:
     Q_INVOKABLE void seek(qint64 positionMs);
     bool canBookmark() const { return m_loaded && m_info.track_count && durationMs() > 0 && currentSourceLocal(); }
     Q_INVOKABLE bool addBookmark(const QString &name = {});
+    Q_INVOKABLE bool addBookmarkAt(qint64 positionMs);
     Q_INVOKABLE void jumpToBookmark(int index);
     Q_INVOKABLE void removeBookmark(int index);
     Q_INVOKABLE void previewFrame(qint64 positionMs);

@@ -10,7 +10,6 @@ Rectangle {
     required property Action addFilesAction
     required property Action addFolderAction
     required property Action clearPlaylistAction
-    signal closeRequested()
 
     color: "#1d1e29"
     property string kind: ""
@@ -27,25 +26,6 @@ Rectangle {
     ColumnLayout {
         anchors { fill: parent; margins: 14 }
         spacing: 12
-        RowLayout {
-            Label {
-                Layout.fillWidth: true
-                text: qsTr("Playlist")
-                font.pixelSize: 18
-                font.weight: Font.DemiBold
-            }
-            IconButton {
-                action: pane.clearPlaylistAction
-                objectName: "clearPlaylistButton"
-                text: qsTr("Clear playlist")
-                path: "M4 7H20 M9 7V4H15V7 M7 7L8 20H16L17 7 M10 11V17 M14 11V17"
-            }
-            IconButton {
-                text: qsTr("Close playlist")
-                path: "M6 6L18 18 M6 18L18 6"
-                onClicked: pane.closeRequested()
-            }
-        }
         RowLayout {
             Layout.fillWidth: true
             spacing: 2
@@ -429,9 +409,17 @@ Rectangle {
             color: "#ffcab7"
             wrapMode: Text.Wrap
         }
-        Button {
-            Layout.fillWidth: true
-            action: pane.addFilesAction
+        RowLayout {
+            Button {
+                Layout.fillWidth: true
+                action: pane.addFilesAction
+            }
+            IconButton {
+                action: pane.clearPlaylistAction
+                objectName: "clearPlaylistButton"
+                text: qsTr("Clear playlist")
+                path: "M4 7H20 M9 7V4H15V7 M7 7L8 20H16L17 7 M10 11V17 M14 11V17"
+            }
         }
         Button {
             Layout.fillWidth: true

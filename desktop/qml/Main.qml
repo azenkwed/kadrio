@@ -152,11 +152,12 @@ ApplicationWindow {
         text: qsTr("Bookmark this moment")
         enabled: player.canBookmark
         shortcut: "Ctrl+B"
-        onTriggered: {
-            bookmarkNotice.text = player.addBookmark("") ? qsTr("Bookmark saved at %1").arg(window.timeLabel(player.positionMs))
-                                                        : qsTr("Already bookmarked")
-            bookmarkNotice.show(bookmarkNotice.text, 1600)
-        }
+        onTriggered: window.saveMoment(player.positionMs)
+    }
+    function saveMoment(position: real) {
+        const saved = player.addBookmarkAt(position)
+        bookmarkNotice.show(saved ? qsTr("Bookmark saved at %1").arg(window.timeLabel(position))
+                                  : qsTr("Already bookmarked"), 1600)
     }
     ToolTip {
         id: bookmarkNotice
@@ -187,104 +188,96 @@ ApplicationWindow {
             player.library.renameBookmark(bookmarkId, bookmarkTitle.text)
         }
     }
-    Dialog {
-        id: bookmarksDialog
-        objectName: "bookmarksDialog"
-        title: qsTr("Bookmarks")
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        width: Math.min(500, parent.width - 40)
-        height: Math.min(520, parent.height - 40)
-        modal: true
-        focus: true
-        onOpened: bookmarkList.forceActiveFocus()
-        Connections {
-            target: player
-            function onMediaChanged() {
-                if (!player.loaded) {
-                    bookmarkName.close()
-                    bookmarksDialog.close()
-                }
+    Connections {
+        target: player
+        function onMediaChanged() {
+            if (!player.loaded) {
+                bookmarkName.close()
+                videoMenu.close()
             }
         }
-        standardButtons: Dialog.Close
-        contentItem: ColumnLayout {
-            Label {
-                Layout.fillWidth: true
-                text: player.currentName
-                textFormat: Text.PlainText
-                elide: Text.ElideMiddle
-            }
-            ListView {
-                id: bookmarkList
-                objectName: "bookmarkList"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                model: player.library.bookmarks
-                clip: true
-                ScrollBar.vertical: ScrollBar {}
-                Keys.onReturnPressed: if (currentItem) currentItem.click()
-                delegate: ItemDelegate {
-                    id: mark
-                    required property int index
-                    required property var modelData
-                    width: ListView.view.width
-                    height: 46
-                    rightPadding: bookmarkTools.width + 18
-                    highlighted: ListView.isCurrentItem && bookmarkList.activeFocus
-                    text: window.timeLabel(modelData.position) + "." + String(modelData.position % 1000).padStart(3, "0") + "  "
-                          + (modelData.name.length ? modelData.name : qsTr("Bookmark %1").arg(index + 1))
-                    contentItem: Label {
+    }
+    component BookmarkPane: ColumnLayout {
+        spacing: 10
+        onVisibleChanged: if (visible) bookmarkList.forceActiveFocus()
+        Label {
+            Layout.fillWidth: true
+            text: player.currentName
+            textFormat: Text.PlainText
+            elide: Text.ElideMiddle
+        }
+        ListView {
+            id: bookmarkList
+            objectName: "bookmarkList"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            model: player.library.bookmarks
+            clip: true
+            ScrollBar.vertical: ScrollBar {}
+            Keys.onReturnPressed: if (currentItem) currentItem.click()
+            delegate: ItemDelegate {
+                id: mark
+                required property int index
+                required property var modelData
+                width: ListView.view.width
+                height: 56
+                rightPadding: bookmarkTools.width + 18
+                highlighted: ListView.isCurrentItem && bookmarkList.activeFocus
+                text: modelData.name || qsTr("Bookmark %1").arg(index + 1)
+                readonly property string timestamp: window.timeLabel(modelData.position) + "." + String(modelData.position % 1000).padStart(3, "0")
+                Accessible.name: text + " " + timestamp
+                contentItem: ColumnLayout {
+                    spacing: 2
+                    Label {
+                        Layout.fillWidth: true
                         text: mark.text
                         textFormat: Text.PlainText
-                        verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                     }
-                    onClicked: {
-                        player.jumpToBookmark(index)
-                        bookmarksDialog.close()
+                    Label { text: mark.timestamp; color: "#b9bac7"; font.pixelSize: 12 }
+                }
+                onClicked: player.jumpToBookmark(index)
+                Row {
+                    id: bookmarkTools
+                    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                    IconButton {
+                        objectName: "clipBookmark"
+                        visible: window.canClipBookmark
+                        text: qsTr("Create meme clip from this bookmark")
+                        path: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
+                        onClicked: window.clipBookmarkRequested(mark.modelData.position)
                     }
-                    Row {
-                        id: bookmarkTools
-                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        IconButton {
-                            objectName: "clipBookmark"
-                            visible: window.canClipBookmark
-                            text: qsTr("Create meme clip from this bookmark")
-                            path: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
-                            onClicked: {
-                                const position = mark.modelData.position
-                                bookmarksDialog.close()
-                                window.clipBookmarkRequested(position)
-                            }
-                        }
-                        IconButton {
-                            objectName: "renameBookmark"
-                            text: qsTr("Rename bookmark")
-                            path: "M4 20L5 15L17 3L21 7L9 19Z M14 6L18 10"
-                            onClicked: {
-                                bookmarkName.bookmarkId = mark.modelData.id
-                                bookmarkTitle.text = mark.modelData.name
-                                bookmarkName.open()
-                            }
-                        }
-                        IconButton {
-                            objectName: "deleteBookmark"
-                            text: qsTr("Delete bookmark")
-                            path: "M4 7H20 M9 7V4H15V7 M7 7L8 20H16L17 7 M10 11V17 M14 11V17"
-                            onClicked: player.removeBookmark(mark.index)
+                    IconButton {
+                        objectName: "renameBookmark"
+                        text: qsTr("Rename bookmark")
+                        path: "M4 20L5 15L17 3L21 7L9 19Z M14 6L18 10"
+                        onClicked: {
+                            bookmarkName.bookmarkId = mark.modelData.id
+                            bookmarkTitle.text = mark.modelData.name
+                            bookmarkName.open()
                         }
                     }
-                }
-                Label {
-                    anchors.centerIn: parent
-                    visible: bookmarkList.count === 0
-                    text: qsTr("No bookmarks for this movie yet.")
+                    IconButton {
+                        objectName: "deleteBookmark"
+                        text: qsTr("Delete bookmark")
+                        path: "M4 7H20 M9 7V4H15V7 M7 7L8 20H16L17 7 M10 11V17 M14 11V17"
+                        onClicked: player.removeBookmark(mark.index)
+                    }
                 }
             }
-            Button {
-                action: bookmarkAction
+            Label {
+                anchors.centerIn: parent
+                visible: bookmarkList.count === 0
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                text: player.canBookmark ? qsTr("No bookmarks yet. Press Ctrl+B to save a moment.")
+                                         : qsTr("Open a local file to see its bookmarks.")
             }
+        }
+        Button {
+            Layout.fillWidth: true
+            action: bookmarkAction
         }
     }
     DestinationPicker {
@@ -477,7 +470,7 @@ ApplicationWindow {
     }
 
     function addFolder(folder: url) {
-        playlistAction.checked = true
+        window.sideTab = 0
         player.enqueueFolder(folder)
     }
     FolderDialog {
@@ -654,7 +647,7 @@ ApplicationWindow {
         sequence: "Escape"
         enabled: window.fullScreen && !inspector.visible && !audioSettings.visible
                  && !preferences.visible && !savedLists.visible && !subtitleSettings.visible
-                 && !pictureSettings.visible && !bookmarksDialog.visible && !bookmarkName.visible
+                 && !pictureSettings.visible && !bookmarkName.visible
         onActivated: window.showNormal()
     }
     Action {
@@ -837,11 +830,18 @@ ApplicationWindow {
         duration: media.durationMs ? window.timeLabel(media.durationMs) + "."
                   + String(media.durationMs % 1000).padStart(3, "0") : qsTr("Unknown duration")
     }
+    property int sideTab: -1
     Action {
         id: playlistAction
         text: qsTr("Playlist")
-        checkable: true
         shortcut: "Ctrl+L"
+        onTriggered: window.sideTab = window.sideTab === 0 ? -1 : 0
+    }
+    Action {
+        id: bookmarksAction
+        text: qsTr("Show bookmarks")
+        shortcut: "Ctrl+Shift+B"
+        onTriggered: window.sideTab = 1
     }
     PreferencesDialog {
         id: preferences
@@ -913,7 +913,7 @@ ApplicationWindow {
                     enabled: savedPicker.currentIndex >= 0
                     onClicked: {
                         player.addPlaylist(savedPicker.currentText)
-                        playlistAction.checked = true
+                        window.sideTab = 0
                         savedLists.close()
                     }
                 }
@@ -976,14 +976,7 @@ ApplicationWindow {
             }
             MenuItem { action: demoAction }
             MenuItem { action: bookmarkAction }
-            MenuItem {
-                action: Action {
-                    text: qsTr("Show bookmarks…")
-                    shortcut: "Ctrl+Shift+B"
-                    enabled: player.canBookmark
-                    onTriggered: bookmarksDialog.open()
-                }
-            }
+            MenuItem { action: bookmarksAction }
             Component.onCompleted: {
                 for (const action of window.extraMediaActions)
                     mediaMenu.addAction(action)
@@ -1144,7 +1137,7 @@ ApplicationWindow {
     onFullScreenChanged: {
         reveal.stop()
         if (fullScreen)
-            playlistAction.checked = false
+            sideTab = -1
     }
     RowLayout {
         anchors.fill: parent
@@ -1177,6 +1170,23 @@ ApplicationWindow {
             PlayerSurface {
                 id: surface
                 objectName: "playerSurface"
+                TapHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    acceptedButtons: Qt.RightButton
+                    enabled: player.canBookmark && player.hasVideo
+                    onPressedChanged: if (pressed) videoMenu.positionMs = player.positionMs
+                    onTapped: point => videoMenu.popup(point.position.x, point.position.y)
+                }
+                Menu {
+                    id: videoMenu
+                    objectName: "videoMenu"
+                    property real positionMs
+                    MenuItem {
+                        text: bookmarkAction.text
+                        enabled: player.canBookmark
+                        onTriggered: window.saveMoment(videoMenu.positionMs)
+                    }
+                }
                 anchors.fill: parent
                 anchors.bottomMargin: window.fullScreen ? 0 : controls.height
                 overlayHeight: window.fullScreen && window.showControls ? controls.height : 0
@@ -1295,7 +1305,14 @@ ApplicationWindow {
                             IconButton {
                                 action: playlistAction
                                 objectName: "playlistButton"
+                                checked: window.sideTab === 0
                                 path: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
+                            }
+                            IconButton {
+                                objectName: "bookmarksButton"
+                                action: bookmarksAction
+                                checked: window.sideTab === 1
+                                path: "M6 3H18V21L12 17L6 21Z"
                             }
                             IconButton {
                                 objectName: "stopButton"
@@ -1309,7 +1326,7 @@ ApplicationWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             x: Math.max(fileButtons.width + 6,
                                         Math.min((parent.width - width) / 2, audioButtons.x - width - 6))
-                            spacing: 12
+                            spacing: transport.width < 500 ? 2 : 12
                             IconButton {
                                 objectName: "previousItemButton"
                                 action: previousAction
@@ -1408,15 +1425,40 @@ ApplicationWindow {
             }
         }
 
-        PlaylistPane {
-            controller: player
-            addFilesAction: enqueueAction
-            addFolderAction: folderAction
-            clearPlaylistAction: clearPlaylistAction
-            onCloseRequested: playlistAction.trigger()
-            visible: playlistAction.checked
-            Layout.preferredWidth: Math.min(288, window.width * 0.31)
+        Rectangle {
+            visible: window.sideTab >= 0
+            color: "#1d1e29"
+            Layout.preferredWidth: Math.min(320, window.width * 0.32)
             Layout.fillHeight: true
+            RowLayout {
+                id: paneHeader
+                anchors { top: parent.top; left: parent.left; right: parent.right; margins: 8 }
+                TabBar {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    currentIndex: Math.max(0, window.sideTab)
+                    onCurrentIndexChanged: if (window.sideTab >= 0 && currentIndex >= 0) window.sideTab = currentIndex
+                    TabButton { objectName: "playlistTab"; text: qsTr("Playlist") }
+                    TabButton { objectName: "bookmarksTab"; text: qsTr("Bookmarks") }
+                }
+                IconButton {
+                    text: qsTr("Close panel")
+                    path: "M6 6L18 18 M6 18L18 6"
+                    onClicked: window.sideTab = -1
+                }
+            }
+            PlaylistPane {
+                anchors { top: paneHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+                visible: window.sideTab === 0
+                controller: player
+                addFilesAction: enqueueAction
+                addFolderAction: folderAction
+                clearPlaylistAction: clearPlaylistAction
+            }
+            BookmarkPane {
+                anchors { top: paneHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 }
+                visible: window.sideTab === 1
+            }
         }
     }
 }

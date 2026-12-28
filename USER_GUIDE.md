@@ -79,9 +79,9 @@ Open **Audio → Output device and sync** or press **Ctrl+Shift+A**, including i
 
 ## Bookmarks
 
-While playing or pausing a local file, press **Ctrl+B** or choose **Media → Bookmark this moment**. A gold mark appears above the timeline. Kadrio saves the exact position once, even if you press the shortcut again while paused.
+While playing or pausing a local file, press **Ctrl+B** or choose **Media → Bookmark this moment**. You can also right-click the video and choose **Bookmark this moment**. Kadrio saves the position where you right-clicked, even if playback continues while you choose the command. A gold mark appears above the timeline.
 
-Press **Ctrl+Shift+B** or choose **Media → Show bookmarks** to browse the current file’s bookmarks in time order. Select a row to jump to it. Use the pencil to name a moment and the trash icon to delete it. Bookmarks survive clearing playback history and reopening Kadrio. They’re linked to the file’s path, so moving or renaming the file changes which bookmarks appear.
+Click the bookmark icon beside the playlist icon, press **Ctrl+Shift+B** or choose **Media → Show bookmarks**. Switch between **Playlist** and **Bookmarks** using the tabs at the top of the side panel. Select a bookmark to jump to it while keeping the list open. Use the pencil to name a moment and the trash icon to delete it. Bookmarks survive clearing playback history and reopening Kadrio. They’re linked to the file’s path, so moving or renaming the file changes which bookmarks appear.
 
 ## Subtitles
 

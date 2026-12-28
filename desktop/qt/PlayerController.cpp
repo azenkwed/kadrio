@@ -1345,6 +1345,12 @@ bool PlayerController::addBookmark(const QString &name)
     return canBookmark() && m_library.addBookmark(positionMs(), name);
 }
 
+bool PlayerController::addBookmarkAt(qint64 positionMs)
+{
+    return canBookmark() && positionMs >= 0 && positionMs <= durationMs()
+        && m_library.addBookmark(positionMs, {});
+}
+
 void PlayerController::jumpToBookmark(int index)
 {
     const auto rows = m_library.bookmarks();

@@ -54,8 +54,8 @@ TestCase {
         tryCompare(player, "seeking", false)
         const original = player.positionMs
         keyClick(Qt.Key_B, Qt.ControlModifier | Qt.ShiftModifier)
-        tryCompare(findChild(window, "bookmarksDialog"), "opened", true)
         const list = findChild(window, "bookmarkList")
+        tryCompare(list, "visible", true)
         tryVerify(() => !!list.itemAtIndex(0))
         const clip = findChild(list.itemAtIndex(0), "clipBookmark")
         tryCompare(clip, "visible", true)
