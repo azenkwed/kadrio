@@ -29,6 +29,7 @@ public:
         qint64 audioMs = 0;
     };
     Buffers buffers() const;
+    bool refilling() const { return m_refilling; }
 
     struct Update {
         QVideoFrame picture;
@@ -69,6 +70,7 @@ private:
     bool m_audio;
     bool m_silent;
     bool m_ready = false;
+    bool m_refilling = false;
     bool m_previewDelivered = false;
     bool m_delayed = false;
     bool m_hardware;

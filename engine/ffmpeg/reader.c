@@ -220,10 +220,49 @@ struct kadrio_seek_reader {
     kadrio_media_info info;
 };
 
+// Coalesce small demuxer requests on mounted files. Each playback worker
+// owns one bounded buffer, so audio and video can seek independently.
+static int read_block(void *opaque, uint8_t *buffer, int size)
+{
+    return avio_read(opaque, buffer, size);
+}
+
+static int64_t seek_block(void *opaque, int64_t offset, int whence)
+{
+    if (whence & AVSEEK_SIZE)
+        return avio_size(opaque);
+    return avio_seek(opaque, offset, whence & ~AVSEEK_FORCE);
+}
+
+static void buffer_playback_file(AVIOContext **file)
+{
+    const int size = 256 * 1024;
+    uint8_t *buffer = av_malloc(size);
+    if (!buffer)
+        return;
+    AVIOContext *io = avio_alloc_context(buffer, size, 0, *file, read_block, NULL, seek_block);
+    if (!io) {
+        av_free(buffer);
+        return;
+    }
+    *file = io;
+}
+
+static void close_file_io(AVIOContext **file)
+{
+    if (*file && (*file)->read_packet == read_block) {
+        AVIOContext *source = (*file)->opaque;
+        av_freep(&(*file)->buffer);
+        avio_context_free(file);
+        *file = source;
+    }
+    avio_closep(file);
+}
+
 static void close_reader(kadrio_seek_reader *reader)
 {
     avformat_close_input(&reader->input);
-    avio_closep(&reader->io);
+    close_file_io(&reader->io);
 }
 
 kadrio_seek_reader *kadrio_seek_reader_create(const char *path)
@@ -481,6 +520,8 @@ static bool read_input(const char *path, kadrio_media_info *info,
         if (result < 0) {
             goto done;
         }
+        if (reader && info->size_bytes >= 1024 * 1024 && (io->seekable & AVIO_SEEKABLE_NORMAL))
+            buffer_playback_file(&io);
         input->pb = io;
         input->flags |= AVFMT_FLAG_CUSTOM_IO;
     }
@@ -550,7 +591,7 @@ select_track:
 done:
     av_dict_free(&options);
     avformat_close_input(&input);
-    avio_closep(&io);
+    close_file_io(&io);
     if (reader)
         reader->interrupt = (interrupt_context){0};
     av_free(url);

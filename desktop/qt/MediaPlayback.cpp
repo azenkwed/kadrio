@@ -351,7 +351,14 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
             update.deviceFailed = true;
             return update;
         }
-        int bytes = status.audio_bytes;
+        // After an underrun on a mounted drive, refill before feeding the
+        // device again. Keep the final partial buffer and short files playable.
+        if (m_readers && !m_silent && !status.audio_done && !status.audio_bytes
+            && m_pendingAudio.isEmpty() && m_written && m_device.drained())
+            m_refilling = true;
+        if (m_refilling && (status.audio_done || status.audio_bytes >= m_format.bytesForDuration(150000)))
+            m_refilling = false;
+        int bytes = m_refilling ? 0 : status.audio_bytes;
         if (m_silent) {
             // Pace silent playback too. Discarding an entire ring per tick
             // would let the decoder race ahead through the whole file.

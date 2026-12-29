@@ -184,6 +184,7 @@ public:
     Q_INVOKABLE void selectVideo(int streamIndex);
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void stop();
+    Q_INVOKABLE int bufferProgress() const;
     Q_INVOKABLE QString playbackStatistics() const;
     Q_INVOKABLE void seek(qint64 positionMs);
     bool canBookmark() const { return m_loaded && m_info.track_count && durationMs() > 0 && currentSourceLocal(); }

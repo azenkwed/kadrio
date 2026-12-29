@@ -1351,6 +1351,23 @@ ApplicationWindow {
                     onTriggered: seekFeedback.visible = true
                 }
                 Label {
+                    id: bufferFeedback
+                    property int percent: -1
+                    anchors.centerIn: parent
+                    visible: player.playing && !player.seeking && percent >= 0
+                    padding: 12
+                    color: "white"
+                    text: qsTr("Buffering… %1%").arg(percent)
+                    background: Rectangle { radius: 6; color: "#cc000000" }
+                    Timer {
+                        interval: 200
+                        running: player.playing
+                        repeat: true
+                        triggeredOnStart: true
+                        onTriggered: bufferFeedback.percent = player.bufferProgress()
+                    }
+                }
+                Label {
                     id: seekFeedback
                     objectName: "seekFeedback"
                     anchors.centerIn: parent

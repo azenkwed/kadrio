@@ -1437,6 +1437,13 @@ void PlayerController::seek(qint64 positionMs)
     }
 }
 
+int PlayerController::bufferProgress() const
+{
+    if (!m_streams || !playing() || !m_streams->refilling())
+        return -1;
+    return int(std::min<qint64>(99, m_streams->buffers().audioMs * 100 / 150));
+}
+
 QString PlayerController::playbackStatistics() const
 {
     QStringList lines;

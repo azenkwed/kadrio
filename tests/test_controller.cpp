@@ -1492,6 +1492,29 @@ private slots:
         }
     }
 
+    void bufferedFileReopensAfterBackwardSeek()
+    {
+        QTemporaryDir folder;
+        const auto path = folder.filePath("buffered.mp4");
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "long-seek.mp4"), path));
+        QVERIFY(QFile::resize(path, 2 * 1024 * 1024));
+        QVideoSink sink;
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.setVideoSink(&sink);
+        player.openFiles({QUrl::fromLocalFile(path)});
+        QTRY_VERIFY(player.loaded());
+        player.togglePlayback();
+        for (auto target : {9000, 1000, 0}) {
+            player.seek(target);
+            QTRY_VERIFY(!player.seeking());
+            QVERIFY2(player.error().isEmpty(), qPrintable(player.error()));
+            const auto frame = sink.videoFrame();
+            QVERIFY(frame.isValid());
+            QVERIFY(frame.startTime() <= target * 1000 && frame.endTime() > target * 1000);
+        }
+        QCOMPARE(player.bufferProgress(), -1);
+    }
+
     void switchDuringFrameDeliveryDiscardsOldOutput()
     {
         auto *audio = new FakeAudio;
