@@ -66,6 +66,8 @@ struct Inspection {
 Inspection inspect(const QString &path, std::shared_ptr<std::atomic_bool> flag)
 {
     Inspection result;
+    if (flag->load())
+        return result;
     kadrio_error error{};
     auto cancelled = [](void *user) { return static_cast<std::atomic_bool *>(user)->load(); };
     if (!kadrio_inspect_file(path.toUtf8().constData(), &result.info, cancelled, flag.get(), &error)) {
@@ -742,6 +744,8 @@ void PlayerController::setHardwareDecoding(bool enabled)
 void PlayerController::setVideoSink(QVideoSink *sink)
 {
     if (m_videoSink != sink) {
+        if (m_videoSink)
+            m_videoSink->setVideoFrame({});
         m_videoSink = sink;
         emit videoSinkChanged();
     }
@@ -878,6 +882,8 @@ void PlayerController::clearOutput(bool keepPicture)
         *m_inspection = true;
         m_inspection.reset();
     }
+    ++m_outputGeneration;
+    m_timer.stop();
     m_streams.reset();
     m_frameStart = m_frameEnd = -1;
     m_recoveringVideo = false;
@@ -885,7 +891,6 @@ void PlayerController::clearOutput(bool keepPicture)
     m_waitingForFrame = false;
     m_seeking = false;
     m_pendingPreviewMs = -1;
-    m_timer.stop();
     if (m_videoSink && !keepPicture) {
         m_videoSink->setVideoFrame({});
     }
@@ -906,13 +911,17 @@ void PlayerController::setCurrentItem(int index, bool play)
     const quint64 request = ++m_request;
     const auto item = m_playlist.value(index);
     clearOutput();
+    if (request != m_request)
+        return;
     m_subtitles.reset();
+    if (request != m_request)
+        return;
     m_currentId = item.id;
     m_details.clear();
     m_info = {};
     m_info.video_index = m_info.audio_index = -1;
     m_pendingAudio = m_pendingVideo = -1;
-    m_hasVideo = m_audioUnavailable = m_silent = false;
+    m_hasVideo = m_audioUnavailable = m_silent = m_resumeOnReconnect = false;
     m_hardwareFailed = false;
     m_videoRecoveries = 0;
     m_videoDecoder.clear();
@@ -927,7 +936,7 @@ void PlayerController::setCurrentItem(int index, bool play)
     emit currentIndexChanged();
     emit mediaChanged();
     publish();
-    if (!m_opening) {
+    if (!m_opening || request != m_request) {
         return;
     }
 
@@ -937,6 +946,7 @@ void PlayerController::setCurrentItem(int index, bool play)
         if (request != m_request) {
             return;
         }
+        m_inspection.reset();
         const auto result = watcher->result();
         if (!result.error.isEmpty()) {
             fail(result.error);
@@ -958,6 +968,8 @@ void PlayerController::setCurrentItem(int index, bool play)
             }
             m_subtitles.setMedia(m_playlist.at(currentIndex()).path, tracks);
         }
+        if (request != m_request)
+            return;
         kadrio_session_open_media(m_session.get(), result.info.duration_us);
         const auto resume = m_library.resumePosition(m_playlist[currentIndex()].path,
                                                      result.info.duration_us);
@@ -1456,6 +1468,7 @@ void PlayerController::tick()
     if (!m_streams) {
         kadrio_session_advance(m_session.get(), qRound64(elapsedUs * m_speed));
     } else {
+        const auto generation = m_outputGeneration;
         const auto update = m_streams->tick(m_session.get(), elapsedUs, m_seeking);
         if (update.retrySoftware) {
             // Restart both workers at the current clock so no picture or
@@ -1526,6 +1539,9 @@ void PlayerController::tick()
             }
             if (m_videoSink) {
                 m_videoSink->setVideoFrame(update.picture);
+                // A direct videoFrameChanged handler may switch files or seek.
+                if (generation != m_outputGeneration)
+                    return;
             }
         }
         if (!update.ready)
@@ -1551,6 +1567,8 @@ void PlayerController::tick()
             m_waitingForFrame = m_opening = m_seeking = false;
             m_loaded = true;
             emit mediaChanged();
+            if (generation != m_outputGeneration)
+                return;
             if (m_pendingPreviewMs >= 0 && !m_waitingForFrame) {
                 const auto target = m_pendingPreviewMs;
                 m_pendingPreviewMs = -1;

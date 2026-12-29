@@ -294,6 +294,7 @@ private:
     QString m_folderError;
     void drainFolder();
     quint64 m_request = 0;
+    quint64 m_outputGeneration = 0;
     bool m_opening = false;
     bool m_failed = false;
     bool m_loaded = false;

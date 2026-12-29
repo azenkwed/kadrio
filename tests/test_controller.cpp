@@ -1492,6 +1492,48 @@ private slots:
         }
     }
 
+    void switchDuringFrameDeliveryDiscardsOldOutput()
+    {
+        auto *audio = new FakeAudio;
+        QVideoSink sink;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        player.setVideoSink(&sink);
+        player.setHardwareDecoding(false);
+        bool switched = false;
+        bool stale = false;
+        connect(&sink, &QVideoSink::videoFrameChanged, &player, [&](const QVideoFrame &frame) {
+            if (switched || !frame.isValid())
+                return;
+            switched = true;
+            player.select(1);
+            stale = !audio->pcm.isEmpty() || sink.videoFrame().isValid();
+        });
+        connect(&player, &PlayerController::mediaChanged, &player, [&] {
+            if (switched && player.currentIndex() == 1 && player.loaded() && player.audioIndex() < 0)
+                stale = true;
+        });
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4")),
+                          QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tone.wav")),
+                          QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "corrupt.mp4"))});
+        QTRY_VERIFY(switched && player.loaded() && player.audioIndex() >= 0);
+        QVERIFY(!stale);
+        QVERIFY(!player.hasVideo());
+        QVERIFY(!sink.videoFrame().isValid());
+        player.select(2);
+        QTRY_VERIFY(player.failed());
+        for (int i = 0; i < 20; ++i)
+            player.select(i % 3);
+        player.select(0);
+        QTRY_VERIFY(player.loaded() && sink.videoFrame().isValid());
+        QVERIFY(player.error().isEmpty());
+        player.seek(200);
+        player.select(1);
+        QTRY_VERIFY(player.loaded());
+        QVERIFY(!sink.videoFrame().isValid());
+        QVERIFY(!player.hasVideo());
+        QVERIFY(player.videoDecoder().isEmpty());
+    }
+
     void corruptMediaCanBeReplaced()
     {
         PlayerController player(std::make_unique<FakeAudio>(), nullptr);
