@@ -1,6 +1,6 @@
 # Kadrio roadmap to 1.0
 
-As of 26 December 2026, [v0.1.32](https://github.com/azenkwed/kadrio/releases/tag/v0.1.32) is available for Windows, macOS and Linux. The [desktop workflow passed](https://github.com/azenkwed/kadrio/actions/runs/51880067463). The next milestones focus on features and regression tests that can run locally. Tests requiring external services, physical network storage or specialized hardware are scheduled for v0.9.0 release qualification.
+The v0.2.0 local playback compatibility milestone is complete as of 29 December 2026. [v0.2.30](https://github.com/azenkwed/kadrio/releases/tag/v0.2.30) passed the expanded checks on Windows, macOS and Linux. Next are MP4/MKV chapters and A–B repeat in v0.3.0. Tests requiring external services, physical network storage or specialized hardware are scheduled for v0.9.0 release qualification.
 
 ## Playlist and Bookmarks tabs
 
@@ -50,7 +50,7 @@ On-demand DASH playback retries a gap of at least half a second once when packet
 
 Both editions expand local playback coverage, including WavPack, AIFF, CAF, AC-3 and E-AC-3. Use the Video menu to switch angles on files with multiple video tracks. The player can fall back to software decoding for unsupported hardware formats. Available decoders and audio layouts depend on the platform and output device.
 
-The [six packaged builds](https://github.com/azenkwed/kadrio/actions/runs/52146885228) passed automated playback checks. Physical A/V timing and discrete 5.1 and 7.1 speaker routing remain unverified. These checks move to v0.9.0 release qualification. Use the [measurement guide](docs/Kadrio-Physical-Playback-Guide.pdf) or its [editable worksheet](docs/Kadrio-Physical-Playback-Guide.docx).
+All [six packaged builds](QUALIFICATION.md#local-compatibility-milestone-29-december-2026) passed 27 checks each, including angle and audio switching, multichannel file details and rejection of corrupt or unsupported inputs. Physical A/V timing and discrete 5.1 and 7.1 speaker routing remain unverified. These checks move to v0.9.0 release qualification. Use the [measurement guide](docs/Kadrio-Physical-Playback-Guide.pdf) or its [editable worksheet](docs/Kadrio-Physical-Playback-Guide.docx).
 
 ## Proposed milestones
 
@@ -58,7 +58,6 @@ Version numbers indicate a suggested order. Release dates are open. Both edition
 
 | Target | Work remaining | How to verify it |
 | --- | --- | --- |
-| v0.2.0 | Expand playback compatibility. Compare each package's FFmpeg capabilities with the formats, codecs and track choices available in Kadrio. | Test representative files through the GUI, including multiple tracks, unusual channel layouts and unsupported inputs. Record results and deliberate exclusions in the [FFplay parity tracker](FFPLAY_PARITY.md). |
 | v0.3.0 | Add MP4/MKV chapters and A–B repeat first. Harden local playback, rapid seeks, file switching and large playlist imports. Keep HTTP(S), HLS and DASH regression tests on loopback. | Check chapter jumps, repeat boundaries, paused silence, stale output after seeks or file changes, and playlist progress and cancellation. Exercise stream interruptions through local test servers. |
 | v0.4.0 | Add preferred audio and subtitle languages, timeline thumbnails, automatic next episode, zoom and pan, aspect ratio overrides (Original, 16:9, 4:3, Fill, Stretch), a sleep timer and configurable wheel controls for volume or seeking. Expand subtitles. | Check track fallback, preview accuracy, episode order, framing, timer and wheel actions. Check text and bitmap timing, styling and forced tracks. |
 | v0.5.0 | Verify Pro exports, batch jobs and recovery with each bundled FFmpeg build. | Check every enabled profile and repeat failure and recovery tests on each platform using local fixtures. |

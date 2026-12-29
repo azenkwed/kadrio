@@ -12,6 +12,8 @@ The `dash_playback` test passed with a standalone macOS reader linked against FF
 
 ## 0.2.0 local playback qualification
 
+**Verified for the local fixture set.** [v0.2.30 at e5e7c28](QUALIFICATION.md#local-compatibility-milestone-29-december-2026) passed all 27 checks on each of the six installed packages. The broader parity table tracks coverage beyond this milestone.
+
 Compared the six archived `share/kadrio/ffmpeg-capabilities.json` files from [v0.2.28, commit 0fb64fe](https://github.com/azenkwed/kadrio/actions/runs/52594105187). Basic and Pro have identical `playback_inventory` values on each OS. All 19 local demuxer families and every reader alias are present. Counts include alternative decoder implementations.
 
 | Packages | FFmpeg | Video decoders | Audio decoders | Subtitle decoders | Demuxers outside local scope |

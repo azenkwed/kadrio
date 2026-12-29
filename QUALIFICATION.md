@@ -1,5 +1,19 @@
 # Playback qualification
 
+## Local compatibility milestone, 29 December 2026
+
+[Desktop run 52603030313](https://github.com/azenkwed/kadrio/actions/runs/52603030313) built [v0.2.30](https://github.com/azenkwed/kadrio/releases/tag/v0.2.30) from `e5e7c28`. Each installed player passed all 27 cases before archiving. Each job reported the same 19 local demuxer families, no missing aliases and the same FFmpeg executable hash as its [v0.2.28 baseline](FFPLAY_PARITY.md#020-local-playback-qualification).
+
+| Platform | Basic | Pro |
+| --- | --- | --- |
+| Windows | [27/27](https://github.com/azenkwed/kadrio/actions/runs/52603030313/job/162773721963) | [27/27](https://github.com/azenkwed/kadrio/actions/runs/52603030313/job/162773721735) |
+| macOS | [27/27](https://github.com/azenkwed/kadrio/actions/runs/52603030313/job/162773721881) | [27/27](https://github.com/azenkwed/kadrio/actions/runs/52603030313/job/162773721888) |
+| Ubuntu 24.04 | [27/27](https://github.com/azenkwed/kadrio/actions/runs/52603030313/job/162773721782) | [27/27](https://github.com/azenkwed/kadrio/actions/runs/52603030313/job/162773721812) |
+
+The [installed-player suite](scripts/check_playback.py) checked 12 video inputs, 13 audio-only inputs and two expected errors. The angle changed to 64 × 48 and the selected audio language changed to DEU in separate fixtures. Both continued playing. File details showed six channels for AC-3 and eight for FLAC. The player rejected corrupt MP4 and local FFconcat input.
+
+The Windows development builds passed the same 27 cases each, CTest (Basic 9/9, Pro 11/11) and seven Python tests. The installed checks use software Qt Quick rendering and allow silent decoding when a device is unavailable. Physical A/V timing and speaker routing are scheduled for v0.9.0.
+
 ## Installed packages, 27 December 2026
 
 [Desktop run 52146155492](https://github.com/azenkwed/kadrio/actions/runs/52146155492) at `8d2758b` passed the installed GUI checks on Windows and macOS in both editions. macOS Basic reported VideoToolbox on HD H.264 and software decoding on FFV1. Linux found all 19 demuxer families but failed to load the Qt Quick Basic style at startup. The packaging fix collects dependencies from the deployed plugins and sets relative library paths.
