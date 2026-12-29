@@ -1152,6 +1152,41 @@ private slots:
         QCOMPARE(player.audioIndex(), -1);
     }
 
+    void fullSeasonPlaysInOrderWithoutRestarting()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        QVideoSink video;
+        player.setVideoSink(&video);
+        const QList<QUrl> episodes(24, QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4")));
+        QList<int> started;
+        QList<int> finished;
+        connect(&video, &QVideoSink::videoFrameChanged, &player, [&](const QVideoFrame &frame) {
+            if (!frame.isValid())
+                return;
+            if (frame.startTime() == 0)
+                started.append(player.currentIndex());
+            if (frame.endTime() == 1280000)
+                finished.append(player.currentIndex());
+        });
+
+        // Consume only submitted stereo PCM. Each device reset restarts this clock.
+        QTimer device;
+        connect(&device, &QTimer::timeout, &player, [audio] {
+            audio->processed = audio->pcm.size() * 1000000LL / (48000 * 4);
+            audio->empty = !audio->pcm.isEmpty();
+        });
+        device.start(8);
+        player.openFiles(episodes);
+        QTRY_VERIFY_WITH_TIMEOUT(player.ended() || !player.error().isEmpty(), 20000);
+        QVERIFY2(player.error().isEmpty(), qPrintable(player.error()));
+        QCOMPARE(player.currentIndex(), episodes.size() - 1);
+        QCOMPARE(started.size(), episodes.size());
+        QCOMPARE(finished, started);
+        for (int i = 0; i < episodes.size(); ++i)
+            QCOMPARE(started.at(i), i);
+    }
+
     void waitsForDeviceDrainAndAdvancesOnce()
     {
         auto *audio = new FakeAudio;
