@@ -27,6 +27,9 @@ public:
     struct Buffers {
         int videoFrames = 0;
         qint64 audioMs = 0;
+        qint64 skipped = 0;
+        double deliveredFps = -1;
+        double readMBps = -1;
     };
     Buffers buffers() const;
     bool refilling() const { return m_refilling; }
@@ -64,6 +67,11 @@ private:
     QAudioFormat m_format;
     double m_speed;
     qint64 m_written = 0;
+    qint64 m_sampleUs = 0;
+    qint64 m_previousBytes = 0;
+    int m_delivered = 0;
+    double m_deliveredFps = -1;
+    double m_readMBps = -1;
     qint64 m_videoEndUs = 0;
     VideoStall m_stall;
     qint64 m_silentUs = 0;

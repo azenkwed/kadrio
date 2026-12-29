@@ -182,6 +182,8 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
                 : KADRIO_COLOR_TRANSFER_UNKNOWN;
         track->hdr = track->color_transfer == KADRIO_COLOR_TRANSFER_PQ
             || track->color_transfer == KADRIO_COLOR_TRANSFER_HLG;
+        if (stream->avg_frame_rate.num > 0 && stream->avg_frame_rate.den > 0)
+            track->average_fps = av_q2d(stream->avg_frame_rate);
         track->width = par->width;
         track->height = par->height;
         track->channels = par->ch_layout.nb_channels;

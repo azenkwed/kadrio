@@ -156,7 +156,8 @@ MediaPlayback::Buffers MediaPlayback::buffers() const
         return {};
     const auto status = kadrio_output_snapshot(m_output.get());
     return {status.video_frames, m_format.isValid()
-        ? m_format.durationForBytes(status.audio_bytes) / 1000 : 0};
+        ? m_format.durationForBytes(status.audio_bytes) / 1000 : 0,
+        status.skipped_frames, m_deliveredFps, m_readMBps};
 }
 
 MediaPlayback::~MediaPlayback()
@@ -173,7 +174,7 @@ void MediaPlayback::decode(const QString &path, kadrio_track_kind kind, qint64 s
                                         m_format.channelCount(), kadrio_output_cancelled,
                                         index >= 0, index, pcmFormat(m_format),
                                         kind == KADRIO_VIDEO && m_hardware,
-                                        kind == KADRIO_VIDEO && m_acceptYuv};
+                                        kind == KADRIO_VIDEO && m_acceptYuv, kadrio_output_count_read};
     playbackPools->decoders.start([output = m_output, path, request, readers = m_readers] {
         if (kadrio_output_cancelled(output.get())) {
             return;
@@ -312,6 +313,7 @@ void MediaPlayback::equalizeAudio(char *data, int bytes)
 
 MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapsedUs, bool preview)
 {
+    const qint64 wallUs = elapsedUs;
     elapsedUs = qRound64(elapsedUs * m_speed);
     Update update;
     if (m_audio && !m_format.isValid()) {
@@ -393,6 +395,18 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
     const auto playback = kadrio_session_snapshot(session);
     const auto position = playback.position_us;
     takePicture(position, update);
+    if (playing) {
+        m_sampleUs += wallUs;
+        if (update.picture.isValid())
+            ++m_delivered;
+        if (m_sampleUs >= 1000000) {
+            m_deliveredFps = m_delivered * 1000000.0 / m_sampleUs;
+            m_readMBps = double(status.bytes_read - m_previousBytes) / m_sampleUs;
+            m_previousBytes = status.bytes_read;
+            m_sampleUs = 0;
+            m_delivered = 0;
+        }
+    }
     // A queued future frame or a completed video track can legitimately
     // leave the last picture on screen while the audio continues.
     update.videoStarved = m_stall.observe(position, m_videoEndUs, playing && m_audio && !m_silent,

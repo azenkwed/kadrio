@@ -1457,6 +1457,11 @@ QString PlayerController::playbackStatistics() const
               << tr("Decoder: %1").arg(m_videoDecoder)
               << tr("Last video timestamp: %1").arg(m_frameStart < 0 ? tr("Unavailable")
                      : tr("%1 ms").arg(m_frameStart / 1000));
+        if (track.average_fps > 0)
+            lines << tr("Source average: %1 fps").arg(track.average_fps, 0, 'f', 3);
+        if (m_frameStart >= 0)
+            lines << tr("Frame time minus playback clock: %1 ms")
+                     .arg((m_frameStart - kadrio_session_snapshot(m_session.get()).position_us) / 1000);
     }
     lines << tr("Source: %1").arg(currentSourceLocal() ? tr("File") : tr("Network stream"))
           << tr("Playback position: %1 ms").arg(positionMs());
@@ -1464,6 +1469,13 @@ QString PlayerController::playbackStatistics() const
         const auto queue = m_streams->buffers();
         lines << tr("Queued video frames: %1").arg(queue.videoFrames)
               << tr("Queued audio: %1 ms").arg(queue.audioMs);
+        if (m_hasVideo) {
+            lines << tr("Skipped video frames: %1").arg(queue.skipped);
+            if (playing() && queue.deliveredFps >= 0)
+                lines << tr("Video delivered: %1 fps").arg(queue.deliveredFps, 0, 'f', 1);
+        }
+        if (playing() && currentSourceLocal() && queue.readMBps >= 0)
+            lines << tr("Combined file reads: %1 MB/s").arg(queue.readMBps, 0, 'f', 2);
     }
     lines << tr("Video recovery attempts: %1").arg(m_videoRecoveries);
     if (m_hardwareFailed)

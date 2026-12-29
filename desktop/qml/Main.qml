@@ -852,7 +852,16 @@ ApplicationWindow {
         anchors.centerIn: parent
         modal: true
         standardButtons: Dialog.Close
-        function refresh() { report.text = player.playbackStatistics() }
+        function refresh() {
+            const api = window.contentItem.GraphicsInfo.api
+            const renderer = api === GraphicsInfo.Direct3D11 ? "Direct3D 11"
+                : api === GraphicsInfo.Direct3D12 ? "Direct3D 12"
+                : api === GraphicsInfo.Metal ? "Metal"
+                : api === GraphicsInfo.Vulkan ? "Vulkan"
+                : api === GraphicsInfo.OpenGL ? "OpenGL"
+                : api === GraphicsInfo.Software ? qsTr("Software") : qsTr("Unknown")
+            report.text = player.playbackStatistics() + "\n" + qsTr("Renderer: %1").arg(renderer)
+        }
         onOpened: refresh()
         Timer {
             interval: 500

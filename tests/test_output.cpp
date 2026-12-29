@@ -45,6 +45,10 @@ int main()
     CHECK(picture.start_us == 140000 && picture.rgba[0] == 1 && picture.rgba[4] == 11);
     kadrio_picture_release(picture.rgba);
     CHECK(kadrio_output_snapshot(out).video_frames == 1);
+    CHECK(kadrio_output_snapshot(out).skipped_frames == 1);
+    kadrio_output_count_read(out, 100);
+    kadrio_output_count_read(out, 250);
+    CHECK(kadrio_output_snapshot(out).bytes_read == 350);
     CHECK(!kadrio_output_video(out, 179999, &picture));
     CHECK(kadrio_output_push(&video, out));
     CHECK(kadrio_output_push(&video, out));

@@ -13,6 +13,7 @@ typedef struct kadrio_output kadrio_output;
 
 typedef struct {
     int audio_bytes, video_frames;
+    int64_t skipped_frames, bytes_read;
     bool audio_done, video_done;
     bool video_error;
     const char *hardware;
@@ -36,6 +37,7 @@ kadrio_output *kadrio_output_create_pcm(int64_t start_us, int rate, int channels
 void kadrio_output_destroy(kadrio_output *output);
 void kadrio_output_cancel(kadrio_output *output);
 bool kadrio_output_cancelled(void *output);
+void kadrio_output_count_read(void *output, int64_t bytes);
 
 // Pass directly to kadrio_read_stream. Waits for room or cancellation.
 // Call finish once on return, passing NULL for a successful decode.

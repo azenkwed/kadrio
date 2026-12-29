@@ -49,6 +49,7 @@ typedef struct {
     int64_t end_us; // Relative to the shared media origin, or KADRIO_TIME_UNKNOWN.
     int width, height;
     int sample_rate, channels;
+    double average_fps;
 } kadrio_track;
 
 typedef struct {
@@ -166,6 +167,7 @@ typedef struct {
     kadrio_pcm_format pcm_format; // Defaults to signed 16-bit PCM.
     bool hardware_decode; // Try the platform video accelerator.
     bool accept_yuv; // Accept native planes as well as RGBA.
+    void (*read_bytes)(void *user, int64_t bytes); // Optional demuxer I/O deltas.
 } kadrio_stream_request;
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,

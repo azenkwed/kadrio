@@ -102,6 +102,15 @@ void kadrio_output_destroy(kadrio_output *out)
     free(out);
 }
 
+void kadrio_output_count_read(void *output, int64_t bytes)
+{
+    kadrio_output *out = output;
+    lock(out);
+    if (bytes > 0 && bytes <= INT64_MAX - out->status.bytes_read)
+        out->status.bytes_read += bytes;
+    unlock(out);
+}
+
 void kadrio_output_cancel(kadrio_output *out)
 {
     lock(out);
@@ -315,6 +324,7 @@ bool kadrio_output_video(kadrio_output *out, int64_t position_us, kadrio_picture
     bool found = false;
     while (out->status.video_frames && out->video[out->first].start_us <= position_us) {
         if (found) {
+            ++out->status.skipped_frames;
             kadrio_picture_dispose(picture);
         }
         *picture = out->video[out->first];

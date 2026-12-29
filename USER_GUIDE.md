@@ -127,6 +127,8 @@ Choose **Video → Sharpen enlarged video** to apply mild sharpening when enlarg
 
 Open **View → Playback statistics** (Ctrl+J) during playback. Compare the playback position with the last video timestamp and check how many video frames and milliseconds of audio are queued. **Copy diagnostics** copies these readings without the file path or URL.
 
+The source average comes from the file. **Video delivered** counts frames handed to the video output per second. **Skipped video frames** counts older frames discarded when several were due together. **Combined file reads** totals the audio and video readers, including overlapping reads. It can drop to zero while buffered data plays. The frame time difference compares timestamps with the playback clock. It does not measure physical display or speaker latency. Seeking resets the counters.
+
 For local files and mounted drives, Kadrio retries a stalled video queue when audio keeps advancing. It can reopen the file twice per item, switching to software decoding on the second attempt if hardware decoding is active. A black picture alone does not trigger a retry.
 
 ## History and preferences

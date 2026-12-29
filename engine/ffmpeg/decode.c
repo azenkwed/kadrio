@@ -572,7 +572,12 @@ int kadrio_decode_streams(AVFormatContext *input, const kadrio_media_info *info,
     // seek within a finite presentation and only for a single selected track.
     const bool dash_vod = request && input->duration > 0 && !strcmp(input->iformat->name, "dash");
     dash_recovery recovery = {.expected_dts = AV_NOPTS_VALUE};
+    int64_t last_read = input->pb ? input->pb->bytes_read : 0;
     while ((result = av_read_frame(input, packet)) >= 0) {
+        if (request && request->read_bytes && input->pb && input->pb->bytes_read > last_read) {
+            request->read_bytes(user, input->pb->bytes_read - last_read);
+            last_read = input->pb->bytes_read;
+        }
         if (request && request->cancelled && request->cancelled(user)) {
             result = AVERROR_EXIT;
             goto done;
