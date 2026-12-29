@@ -1178,13 +1178,15 @@ private slots:
         });
         device.start(8);
         player.openFiles(episodes);
-        QTRY_VERIFY_WITH_TIMEOUT(player.ended() || !player.error().isEmpty(), 20000);
-        QVERIFY2(player.error().isEmpty(), qPrintable(player.error()));
+        for (int i = 0; i < episodes.size(); ++i) {
+            QTRY_VERIFY(finished.size() > i || !player.error().isEmpty());
+            QVERIFY2(player.error().isEmpty(), qPrintable(player.error()));
+            QCOMPARE(finished.at(i), i);
+        }
+        QTRY_VERIFY(player.ended());
         QCOMPARE(player.currentIndex(), episodes.size() - 1);
         QCOMPARE(started.size(), episodes.size());
         QCOMPARE(finished, started);
-        for (int i = 0; i < episodes.size(); ++i)
-            QCOMPARE(started.at(i), i);
     }
 
     void waitsForDeviceDrainAndAdvancesOnce()
