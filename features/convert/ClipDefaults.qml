@@ -12,7 +12,7 @@ ColumnLayout {
         dialog.change("clipShape", 0)
         dialog.change("clipQuality", 1)
         dialog.change("clipSeconds", 5)
-        dialog.change("clipAudio", false)
+        dialog.change("clipAudio", true)
     }
     Label { text: qsTr("Default format") }
     ComboBox {
@@ -50,7 +50,7 @@ ColumnLayout {
     }
     CheckBox {
         text: qsTr("Include selected audio in MP4")
-        checked: page.draft.clipAudio ?? false
+        checked: page.draft.clipAudio ?? true
         onToggled: page.dialog.change("clipAudio", checked)
     }
 }

@@ -107,7 +107,7 @@ Dialog {
             format.currentIndex = available ? choice : 1 - choice
             if (!available) problem = qsTr("Your preferred format is unavailable. Check the selected format before exporting.")
             longer.checked = false
-            sound.checked = defaults.clipAudio ?? false
+            sound.checked = defaults.clipAudio ?? true
             caption.clear()
             preset.currentIndex = 0
             shape.currentIndex = defaults.clipShape ?? 0

@@ -148,7 +148,8 @@ Dialog {
                         ? (audio.currentValue >= 0 ? qsTr("WebM · VP9 video · Opus stereo at 128 kb/s")
                                                    : qsTr("WebM · VP9 video · No audio"))
                       : panel.job.profile === WebmConverter.MP4
-                        ? qsTr("MP4 · H.264 video · AAC stereo at 160 kb/s")
+                        ? (audio.currentValue >= 0 ? qsTr("MP4 · H.264 video · AAC stereo at 160 kb/s")
+                                                   : qsTr("MP4 · H.264 video · No audio"))
                       : panel.job.profile === WebmConverter.MkvCopy
                         ? qsTr("MKV · Selected streams copied without re-encoding")
                       : panel.job.profile === WebmConverter.Mp3Audio ? qsTr("MP3 · Stereo audio at 192 kb/s")

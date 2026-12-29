@@ -62,7 +62,7 @@ Export silently with infinite looping and a target of 15 frames per second. Samp
 
 ### MP4
 
-Use H.264 video in MP4 with a 30 fps default. Offer **Mute** or the selected source audio track, with mute as the meme default. Do not include an audio track when muted. Resample variable-frame-rate input predictably and keep the preview's trim and crop. Show estimated size based on duration, resolution, quality and audio. Offer **Smaller file**, **Balanced** and **Higher quality**. Preserve SDR color correctly. The editor accepts SDR video.
+Use H.264 video in MP4 with a 30 fps default. Include the selected source audio track by default. Clear **Include selected audio** to export a video-only MP4. Resample variable-frame-rate input predictably and keep the preview's trim and crop. Show estimated size based on duration, resolution, quality and audio. Offer **Smaller file**, **Balanced** and **Higher quality**. Preserve SDR color correctly. The editor accepts SDR video.
 
 ## Pro integration
 
