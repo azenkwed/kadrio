@@ -132,12 +132,15 @@ void Subtitles::reset()
     emit selectionChanged();
 }
 
-void Subtitles::setMedia(const QString &path, const QVariantList &tracks)
+void Subtitles::setMedia(const QString &path, const QVariantList &tracks, int preferredIndex)
 {
     m_path = path;
     m_tracks = tracks;
     emit tracksChanged();
-    load(path, -1, {});
+    if (preferredIndex >= 0)
+        select(preferredIndex);
+    else
+        load(path, -1, {});
 }
 
 void Subtitles::openFile(const QUrl &url)

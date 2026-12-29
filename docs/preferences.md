@@ -12,7 +12,7 @@ Expand **View → Preferences…** (`Ctrl+,`) into one resizable dialog. Keep pl
 |---|---|
 | General | Resume unfinished files, remember the last 10 files, clear history |
 | Appearance | Language dropdown, theme dropdown and a preview of the player controls |
-| Playback | Hardware decoding, current decoder and links to the existing audio, picture and subtitle controls |
+| Playback | Preferred audio and subtitle languages, hardware decoding, current decoder and links to the audio, picture and subtitle controls |
 | Save locations | Screenshot folder in both editions, plus export folders in Pro |
 | Meme clips (Pro) | Starting format, crop shape, duration, quality and MP4 audio |
 

@@ -1109,6 +1109,35 @@ private slots:
         QCOMPARE(player.loopStartMs(), -1);
     }
 
+    void preferredTrackLanguagesSurviveRestartAndFallBack()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto settings = directory.filePath("player.ini");
+        {
+            PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+            player.loadSettings(settings);
+            player.library()->setOptions({{"audioLanguage", "de"}, {"subtitleLanguage", "en"}});
+        }
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.loadSettings(settings);
+        const auto tracks = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "tracks.mp4"));
+        const auto movie = QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "timed.mkv"));
+        player.openFiles({tracks});
+        QTRY_COMPARE(player.audioIndex(), 2);
+        player.selectAudio(1);
+        QTRY_COMPARE(player.audioIndex(), 1);
+        player.openFiles({movie});
+        QTRY_VERIFY(player.subtitles()->enabled());
+        QCOMPARE(player.subtitles()->index(), 1);
+        player.library()->setOptions({{"audioLanguage", "fr"}, {"subtitleLanguage", "fr"}});
+        player.openFiles({tracks});
+        QTRY_COMPARE(player.audioIndex(), 1);
+        player.openFiles({movie});
+        QTRY_VERIFY(player.loaded() && !player.subtitles()->loading());
+        QVERIFY(!player.subtitles()->enabled());
+    }
+
     void switchesAudioAtTheCurrentPosition()
     {
         auto *audio = new FakeAudio;

@@ -12,6 +12,7 @@ class PlayerLibrary : public QObject
     QML_ANONYMOUS
     Q_PROPERTY(QVariantMap options READ options WRITE setOptions NOTIFY optionsChanged)
     Q_PROPERTY(QStringList languages READ languages CONSTANT)
+    Q_PROPERTY(QVariantList trackLanguages READ trackLanguages CONSTANT)
     Q_PROPERTY(QString uiLanguage READ uiLanguage NOTIFY optionsChanged)
     Q_PROPERTY(QString picturesFolder READ picturesFolder CONSTANT)
     Q_PROPERTY(bool resumeEnabled READ resumeEnabled WRITE setResumeEnabled NOTIFY preferencesChanged)
@@ -24,6 +25,7 @@ public:
     QVariantMap options() const { return m_options; }
     void setOptions(const QVariantMap &options);
     QStringList languages() const;
+    QVariantList trackLanguages() const;
     QString uiLanguage() const;
     QString picturesFolder() const;
     Q_INVOKABLE QString languageName(const QString &code) const;

@@ -34,7 +34,7 @@ class Subtitles : public QObject
 public:
     ~Subtitles() override;
     void reset();
-    void setMedia(const QString &path, const QVariantList &tracks);
+    void setMedia(const QString &path, const QVariantList &tracks, int preferredIndex = -1);
     void update(qint64 positionUs);
     QVariantList tracks() const { return m_tracks; }
     QString text() const { return m_text; }

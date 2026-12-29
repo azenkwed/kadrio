@@ -58,7 +58,11 @@ Dialog {
             change("theme", Theme.themes[0].id)
             Theme.selected = draft.theme
             break
-        case 2: change("hardware", true); break
+        case 2:
+            change("hardware", true)
+            change("audioLanguage", "")
+            change("subtitleLanguage", "")
+            break
         case 3:
             resetFolder("screenshot")
             for (const row of exportRows) resetFolder(row.key)
@@ -67,6 +71,19 @@ Dialog {
         case 4: clipLoader.item.resetDefaults(); break
         }
     }
+    component TrackLanguagePicker: ComboBox {
+        required property string option
+        required property string fallback
+        objectName: option + "Picker"
+        Layout.fillWidth: true
+        textRole: "name"
+        valueRole: "code"
+        model: prefs.visible && prefs.section === 2
+               ? [{name: fallback, code: ""}].concat(Array.from(prefs.library.trackLanguages)) : []
+        currentIndex: Math.max(0, model.findIndex(item => item.code === prefs.draft[option]))
+        onActivated: prefs.change(option, currentValue)
+    }
+
     function requestApply(done) {
         closeAfterApply = done
         clearing = false
@@ -223,6 +240,24 @@ Dialog {
                 }
                 ColumnLayout {
                     visible: prefs.section === 2
+                    Layout.fillWidth: true
+                    GridLayout {
+                        columns: 2
+                        Layout.fillWidth: true
+                        Label { text: qsTr("Preferred audio language") }
+                        TrackLanguagePicker {
+                            option: "audioLanguage"
+                            fallback: qsTr("File default")
+                            Accessible.name: qsTr("Preferred audio language")
+                        }
+                        Label { text: qsTr("Preferred subtitle language") }
+                        TrackLanguagePicker {
+                            option: "subtitleLanguage"
+                            fallback: qsTr("Automatic")
+                            Accessible.name: qsTr("Preferred subtitle language")
+                        }
+                    }
+                    Label { text: qsTr("Language choices apply when you open a file.") }
                     CheckBox {
                         objectName: "hardwareDecoding"
                         text: qsTr("Use hardware decoding for HD video")

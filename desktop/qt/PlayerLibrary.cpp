@@ -18,6 +18,21 @@ QStringList PlayerLibrary::languages() const
     return result;
 }
 
+QVariantList PlayerLibrary::trackLanguages() const
+{
+    QMap<QString, QString> codes;
+    for (int i = QLocale::C + 1; i <= QLocale::LastLanguage; ++i) {
+        const auto language = static_cast<QLocale::Language>(i);
+        const auto code = QLocale::languageToCode(language);
+        if (!code.isEmpty())
+            codes.insert(QLocale::languageToString(language), code);
+    }
+    QVariantList choices;
+    for (auto it = codes.cbegin(); it != codes.cend(); ++it)
+        choices.append(QVariantMap{{"name", it.key()}, {"code", it.value()}});
+    return choices;
+}
+
 QString PlayerLibrary::languageName(const QString &code) const
 {
     if (code == "system")

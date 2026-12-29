@@ -62,6 +62,7 @@ The player retries temporary HTTP 502, 503 and 504 responses. If a download stop
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
 | Change video angle | Choose **Video → Video track**. The menu shows language, codec, resolution and the default track. Switching preserves your position and pause state. |
 | Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |
+| Set preferred languages | In **Preferences → Playback**, choose audio and subtitle languages independently. They apply the next time you open media. If no playable track matches, Kadrio uses the file’s default audio and looks for a same-name subtitle file. |
 | Adjust sound | Scroll up or down over the player to change volume by 5 percentage points per notch. The percentage appears briefly in the upper right. The wheel and slider both unmute playback and cover 0% to 200%. The center mark is 100% (original level). Boosting above 100% can cause distortion on loud peaks. |
 | Watch fullscreen | Double-click the video or press **F**. The playlist closes when fullscreen starts. Move the mouse to show the translucent controls at the bottom. They hide after one second without movement, even when paused. Press **Esc** to exit. |
 | Inspect a file | Open **View → File details** for the path, size, duration, format, codecs, resolution, languages and selected tracks. |

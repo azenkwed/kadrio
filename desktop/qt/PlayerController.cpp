@@ -95,6 +95,29 @@ bool selectable(const kadrio_track &track)
             && int64_t(track.width) * track.height <= KADRIO_MAX_PIXELS));
 }
 
+int preferredTrack(const kadrio_media_info &info, kadrio_track_kind kind, const QString &code)
+{
+    const auto language = QLocale::codeToLanguage(code);
+    int match = -1;
+    if (language != QLocale::AnyLanguage && language != QLocale::C) {
+        for (int i = 0; i < info.track_count; ++i) {
+            const auto &track = info.tracks[i];
+            if (track.kind != kind || !selectable(track))
+                continue;
+            if (kind == KADRIO_SUBTITLE && !track.text_subtitle && !track.bitmap_subtitle)
+                continue;
+            const auto tag = QString::fromUtf8(track.language).toLower().replace('_', '-');
+            if (QLocale::codeToLanguage(tag.section('-', 0, 0)) != language)
+                continue;
+            if (track.is_default)
+                return i;
+            if (match < 0)
+                match = i;
+        }
+    }
+    return match;
+}
+
 QString describeTracks(const kadrio_media_info &info)
 {
     QStringList details;
@@ -968,6 +991,10 @@ void PlayerController::setCurrentItem(int index, bool play)
         }
         m_info = result.info;
         m_chapters = result.chapters;
+        const auto options = m_library.options();
+        const int audio = preferredTrack(m_info, KADRIO_AUDIO, options.value("audioLanguage").toString());
+        if (audio >= 0)
+            m_info.audio_index = audio;
         m_details = describeTracks(m_info);
         m_hasVideo = result.info.video_index >= 0;
         if (m_hasVideo) {
@@ -981,7 +1008,9 @@ void PlayerController::setCurrentItem(int index, bool play)
                         ? label : label + " · " + language}});
                 }
             }
-            m_subtitles.setMedia(m_playlist.at(currentIndex()).path, tracks);
+            const int subtitle = preferredTrack(m_info, KADRIO_SUBTITLE,
+                                                options.value("subtitleLanguage").toString());
+            m_subtitles.setMedia(m_playlist.at(currentIndex()).path, tracks, subtitle);
         }
         if (request != m_request)
             return;
