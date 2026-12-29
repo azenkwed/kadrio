@@ -79,6 +79,7 @@ qt_add_qml_module(kadrio_ui STATIC
             desktop/qt/SubtitleRenderer.h desktop/qt/SubtitleRenderer.cpp desktop/qt/SubtitleLayer.h
             desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp
             desktop/qt/MediaPlayback.h desktop/qt/MediaPlayback.cpp
+            desktop/qt/TimelinePreview.h desktop/qt/TimelinePreview.cpp
             desktop/qt/PlayerViewport.h desktop/qt/SoftwareVideo.h ${edition_sources}
 )
 target_include_directories(kadrio_ui PUBLIC desktop/qt)

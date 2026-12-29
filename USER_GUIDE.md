@@ -57,6 +57,7 @@ The player retries temporary HTTP 502, 503 and 504 responses. If a download stop
 | Go to a precise time | Press **Ctrl+G**, enter a time such as **12:34** or **1:23:45.678**, then press Enter. Paused playback stays paused. |
 | Pause or resume | Click the video, use the play button or press **Space**. |
 | Jump to a scene | Click the timeline or drag and release. The time updates immediately. If loading takes a moment, “Seeking to…” shows the destination. Paused jumps stay silent. |
+| Preview a scene | Hover over the timeline of a local video. Hold the pointer still briefly to see a thumbnail from the selected video track at that time. |
 | Jump to a chapter | Choose **Playback → Chapters** and select a title or timestamp. The menu lists up to 512 embedded chapters on seekable media, including MP4 and MKV. |
 | Repeat a section | Under **Playback → A–B repeat**, choose **Set start A**, move forward, then choose **Set end B**. The player returns to A. If paused, press Play to begin repeating. Choose **Clear A–B repeat** to continue normally. Stopping, changing files or seeking outside the active range also clears it. |
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |

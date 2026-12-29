@@ -929,6 +929,34 @@ TestCase {
         window.close()
     }
 
+    function test_timelineHoverPreviewsWithoutSeeking() {
+        const window = launch()
+        const player = window.playback
+        const timeline = findChild(window, "timeline")
+        const preview = findChild(window, "timelinePreview")
+        const bubble = findChild(window, "previewBubble")
+        player.openFiles([Qt.resolvedUrl("../fixtures/long-seek.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        const position = player.positionMs
+        for (const fraction of [0.85, 0.03, 0.42, 0.97]) {
+            const x = Math.round(timeline.background.x + timeline.background.width * fraction)
+            mouseMove(timeline, x, timeline.height / 2)
+            if (fraction === 0.03 || fraction === 0.42)
+                continue
+            tryCompare(bubble, "visible", true)
+            const target = Math.round((x - timeline.background.x) / timeline.background.width * timeline.to)
+            tryCompare(preview, "frameTimeMs", Math.floor(target / 1000) * 1000)
+            verify(bubble.x >= 0 && bubble.x + bubble.width <= timeline.width)
+            compare(player.positionMs, position)
+            verify(player.paused)
+        }
+        mouseMove(window.contentItem, 40, 60)
+        tryCompare(preview, "frameTimeMs", -1)
+        verify(!bubble.visible)
+        window.close()
+    }
+
     function test_jumpAcrossLongMovie() {
         const window = launch()
         const player = window.playback

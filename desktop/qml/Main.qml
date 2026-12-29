@@ -1544,6 +1544,52 @@ ApplicationWindow {
                             to: Math.max(1, player.durationMs)
                             live: false
                             onPressedChanged: if (!pressed) player.seek(value)
+                            HoverHandler {
+                                id: timelineHover
+                                enabled: timeline.visible && timeline.enabled
+                            }
+                            Rectangle {
+                                id: previewBubble
+                                objectName: "previewBubble"
+                                readonly property real pointerX: timelineHover.point.position.x
+                                readonly property real fraction: Math.max(0, Math.min(1,
+                                    (pointerX - timeline.background.x) / Math.max(1, timeline.background.width)))
+                                readonly property real targetMs: Math.min(timeline.to - 1,
+                                    Math.round((timeline.mirrored ? 1 - fraction : fraction) * timeline.to))
+                                visible: timelineHover.hovered && timeline.enabled && player.loaded
+                                         && player.hasVideo && player.currentSourceLocal
+                                width: Math.min(192, timeline.width)
+                                height: preview.height + 35
+                                x: Math.max(0, Math.min(timeline.width - width, pointerX - width / 2))
+                                y: -height - 6
+                                radius: 7
+                                color: "#f2191922"
+                                border.color: "#505260"
+                                z: 2
+                                TimelinePreview {
+                                    id: preview
+                                    objectName: "timelinePreview"
+                                    x: 6
+                                    y: 6
+                                    width: parent.width - 12
+                                    height: frameTimeMs >= 0 ? width * 9 / 16 : 0
+                                    readonly property string sourcePath: previewBubble.visible
+                                        ? player.fileDetails.path || "" : ""
+                                    readonly property real target: previewBubble.visible ? previewBubble.targetMs : -1
+                                    readonly property int track: player.videoIndex
+                                    function refresh() { request(sourcePath, track, target) }
+                                    onTargetChanged: refresh()
+                                    onTrackChanged: refresh()
+                                    onSourcePathChanged: refresh()
+                                }
+                                Label {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: 8
+                                    color: "white"
+                                    text: window.timeLabel(previewBubble.targetMs)
+                                }
+                            }
                             Repeater {
                                 model: player.library.bookmarks
                                 delegate: Rectangle {
