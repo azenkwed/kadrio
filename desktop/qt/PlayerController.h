@@ -48,6 +48,8 @@ class PlayerController : public QObject
     Q_PROPERTY(bool paused READ paused NOTIFY playbackChanged)
     Q_PROPERTY(bool ended READ ended NOTIFY playbackChanged)
     Q_PROPERTY(qint64 positionMs READ positionMs NOTIFY playbackChanged)
+    Q_PROPERTY(qint64 loopStartMs READ loopStartMs NOTIFY loopChanged)
+    Q_PROPERTY(qint64 loopEndMs READ loopEndMs NOTIFY loopChanged)
     Q_PROPERTY(bool seeking READ seeking NOTIFY playbackChanged)
     Q_PROPERTY(qint64 durationMs READ durationMs NOTIFY playbackChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
@@ -189,6 +191,11 @@ public:
     Q_INVOKABLE int bufferProgress() const;
     Q_INVOKABLE QString playbackStatistics() const;
     Q_INVOKABLE void seek(qint64 positionMs);
+    qint64 loopStartMs() const { return m_loopStartMs; }
+    qint64 loopEndMs() const { return m_loopEndMs; }
+    Q_INVOKABLE void setLoopStart();
+    Q_INVOKABLE void setLoopEnd();
+    Q_INVOKABLE void clearLoop();
     bool canBookmark() const { return m_loaded && m_info.track_count && durationMs() > 0 && currentSourceLocal(); }
     Q_INVOKABLE bool addBookmark(const QString &name = {});
     Q_INVOKABLE bool addBookmarkAt(qint64 positionMs);
@@ -208,6 +215,7 @@ signals:
     void playlistChanged();
     void currentIndexChanged();
     void playbackChanged();
+    void loopChanged();
     void mediaChanged();
     void errorChanged();
     void videoSinkChanged();
@@ -314,6 +322,8 @@ private:
     bool m_silent = false;
     bool m_waitingForFrame = false;
     bool m_seeking = false;
+    qint64 m_loopStartMs = -1;
+    qint64 m_loopEndMs = -1;
     qint64 m_pendingPreviewMs = -1;
     bool m_muted = false;
     int m_brightness = 100;

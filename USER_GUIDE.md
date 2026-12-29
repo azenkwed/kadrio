@@ -58,6 +58,7 @@ The player retries temporary HTTP 502, 503 and 504 responses. If a download stop
 | Pause or resume | Click the video, use the play button or press **Space**. |
 | Jump to a scene | Click the timeline or drag and release. The time updates immediately. If loading takes a moment, “Seeking to…” shows the destination. Paused jumps stay silent. |
 | Jump to a chapter | Choose **Playback → Chapters** and select a title or timestamp. The menu lists up to 512 embedded chapters on seekable media, including MP4 and MKV. |
+| Repeat a section | Under **Playback → A–B repeat**, choose **Set start A**, move forward, then choose **Set end B**. The player returns to A. If paused, press Play to begin repeating. Choose **Clear A–B repeat** to continue normally. Stopping, changing files or seeking outside the active range also clears it. |
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
 | Change video angle | Choose **Video → Video track**. The menu shows language, codec, resolution and the default track. Switching preserves your position and pause state. |
 | Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |

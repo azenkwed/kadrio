@@ -1233,6 +1233,36 @@ ApplicationWindow {
             CommandItem { action: stepForward }
             MenuSeparator {}
             SpeedMenu { objectName: "speedMenu" }
+            CommandMenu {
+                id: loopMenu
+                objectName: "loopMenu"
+                readonly property string glyph: repeatMenu.glyph
+                enabled: player.loaded && player.durationMs > 0
+                title: player.loopEndMs >= 0 ? qsTr("A–B repeat (on)") : qsTr("A–B repeat")
+                function stamp(ms: real): string {
+                    return window.timeLabel(ms) + "." + String(ms % 1000).padStart(3, "0")
+                }
+                CommandItem {
+                    glyph: loopMenu.glyph
+                    text: player.loopStartMs < 0 ? qsTr("Set start A")
+                          : qsTr("Set start A (%1)").arg(loopMenu.stamp(player.loopStartMs))
+                    enabled: player.positionMs < player.durationMs
+                    onTriggered: player.setLoopStart()
+                }
+                CommandItem {
+                    glyph: loopMenu.glyph
+                    text: player.loopEndMs < 0 ? qsTr("Set end B")
+                          : qsTr("Set end B (%1)").arg(loopMenu.stamp(player.loopEndMs))
+                    enabled: player.loopStartMs >= 0 && player.positionMs > player.loopStartMs
+                    onTriggered: player.setLoopEnd()
+                }
+                CommandItem {
+                    glyph: loopMenu.glyph
+                    text: qsTr("Clear A–B repeat")
+                    enabled: player.loopStartMs >= 0
+                    onTriggered: player.clearLoop()
+                }
+            }
             Menu {
                 id: repeatMenu
                 readonly property string glyph: "M4 11V8Q4 6 6 6H20L17 3 M20 13V16Q20 18 18 18H4L7 21 M20 6L17 9 M4 18L7 15"

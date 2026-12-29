@@ -1079,6 +1079,36 @@ private slots:
         QTRY_COMPARE(video.videoFrame().size(), QSize(64, 48));
     }
 
+    void audioLoopRestartsAtBoundaryAndStopsOnOutsideSeek()
+    {
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "formats/tone.flac"))});
+        QTRY_VERIFY(player.playing());
+        player.togglePlayback();
+        player.seek(100);
+        player.setLoopStart();
+        player.seek(300);
+        player.setLoopEnd();
+        QTRY_VERIFY(!player.seeking());
+        QCOMPARE(player.positionMs(), 100);
+        const int resets = audio->resets;
+        player.togglePlayback();
+        QTRY_VERIFY(audio->pcm.size() >= 38400);
+        audio->processed = 150000;
+        QTRY_COMPARE(player.positionMs(), 250);
+        QCOMPARE(audio->resets, resets);
+        audio->processed = 200000;
+        QTRY_COMPARE(player.positionMs(), 100);
+        QVERIFY(audio->resets > resets);
+        QVERIFY(player.playing());
+        player.seek(50);
+        QCOMPARE(player.loopEndMs(), -1);
+        player.setLoopStart();
+        player.stop();
+        QCOMPARE(player.loopStartMs(), -1);
+    }
+
     void switchesAudioAtTheCurrentPosition()
     {
         auto *audio = new FakeAudio;

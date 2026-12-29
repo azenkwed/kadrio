@@ -561,6 +561,40 @@ TestCase {
         window.close()
     }
 
+    function test_abRepeatReturnsToStartAndClears() {
+        const window = launch()
+        const player = findChild(window, "player")
+        const menu = findChild(window, "loopMenu")
+        player.openFiles([Qt.resolvedUrl("../fixtures/chapters.mkv")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        player.seek(200)
+        tryCompare(player, "seeking", false)
+        menu.itemAt(0).click()
+        compare(player.loopStartMs, 200)
+        verify(!menu.itemAt(1).enabled)
+        player.seek(800)
+        tryCompare(player, "seeking", false)
+        menu.itemAt(1).click()
+        tryCompare(player, "seeking", false)
+        verify(player.paused)
+        compare(player.positionMs, 200)
+        compare(player.loopEndMs, 800)
+        player.togglePlayback()
+        for (let i = 0; i < 2; ++i) {
+            tryVerify(() => player.positionMs >= 500)
+            tryVerify(() => player.positionMs >= 200 && player.positionMs < 500)
+            verify(player.playing)
+        }
+        player.togglePlayback()
+        menu.itemAt(2).click()
+        compare(player.loopEndMs, -1)
+        menu.itemAt(0).click()
+        player.openFiles([Qt.resolvedUrl("../fixtures/chapters.mp4")])
+        compare(player.loopStartMs, -1)
+        window.close()
+    }
+
     function test_chapterJumpStaysPaused() {
         const window = launch()
         const player = findChild(window, "player")

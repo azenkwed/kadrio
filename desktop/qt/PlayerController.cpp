@@ -929,6 +929,7 @@ void PlayerController::setCurrentItem(int index, bool play)
     if (request != m_request)
         return;
     m_currentId = item.id;
+    clearLoop();
     m_details.clear();
     m_chapters.clear();
     m_info = {};
@@ -1269,6 +1270,7 @@ void PlayerController::startStreams(bool keepPicture, bool seeking, bool fresh)
 
 void PlayerController::fail(const QString &reason)
 {
+    clearLoop();
     m_library.leave();
     clearOutput();
     kadrio_session_close(m_session.get());
@@ -1331,6 +1333,7 @@ void PlayerController::togglePlayback()
 
 void PlayerController::stop()
 {
+    clearLoop();
     ++m_request;
     m_pendingAudio = m_pendingVideo = -1;
     clearOutput();
@@ -1430,12 +1433,40 @@ void PlayerController::previewFrame(qint64 positionMs)
     startStreams(true);
 }
 
+void PlayerController::setLoopStart()
+{
+    if (!loaded() || durationMs() <= positionMs())
+        return;
+    m_loopStartMs = positionMs();
+    m_loopEndMs = -1;
+    emit loopChanged();
+}
+
+void PlayerController::setLoopEnd()
+{
+    if (!loaded() || m_loopStartMs < 0 || positionMs() <= m_loopStartMs)
+        return;
+    m_loopEndMs = positionMs();
+    seek(m_loopStartMs);
+    emit loopChanged();
+}
+
+void PlayerController::clearLoop()
+{
+    if (m_loopStartMs < 0)
+        return;
+    m_loopStartMs = m_loopEndMs = -1;
+    emit loopChanged();
+}
+
 void PlayerController::seek(qint64 positionMs)
 {
     if (!m_loaded || durationMs() <= 0) {
         return;
     }
     const auto target = std::clamp<qint64>(positionMs, 0, durationMs());
+    if (m_loopEndMs >= 0 && (target < m_loopStartMs || target >= m_loopEndMs))
+        clearLoop();
     const auto targetUs = target == durationMs() ? m_playback.duration_us : target * 1000;
     // A duplicate seek must not cancel the workers already decoding this target.
     if (m_seeking && targetUs == m_playback.position_us)
@@ -1503,6 +1534,11 @@ void PlayerController::tick()
     m_clock.restart();
     if (!m_streams) {
         kadrio_session_advance(m_session.get(), qRound64(elapsedUs * m_speed));
+        if (m_loopEndMs >= 0 && playing()
+            && kadrio_session_snapshot(m_session.get()).position_us >= m_loopEndMs * 1000) {
+            kadrio_session_seek(m_session.get(), m_loopStartMs * 1000);
+            kadrio_session_play(m_session.get());
+        }
     } else {
         const auto generation = m_outputGeneration;
         const auto update = m_streams->tick(m_session.get(), elapsedUs, m_seeking);
@@ -1562,8 +1598,15 @@ void PlayerController::tick()
             m_recoveryClock.start();
             return;
         }
-        if (update.ready)
-            m_subtitles.update(kadrio_session_snapshot(m_session.get()).position_us);
+        if (update.ready) {
+            const auto position = kadrio_session_snapshot(m_session.get()).position_us;
+            if (playing() && m_loopEndMs >= 0 && !m_waitingForFrame
+                && (position >= m_loopEndMs * 1000 || update.ended)) {
+                seek(m_loopStartMs);
+                return;
+            }
+            m_subtitles.update(position);
+        }
         if (update.picture.isValid()) {
             m_frameStart = update.picture.startTime();
             m_frameEnd = update.picture.endTime();
