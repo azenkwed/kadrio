@@ -1,5 +1,14 @@
 # Playback qualification
 
+## v0.3.0 local regression checks, 29 December 2026
+
+The [desktop workflow at d22958c](https://github.com/azenkwed/kadrio/actions/runs/52619019629) passed for Basic and Pro on Windows, Ubuntu and macOS. The [controller tests](tests/test_controller.cpp) and [Qt Quick tests](tests/qml/tst_Player.qml) cover these cases.
+
+- A single player advances through 24 copies of a synthetic H.264/AAC clip. A simulated audio device consumes the submitted PCM. Each item must deliver its first and last frame in order before the playlist ends. This accelerates transitions. Sustained hardware playback still needs measurement.
+- Eight switches alternate H.264/MP4 and HEVC/MKV. Three paused seeks must land on the frame starting at 720 ms for a 735 ms target without writing audio. After resume, switching during another seek must clear pending audio and video. The test checks frame dimensions against the selected item.
+- The Windows development builds each passed five repetitions of four folder controller tests and one UI test. They cover edits during a nested 1,000-file import, cancellation, clearing pending batches, a second import while playing and the progress controls.
+- The [loopback tests](tests/network_playback.py) passed HTTP retry, dropped connections, timeout, cancellation and HLS recovery on all six builds. DASH retry, missing fragments and cancellation passed in both editions on Windows and Ubuntu. Both macOS jobs skipped DASH because the linked FFmpeg lacked the demuxer. Confirm package support and sustained live playback during v0.9.0 qualification.
+
 ## Local compatibility milestone, 29 December 2026
 
 [Desktop run 52603030313](https://github.com/azenkwed/kadrio/actions/runs/52603030313) built [v0.2.30](https://github.com/azenkwed/kadrio/releases/tag/v0.2.30) from `e5e7c28`. Each installed player passed all 27 cases before archiving. Each job reported the same 19 local demuxer families, no missing aliases and the same FFmpeg executable hash as its [v0.2.28 baseline](FFPLAY_PARITY.md#020-local-playback-qualification).

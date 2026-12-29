@@ -1,6 +1,6 @@
 # Kadrio roadmap to 1.0
 
-The v0.2.0 local playback compatibility milestone is complete as of 29 December 2026. [v0.2.30](https://github.com/azenkwed/kadrio/releases/tag/v0.2.30) passed the expanded checks on Windows, macOS and Linux. Next are MP4/MKV chapters and A–B repeat in v0.3.0. Tests requiring external services, physical network storage or specialized hardware are scheduled for v0.9.0 release qualification.
+The v0.2.0 local playback compatibility milestone is complete. Both editions now offer **Playback → Chapters** for MP4 and MKV and **Playback → A–B repeat**. The [v0.3.0 regression results](QUALIFICATION.md#v030-local-regression-checks-29-december-2026) cover playlist transitions, rapid seeks across codecs, folder imports and streaming interruptions. Tests requiring external services, physical network storage or specialized hardware are scheduled for v0.9.0 release qualification.
 
 ## Playlist and Bookmarks tabs
 
@@ -58,7 +58,7 @@ Version numbers indicate a suggested order. Release dates are open. Both edition
 
 | Target | Work remaining | How to verify it |
 | --- | --- | --- |
-| v0.3.0 | Add MP4/MKV chapters and A–B repeat first. Harden local playback, rapid seeks, file switching and large playlist imports. Keep HTTP(S), HLS and DASH regression tests on loopback. | Check chapter jumps, repeat boundaries, paused silence, stale output after seeks or file changes, and playlist progress and cancellation. Exercise stream interruptions through local test servers. |
+| v0.3.0 | Maintain chapter navigation, A–B repeat, multi-item playback, seeking and large playlist imports. Track DASH availability per platform. | Repeat the [local regression checks](QUALIFICATION.md#v030-local-regression-checks-29-december-2026) on each build. The current macOS FFmpeg build skips DASH. |
 | v0.4.0 | Add preferred audio and subtitle languages, timeline thumbnails, automatic next episode, zoom and pan, aspect ratio overrides (Original, 16:9, 4:3, Fill, Stretch), a sleep timer and configurable wheel controls for volume or seeking. Expand subtitles. | Check track fallback, preview accuracy, episode order, framing, timer and wheel actions. Check text and bitmap timing, styling and forced tracks. |
 | v0.5.0 | Verify Pro exports, batch jobs and recovery with each bundled FFmpeg build. | Check every enabled profile and repeat failure and recovery tests on each platform using local fixtures. |
 | v0.9.0 | Qualify release candidates on clean machines, run external service and hardware checks, and complete distribution review. | Record results for both editions against the checklist below. |
