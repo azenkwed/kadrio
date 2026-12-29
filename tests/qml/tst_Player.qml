@@ -582,6 +582,25 @@ TestCase {
         window.close()
     }
 
+    function test_playbackStatisticsShortcut() {
+        const window = launch()
+        const player = findChild(window, "player")
+        // A missing audio device can leave an A/V file loaded without queues.
+        player.openFiles([Qt.resolvedUrl("../fixtures/long-seek.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        tryCompare(player, "paused", true)
+        keyClick(Qt.Key_J, Qt.ControlModifier)
+        const stats = findChild(window, "playbackStatistics")
+        tryCompare(stats, "opened", true)
+        const report = findChild(stats, "statisticsReport").text
+        verify(report.includes("Queued video frames"))
+        verify(!report.includes("long-seek.mp4"))
+        keyClick(Qt.Key_Escape)
+        tryCompare(stats, "visible", false)
+        window.close()
+    }
+
     function test_fileDetailsShortcut() {
         const window = launch()
         const player = findChild(window, "player")
@@ -592,14 +611,6 @@ TestCase {
         player.muted = true
         player.openFiles([Qt.resolvedUrl("../fixtures/tracks.mp4")])
         tryCompare(player, "loaded", true)
-        keyClick(Qt.Key_J, Qt.ControlModifier)
-        const stats = findChild(window, "playbackStatistics")
-        tryCompare(stats, "opened", true)
-        const report = findChild(stats, "statisticsReport").text
-        verify(report.includes("Queued video frames"))
-        verify(!report.includes("tracks.mp4"))
-        keyClick(Qt.Key_Escape)
-        tryCompare(stats, "visible", false)
         player.stop()
         keyClick(Qt.Key_I, Qt.ControlModifier)
         tryCompare(inspector, "opened", true)

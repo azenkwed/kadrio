@@ -34,6 +34,8 @@ Use CTest for the engine, Qt Test for controllers, and Qt Quick Test for UI inte
 
 ## Commits and Pull Requests
 
-After each task that changes repository files, run the relevant checks, commit your changes, and push the current branch to its remote. Leave unrelated user changes untouched.
+Complete requested points one at a time. For each point that changes repository files, run the relevant local tests and checks, make a separate commit and push the current branch to its remote without waiting for a reminder. Leave unrelated user changes untouched.
+
+After each push, monitor GitHub Actions for the exact pushed commit. Wait for the workflows to finish and verify that all required builds and tests passed, including Basic and Pro on Windows, macOS and Linux. Do not start the next point or report completion while checks are pending, cancelled, missing or failing. Investigate failures, fix them, retest locally, push the correction and verify the new commit. If blocked, report the blocker and link the run. Include the verified commit and Actions result in the completion report.
 
 Prefer a short imperative subject such as `Discard stale frames after seeking`. In pull requests, describe the behavior change, identify affected editions, and list checks run. Link related issues and include screenshots for visible UI changes.
