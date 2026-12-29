@@ -67,6 +67,7 @@ class PlayerController : public QObject
     Q_PROPERTY(QString details READ details NOTIFY mediaChanged)
     Q_PROPERTY(QVariantMap fileDetails READ fileDetails NOTIFY mediaChanged)
     Q_PROPERTY(QVariantList audioTracks READ audioTracks NOTIFY mediaChanged)
+    Q_PROPERTY(QVariantList chapters READ chapters NOTIFY mediaChanged)
     Q_PROPERTY(QVariantList videoTracks READ videoTracks NOTIFY mediaChanged)
     Q_PROPERTY(int audioIndex READ audioIndex NOTIFY mediaChanged)
     Q_PROPERTY(int videoIndex READ videoIndex NOTIFY mediaChanged)
@@ -144,6 +145,7 @@ public:
     QString details() const { return m_details; }
     QVariantMap fileDetails() const;
     QVariantList audioTracks() const;
+    QVariantList chapters() const { return m_loaded ? m_chapters : QVariantList{}; }
     QVariantList videoTracks() const;
     int audioIndex() const { return m_loaded ? m_info.audio_index : -1; }
     int videoIndex() const { return m_loaded ? m_info.video_index : -1; }
@@ -300,6 +302,7 @@ private:
     bool m_failed = false;
     bool m_loaded = false;
     kadrio_media_info m_info{};
+    QVariantList m_chapters;
     int m_pendingAudio = -1;
     int m_pendingVideo = -1;
     bool m_hasVideo = false;

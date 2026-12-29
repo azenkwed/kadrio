@@ -561,6 +561,26 @@ TestCase {
         window.close()
     }
 
+    function test_chapterJumpStaysPaused() {
+        const window = launch()
+        const player = findChild(window, "player")
+        const menu = findChild(window, "chaptersMenu")
+        for (const file of ["chapters.mp4", "chapters.mkv"]) {
+            player.openFiles([Qt.resolvedUrl("../fixtures/" + file)])
+            tryCompare(player, "playing", true)
+            player.togglePlayback()
+            tryCompare(menu, "count", 2)
+            verify(menu.itemAt(1).text.includes("Part two"))
+            menu.itemAt(1).click()
+            tryCompare(player, "seeking", false)
+            compare(player.positionMs, 640)
+            verify(player.paused)
+        }
+        player.openFiles([Qt.resolvedUrl("../fixtures/rotated-vfr.mp4")])
+        tryCompare(menu, "count", 0)
+        window.close()
+    }
+
     function test_videoTrackMenu() {
         const window = launch()
         const player = findChild(window, "player")

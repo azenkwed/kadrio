@@ -147,6 +147,12 @@ bool kadrio_read_file(const char *path, kadrio_media_info *info,
 bool kadrio_inspect_file(const char *path, kadrio_media_info *info,
                          bool (*cancelled)(void *), void *user, kadrio_error *error);
 
+// Chapter times are relative to playback start. Copy the UTF-8 title during the callback.
+typedef void (*kadrio_chapter_sink)(int64_t start_us, const char *title, void *user);
+bool kadrio_inspect_chapters(const char *path, kadrio_media_info *info,
+                             kadrio_chapter_sink chapter, bool (*cancelled)(void *),
+                             void *user, kadrio_error *error);
+
 typedef enum {
     KADRIO_PCM_S16 = 0,
     KADRIO_PCM_F32

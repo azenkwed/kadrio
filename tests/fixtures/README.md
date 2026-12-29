@@ -1,5 +1,7 @@
 # Reader fixtures
 
+`chapters.mp4` and `chapters.mkv` copy the video stream from the synthetic `av.mp4` fixture. Both carry two chapters, “Opening” at 0 ms and “Part two” at 640 ms, ending at 1280 ms. They have no audio so the menu test can pause and seek without an output device.
+
 The DASH test serves a four-second static manifest with separate audio and video segments. Regenerate it from the repository root with FFmpeg.
 
 ```sh

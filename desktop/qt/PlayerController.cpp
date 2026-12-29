@@ -60,6 +60,7 @@ void PlayerController::PlaylistRows::sync()
 namespace {
 struct Inspection {
     kadrio_media_info info{};
+    QVariantList chapters;
     QString error;
 };
 
@@ -69,8 +70,19 @@ Inspection inspect(const QString &path, std::shared_ptr<std::atomic_bool> flag)
     if (flag->load())
         return result;
     kadrio_error error{};
-    auto cancelled = [](void *user) { return static_cast<std::atomic_bool *>(user)->load(); };
-    if (!kadrio_inspect_file(path.toUtf8().constData(), &result.info, cancelled, flag.get(), &error)) {
+    struct Context {
+        std::atomic_bool &cancelled;
+        QVariantList &chapters;
+    } context{*flag, result.chapters};
+    auto cancelled = [](void *user) { return static_cast<Context *>(user)->cancelled.load(); };
+    auto chapter = [](int64_t start, const char *title, void *user) {
+        auto &chapters = static_cast<Context *>(user)->chapters;
+        if (chapters.size() < 512)
+            chapters.append(QVariantMap{{"position", qint64(start / 1000)},
+                                        {"title", QString::fromUtf8(title).simplified().left(160)}});
+    };
+    if (!kadrio_inspect_chapters(path.toUtf8().constData(), &result.info, chapter,
+                                 cancelled, &context, &error)) {
         result.error = QString::fromUtf8(error.message);
     }
     return result;
@@ -918,6 +930,7 @@ void PlayerController::setCurrentItem(int index, bool play)
         return;
     m_currentId = item.id;
     m_details.clear();
+    m_chapters.clear();
     m_info = {};
     m_info.video_index = m_info.audio_index = -1;
     m_pendingAudio = m_pendingVideo = -1;
@@ -953,6 +966,7 @@ void PlayerController::setCurrentItem(int index, bool play)
             return;
         }
         m_info = result.info;
+        m_chapters = result.chapters;
         m_details = describeTracks(m_info);
         m_hasVideo = result.info.video_index >= 0;
         if (m_hasVideo) {

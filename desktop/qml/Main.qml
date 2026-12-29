@@ -1200,6 +1200,26 @@ ApplicationWindow {
             MenuSeparator {}
             CommandItem { action: backAction }
             CommandItem { action: forwardAction }
+            CommandMenu {
+                id: chaptersMenu
+                objectName: "chaptersMenu"
+                title: qsTr("Chapters")
+                readonly property string glyph: "M4 5H6 M10 5H20 M4 12H6 M10 12H20 M4 19H6 M10 19H20"
+                enabled: count > 0 && player.durationMs > 0
+                Instantiator {
+                    model: player.chapters
+                    delegate: CommandItem {
+                        required property int index
+                        required property var modelData
+                        glyph: chaptersMenu.glyph
+                        text: window.timeLabel(modelData.position) + "  "
+                              + (modelData.title.replace(/&/g, "&&") || qsTr("Chapter %1").arg(index + 1))
+                        onTriggered: player.seek(modelData.position)
+                    }
+                    onObjectAdded: (index, item) => chaptersMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => chaptersMenu.removeItem(item)
+                }
+            }
             CommandItem {
                 glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 6V12L16 14"
                 action: Action {

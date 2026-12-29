@@ -448,7 +448,8 @@ static int read_cues(AVFormatContext *input, const subtitle_request *request, vo
 static bool read_input(const char *path, kadrio_media_info *info,
                        const kadrio_stream_request *request, kadrio_frame_sink sink,
                        void *user, kadrio_error *error, bool (*cancelled)(void *),
-                       const subtitle_request *subtitles, kadrio_seek_reader *reader)
+                       const subtitle_request *subtitles, kadrio_seek_reader *reader,
+                       kadrio_chapter_sink chapter)
 {
     interrupt_context interrupt = {cancelled, user};
     if (interrupted(&interrupt)) {
@@ -543,6 +544,21 @@ static bool read_input(const char *path, kadrio_media_info *info,
     }
     if (result >= 0 && !external) {
         result = inspect_tracks(input, info);
+        if (result >= 0 && chapter) {
+            const int64_t origin = input->start_time == AV_NOPTS_VALUE ? 0 : input->start_time;
+            for (unsigned i = 0; i < input->nb_chapters; ++i) {
+                const AVChapter *entry = input->chapters[i];
+                if (entry->start == AV_NOPTS_VALUE || entry->time_base.den <= 0
+                    || entry->time_base.num <= 0)
+                    continue;
+                int64_t start = av_rescale_q(entry->start, entry->time_base, AV_TIME_BASE_Q);
+                start = av_sat_sub64(start, origin);
+                if (info->duration_us > 0 && start >= info->duration_us)
+                    continue;
+                const AVDictionaryEntry *title = av_dict_get(entry->metadata, "title", NULL, 0);
+                chapter(start < 0 ? 0 : start, title ? title->value : "", user);
+            }
+        }
         opening_media = false;
         if (reader && result >= 0)
             reader->info = *info;
@@ -619,13 +635,20 @@ done:
 bool kadrio_read_file(const char *path, kadrio_media_info *info,
                       kadrio_frame_sink sink, void *user, kadrio_error *error)
 {
-    return read_input(path, info, NULL, sink, user, error, NULL, NULL, NULL);
+    return read_input(path, info, NULL, sink, user, error, NULL, NULL, NULL, NULL);
 }
 
 bool kadrio_inspect_file(const char *path, kadrio_media_info *info,
                          bool (*cancelled)(void *), void *user, kadrio_error *error)
 {
-    return read_input(path, info, NULL, NULL, user, error, cancelled, NULL, NULL);
+    return kadrio_inspect_chapters(path, info, NULL, cancelled, user, error);
+}
+
+bool kadrio_inspect_chapters(const char *path, kadrio_media_info *info,
+                             kadrio_chapter_sink chapter, bool (*cancelled)(void *),
+                             void *user, kadrio_error *error)
+{
+    return read_input(path, info, NULL, NULL, user, error, cancelled, NULL, NULL, chapter);
 }
 
 bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
@@ -633,7 +656,7 @@ bool kadrio_read_stream(const char *path, const kadrio_stream_request *request,
 {
     kadrio_media_info info;
     return read_input(path, request ? &info : NULL, request, sink, user, error,
-                      request ? request->cancelled : NULL, NULL, NULL);
+                      request ? request->cancelled : NULL, NULL, NULL, NULL);
 }
 
 bool kadrio_seek_reader_read(kadrio_seek_reader *reader, const kadrio_stream_request *request,
@@ -643,7 +666,7 @@ bool kadrio_seek_reader_read(kadrio_seek_reader *reader, const kadrio_stream_req
         return false;
     kadrio_media_info info;
     return read_input(reader->path, &info, request, sink, user, error,
-                      request->cancelled, NULL, reader);
+                      request->cancelled, NULL, reader, NULL);
 }
 
 bool kadrio_read_subtitles(const char *path, int stream_index, kadrio_subtitle_sink sink,
@@ -660,5 +683,5 @@ bool kadrio_read_subtitle_track(const char *path, int stream_index,
     kadrio_media_info info;
     subtitle_request request = {stream_index, callbacks};
     return read_input(path, callbacks && callbacks->text && stream_index >= -1 ? &info : NULL, NULL, NULL,
-                      user, error, cancelled, &request, NULL);
+                      user, error, cancelled, &request, NULL, NULL);
 }
