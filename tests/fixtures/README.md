@@ -1,5 +1,12 @@
 # Reader fixtures
 
+`seek-hevc.mkv` pairs 25 fps synthetic video with FLAC. Its 96 × 64 frames distinguish delayed HEVC output from the 128 × 72 H.264 frames in `av.mp4`. Regenerate from this directory with FFmpeg.
+
+```sh
+ffmpeg -f lavfi -i testsrc2=s=96x64:r=25:d=2 -f lavfi -i sine=r=48000:d=2 \
+  -c:v libx265 -x265-params pools=1:keyint=25 -c:a flac seek-hevc.mkv
+```
+
 `chapters.mp4` and `chapters.mkv` copy the video stream from the synthetic `av.mp4` fixture. Both carry two chapters, “Opening” at 0 ms and “Part two” at 640 ms, ending at 1280 ms. They have no audio so the menu test can pause and seek without an output device.
 
 The DASH test serves a four-second static manifest with separate audio and video segments. Regenerate it from the repository root with FFmpeg.

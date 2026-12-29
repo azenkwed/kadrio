@@ -1582,6 +1582,44 @@ private slots:
         QCOMPARE(player.bufferProgress(), -1);
     }
 
+    void rapidSeeksAcrossCodecChangesDiscardOldOutput()
+    {
+        auto *audio = new FakeAudio;
+        QVideoSink video;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        player.setVideoSink(&video);
+        const QList<QSize> sizes{QSize(128, 72), QSize(96, 64)};
+        bool staleFrame = false;
+        connect(&video, &QVideoSink::videoFrameChanged, &player, [&](const QVideoFrame &frame) {
+            if (frame.isValid() && frame.size() != sizes.value(player.currentIndex()))
+                staleFrame = true;
+        });
+        player.openFiles({QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "av.mp4")),
+                          QUrl::fromLocalFile(QStringLiteral(FIXTURE_DIR "seek-hevc.mkv"))});
+        for (int pass = 0; pass < 8; ++pass) {
+            QTRY_VERIFY(player.playing() && video.videoFrame().isValid());
+            QCOMPARE(player.currentIndex(), pass % 2);
+            QCOMPARE(video.videoFrame().size(), sizes.at(pass % 2));
+            player.togglePlayback();
+            const int writes = audio->writes;
+            player.seek(1100);
+            player.seek(80);
+            player.seek(735);
+            QTRY_VERIFY(!player.seeking());
+            QCOMPARE(video.videoFrame().startTime(), 720000);
+            QCOMPARE(audio->writes, writes);
+            QVERIFY(player.paused());
+            player.togglePlayback();
+            QTRY_VERIFY(!audio->pcm.isEmpty());
+            player.seek(240);
+            player.select(1 - pass % 2);
+            QVERIFY(audio->pcm.isEmpty());
+            QVERIFY(!video.videoFrame().isValid());
+        }
+        QTRY_VERIFY(player.playing() && video.videoFrame().isValid());
+        QVERIFY(!staleFrame);
+    }
+
     void switchDuringFrameDeliveryDiscardsOldOutput()
     {
         auto *audio = new FakeAudio;
