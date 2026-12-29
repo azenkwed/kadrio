@@ -38,15 +38,53 @@ int main(int argc, char **argv)
         if (app.arguments().size() != 2)
             return EXIT_FAILURE;
         QTimer poll;
-        QObject::connect(&poll, &QTimer::timeout, player, [player] {
+        const auto check = qgetenv("KADRIO_CHECK_VIDEO");
+        qint64 switchPosition = -1;
+        QObject::connect(&poll, &QTimer::timeout, player, [player, check, &switchPosition] {
             if (player->audioUnavailable() && !player->error().isEmpty()) {
                 player->playSilently();
             } else if (!player->error().isEmpty()) {
                 qWarning() << player->error();
                 QCoreApplication::exit(2);
-            } else if (player->videoSink() && player->positionMs() >= 100
-                       && !player->videoSink()->videoFrame().toImage().isNull()) {
-                qInfo() << player->videoDecoder();
+            } else if (player->positionMs() >= 100) {
+                if (check.startsWith("audio-")) {
+                    if (player->hasVideo() || player->audioIndex() != 0)
+                        return;
+                    const auto tracks = player->fileDetails().value("tracks").toList();
+                    const auto description = tracks.value(0).toMap().value("description").toString();
+                    qInfo() << player->details() << description;
+                    const int channels = check.mid(6).toInt();
+                    const bool matches = !channels || description.contains(
+                        QStringLiteral("%1 channels").arg(channels));
+                    QCoreApplication::exit(matches ? 0 : 1);
+                    return;
+                }
+                if (!player->videoSink())
+                    return;
+                const auto frame = player->videoSink()->videoFrame();
+                if (frame.toImage().isNull())
+                    return;
+                if (check == "angles" || check == "tracks") {
+                    const bool video = check == "angles";
+                    const int index = video ? player->videoIndex() : player->audioIndex();
+                    if (switchPosition < 0) {
+                        if (index != 1) {
+                            QCoreApplication::exit(1);
+                            return;
+                        }
+                        switchPosition = player->positionMs();
+                        if (video)
+                            player->selectVideo(0);
+                        else
+                            player->selectAudio(2);
+                        return;
+                    }
+                    if (player->positionMs() < switchPosition + 100 || index != (video ? 0 : 2))
+                        return;
+                    if (video ? frame.size() != QSize(64, 48) : !player->details().contains("DEU"))
+                        return;
+                }
+                qInfo() << player->videoDecoder() << player->details();
                 QCoreApplication::exit(0);
             }
         });

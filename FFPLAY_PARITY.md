@@ -33,9 +33,9 @@ All six inventories include the following decoder candidates for the [local fixt
 
 The local allowlist limits playback to standalone media files. Devices and formats that can open secondary resources are excluded from this milestone. HLS and DASH use the network path. Decoder entries beyond the fixture set remain unverified. The installed checks below establish the narrower GUI coverage for this build.
 
-The desktop matrix runs [check_playback.py](scripts/check_playback.py) before archiving each edition. The package check requires H.264, MPEG-4 Part 2, VP9, FFV1, AAC, AC-3, FLAC and Opus decoder entries. It reports missing container aliases separately because FFmpeg groups related formats. Compare the archived manifest with the job log for each platform.
+The desktop matrix runs [check_playback.py](scripts/check_playback.py) before archiving each edition. The package check requires H.264, MPEG-4 Part 2, VP9, FFV1, AAC, AC-3, E-AC-3, FLAC, Opus, WavPack and both byte orders of signed 16-bit PCM. It reports missing container aliases separately because FFmpeg groups related formats.
 
-The installed GUI must deliver a readable frame after the clock advances for HD H.264, FFV1, WebM, multiple angles and multiple audio tracks. Malformed MP4 must raise a player error. Controller and Quick tests cover track selection separately. Silent fallback is allowed on runners without audio. These checks do not establish physical speaker routing or display accuracy. See [qualification results](QUALIFICATION.md).
+The expanded suite checks 12 video inputs for a readable frame after the clock advances. It switches angles and audio tracks through the GUI controller and verifies the new dimensions or language during continued playback. The 13 audio-only cases require an active audio track and clock progress, including six-channel AC-3 and eight-channel FLAC metadata checks. Malformed MP4 and an FFconcat file referencing another local file must raise player errors. Silent fallback is allowed on runners without audio. Physical speaker routing and display accuracy remain open. See [qualification results](QUALIFICATION.md).
 
 ## Product target
 
