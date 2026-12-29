@@ -17,7 +17,7 @@ Main {
         const media = window.playback.fileDetails
         const track = media.tracks?.find(t => t.video && t.selected)
         return window.playback.currentSourceLocal && !!track && !track.hdr
-               && (track.endMs || media.durationMs) >= 2000
+               && (track.endMs || media.durationMs) >= 1000
     }
     onCreateClipRequested: positionMs => meme.begin(null, positionMs)
 

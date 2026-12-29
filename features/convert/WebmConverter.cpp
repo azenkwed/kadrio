@@ -47,7 +47,7 @@ bool validClip(const QVariantMap &clip, qint64 limitMs, bool gif, int audio)
     const double x = clip.value("x").toDouble(), y = clip.value("y").toDouble();
     const double w = clip.value("w").toDouble(), h = clip.value("h").toDouble();
     const int quality = clip.value("quality").toInt();
-    return start >= 0 && end <= limitMs && end - start >= 2000
+    return start >= 0 && end <= limitMs && end - start >= 1000
         && (end - start <= 10000 || (!gif && clip.value("longer").toBool()))
         && (!gif || audio == -1) && width >= 2 && height >= 2 && width <= 1280 && height <= 1280
         && (gif || (!(width % 2) && !(height % 2)))

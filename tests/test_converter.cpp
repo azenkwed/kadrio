@@ -136,11 +136,12 @@ private slots:
                                    destination(folder, "fraction.gif")).isEmpty());
         QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 15000);
         QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
-        clip["end"] = 2249;
+        clip["end"] = 1249;
         source["clip"] = clip;
         job.prepareProfile(source, WebmConverter::MemeGif);
-        job.startProfile(WebmConverter::MemeGif, 1, -1, -1, destination(folder, "short.gif"));
-        QTRY_COMPARE(job.state(), WebmConverter::Failed);
+        job.startProfile(WebmConverter::MemeGif, 1, -1, -1, destination(folder, "one-second.gif"));
+        QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 20000);
+        QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
     }
 
     void queuedClipKeepsRevisedSettings()
@@ -150,6 +151,13 @@ private slots:
         auto source = inspect(QStringLiteral(FIXTURE_DIR "angles.mp4"));
         QVariantMap clip{{"start", 0}, {"end", 2000}, {"x", 0.0}, {"y", 0.0},
                          {"w", 1.0}, {"h", 1.0}, {"width", 96}, {"height", 54}};
+        source["clip"] = clip;
+        clip["end"] = 1000;
+        source["clip"] = clip;
+        WebmConverter minimum;
+        minimum.prepare(source);
+        QVERIFY(minimum.enqueueProfile(source, WebmConverter::MemeGif, 1, -1, -1, target).isEmpty());
+        clip["end"] = 2000;
         source["clip"] = clip;
         {
             WebmConverter job;

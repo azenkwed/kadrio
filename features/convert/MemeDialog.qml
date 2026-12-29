@@ -61,11 +61,11 @@ Dialog {
     })
     readonly property string captionLayer: caption.text.trim().length ? job.captionImage(settings) : ""
     readonly property string reason: !track || track.hdr ? qsTr("Choose a local SDR video track.")
-        : lengthMs < 2000 ? qsTr("At least two seconds of video are required.")
+        : lengthMs < 1000 ? qsTr("At least one second of video is required.")
         : !job.profileAvailable(gif ? WebmConverter.MemeGif : WebmConverter.MemeMp4)
           ? qsTr("This format is unavailable in the bundled encoder.")
-        : startMs < 0 || endMs > lengthMs || span < 2000 || span > limit
-          ? qsTr("Select between 2 and %1 seconds.").arg(limit / 1000)
+        : startMs < 0 || endMs > lengthMs || span < 1000 || span > limit
+          ? qsTr("Select between 1 and %1 seconds.").arg(limit / 1000)
         : outW < 2 || outH < 2 ? qsTr("Waiting for a usable picture…")
         : caption.text.trim().length && !captionLayer
           ? qsTr("Caption does not fit. Shorten the text or reduce the font size.")
@@ -91,7 +91,7 @@ Dialog {
         const duration = (defaults.clipSeconds ?? 5) * 1000
         if (bookmarkMs !== null) {
             // Keep the bookmark at the in-point unless the minimum clip needs more room.
-            startMs = Math.max(0, Math.min(bookmarkMs, lengthMs - 2000))
+            startMs = Math.max(0, Math.min(bookmarkMs, lengthMs - 1000))
             endMs = Math.min(lengthMs, startMs + duration)
         } else {
             endMs = Math.min(lengthMs, player.positionMs + duration)
@@ -137,7 +137,7 @@ Dialog {
         }
         range.syncSelection(true)
         open()
-        if (track && !track.hdr && lengthMs >= 2000)
+        if (track && !track.hdr && lengthMs >= 1000)
             preview.openFiles([job.localUrl(source.path)])
     }
     onClosed: {
@@ -173,11 +173,11 @@ Dialog {
         else preview.previewFrame(target)
     }
     function adjust(first, value) {
-        if (lengthMs < 2000) return
+        if (lengthMs < 1000) return
         if (first)
-            startMs = Math.max(0, endMs-limit, Math.min(endMs-2000, Math.round(value)))
+            startMs = Math.max(0, endMs-limit, Math.min(endMs-1000, Math.round(value)))
         else
-            endMs = Math.min(lengthMs, startMs+limit, Math.max(startMs+2000, Math.round(value)))
+            endMs = Math.min(lengthMs, startMs+limit, Math.max(startMs+1000, Math.round(value)))
         scrub(first ? startMs : endMs-1)
     }
     PlayerController {
@@ -567,7 +567,7 @@ Dialog {
                 text: qsTr("Set start")
                 enabled: preview.loaded
                 onClicked: {
-                    const length = Math.min(editor.limit, Math.max(2000, editor.span))
+                    const length = Math.min(editor.limit, Math.max(1000, editor.span))
                     editor.startMs = Math.min(editor.lengthMs-length, preview.positionMs)
                     editor.endMs = editor.startMs + length
                     editor.scrub(editor.startMs)

@@ -79,7 +79,7 @@ TestCase {
         findChild(menu, "contextClip").click()
         tryCompare(editor, "opened", true)
         compare(editor.endMs, editor.lengthMs)
-        compare(editor.span, 2000)
+        compare(editor.span, 1000)
         editor.close()
         window.close()
     }
@@ -123,6 +123,8 @@ TestCase {
         tryCompare(range, "from", 0)
         compare(range.first.visualPosition, 0)
         compare(range.second.value, 2000)
+        editor.adjust(false, 500)
+        compare(editor.span, 1000)
         editor.close()
         window.close()
     }
