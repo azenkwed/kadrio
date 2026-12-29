@@ -880,6 +880,7 @@ void PlayerController::clearOutput(bool keepPicture)
     }
     m_streams.reset();
     m_frameStart = m_frameEnd = -1;
+    m_recoveringVideo = false;
     m_snapToFrame = false;
     m_waitingForFrame = false;
     m_seeking = false;
@@ -913,6 +914,7 @@ void PlayerController::setCurrentItem(int index, bool play)
     m_pendingAudio = m_pendingVideo = -1;
     m_hasVideo = m_audioUnavailable = m_silent = false;
     m_hardwareFailed = false;
+    m_videoRecoveries = 0;
     m_videoDecoder.clear();
     m_failed = false;
     m_opening = play && !item.path.isEmpty();
@@ -1213,9 +1215,9 @@ void PlayerController::selectStream(kadrio_track_kind kind, int index)
     startStreams();
 }
 
-void PlayerController::startStreams(bool keepPicture, bool seeking)
+void PlayerController::startStreams(bool keepPicture, bool seeking, bool fresh)
 {
-    auto readers = m_streams ? m_streams->readers() : nullptr;
+    auto readers = m_streams && !fresh ? m_streams->readers() : nullptr;
     clearOutput(keepPicture);
     m_seeking = seeking;
     kadrio_session_reanchor(m_session.get());
@@ -1423,6 +1425,30 @@ void PlayerController::seek(qint64 positionMs)
     }
 }
 
+QString PlayerController::playbackStatistics() const
+{
+    QStringList lines;
+    if (m_hasVideo && m_info.video_index >= 0) {
+        const auto &track = m_info.tracks[m_info.video_index];
+        lines << tr("Video: %1 · %2 × %3").arg(QString::fromUtf8(track.codec).toUpper())
+                     .arg(track.width).arg(track.height)
+              << tr("Decoder: %1").arg(m_videoDecoder)
+              << tr("Last video timestamp: %1").arg(m_frameStart < 0 ? tr("Unavailable")
+                     : tr("%1 ms").arg(m_frameStart / 1000));
+    }
+    lines << tr("Source: %1").arg(currentSourceLocal() ? tr("File") : tr("Network stream"))
+          << tr("Playback position: %1 ms").arg(positionMs());
+    if (m_streams) {
+        const auto queue = m_streams->buffers();
+        lines << tr("Queued video frames: %1").arg(queue.videoFrames)
+              << tr("Queued audio: %1 ms").arg(queue.audioMs);
+    }
+    lines << tr("Video recovery attempts: %1").arg(m_videoRecoveries);
+    if (m_hardwareFailed)
+        lines << tr("Hardware decoding disabled for this item after a failure.");
+    return lines.join('\n');
+}
+
 void PlayerController::tick()
 {
     const qint64 elapsedUs = m_clock.nsecsElapsed() / 1000;
@@ -1435,7 +1461,9 @@ void PlayerController::tick()
             // Restart both workers at the current clock so no picture or
             // queued sample survives a failed device or transfer.
             m_hardwareFailed = true;
-            startStreams(false, m_seeking);
+            const bool recovering = m_recoveringVideo;
+            startStreams(false, m_seeking, true);
+            m_recoveringVideo = recovering;
             return;
         }
         if (m_opening && (update.ready || update.deviceFailed)) {
@@ -1465,6 +1493,24 @@ void PlayerController::tick()
             publish();
             emit errorChanged();
             emit mediaChanged();
+            return;
+        }
+        if (m_recoveringVideo && !update.ready && m_recoveryClock.elapsed() > 15000) {
+            fail(tr("Video did not resume after reopening the file. Retry playback."));
+            return;
+        }
+        if (update.ready)
+            m_recoveringVideo = false;
+        if (update.videoStarved && !m_seeking && currentSourceLocal() && durationMs() > 0) {
+            if (m_videoRecoveries >= 2) {
+                fail(tr("Video stopped advancing while audio continued. Retry playback."));
+                return;
+            }
+            if (++m_videoRecoveries == 2 && update.hardware)
+                m_hardwareFailed = true;
+            startStreams(false, false, true);
+            m_recoveringVideo = true;
+            m_recoveryClock.start();
             return;
         }
         if (update.ready)

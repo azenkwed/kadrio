@@ -184,6 +184,7 @@ public:
     Q_INVOKABLE void selectVideo(int streamIndex);
     Q_INVOKABLE void togglePlayback();
     Q_INVOKABLE void stop();
+    Q_INVOKABLE QString playbackStatistics() const;
     Q_INVOKABLE void seek(qint64 positionMs);
     bool canBookmark() const { return m_loaded && m_info.track_count && durationMs() > 0 && currentSourceLocal(); }
     Q_INVOKABLE bool addBookmark(const QString &name = {});
@@ -225,7 +226,7 @@ private:
     void setCurrentItem(int index, bool play);
     void tick();
     void publish();
-    void startStreams(bool keepPicture = false, bool seeking = false);
+    void startStreams(bool keepPicture = false, bool seeking = false, bool fresh = false);
     void refreshAudioDevices();
     QByteArray outputId() const;
     void reconnectAudio();
@@ -278,6 +279,9 @@ private:
     double m_speed = 1.0;
     qint64 m_frameStart = -1;
     qint64 m_frameEnd = -1;
+    int m_videoRecoveries = 0;
+    bool m_recoveringVideo = false;
+    QElapsedTimer m_recoveryClock;
     bool m_snapToFrame = false;
     quint64 m_currentId = 0;
     quint64 m_nextId = 1;

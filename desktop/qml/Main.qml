@@ -794,6 +794,40 @@ ApplicationWindow {
         enabled: !!inspector.media.name
         onTriggered: inspector.open()
     }
+    Dialog {
+        id: statistics
+        objectName: "playbackStatistics"
+        title: qsTr("Playback statistics")
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Close
+        function refresh() { report.text = player.playbackStatistics() }
+        onOpened: refresh()
+        Timer {
+            interval: 500
+            repeat: true
+            running: statistics.visible
+            onTriggered: statistics.refresh()
+        }
+        contentItem: ColumnLayout {
+            TextArea {
+                id: report
+                objectName: "statisticsReport"
+                readOnly: true
+                Layout.fillWidth: true
+                Layout.preferredWidth: 400
+                wrapMode: TextEdit.Wrap
+            }
+            Button {
+                text: qsTr("Copy diagnostics")
+                onClicked: {
+                    report.selectAll()
+                    report.copy()
+                    report.deselect()
+                }
+            }
+        }
+    }
     Action {
         id: aboutAction
         readonly property string glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 11V16 M12 7V8"
@@ -1173,6 +1207,15 @@ ApplicationWindow {
             CommandItem { action: pictureInPictureAction }
             CommandItem { action: playlistAction }
             CommandItem { action: detailsAction }
+            CommandItem {
+                glyph: "M5 19V12 M12 19V5 M19 19V9"
+                action: Action {
+                    text: qsTr("Playback statistics…")
+                    shortcut: "Ctrl+J"
+                    enabled: player.loaded
+                    onTriggered: statistics.open()
+                }
+            }
             CommandItem {
                 glyph: "M3 6H8 M12 6H21 M8 4H12V8H8Z M3 17H13 M17 17H21 M13 15H17V19H13Z"
                 action: Action {

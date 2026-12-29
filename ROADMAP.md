@@ -14,9 +14,19 @@ Basic and Pro share a side panel with **Playlist** and **Bookmarks** tabs. The B
 
 - [Preferences, export folders and themes](docs/preferences.md) includes Kadrio Dark, system language selection with English fallback and a screenshot folder. Pro adds export folders and meme clip defaults. Additional themes and translation catalogs are future work.
 
-- [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 2–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
+- [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 1–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
 - [Manual playlist ordering](docs/playlist-reordering.md) supports dragging a row by its grip, keyboard shortcuts and the row menu in both editions.
 - Both editions support filename search, Audio and Video filters by extension, and sorting the full queue by name.
+
+### Playback reliability in v0.3.0
+
+Basic and Pro should play an entire season without a restart. Start with the following checks on Windows, macOS and Linux.
+
+- Detect a stalled video queue while the audio clock advances. Respect frame timestamps, long stills, black scenes, pauses, seeks and track endings. Reopen at the current position, fall back to software decoding and reset video output if presentation fails. Bound retries and explain failures.
+- Cancel old readers and clear stale output when changing files. Alternate HEVC and H.264, audio-only files and broken inputs. Repeat after seeking and check memory, thread counts and sync.
+- Add **View → Playback statistics** (Ctrl+J) with **Copy diagnostics**. Show codec, dimensions, decoder, renderer, source and displayed frame rates, dropped frames, A/V offset, buffer levels, source type, read speed and recovery history as measurements become available. Omit private paths and URLs.
+- Buffer slow NAS reads within a memory limit. Show buffering progress and keep pause, seek and cancellation responsive during interruptions.
+- Offer optional real-time GPU upscaling with mild sharpening for low-resolution video. Default to ordinary scaling and fall back automatically when unsupported or too slow. Compare quality, dropped frames and sync on integrated and discrete GPUs and verify software rendering.
 
 ### Seeking in v0.3.0
 
@@ -53,9 +63,10 @@ Version numbers indicate a suggested order. Release dates are open. Both edition
 | Target | Work remaining | How to verify it |
 | --- | --- | --- |
 | v0.2.0 | Expand playback compatibility. Compare each package's FFmpeg capabilities with the formats, codecs and track choices available in Kadrio. | Test representative files through the GUI, including multiple tracks, unusual channel layouts and unsupported inputs. Record results and deliberate exclusions in the [FFplay parity tracker](FFPLAY_PARITY.md). |
-| v0.3.0 | Add [progressive playlist loading](#progressive-playlist-loading-for-v030). Improve HTTP(S), HLS and DASH reliability. Evaluate RTMP, UDP, SRT and RIST individually. | Verify visible progress, playback and cancellation during folder scans. Test live sync, timeouts, cancellation and reconnection on controlled streams. Document which protocols the player accepts. |
-| v0.4.0 | Expand subtitle coverage and assess disc navigation and dynamic HDR. | Check text and bitmap timing, styling and forced tracks. Test mounted disc folders and HDR output on physical devices. |
+| v0.3.0 | Prioritize [playback reliability](#playback-reliability-in-v030), diagnostics, NAS buffering, accurate seeking and optional enhancement. Add [progressive playlist loading](#progressive-playlist-loading-for-v030). Improve HTTP(S), HLS and DASH reliability. Evaluate RTMP, UDP, SRT and RIST individually. | Verify visible progress, playback and cancellation during folder scans. Test live sync, timeouts, cancellation and reconnection on controlled streams. Document which protocols the player accepts. |
+| v0.4.0 | Add timeline thumbnails, MP4/MKV chapters, A–B repeat, automatic next episode, preferred audio and subtitle languages, zoom and pan, aspect ratio overrides (Original, 16:9, 4:3, Fill, Stretch), a sleep timer and configurable wheel controls for volume or seeking. Expand subtitles and assess disc navigation and dynamic HDR. | Check preview accuracy, chapter jumps, repeat boundaries, episode order, track fallback, framing, timer and wheel actions. Check text and bitmap timing, styling and forced tracks. Test mounted disc folders and HDR output on physical devices. |
 | v0.5.0 | Verify Pro exports, batch jobs and recovery with each bundled FFmpeg build. | Check every enabled profile and repeat failure and recovery tests on each platform. |
+| v0.6.0 | Evaluate advanced GPU enhancement and optional AI upscaling. | Compare image quality, latency, power use and smooth playback with ordinary scaling across hardware tiers. |
 | v0.9.0 | Qualify release candidates on clean machines and complete distribution review. | Record results for both editions against the checklist below. |
 | v1.0.0 | Publish stable Basic and Pro builds. | Match the downloads, checksums, supported features and known limitations to the tested packages. |
 

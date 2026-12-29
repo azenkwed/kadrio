@@ -150,6 +150,15 @@ MediaPlayback::MediaPlayback(AudioOutput &device, const QString &path, qint64 st
     }
 }
 
+MediaPlayback::Buffers MediaPlayback::buffers() const
+{
+    if (!m_output)
+        return {};
+    const auto status = kadrio_output_snapshot(m_output.get());
+    return {status.video_frames, m_format.isValid()
+        ? m_format.durationForBytes(status.audio_bytes) / 1000 : 0};
+}
+
 MediaPlayback::~MediaPlayback()
 {
     if (m_output) {
@@ -377,6 +386,10 @@ MediaPlayback::Update MediaPlayback::tick(kadrio_session *session, qint64 elapse
     const auto playback = kadrio_session_snapshot(session);
     const auto position = playback.position_us;
     takePicture(position, update);
+    // A queued future frame or a completed video track can legitimately
+    // leave the last picture on screen while the audio continues.
+    update.videoStarved = m_stall.observe(position, m_videoEndUs, playing && m_audio && !m_silent,
+                                          status.video_done, status.video_frames, update.picture.isValid());
     update.ended = playing && !m_audio && status.video_done && !status.video_frames
         && position >= m_videoEndUs;
     if (playing && m_delayed && playback.duration_us > 0 && position >= playback.duration_us) {

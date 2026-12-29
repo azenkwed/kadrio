@@ -1,4 +1,5 @@
 #include "PlayerController.h"
+#include "VideoStall.h"
 
 #include <cmath>
 #include <cstring>
@@ -64,6 +65,24 @@ class ControllerTest : public QObject
     Q_OBJECT
 
 private slots:
+    void videoStallRequiresContinuousAudioProgress()
+    {
+        VideoStall stall;
+        QVERIFY(!stall.observe(1000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(5000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(10000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(10000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(13000000, 9000000, false, false, 0, false));
+        QVERIFY(!stall.observe(14000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(17000000, 9000000, true, false, 1, false));
+        QVERIFY(!stall.observe(18000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(21000000, 9000000, true, false, 0, true));
+        QVERIFY(!stall.observe(22000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(24999999, 9000000, true, false, 0, false));
+        QVERIFY(stall.observe(25000000, 9000000, true, false, 0, false));
+        QVERIFY(!stall.observe(26000000, 9000000, true, true, 0, false));
+    }
+
     void softwareOnlyCodecPlaysWithAccelerationEnabled()
     {
         PlayerController player(std::make_unique<FakeAudio>(), nullptr);

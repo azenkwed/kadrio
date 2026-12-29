@@ -118,6 +118,12 @@ Use the **Playback** menu in either edition. These controls apply to the current
 - **Shuffle** plays each queue entry once in a randomized order with the current item first. **Previous item** retraces that order. Repeat All loops through the same order. The visible queue and saved playlists keep their original order.
 - **Previous item** and **Next item** move through the playlist. Use the center transport buttons or **Playback → Previous item / Next item**; the keyboard shortcuts are **Ctrl+←** and **Ctrl+→**.
 
+## Playback statistics
+
+Open **View → Playback statistics** (Ctrl+J) during playback. Compare the playback position with the last video timestamp and check how many video frames and milliseconds of audio are queued. **Copy diagnostics** copies these readings without the file path or URL.
+
+For local files and mounted drives, Kadrio retries a stalled video queue when audio keeps advancing. It can reopen the file twice per item, switching to software decoding on the second attempt if hardware decoding is active. A black picture alone does not trigger a retry.
+
 ## History and preferences
 
 Open **View → Preferences** (`Ctrl+,`). Choose **Apply** to save and keep editing or **OK** to save and close. **Cancel** discards changes since the last Apply. **Restore section defaults** resets only the current section for review.

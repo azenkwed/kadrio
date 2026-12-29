@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AudioOutput.h"
+#include "VideoStall.h"
 #include "media/output.h"
 #include "media/session.h"
 
@@ -23,11 +24,18 @@ public:
                   int bass, int mid, int treble, std::shared_ptr<PlaybackReaders> readers);
     ~MediaPlayback();
 
+    struct Buffers {
+        int videoFrames = 0;
+        qint64 audioMs = 0;
+    };
+    Buffers buffers() const;
+
     struct Update {
         QVideoFrame picture;
         QString error;
         bool deviceFailed = false;
         bool retrySoftware = false;
+        bool videoStarved = false;
         const char *hardware = nullptr;
         bool ready = false;
         bool ended = false;
@@ -56,6 +64,7 @@ private:
     double m_speed;
     qint64 m_written = 0;
     qint64 m_videoEndUs = 0;
+    VideoStall m_stall;
     qint64 m_silentUs = 0;
     bool m_audio;
     bool m_silent;

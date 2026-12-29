@@ -592,6 +592,14 @@ TestCase {
         player.muted = true
         player.openFiles([Qt.resolvedUrl("../fixtures/tracks.mp4")])
         tryCompare(player, "loaded", true)
+        keyClick(Qt.Key_J, Qt.ControlModifier)
+        const stats = findChild(window, "playbackStatistics")
+        tryCompare(stats, "opened", true)
+        const report = findChild(stats, "statisticsReport").text
+        verify(report.includes("Queued video frames"))
+        verify(!report.includes("tracks.mp4"))
+        keyClick(Qt.Key_Escape)
+        tryCompare(stats, "visible", false)
         player.stop()
         keyClick(Qt.Key_I, Qt.ControlModifier)
         tryCompare(inspector, "opened", true)

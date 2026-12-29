@@ -53,6 +53,11 @@ set_tests_properties(window PROPERTIES
     TIMEOUT 60
 )
 
+# The full Qt Quick suite takes over a minute with Windows debug libraries.
+if(WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set_tests_properties(window PROPERTIES TIMEOUT 120)
+endif()
+
 if(KADRIO_PRO)
     qt_add_executable(test_converter test_converter.cpp)
     target_compile_definitions(test_converter PRIVATE FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/")
