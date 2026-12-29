@@ -12,6 +12,27 @@ The `dash_playback` test passed with a standalone macOS reader linked against FF
 
 ## 0.2.0 local playback qualification
 
+Compared the six archived `share/kadrio/ffmpeg-capabilities.json` files from [v0.2.28, commit 0fb64fe](https://github.com/azenkwed/kadrio/actions/runs/52594105187). Basic and Pro have identical `playback_inventory` values on each OS. All 19 local demuxer families and every reader alias are present. Counts include alternative decoder implementations.
+
+| Packages | FFmpeg | Video decoders | Audio decoders | Subtitle decoders | Demuxers outside local scope |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Windows Basic and Pro | n8.1.4-54-gc9f829d653-20261229 | 301 | 215 | 24 | 349 |
+| macOS Basic and Pro | 9.1 | 272 | 238 | 22 | 346 |
+| Linux Basic and Pro | 6.1.1-3ubuntu5 | 298 | 213 | 23 | 348 |
+
+All six inventories include the following decoder candidates for the [local fixtures](tests/fixtures/generate_formats.py). The player opens these through the same file action. The Video and Audio menus select angles and soundtracks on multi-stream inputs.
+
+| Local families | Representative decoder paths |
+| --- | --- |
+| MOV/MP4, Matroska/WebM | H.264, AAC, FFV1, VP9 |
+| AVI, NUT, MPEG-PS, MPEG-TS | MPEG-4 Part 2 in AVI/NUT, MPEG-2 video in PS/TS |
+| ASF, FLV, Ogg | WMV2/WMA2, FLV video, Theora/Vorbis/Opus |
+| AIFF, CAF, WAV | Big-endian PCM in AIFF, little-endian PCM in CAF/WAV |
+| AAC, AC-3, E-AC-3, FLAC, MP3, WavPack | Corresponding audio decoders, including six-channel AC-3 and eight-channel FLAC fixtures |
+| GIF | Local demuxer present. Animated image playback requires separate evidence. |
+
+The local allowlist limits playback to standalone media files. Devices and formats that can open secondary resources are excluded from this milestone. HLS and DASH use the network path. Decoder entries beyond the fixture set remain unverified. The installed checks below establish the narrower GUI coverage for this build.
+
 The desktop matrix runs [check_playback.py](scripts/check_playback.py) before archiving each edition. The package check requires H.264, MPEG-4 Part 2, VP9, FFV1, AAC, AC-3, FLAC and Opus decoder entries. It reports missing container aliases separately because FFmpeg groups related formats. Compare the archived manifest with the job log for each platform.
 
 The installed GUI must deliver a readable frame after the clock advances for HD H.264, FFV1, WebM, multiple angles and multiple audio tracks. Malformed MP4 must raise a player error. Controller and Quick tests cover track selection separately. Silent fallback is allowed on runners without audio. These checks do not establish physical speaker routing or display accuracy. See [qualification results](QUALIFICATION.md).
@@ -30,7 +51,7 @@ The Windows x64 baseline is captured in [windows-x64.json](docs/ffplay-parity/ma
 
 The captured FFmpeg build exposes protocols such as RTMP, UDP, SRT and RIST. Kadrio currently accepts local regular files and HTTP(S) media URLs only. HLS and DASH can load nested HTTP(S) resources; other protocols are excluded by the reader allowlist in [reader.c](engine/ffmpeg/reader.c).
 
-The local reader allows MOV/MP4 (including M4A, 3GP, 3G2 and MJ2), Matroska/WebM, AVI, MPEG-TS, MPEG-PS, FLAC, Ogg, MP3, AAC, ASF, WAV, FLV, AIFF, CAF, WavPack, AC-3, E-AC-3 and NUT. Remote inputs add HLS and DASH. Every other demuxer in the Windows manifest is an immediate candidate gap, subject to product scope and a usable GUI path.
+The local reader allows MOV/MP4 (including M4A, 3GP, 3G2 and MJ2), Matroska/WebM, AVI, MPEG-TS, MPEG-PS, FLAC, Ogg, MP3, AAC, ASF, WAV, FLV, AIFF, CAF, WavPack, AC-3, E-AC-3, GIF and NUT. Remote inputs add HLS and DASH. Every other demuxer in the Windows manifest is an immediate candidate gap, subject to product scope and a usable GUI path.
 
 The reader reports available decoders dynamically, but playback currently selects one video and one audio stream. It displays supported text subtitles (SubRip, WebVTT, ASS and MOV text) and bitmap subtitles (PGS, DVD and DVB); other subtitle types are not rendered. The Video and Audio menus let users switch streams while playing or paused. The reader caps inputs at 64 streams and skips attached-picture and non-audio/video streams during playback. These are behavior limits even when FFmpeg lists more decoders or demuxers.
 
