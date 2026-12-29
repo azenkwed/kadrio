@@ -1237,6 +1237,16 @@ ApplicationWindow {
             title: qsTr("Video")
             CommandItem { action: screenshotAction }
             CommandItem { action: pictureSettingsAction }
+            CommandItem {
+                glyph: "M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M8 12H16 M12 8V16"
+                action: Action {
+                    id: sharpenAction
+                    objectName: "sharpenAction"
+                    text: qsTr("Sharpen enlarged video")
+                    checkable: true
+                    enabled: !surface.softwareRendering
+                }
+            }
             CommandMenu {
                 id: videoMenuTracks
                 readonly property string glyph: "M3 6H15V18H3Z M15 10L21 7V17L15 14"
@@ -1328,6 +1338,7 @@ ApplicationWindow {
 
             PlayerSurface {
                 id: surface
+                sharpen: sharpenAction.checked
                 objectName: "playerSurface"
                 TapHandler {
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad

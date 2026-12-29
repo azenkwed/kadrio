@@ -119,6 +119,10 @@ Use the **Playback** menu in either edition. These controls apply to the current
 - **Shuffle** plays each queue entry once in a randomized order with the current item first. **Previous item** retraces that order. Repeat All loops through the same order. The visible queue and saved playlists keep their original order.
 - **Previous item** and **Next item** move through the playlist. Use the center transport buttons or **Playback → Previous item / Next item**; the keyboard shortcuts are **Ctrl+←** and **Ctrl+→**.
 
+## Sharpen enlarged video
+
+Choose **Video → Sharpen enlarged video** to apply mild sharpening when enlarging SDR footage. The setting is off at launch. Software rendering, HDR and video at its original size use ordinary scaling. If rendering stays slow, Kadrio bypasses the effect for the current item. Toggle it again to retry.
+
 ## Playback statistics
 
 Open **View → Playback statistics** (Ctrl+J) during playback. Compare the playback position with the last video timestamp and check how many video frames and milliseconds of audio are queued. **Copy diagnostics** copies these readings without the file path or URL.

@@ -591,6 +591,11 @@ TestCase {
         player.togglePlayback()
         tryCompare(player, "paused", true)
         keyClick(Qt.Key_J, Qt.ControlModifier)
+        const surface = findChild(window, "playerSurface")
+        if (surface.softwareRendering) {
+            verify(!findChild(window, "sharpenAction").enabled)
+            verify(!surface.enhancing)
+        }
         const stats = findChild(window, "playbackStatistics")
         tryCompare(stats, "opened", true)
         const report = findChild(stats, "statisticsReport").text

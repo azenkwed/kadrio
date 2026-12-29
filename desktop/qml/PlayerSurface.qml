@@ -17,6 +17,28 @@ Rectangle {
     required property bool showTitle
     required property real overlayHeight
     readonly property bool hasItem: controller.currentIndex >= 0
+    property bool sharpen: false
+    property bool bypassSharpen: false
+    readonly property bool canSharpen: !softwareRendering && controller.hasVideo
+        && video.sourceRect.width > 0 && video.sourceRect.height > 0
+        && video.contentRect.width > video.sourceRect.width
+        && video.contentRect.height > video.sourceRect.height
+        && !!controller.fileDetails.tracks?.some(t => t.video && t.selected && !t.hdr)
+    readonly property bool enhancing: sharpen && canSharpen && !bypassSharpen
+    onSharpenChanged: bypassSharpen = false
+    Connections {
+        target: stage.controller
+        function onCurrentIndexChanged() { stage.bypassSharpen = false }
+    }
+    FrameAnimation {
+        property real slowSeconds: 0
+        running: stage.enhancing && stage.controller.playing && !stage.controller.seeking
+        onRunningChanged: slowSeconds = 0
+        onTriggered: {
+            slowSeconds = frameTime > 0.055 ? slowSeconds + Math.min(frameTime, 0.1) : 0
+            if (slowSeconds > 1.5) stage.bypassSharpen = true
+        }
+    }
     readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
     Binding {
         stage.controller.videoSink: stage.softwareRendering ? software.videoSink : video.videoSink
@@ -35,6 +57,25 @@ Rectangle {
         anchors.fill: parent
         visible: stage.controller.hasVideo && !stage.softwareRendering
         fillMode: VideoOutput.PreserveAspectFit
+    }
+    ShaderEffectSource {
+        id: scaledVideo
+        anchors.fill: video
+        visible: false
+        sourceItem: stage.enhancing ? video : null
+        hideSource: stage.enhancing
+        smooth: true
+    }
+    ShaderEffect {
+        anchors.fill: video
+        visible: stage.enhancing
+        property variant source: scaledVideo
+        readonly property vector2d stepSize: Qt.vector2d(1 / Math.max(1, width), 1 / Math.max(1, height))
+        fragmentShader: stage.enhancing ? Qt.resolvedUrl("sharpen.frag.qsb") : ""
+        onStatusChanged: {
+            if (status === ShaderEffect.Error)
+                Qt.callLater(() => { stage.bypassSharpen = true })
+        }
     }
     SoftwareVideo {
         id: software

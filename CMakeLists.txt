@@ -67,10 +67,12 @@ foreach(file IN LISTS player_qml)
 endforeach()
 
 set_source_files_properties(desktop/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(desktop/qml/sharpen.frag.qsb PROPERTIES QT_RESOURCE_ALIAS sharpen.frag.qsb)
 qt_add_qml_module(kadrio_ui STATIC
     URI Kadrio
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"
     QML_FILES ${player_qml}
+    RESOURCES desktop/qml/sharpen.frag.qsb
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
             desktop/qt/PlayerLibrary.h desktop/qt/PlayerLibrary.cpp
             desktop/qt/Subtitles.h desktop/qt/Subtitles.cpp
