@@ -612,6 +612,57 @@ ApplicationWindow {
         checked: player.shuffle
         onTriggered: player.shuffle = checked
     }
+    Dialog {
+        id: jumpDialog
+        objectName: "jumpDialog"
+        title: qsTr("Go to time")
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Cancel
+        function jump() {
+            if (!jumpButton.enabled) return
+            player.seek(timeInput.targetMs)
+            close()
+        }
+        onOpened: {
+            timeInput.text = window.timeLabel(player.positionMs) + "."
+                    + String(player.positionMs % 1000).padStart(3, "0")
+            timeInput.forceActiveFocus()
+            timeInput.selectAll()
+        }
+        Connections {
+            target: player
+            function onCurrentIndexChanged() { jumpDialog.close() }
+        }
+        contentItem: ColumnLayout {
+            Label { text: qsTr("Minutes:seconds or hours:minutes:seconds") }
+            TextField {
+                id: timeInput
+                objectName: "jumpTime"
+                Accessible.name: qsTr("Target time")
+                Layout.fillWidth: true
+                placeholderText: "1:23:45.678"
+                readonly property real targetMs: {
+                    const parts = /^(?:(\d+):)?([0-5]?\d):([0-5]\d)(?:[.](\d{1,3}))?$/.exec(text.trim())
+                    if (!parts) return -1
+                    return ((Number(parts[1] || 0) * 60 + Number(parts[2])) * 60
+                            + Number(parts[3])) * 1000 + Number((parts[4] || "").padEnd(3, "0"))
+                }
+                onAccepted: jumpDialog.jump()
+            }
+            Label {
+                text: qsTr("Optional milliseconds, e.g. 1:23:45.678")
+                opacity: 0.8
+            }
+            Button {
+                id: jumpButton
+                text: qsTr("Go")
+                enabled: player.loaded && timeInput.targetMs >= 0 && timeInput.targetMs <= player.durationMs
+                onClicked: jumpDialog.jump()
+            }
+        }
+    }
     Action {
         id: backAction
         readonly property string glyph: "M12 5L3 12L12 19Z M21 5L12 12L21 19Z"
@@ -1140,6 +1191,15 @@ ApplicationWindow {
             MenuSeparator {}
             CommandItem { action: backAction }
             CommandItem { action: forwardAction }
+            CommandItem {
+                glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 6V12L16 14"
+                action: Action {
+                    text: qsTr("Go to time…")
+                    shortcut: "Ctrl+G"
+                    enabled: player.loaded && player.durationMs > 0
+                    onTriggered: jumpDialog.open()
+                }
+            }
             CommandItem { action: stepBack }
             CommandItem { action: stepForward }
             MenuSeparator {}

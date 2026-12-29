@@ -1423,6 +1423,9 @@ void PlayerController::seek(qint64 positionMs)
     }
     const auto target = std::clamp<qint64>(positionMs, 0, durationMs());
     const auto targetUs = target == durationMs() ? m_playback.duration_us : target * 1000;
+    // A duplicate seek must not cancel the workers already decoding this target.
+    if (m_seeking && targetUs == m_playback.position_us)
+        return;
     kadrio_session_seek(m_session.get(), targetUs);
     if (m_playlist[currentIndex()].path.isEmpty() || m_audioUnavailable) {
         m_clock.start();

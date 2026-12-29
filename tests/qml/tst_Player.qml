@@ -859,6 +859,19 @@ TestCase {
         player.openFiles([Qt.resolvedUrl("../fixtures/long-seek.mp4")])
         tryCompare(player, "playing", true)
         player.togglePlayback()
+        keyClick(Qt.Key_G, Qt.ControlModifier)
+        const dialog = findChild(window, "jumpDialog")
+        tryCompare(dialog, "opened", true)
+        const input = findChild(dialog, "jumpTime")
+        input.text = "2:00:00.001"
+        keyClick(Qt.Key_Return)
+        verify(dialog.opened)
+        input.text = "1:51:52.535"
+        keyClick(Qt.Key_Return)
+        tryCompare(dialog, "visible", false)
+        tryCompare(player, "seeking", false)
+        compare(player.positionMs, 6712535)
+        verify(player.paused)
         for (const fraction of [0.91, 0.12, 0.78]) {
             const x = Math.round(timeline.background.x + timeline.background.width * fraction)
             mouseClick(timeline, x, timeline.height / 2)
