@@ -467,9 +467,62 @@ void PlayerController::clearPlaylist()
     emit navigationChanged();
 }
 
+static QList<QUrl> followingEpisodes(const QString &path)
+{
+    const QFileInfo current(path);
+    const QStringList video{"mp4", "m4v", "mov", "mkv", "webm", "avi", "ts", "m2ts",
+                            "mpg", "mpeg", "wmv", "ogv", "flv", "3gp", "3g2", "mts", "asf", "nut"};
+    if (!video.contains(current.suffix(), Qt::CaseInsensitive) || current.isSymLink())
+        return {};
+
+    // Require a series name and a season. A year or resolution alone is not an episode.
+    const QRegularExpression pattern(
+        R"(^(.+?)[ ._-]+(?:s(\d{1,3})e|(\d{1,3})x)(\d{1,4})(?:$|[ ._-]))",
+        QRegularExpression::CaseInsensitiveOption);
+    const auto first = pattern.match(current.completeBaseName());
+    if (!first.hasMatch())
+        return {};
+    const auto season = [](const QRegularExpressionMatch &match) {
+        return (match.captured(2) + match.captured(3)).toInt();
+    };
+    const int episode = first.captured(4).toInt();
+    QHash<int, QUrl> matches;
+    for (const auto &entry : QDirListing(current.absolutePath())) {
+        if (!video.contains(entry.suffix(), Qt::CaseInsensitive))
+            continue;
+        const auto candidate = pattern.match(entry.completeBaseName());
+        if (!candidate.hasMatch() || season(candidate) != season(first)
+            || candidate.captured(1).compare(first.captured(1), Qt::CaseInsensitive) != 0)
+            continue;
+        const int number = candidate.captured(4).toInt();
+        if (number <= episode || entry.isSymLink() || !entry.isFile() || !entry.isReadable())
+            continue;
+        // Two versions of an episode need a manual choice.
+        matches.insert(number, matches.contains(number) ? QUrl{} : QUrl::fromLocalFile(entry.filePath()));
+    }
+    QList<QUrl> result;
+    for (int number = episode + 1; !matches.value(number).isEmpty(); ++number)
+        result.append(matches.value(number));
+    return result;
+}
+
 void PlayerController::openFiles(const QList<QUrl> &urls)
 {
+    const bool discover = urls.size() == 1 && m_playlist.isEmpty() && !addingFolder()
+        && !m_shuffle && m_library.options().value("autoEpisodes").toBool();
     appendFiles(urls, true, Sources::LocalFiles);
+    if (!discover || m_playlist.size() != 1 || m_playlist.first().path.startsWith("//"))
+        return;
+
+    auto *watcher = new QFutureWatcher<QList<QUrl>>(this);
+    connect(watcher, &QFutureWatcher<QList<QUrl>>::finished, this, [this, watcher, id = m_currentId] {
+        watcher->deleteLater();
+        if (m_currentId != id || m_playlist.size() != 1 || addingFolder() || m_shuffle
+            || !m_library.options().value("autoEpisodes").toBool())
+            return;
+        enqueueFiles(watcher->result());
+    });
+    watcher->setFuture(QtConcurrent::run(followingEpisodes, m_playlist.first().path));
 }
 
 void PlayerController::openNetworkUrl(const QString &value)

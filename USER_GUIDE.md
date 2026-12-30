@@ -159,6 +159,10 @@ Choose **Video → Picture controls** to adjust brightness, contrast and saturat
 
 ## Playlists
 
+To play consecutive episodes, enable **Preferences → Playback → Queue following episodes from the same folder**. With an empty playlist and shuffle off, open one local video named like `Series.S01E09.mp4` or `Series 1x09.mkv`. Kadrio adds episodes 10, 11 and so on from that folder in numerical order. It stops at a missing episode, multiple versions of the same episode or the end of the season. You can remove or reorder the added episodes before they play.
+
+This option is off by default. Opening several files together, adding to an existing playlist or loading a saved playlist preserves your selection.
+
 Open **View → Playlist** to see the queue. Playback advances automatically when an item finishes.
 
 Choose **Media → Saved playlists** to save the current queue under a new name. The list preserves file order and repeated entries, excluding the built-in demo. Select a saved name and choose **Add to queue** to append its files without interrupting playback. Missing files are skipped. **Delete** removes only the saved list.

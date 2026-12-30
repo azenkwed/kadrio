@@ -60,6 +60,7 @@ Dialog {
             break
         case 2:
             change("hardware", true)
+            change("autoEpisodes", false)
             change("audioLanguage", "")
             change("subtitleLanguage", "")
             break
@@ -259,6 +260,12 @@ Dialog {
                         }
                     }
                     Label { text: qsTr("Language choices apply when you open a file.") }
+                    CheckBox {
+                        objectName: "autoEpisodes"
+                        text: qsTr("Queue following episodes from the same folder")
+                        checked: prefs.draft.autoEpisodes ?? false
+                        onToggled: prefs.change("autoEpisodes", checked)
+                    }
                     CheckBox {
                         objectName: "hardwareDecoding"
                         text: qsTr("Use hardware decoding for HD video")

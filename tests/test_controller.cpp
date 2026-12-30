@@ -1193,6 +1193,45 @@ private slots:
         QCOMPARE(player.audioIndex(), -1);
     }
 
+    void singleEpisodeQueuesOnlyUnambiguousSuccessors()
+    {
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const QString first = "Show.S01E09.Pilot.mp4";
+        for (const QString &name : QStringList{first, "Show.s01e10.Next.mp4", "Show.1x11.mp4",
+                                              "Other.S01E10.mp4", "Show.S02E10.mp4",
+                                              "Show.S01E10.wav", "Show.S01E12.a.mp4",
+                                              "Show.S01E12.b.mp4", "Show.S01E13.mp4",
+                                              "Show.S01E15.mp4", "Show.S01E16.mp4"})
+            QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "av.mp4"), directory.filePath(name)));
+
+        auto *audio = new FakeAudio;
+        PlayerController player(std::unique_ptr<AudioOutput>(audio), nullptr);
+        const auto start = QUrl::fromLocalFile(directory.filePath(first));
+        player.openFiles({start});
+        QTRY_VERIFY(player.playing());
+        QCOMPARE(player.playlistCount(), 1);
+        player.clearPlaylist();
+        player.library()->setOptions({{"autoEpisodes", true}});
+        player.openFiles({start});
+        QTRY_COMPARE(player.playlistCount(), 3);
+        QCOMPARE(player.playlist(), QStringList({first, "Show.s01e10.Next.mp4", "Show.1x11.mp4"}));
+        QTimer device;
+        connect(&device, &QTimer::timeout, &player, [audio] {
+            audio->processed = audio->pcm.size() * 1000000LL / (48000 * 4);
+            audio->empty = !audio->pcm.isEmpty();
+        });
+        device.start(8);
+        QTRY_COMPARE(player.currentIndex(), 1);
+        QTRY_COMPARE(player.currentIndex(), 2);
+        QTRY_VERIFY(player.ended());
+
+        player.clearPlaylist();
+        player.openFiles({QUrl::fromLocalFile(directory.filePath("Show.S01E13.mp4"))});
+        QTRY_VERIFY(player.ended());
+        QCOMPARE(player.playlistCount(), 1);
+    }
+
     void fullSeasonPlaysInOrderWithoutRestarting()
     {
         auto *audio = new FakeAudio;
