@@ -106,6 +106,7 @@ Open a video first. Both editions display one subtitle track at a time.
 | --- | --- |
 | A matching file | Put `Movie.srt`, `Movie.vtt`, `Movie.ass` or `Movie.sup` next to `Movie.mp4` before opening it. Kadrio checks in that order. |
 | A different file | Drop a subtitle file onto the video or choose **Video → Subtitles → Open subtitles**. For a local video, the picker starts in the video’s folder. |
+| Forced subtitles | **Automatic** checks for a matching subtitle file first, then looks for an embedded forced track in the audio language. If the audio language is unknown, it uses the interface language. Choosing a specific subtitle language favours full dialogue over forced captions. |
 | An embedded track | Choose the track under **Video → Subtitles**. Loading may take a moment for a large movie. |
 | No captions | Press **V** to hide them. Press it again to restore the current track. |
 

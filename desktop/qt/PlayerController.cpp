@@ -109,9 +109,10 @@ int preferredTrack(const kadrio_media_info &info, kadrio_track_kind kind, const 
             const auto tag = QString::fromUtf8(track.language).toLower().replace('_', '-');
             if (QLocale::codeToLanguage(tag.section('-', 0, 0)) != language)
                 continue;
-            if (track.is_default)
-                return i;
-            if (match < 0)
+            // Prefer full dialogue over forced-only captions in the requested language.
+            if (match < 0 || (kind == KADRIO_SUBTITLE && info.tracks[match].forced && !track.forced)
+                || ((kind != KADRIO_SUBTITLE || info.tracks[match].forced == track.forced)
+                    && track.is_default && !info.tracks[match].is_default))
                 match = i;
         }
     }
@@ -1052,18 +1053,35 @@ void PlayerController::setCurrentItem(int index, bool play)
         m_hasVideo = result.info.video_index >= 0;
         if (m_hasVideo) {
             QVariantList tracks;
+            int forced = -1;
+            const QString audioTag = m_info.audio_index >= 0
+                ? QString::fromUtf8(m_info.tracks[m_info.audio_index].language) : QString{};
+            auto languageCode = [](QString tag) {
+                return QLocale::codeToLanguage(tag.toLower().replace('_', '-').section('-', 0, 0));
+            };
+            auto spoken = languageCode(audioTag);
+            if (spoken == QLocale::AnyLanguage || spoken == QLocale::C)
+                spoken = languageCode(m_library.uiLanguage());
             for (int i = 0; i < m_info.track_count; ++i) {
                 const auto &track = m_info.tracks[i];
                 if (track.text_subtitle || track.bitmap_subtitle) {
                     const auto language = QString::fromUtf8(track.language).toUpper();
-                    const auto label = tr("Track %1 · %2").arg(i + 1).arg(QString::fromUtf8(track.codec));
-                    tracks.append(QVariantMap{{"index", i}, {"label", language.isEmpty()
-                        ? label : label + " · " + language}});
+                    auto label = tr("Track %1 · %2").arg(i + 1).arg(QString::fromUtf8(track.codec));
+                    if (!language.isEmpty())
+                        label += " · " + language;
+                    if (track.forced) {
+                        label += " · " + tr("Forced");
+                        if (selectable(track) && languageCode(language) == spoken
+                            && (forced < 0 || track.is_default))
+                            forced = i;
+                    }
+                    tracks.append(QVariantMap{{"index", i}, {"label", label}, {"forced", track.forced}});
                 }
             }
             const int subtitle = preferredTrack(m_info, KADRIO_SUBTITLE,
                                                 options.value("subtitleLanguage").toString());
-            m_subtitles.setMedia(m_playlist.at(currentIndex()).path, tracks, subtitle);
+            const bool automatic = options.value("subtitleLanguage").toString().isEmpty();
+            m_subtitles.setMedia(m_playlist.at(currentIndex()).path, tracks, subtitle, automatic ? forced : -1);
         }
         if (request != m_request)
             return;
@@ -1114,6 +1132,8 @@ QVariantMap PlayerController::fileDetails() const
         if (track.is_default) {
             properties << tr("Default");
         }
+        if (track.kind == KADRIO_SUBTITLE && track.forced)
+            properties << tr("Forced");
         if (track.kind == KADRIO_SUBTITLE && !track.text_subtitle && !track.bitmap_subtitle) {
             properties << tr("Unsupported subtitle format");
         } else if (!track.decoder_available && track.kind != KADRIO_OTHER && track.kind != KADRIO_SUBTITLE) {

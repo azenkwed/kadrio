@@ -132,7 +132,7 @@ void Subtitles::reset()
     emit selectionChanged();
 }
 
-void Subtitles::setMedia(const QString &path, const QVariantList &tracks, int preferredIndex)
+void Subtitles::setMedia(const QString &path, const QVariantList &tracks, int preferredIndex, int fallback)
 {
     m_path = path;
     m_tracks = tracks;
@@ -140,7 +140,7 @@ void Subtitles::setMedia(const QString &path, const QVariantList &tracks, int pr
     if (preferredIndex >= 0)
         select(preferredIndex);
     else
-        load(path, -1, {});
+        load(path, -1, {}, fallback);
 }
 
 void Subtitles::openFile(const QUrl &url)
@@ -168,13 +168,13 @@ void Subtitles::select(int index)
     }
 }
 
-void Subtitles::load(const QString &path, int index, const QString &name)
+void Subtitles::load(const QString &path, int index, const QString &name, int fallback)
 {
     cancel();
     m_cancel = std::make_shared<std::atomic_bool>(false);
     emit selectionChanged();
     auto *watcher = new QFutureWatcher<Result>(this);
-    connect(watcher, &QFutureWatcher<Result>::finished, this, [this, watcher, index] {
+    connect(watcher, &QFutureWatcher<Result>::finished, this, [this, watcher, index, fallback] {
         watcher->deleteLater();
         const auto result = watcher->result();
         if (result.cancelled != m_cancel) {
@@ -192,6 +192,9 @@ void Subtitles::load(const QString &path, int index, const QString &name)
             m_enabled = true;
             m_nextChange = -1;
             update(m_position);
+        } else if (fallback >= 0) {
+            select(fallback);
+            return;
         }
         emit selectionChanged();
     });

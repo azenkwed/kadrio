@@ -1122,6 +1122,33 @@ private slots:
         QCOMPARE(player.loopStartMs(), -1);
     }
 
+    void automaticForcedCaptionsRespectSidecarsAndFullLanguageChoice()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto path = folder.filePath("film.mkv");
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "forced.mkv"), path));
+        const auto movie = QUrl::fromLocalFile(path);
+        PlayerController player(std::make_unique<FakeAudio>(), nullptr);
+        player.library()->setOptions({{"language", "en"}});
+        player.openFiles({movie});
+        QTRY_COMPARE(player.subtitles()->index(), 1);
+        QVERIFY(player.subtitles()->tracks().first().toMap().value("forced").toBool());
+        QVERIFY(player.subtitles()->enabled());
+        player.library()->setOptions({{"subtitleLanguage", "en"}});
+        player.openFiles({movie});
+        QTRY_COMPARE(player.subtitles()->index(), 2);
+        player.library()->setOptions({{"language", "de"}});
+        player.openFiles({movie});
+        QTRY_VERIFY(player.loaded() && !player.subtitles()->loading());
+        QVERIFY(!player.subtitles()->enabled());
+        QVERIFY(QFile::copy(QStringLiteral(FIXTURE_DIR "captions.srt"), folder.filePath("film.srt")));
+        player.library()->setOptions({{"language", "en"}});
+        player.openFiles({movie});
+        QTRY_VERIFY(player.subtitles()->enabled());
+        QCOMPARE(player.subtitles()->index(), -1);
+    }
+
     void preferredTrackLanguagesSurviveRestartAndFallBack()
     {
         QTemporaryDir directory;

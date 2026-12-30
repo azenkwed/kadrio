@@ -169,6 +169,7 @@ static int inspect_tracks(AVFormatContext *input, kadrio_media_info *info)
             && (par->codec_id == AV_CODEC_ID_SUBRIP || par->codec_id == AV_CODEC_ID_WEBVTT
                 || par->codec_id == AV_CODEC_ID_ASS || par->codec_id == AV_CODEC_ID_MOV_TEXT);
         track->is_default = (stream->disposition & AV_DISPOSITION_DEFAULT) != 0;
+        track->forced = (stream->disposition & AV_DISPOSITION_FORCED) != 0;
         track->attached_picture = (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) != 0;
         track->decoder_available = avcodec_find_decoder(par->codec_id) != NULL;
         track->bitmap_subtitle = track->kind == KADRIO_SUBTITLE && track->decoder_available

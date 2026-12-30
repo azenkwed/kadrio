@@ -45,6 +45,7 @@ typedef struct {
     bool text_subtitle;
     bool bitmap_subtitle;
     bool hdr;
+    bool forced;
     kadrio_color_transfer color_transfer;
     int64_t end_us; // Relative to the shared media origin, or KADRIO_TIME_UNKNOWN.
     int width, height;

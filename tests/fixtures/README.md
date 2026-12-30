@@ -111,3 +111,9 @@ ffmpeg -i temp.webm -c copy -color_trc "$TRANSFER" -color_primaries bt2020 "$TRA
 ```
 
 These synthetic inputs exercise tagged transfer functions and output decoding. They are unsuitable for grading display accuracy.
+
+Generate the two English tracks for forced subtitle selection from the timed fixture.
+
+```sh
+ffmpeg -i timed.mkv -map 0:v:0 -map 0:s:0 -map 0:s:0 -c copy -metadata:s:s:0 language=eng -metadata:s:s:1 language=eng -disposition:s:0 forced+default -disposition:s:1 0 forced.mkv
+```
