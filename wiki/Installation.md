@@ -29,4 +29,4 @@ The [download page](https://azenkwed.github.io/kadrio/#downloads) publishes `SHA
 
 ## Find a newer version
 
-Each `main` branch push creates a stable patch version tag. A manual rebuild on the same commit reuses its existing version. Manually pushed `v*` tags also trigger a release build. Check the release page for the latest version and its notes.
+On `main`, a push containing a `feat:` or `feat(scope):` commit advances the minor version and resets the patch. Other pushes increment the patch. The project version in `CMakeLists.txt` sets the minimum release version. A manual rebuild on the same commit reuses its existing version. Manually pushed `v*` tags also trigger a release build. Check the release page for the latest version and its notes.

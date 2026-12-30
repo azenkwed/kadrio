@@ -89,7 +89,7 @@ Open [Desktop in GitHub Actions](https://github.com/azenkwed/kadrio/actions/work
 - On Linux, run the executable under `bin/` in the extracted tarball. Builds target Ubuntu 24.04 and use host graphics, audio and system libraries.
 - On macOS, open the app in the extracted tarball. Development bundles use an ad hoc signature and are not notarized.
 
-Each branch push gets a Git version tag. On `main`, Desktop increments the highest stable patch version (for example, `v0.1.0` → `v0.1.1`). Pushing a new major or minor version tag on the same commit sets the baseline for subsequent patches. Other branches get development tags such as `v0.1.2-dev.12345`, using the workflow run ID.
+Desktop assigns one release tag per push to `main`. If any commit subject starts with `feat:` or `feat(scope):`, the minor version advances and the patch resets to zero (for example, `v0.5.2` → `v0.6.0`). Fixes, maintenance and other pushes increment the patch (`v0.5.2` → `v0.5.3`). Keep the feature prefix on squash commits. The CMake project version sets a minimum for new releases. Other branches get development tags with the workflow run ID, such as `v0.6.0-dev.12345`.
 
 Archive filenames include the OS, version tag and edition.
 

@@ -58,7 +58,9 @@ Basic and Pro now support preferred audio and subtitle languages, timeline thumb
 
 ## Proposed milestones
 
-Version numbers indicate a suggested order. Release dates are open. Both editions share playback work. Only Pro includes conversion.
+The release baseline is **v0.5.0**. Both editions share playback work. Only Pro includes conversion.
+
+Desktop assigns one version per push to `main`. A commit subject starting with `feat:` or `feat(scope):` anywhere in the push advances the minor version and resets the patch to zero. Other pushes increment the patch. For example, a fix after v0.5.0 yields v0.5.1 and a subsequent feature yields v0.6.0. Rebuilding a tagged commit reuses its tag. The CMake project version sets a minimum for new releases. The milestones below describe planned work, which may span several releases.
 
 | Target | Work remaining | How to verify it |
 | --- | --- | --- |

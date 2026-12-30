@@ -1,6 +1,16 @@
 cmake_minimum_required(VERSION 3.24)
-project(Kadrio VERSION 0.2.0 LANGUAGES C CXX)
-set(KADRIO_RELEASE_VERSION "v${PROJECT_VERSION}" CACHE STRING "Version shown by the desktop application")
+project(Kadrio VERSION 0.5.0 LANGUAGES C CXX)
+# Keep local builds in sync with the project when a new milestone starts.
+# CI passes the exact tag, including patch or development suffixes.
+# Older build trees cached the default even when no override was supplied.
+if(KADRIO_RELEASE_VERSION MATCHES "^v([0-9]+[.][0-9]+[.][0-9]+)$")
+    if(CMAKE_MATCH_1 VERSION_LESS PROJECT_VERSION)
+        unset(KADRIO_RELEASE_VERSION CACHE)
+    endif()
+endif()
+if(NOT KADRIO_RELEASE_VERSION)
+    set(KADRIO_RELEASE_VERSION "v${PROJECT_VERSION}")
+endif()
 
 option(KADRIO_PRO "Build Kadrio Pro" OFF)
 option(KADRIO_DEPLOY "Prepare the application for distribution" OFF)

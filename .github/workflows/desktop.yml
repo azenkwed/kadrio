@@ -21,8 +21,12 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
       - id: version
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
         run: python3 scripts/tag_push.py
 
   build:
@@ -105,7 +109,7 @@ jobs:
       - name: Configure ${{ matrix.edition }}
         shell: bash
         env:
-          RELEASE_VERSION: ${{ needs.version.outputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v0.2.0' }}
+          RELEASE_VERSION: ${{ needs.version.outputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
         run: |
           cmake --preset ${{ matrix.edition }} -DCMAKE_BUILD_TYPE=Release -DKADRIO_DEPLOY=ON \
             "-DKADRIO_RELEASE_VERSION=$RELEASE_VERSION"
