@@ -164,6 +164,8 @@ Choose **Video → Picture controls** to adjust brightness, contrast and saturat
 
 ## Playlists
 
+Drag the left edge of the Playlist or Bookmarks panel to resize it. It can grow from the usual 320 pixels to 640 pixels when the window has enough space. Double-click the divider to restore the default width.
+
 To play consecutive episodes, enable **Preferences → Playback → Queue following episodes from the same folder**. With an empty playlist and shuffle off, open one local video named like `Series.S01E09.mp4` or `Series 1x09.mkv`. Kadrio adds episodes 10, 11 and so on from that folder in numerical order. It stops at a missing episode, multiple versions of the same episode or the end of the season. You can remove or reorder the added episodes before they play.
 
 This option is off by default. Opening several files together, adding to an existing playlist or loading a saved playlist preserves your selection.

@@ -4,7 +4,7 @@ The v0.2.0 local playback compatibility milestone is complete. Both editions now
 
 ## Playlist and Bookmarks tabs
 
-Basic and Pro share a side panel with **Playlist** and **Bookmarks** tabs. The Bookmarks tab lists saved moments for the current movie.
+Basic and Pro share a resizable side panel with **Playlist** and **Bookmarks** tabs. The Bookmarks tab lists saved moments for the current movie.
 
 - Adjacent toolbar icons open their corresponding tabs. **Media → Show bookmarks** and **Ctrl+Shift+B** also open the Bookmarks tab.
 - **Bookmark this moment** in the video's right-click menu saves the time of the click, even if playback continues while the menu is open.

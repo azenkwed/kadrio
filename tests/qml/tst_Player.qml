@@ -363,6 +363,32 @@ TestCase {
         verify(player.paused)
     }
 
+    function test_playlistDividerDoublesWidthAndFitsSmallWindows() {
+        const window = launch()
+        window.playback.playDemo()
+        mouseClick(findChild(window, "playlistButton"))
+        const panel = findChild(window, "sidePanel")
+        const divider = findChild(window, "panelDivider")
+        tryCompare(panel, "width", 320)
+        mouseDrag(divider, 4, 140, -350, 0, Qt.LeftButton)
+        tryCompare(panel, "width", 640)
+        mouseClick(findChild(window, "bookmarksTab"))
+        compare(window.sideTab, 1)
+        compare(panel.width, 640)
+        window.width = window.minimumWidth
+        tryCompare(panel, "width", window.minimumWidth - 400)
+        const next = findChild(window, "nextItemButton")
+        const mute = findChild(window, "muteButton")
+        verify(next.mapToItem(mute, next.width, 0).x <= 0)
+        window.width = 1040
+        tryCompare(panel, "width", 640)
+        mouseDrag(divider, 4, 140, 120, 0, Qt.LeftButton)
+        tryCompare(panel, "width", 520)
+        mouseDoubleClickSequence(divider, 4, 140, Qt.LeftButton)
+        tryCompare(panel, "width", 320)
+        verify(window.playback.playing)
+    }
+
     function test_playlistControlsFitAndNavigate() {
         const window = launch()
         const player = window.playback

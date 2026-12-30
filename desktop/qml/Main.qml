@@ -1737,6 +1737,7 @@ ApplicationWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
                             IconButton {
+                                visible: transport.width >= 440
                                 action: openAction
                                 path: openAction.glyph
                             }
@@ -1771,6 +1772,7 @@ ApplicationWindow {
                                 path: previousAction.glyph
                             }
                             IconButton {
+                                visible: transport.width >= 440
                                 action: backAction
                                 anchors.verticalCenter: parent.verticalCenter
                                 path: backAction.glyph
@@ -1784,6 +1786,7 @@ ApplicationWindow {
                                 filled: true
                             }
                             IconButton {
+                                visible: transport.width >= 440
                                 action: forwardAction
                                 anchors.verticalCenter: parent.verticalCenter
                                 path: forwardAction.glyph
@@ -1863,10 +1866,43 @@ ApplicationWindow {
         }
 
         Rectangle {
+            id: sidePanel
+            objectName: "sidePanel"
             visible: window.sideTab >= 0
             color: "#1d1e29"
-            Layout.preferredWidth: Math.min(320, window.width * 0.32)
+            readonly property real defaultWidth: Math.min(320, window.width * 0.32)
+            readonly property real maxWidth: Math.min(640, window.width - 400)
+            property real requestedWidth: 0
+            Layout.preferredWidth: Math.min(maxWidth, requestedWidth || defaultWidth)
             Layout.fillHeight: true
+            MouseArea {
+                id: divider
+                objectName: "panelDivider"
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+                width: 9
+                z: 2
+                hoverEnabled: true
+                cursorShape: Qt.SizeHorCursor
+                property real startX
+                property real startWidth
+                onPressed: mouse => {
+                    startX = mapToItem(window.contentItem, mouse.x, mouse.y).x
+                    startWidth = sidePanel.width
+                }
+                onPositionChanged: mouse => {
+                    if (!pressed) return
+                    const x = mapToItem(window.contentItem, mouse.x, mouse.y).x
+                    sidePanel.requestedWidth = Math.max(230, Math.min(sidePanel.maxWidth, startWidth + startX - x))
+                }
+                onDoubleClicked: sidePanel.requestedWidth = 0
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 3
+                    height: 44
+                    radius: 1.5
+                    color: divider.containsMouse || divider.pressed ? Theme.colors.accent : "#727484"
+                }
+            }
             RowLayout {
                 id: paneHeader
                 anchors { top: parent.top; left: parent.left; right: parent.right; margins: 8 }
