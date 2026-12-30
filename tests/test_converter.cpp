@@ -120,6 +120,45 @@ private slots:
         QCOMPARE(job.completedJobs().size(), 2);
     }
 
+    void exportedTracksKeepLateAudioAndItsTail()
+    {
+        QTemporaryDir folder;
+        const auto path = QStringLiteral(FIXTURE_DIR "offset.mp4");
+        const auto source = inspect(path);
+        struct Timeline { qint64 videoStart = -1, audioStart = -1, videoEnd = -1, audioEnd = -1; };
+        const auto receive = [](const kadrio_frame *frame, void *data) {
+            auto &time = *static_cast<Timeline *>(data);
+            const bool video = frame->kind == KADRIO_VIDEO;
+            auto &start = video ? time.videoStart : time.audioStart;
+            auto &end = video ? time.videoEnd : time.audioEnd;
+            if (start < 0)
+                start = frame->start_us;
+            end = frame->start_us + frame->duration_us;
+            return true;
+        };
+        kadrio_media_info info{};
+        Timeline original;
+        QVERIFY(kadrio_read_file(path.toUtf8().constData(), &info, receive, &original, nullptr));
+        QVERIFY(original.audioStart - original.videoStart > 8900000);
+        QVERIFY(original.audioEnd - original.videoEnd > 1900000);
+        WebmConverter job;
+        for (const auto profile : {WebmConverter::WebM, WebmConverter::MP4, WebmConverter::MkvCopy}) {
+            const auto url = job.withExtension(destination(folder), profile);
+            job.prepareProfile(source, profile);
+            job.startProfile(profile, 0, 1, -1, url);
+            QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 20000);
+            QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+            Timeline output;
+            QVERIFY(kadrio_read_file(url.toLocalFile().toUtf8().constData(), &info, receive, &output, nullptr));
+            QVERIFY(output.audioStart >= 0 && output.videoStart >= 0);
+            // Allow codec priming and container rounding within 50 ms.
+            QVERIFY(qAbs((output.audioStart - output.videoStart)
+                         - (original.audioStart - original.videoStart)) < 50000);
+            QVERIFY(qAbs((output.audioEnd - output.videoEnd)
+                         - (original.audioEnd - original.videoEnd)) < 50000);
+        }
+    }
+
     void convertsOnlyTheSelectedTrack()
     {
         QTemporaryDir folder;
@@ -289,23 +328,29 @@ private slots:
         QVERIFY(cues.contains("Hello"));
         QVERIFY(cues.contains(QStringLiteral("Zürich").toUtf8()));
         QVERIFY(cues.contains("Second cue"));
+        QVERIFY(cues.contains("00:00:00,100 --> 00:00:00,500"));
+        QVERIFY(cues.contains("00:00:00,700 --> 00:00:01,100"));
 
         const auto sup = destination(folder, "graphics.sup");
         job.prepareProfile(source, WebmConverter::SupSubtitle);
         job.startProfile(WebmConverter::SupSubtitle, -1, -1, 2, sup);
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
-        int bars = 0;
+        QList<qint64> displays;
         kadrio_subtitle_callbacks callbacks{};
         callbacks.text = [](int64_t, int64_t, const char *, int, bool, void *) { return true; };
-        callbacks.bitmap = [](int64_t, int64_t, const kadrio_subtitle_bitmap *rect, void *data) {
+        callbacks.bitmap = [](int64_t start, int64_t, const kadrio_subtitle_bitmap *rect, void *data) {
+            auto &times = *static_cast<QList<qint64> *>(data);
+            if (!rect)
+                times.append(start);
             if (rect && rect->indices && rect->width == 120 && rect->height == 40
                 && rect->x == 580 && rect->y == 600)
-                ++*static_cast<int *>(data);
+                times.append(start);
             return true;
         };
         QVERIFY(kadrio_read_subtitle_track(sup.toLocalFile().toUtf8().constData(), -1,
-                                           &callbacks, nullptr, &bars, nullptr));
-        QCOMPARE(bars, 1);
+                                           &callbacks, nullptr, &displays, nullptr));
+        // The remuxed fixture contains a display at 0 ms and a clear at 600 ms.
+        QCOMPARE(displays, QList<qint64>({0, 0, 600000}));
     }
 
     void convertsSilentVideoAndPreservesConcurrentDestination()
