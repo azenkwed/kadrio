@@ -1,4 +1,26 @@
-# Playback qualification
+# Playback and conversion qualification
+
+## Pro conversion checks for v0.5.0
+
+The [desktop workflow for 8cfde96](https://github.com/azenkwed/kadrio/actions/runs/52829212896) passed all 13 jobs on 30 December 2026. The Pro jobs ran [the converter suite](tests/test_converter.cpp) before installation and again after deployment with the absolute path of the packaged FFmpeg executable. The following times are for the second run. They include the tests with simulated failures.
+
+| Runner | Packaged encoder suite | Result |
+| --- | ---: | --- |
+| Windows | 27.66 s | Passed |
+| macOS | 31.61 s | Passed |
+| Ubuntu 24.04 | 20.41 s | Passed |
+
+### Checks and evidence
+
+- [Export profiles](https://github.com/azenkwed/kadrio/actions/runs/52813955725). Read the published WebM, MP4, MKV, MP3, GIF and MP4 clip outputs through the decoder. Check SRT text including accented characters and decode the SUP bitmap at its expected size and position.
+- [Folder batch](https://github.com/azenkwed/kadrio/actions/runs/52816181735). Create 50 videos in reverse order and check every output name, queue position, frame count and audio presence.
+- [Recovery](https://github.com/azenkwed/kadrio/actions/runs/52818245971). Exit a separate process without running destructors at 50% simulated progress. Check that the partial file is removed, the interrupted job runs first, and a second restart finds both outputs completed.
+- [Cancellation and retry](https://github.com/azenkwed/kadrio/actions/runs/52820403089). Cancel during encoding or select an invalid track. Retry, retain the waiting job and verify both outputs once in order.
+- [Storage failures](https://github.com/azenkwed/kadrio/actions/runs/52822536102). Simulate an encoder reporting a full disk, remove a source or destination directory, and create a conflicting file during verification. Check that Save as can publish the verified result elsewhere.
+- [Timing](https://github.com/azenkwed/kadrio/actions/runs/52824893541). Compare audio start and end offsets relative to video in WebM, MP4 and MKV within 50 ms. Check SRT cue boundaries and SUP display and clear times separately.
+- [Picture integrity](https://github.com/azenkwed/kadrio/actions/runs/52826680065). Compare dimensions, all 32 frames and duration within 50 ms. Require identical decoded pixels for MKV stream copy and mean absolute RGB error below 12 per frame on an 8-bit scale for MP4 and WebM.
+
+These checks use short local fixtures. The picture threshold applies only to the test pattern. The storage test uses a simulated disk-full response. Physical storage exhaustion, long-running conversions, playback during an encoder crash and clean-machine installation remain release qualification work.
 
 ## v0.3.0 local regression checks, 29 December 2026
 

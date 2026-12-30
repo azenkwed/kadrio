@@ -64,7 +64,10 @@ Version numbers indicate a suggested order. Release dates are open. Both edition
 | --- | --- | --- |
 | v0.3.0 | Maintain chapter navigation, A–B repeat, multi-item playback, seeking and large playlist imports. Track DASH availability per platform. | Repeat the [local regression checks](QUALIFICATION.md#v030-local-regression-checks-29-december-2026) on each build. The current macOS FFmpeg build skips DASH. |
 | v0.4.0 | Maintain playback controls and forced subtitle selection. | Check track fallback, preview accuracy, episode order, framing, timer and wheel actions. Check text and bitmap timing, styling and forced tracks. |
-| v0.5.0 | Verify Pro exports, batch jobs and recovery with each bundled FFmpeg build. | Check every enabled profile and repeat failure and recovery tests on each platform using local fixtures. |
+| v0.5.0 | Maintain Pro export and recovery coverage. | Repeat the [packaged encoder checks](QUALIFICATION.md#pro-conversion-checks-for-v050) on all three platforms. |
+| v0.6.0 | Refine the interface, add themes and improve accessibility. | Check keyboard navigation, focus indicators, screen-reader labels, contrast and translated layouts in both editions. |
+| v0.7.0 | Improve performance, memory use and hardware acceleration. | Measure startup, seek latency, memory growth and frame drops with hardware decoding on and off. Verify software fallback. |
+| v0.8.0 | Expand playback controls and Pro conversion workflows. | Select features against user feedback, add playback and export fixtures, and repeat queue recovery and Basic edition boundary checks. |
 | v0.9.0 | Qualify release candidates on clean machines, run external service and hardware checks, and complete distribution review. | Record results for both editions against the checklist below. |
 | v1.0.0 | Publish stable Basic and Pro builds. | Match the downloads, checksums, supported features and known limitations to the tested packages. |
 
@@ -93,7 +96,8 @@ Record the build, platform, device and results in [QUALIFICATION.md](QUALIFICATI
 
 ### Pro conversion
 
-- [ ] Test WebM, MP4, MKV, MP3, SRT and SUP wherever enabled. Verify selected tracks, timing and full media decoding or subtitle readability. Hide unavailable profiles.
+- [x] Verify WebM, MP4, MKV, MP3, GIF, SRT and SUP with the packaged encoders on Windows, macOS and Linux. Check selected tracks, timing and full media decoding or subtitle readability.
+- [ ] Confirm unavailable profiles stay hidden on clean installations with limited encoder capabilities.
 - [ ] Check cancellation, disk exhaustion, encoder crashes, interrupted queue recovery and destination conflicts. Confirm playback continues and existing files remain intact.
 
 ### Packaging and distribution
