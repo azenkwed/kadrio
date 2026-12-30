@@ -53,9 +53,9 @@ set_tests_properties(window PROPERTIES
     TIMEOUT 60
 )
 
-# The full Qt Quick suite takes over a minute with Windows debug libraries.
+# The full Qt Quick suite can exceed two minutes with Windows debug libraries.
 if(WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug")
-    set_tests_properties(window PROPERTIES TIMEOUT 120)
+    set_tests_properties(window PROPERTIES TIMEOUT 240)
 endif()
 
 if(KADRIO_PRO)

@@ -405,6 +405,35 @@ TestCase {
         verify(timeline.visible)
     }
 
+    function test_wheelSeekKeepsVolumeMuteAndPause() {
+        const window = launch()
+        const player = window.playback
+        const prefs = findChild(window, "preferences")
+        prefs.open()
+        tryCompare(prefs, "opened", true)
+        prefs.section = 2
+        findChild(window, "wheelSeek").click()
+        verify(!player.library.options.wheelSeek)
+        findChild(window, "applyPreferences").click()
+        verify(player.library.options.wheelSeek)
+        prefs.close()
+        tryCompare(prefs, "visible", false)
+        player.playDemo()
+        player.togglePlayback()
+        player.muted = true
+        const volume = player.volume
+        const surface = findChild(window, "playerSurface")
+        const start = player.positionMs
+        mouseWheel(surface, 100, 100, 0, 60, Qt.NoButton)
+        compare(player.positionMs, start)
+        mouseWheel(surface, 100, 100, 0, 60, Qt.NoButton)
+        compare(player.positionMs, start + 5000)
+        mouseWheel(surface, 100, 100, 0, -240, Qt.NoButton)
+        compare(player.positionMs, 0)
+        verify(player.paused && player.muted)
+        compare(player.volume, volume)
+    }
+
     function test_wheelAdjustsVolumeOnlyOverPlayer() {
         const window = launch()
         const player = window.playback

@@ -1485,6 +1485,8 @@ ApplicationWindow {
                 target: null
                 acceptedModifiers: Qt.NoModifier
                 property int remainder: 0
+                readonly property bool wheelSeek: player.library.options.wheelSeek ?? false
+                onWheelSeekChanged: remainder = 0
                 onActiveChanged: if (!active) remainder = 0
                 onWheel: event => {
                     // A wheel notch is 120 angle units. Some mice send it in smaller parts.
@@ -1493,6 +1495,11 @@ ApplicationWindow {
                     if (!steps)
                         return
                     remainder -= steps * 120
+                    if (wheelSeek) {
+                        if (player.loaded && player.durationMs > 0)
+                            player.seek(Math.max(0, Math.min(player.durationMs, player.positionMs + steps * 5000)))
+                        return
+                    }
                     const percent = Math.round(player.volume * 100) + steps * 5
                     player.volume = Math.max(0, Math.min(200, percent)) / 100
                     player.muted = false

@@ -61,6 +61,7 @@ Dialog {
         case 2:
             change("hardware", true)
             change("autoEpisodes", false)
+            change("wheelSeek", false)
             change("audioLanguage", "")
             change("subtitleLanguage", "")
             break
@@ -269,6 +270,12 @@ Dialog {
                         }
                     }
                     Label { text: qsTr("Language choices apply when you open a file.") }
+                    CheckBox {
+                        objectName: "wheelSeek"
+                        text: qsTr("Use mouse wheel to seek by 5 seconds")
+                        checked: prefs.draft.wheelSeek ?? false
+                        onToggled: prefs.change("wheelSeek", checked)
+                    }
                     CheckBox {
                         objectName: "autoEpisodes"
                         text: qsTr("Queue following episodes from the same folder")
