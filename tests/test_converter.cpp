@@ -27,6 +27,28 @@ QUrl destination(const QTemporaryDir &folder, const QString &name = "movie.webm"
     return QUrl::fromLocalFile(folder.filePath(name));
 }
 
+void verifyDecoded(const QUrl &url, int videoFrames, bool audio)
+{
+    struct Counts { int frames = 0; qint64 samples = 0; } counts;
+    const auto receive = [](const kadrio_frame *frame, void *data) {
+        auto &result = *static_cast<Counts *>(data);
+        if (frame->kind == KADRIO_VIDEO && frame->rgba)
+            ++result.frames;
+        if (frame->kind == KADRIO_AUDIO && frame->audio_planes)
+            result.samples += frame->sample_count;
+        return true;
+    };
+    kadrio_media_info info{};
+    kadrio_error error{};
+    QVERIFY2(kadrio_read_file(url.toLocalFile().toUtf8().constData(), &info, receive, &counts, &error),
+             error.message);
+    if (videoFrames < 0)
+        QVERIFY(counts.frames > 1);
+    else
+        QCOMPARE(counts.frames, videoFrames);
+    QCOMPARE(counts.samples > 0, audio);
+}
+
 int fakeEncoder(const QString &output)
 {
     QFile file(output);
@@ -111,6 +133,7 @@ private slots:
         QCOMPARE(result.tracks[1].channels, 2);
         QCOMPARE(result.tracks[0].width, 128);
         QCOMPARE(result.tracks[0].height, 72);
+        verifyDecoded(target, 32, true);
     }
 
     void exportsMemeClips()
@@ -128,7 +151,7 @@ private slots:
             job.startProfile(profile, 1, gif ? -1 : 2, -1, url);
             QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 20000);
             QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
-            QVERIFY(QFileInfo::exists(url.toLocalFile()));
+            verifyDecoded(url, gif ? 15 : -1, !gif);
         }
         clip["end"] = 2293;
         source["clip"] = clip;
@@ -203,6 +226,7 @@ private slots:
         job.startProfile(WebmConverter::MP4, 0, 2, -1, mp4);
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 20000);
         kadrio_media_info info{};
+        verifyDecoded(mp4, 32, true);
         QVERIFY(kadrio_read_file(mp4.toLocalFile().toUtf8().constData(), &info, nullptr, nullptr, nullptr));
         QCOMPARE(info.track_count, 2);
         QCOMPARE(QByteArray(info.tracks[0].codec), "h264");
@@ -212,6 +236,7 @@ private slots:
         job.prepareProfile(source, WebmConverter::MkvCopy);
         job.startProfile(WebmConverter::MkvCopy, 0, 2, -1, mkv);
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        verifyDecoded(mkv, 32, true);
         QVERIFY(kadrio_read_file(mkv.toLocalFile().toUtf8().constData(), &info, nullptr, nullptr, nullptr));
         QCOMPARE(info.track_count, 2);
         QCOMPARE(QByteArray(info.tracks[0].codec), "h264");
@@ -221,6 +246,7 @@ private slots:
         job.prepareProfile(source, WebmConverter::Mp3Audio);
         job.startProfile(WebmConverter::Mp3Audio, -1, 2, -1, mp3);
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
+        verifyDecoded(mp3, 0, true);
         QVERIFY(kadrio_read_file(mp3.toLocalFile().toUtf8().constData(), &info, nullptr, nullptr, nullptr));
         QCOMPARE(info.track_count, 1);
         QCOMPARE(QByteArray(info.tracks[0].codec), "mp3");
@@ -241,13 +267,27 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
         QFile text(srt.toLocalFile());
         QVERIFY(text.open(QIODevice::ReadOnly));
-        QVERIFY(text.readAll().contains("Hello"));
+        const auto cues = text.readAll();
+        QVERIFY(cues.contains("Hello"));
+        QVERIFY(cues.contains(QStringLiteral("Zürich").toUtf8()));
+        QVERIFY(cues.contains("Second cue"));
 
         const auto sup = destination(folder, "graphics.sup");
         job.prepareProfile(source, WebmConverter::SupSubtitle);
         job.startProfile(WebmConverter::SupSubtitle, -1, -1, 2, sup);
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
-        QVERIFY(QFileInfo(sup.toLocalFile()).size() > 0);
+        int bars = 0;
+        kadrio_subtitle_callbacks callbacks{};
+        callbacks.text = [](int64_t, int64_t, const char *, int, bool, void *) { return true; };
+        callbacks.bitmap = [](int64_t, int64_t, const kadrio_subtitle_bitmap *rect, void *data) {
+            if (rect && rect->indices && rect->width == 120 && rect->height == 40
+                && rect->x == 580 && rect->y == 600)
+                ++*static_cast<int *>(data);
+            return true;
+        };
+        QVERIFY(kadrio_read_subtitle_track(sup.toLocalFile().toUtf8().constData(), -1,
+                                           &callbacks, nullptr, &bars, nullptr));
+        QCOMPARE(bars, 1);
     }
 
     void convertsSilentVideoAndPreservesConcurrentDestination()
