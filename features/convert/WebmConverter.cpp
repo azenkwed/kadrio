@@ -398,9 +398,8 @@ bool verifyExport(WebmConverter::Profile profile, const std::shared_ptr<QTempora
 } // namespace
 
 WebmConverter::WebmConverter(QObject *parent)
-    : WebmConverter(bundledTool(), QString(), parent)
+    : WebmConverter(bundledTool(), parent)
 {
-    discoverCapabilities();
 }
 
 bool WebmConverter::profileAvailable(Profile profile) const
@@ -454,8 +453,9 @@ void WebmConverter::discoverCapabilities()
 }
 
 WebmConverter::WebmConverter(const QString &tool, QObject *parent)
-    : WebmConverter(tool, QStringLiteral(":disabled:"), parent)
+    : WebmConverter(tool, QString(), parent)
 {
+    discoverCapabilities();
 }
 
 WebmConverter::WebmConverter(const QString &tool, const QString &journalPath, QObject *parent)

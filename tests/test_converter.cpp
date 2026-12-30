@@ -12,6 +12,15 @@
 #include <cstdlib>
 
 namespace {
+// Only the test executable may redirect profile checks to the staged package.
+WebmConverter exportJob()
+{
+    const auto tool = qEnvironmentVariable("KADRIO_TEST_PACKAGE_ENCODER");
+    if (tool.isEmpty())
+        return WebmConverter();
+    return WebmConverter(QFileInfo(tool).absoluteFilePath());
+}
+
 QVariantMap inspect(const QString &path)
 {
     kadrio_media_info info{};
@@ -110,7 +119,7 @@ private slots:
     void verifiesSelectedDurationAndLateAudio()
     {
         QTemporaryDir folder;
-        WebmConverter job;
+        auto job = exportJob();
         const auto source = inspect(QStringLiteral(FIXTURE_DIR "offset.mp4"));
         QVERIFY(job.enqueue(source, 0, -1, destination(folder, "silent.webm")).isEmpty());
         QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::Finished, 15000);
@@ -138,7 +147,7 @@ private slots:
         kadrio_media_info input{};
         QVERIFY(kadrio_read_file(movie.toUtf8().constData(), &input, collect, &reference, nullptr));
         QCOMPARE(reference.size(), 32);
-        WebmConverter job;
+        auto job = exportJob();
         for (const auto profile : {WebmConverter::MP4, WebmConverter::WebM, WebmConverter::MkvCopy}) {
             const auto target = job.withExtension(destination(folder), profile);
             job.prepareProfile(source, profile);
@@ -194,7 +203,7 @@ private slots:
         QVERIFY(kadrio_read_file(path.toUtf8().constData(), &info, receive, &original, nullptr));
         QVERIFY(original.audioStart - original.videoStart > 8900000);
         QVERIFY(original.audioEnd - original.videoEnd > 1900000);
-        WebmConverter job;
+        auto job = exportJob();
         for (const auto profile : {WebmConverter::WebM, WebmConverter::MP4, WebmConverter::MkvCopy}) {
             const auto url = job.withExtension(destination(folder), profile);
             job.prepareProfile(source, profile);
@@ -218,7 +227,7 @@ private slots:
         const auto input = folder.filePath(QStringLiteral("-film ü 1.mp4"));
         QVERIFY(QFile::copy(movie, input));
         const auto target = destination(folder, QStringLiteral("-result ü 1.webm"));
-        WebmConverter job;
+        auto job = exportJob();
         job.prepare(inspect(input));
         job.start(0, 2, target);
         QVERIFY(job.busy());
@@ -252,7 +261,7 @@ private slots:
         auto source = inspect(QStringLiteral(FIXTURE_DIR "angles.mp4"));
         QVariantMap clip{{"start", 250}, {"end", 1250}, {"x", 0.25}, {"y", 0.0},
                          {"w", 0.5}, {"h", 1.0}, {"width", 48}, {"height", 54}, {"quality", 1}};
-        WebmConverter job;
+        auto job = exportJob();
         for (bool gif : {true, false}) {
             const auto profile = gif ? WebmConverter::MemeGif : WebmConverter::MemeMp4;
             const auto url = destination(folder, gif ? "clip.gif" : "clip.mp4");
@@ -285,7 +294,7 @@ private slots:
                          {"w", 1.0}, {"h", 1.0}, {"width", 96}, {"height", 54}};
         source["clip"] = clip;
         {
-            WebmConverter job;
+            auto job = exportJob();
             job.prepare(source);
             job.start(1, -1, QUrl());
             QCOMPARE(job.state(), WebmConverter::Failed);
@@ -294,7 +303,7 @@ private slots:
             clip["end"] = 2750;
             QVERIFY(job.reviseClip(target, clip, -1).isEmpty());
         }
-        WebmConverter restored;
+        auto restored = exportJob();
         QCOMPARE(restored.pendingJobs().size(), 1);
         const auto edit = restored.pendingJobs().first().toMap()["clipSource"].toMap()["clip"].toMap();
         QCOMPARE(edit["caption"].toString(), "One more time!");
@@ -305,7 +314,7 @@ private slots:
     {
         for (auto name : {"smpte2084.webm", "arib-std-b67.webm"}) {
             QTemporaryDir folder;
-            WebmConverter job;
+            auto job = exportJob();
             const auto source = inspect(QStringLiteral(FIXTURE_DIR) + name);
             QVERIFY(!source.isEmpty());
             const auto target = destination(folder);
@@ -329,7 +338,7 @@ private slots:
     {
         QTemporaryDir folder;
         const auto source = inspect(movie);
-        WebmConverter job;
+        auto job = exportJob();
 
         const auto mp4 = destination(folder, "share.mp4");
         job.prepareProfile(source, WebmConverter::MP4);
@@ -369,7 +378,7 @@ private slots:
         const auto sourcePath = QStringLiteral(FIXTURE_DIR "export-subtitles.mkv");
         const auto source = inspect(sourcePath);
         QVERIFY(!source.isEmpty());
-        WebmConverter job;
+        auto job = exportJob();
 
         const auto srt = destination(folder, "captions.srt");
         job.prepareProfile(source, WebmConverter::SrtSubtitle);
@@ -411,7 +420,7 @@ private slots:
         QTemporaryDir folder;
         const auto output = destination(folder);
         const auto alternate = destination(folder, "alternate.webm");
-        WebmConverter job;
+        auto job = exportJob();
         job.prepare(inspect(QStringLiteral(FIXTURE_DIR "rotated-vfr.mp4")));
         connect(&job, &WebmConverter::changed, this, [&] {
             if (job.state() == WebmConverter::Verifying) {
@@ -447,7 +456,7 @@ private slots:
         QTemporaryDir folder;
         const auto input = folder.filePath("missing.mp4");
         QVERIFY(QFile::copy(movie, input));
-        WebmConverter job;
+        auto job = exportJob();
         job.prepare(inspect(input));
         QVERIFY(QFile::remove(input));
         const auto target = destination(folder);
@@ -465,7 +474,7 @@ private slots:
         const auto directory = folder.filePath("offline");
         const auto target = destination(folder, "offline/movie.webm");
         const auto alternate = destination(folder);
-        WebmConverter job;
+        auto job = exportJob();
         job.prepare(inspect(movie));
         job.start(0, 2, target);
         QCOMPARE(job.state(), WebmConverter::Failed);
@@ -491,7 +500,7 @@ private slots:
         QVERIFY(QFile::copy(movie, input));
         const auto output = destination(folder);
         QVERIFY(QFile::copy(movie, output.toLocalFile()));
-        WebmConverter job;
+        auto job = exportJob();
         job.prepare(inspect(input));
         job.start(0, 1, output);
         QCOMPARE(job.state(), WebmConverter::Failed);
@@ -521,7 +530,7 @@ private slots:
         QFETCH(int, phase);
         QTemporaryDir folder;
         const auto output = destination(folder);
-        WebmConverter job;
+        auto job = exportJob();
         job.prepare(inspect(movie));
         connect(&job, &WebmConverter::changed, this, [&] {
             if (job.state() == phase)
@@ -548,7 +557,7 @@ private slots:
         QTemporaryDir folder;
         QVERIFY(folder.isValid());
         const auto output = destination(folder);
-        WebmConverter job(QCoreApplication::applicationFilePath());
+        WebmConverter job(QCoreApplication::applicationFilePath(), QStringLiteral(":disabled:"));
         job.prepare(inspect(movie));
         job.start(0, 2, output);
         if (mode == "cancel-job") {
@@ -580,7 +589,7 @@ private slots:
         const auto first = destination(folder);
         const auto next = destination(folder, "next.webm");
         const auto source = inspect(movie);
-        WebmConverter job;
+        auto job = exportJob();
         job.prepare(source);
         const auto connection = connect(&job, &WebmConverter::changed, this, [&] {
             if (cancel && job.state() == WebmConverter::Encoding)
@@ -612,7 +621,7 @@ private slots:
         const auto second = destination(folder, "second.webm");
         const auto third = destination(folder, "third.webm");
         const auto source = inspect(movie);
-        WebmConverter job;
+        auto job = exportJob();
         QVERIFY(job.enqueue(source, 0, 2, first).isEmpty());
         QVERIFY(job.enqueue(source, 0, -1, second).isEmpty());
         QVERIFY(job.enqueue(source, 0, 1, third).isEmpty());
@@ -649,7 +658,7 @@ private slots:
         QVERIFY(!temporary.isEmpty());
         QVERIFY(QFileInfo::exists(QDir(temporary).filePath("output.webm")));
 
-        WebmConverter recovered;
+        auto recovered = exportJob();
         QVERIFY(!QFileInfo::exists(temporary));
         QCOMPARE(recovered.pendingJobs().size(), 2);
         recovered.next();
@@ -658,7 +667,7 @@ private slots:
         QCOMPARE(recovered.completedJobs().at(1).toMap().value("destination").toUrl(), second);
         verifyDecoded(first, 32, true);
         verifyDecoded(second, 0, true);
-        WebmConverter reopened;
+        auto reopened = exportJob();
         QVERIFY(reopened.pendingJobs().isEmpty());
         QCOMPARE(reopened.completedJobs().size(), 2);
     }
@@ -746,7 +755,7 @@ private slots:
         for (int i = count; i > 0; --i)
             QVERIFY(QFile::copy(movie, QDir(input).filePath(stem(i) + ".mp4")));
 
-        WebmConverter job;
+        auto job = exportJob();
         job.setProperty("folders", QVariantMap{{"video", folder.path()}});
         const auto batch = job.enqueueFolder(QUrl::fromLocalFile(input));
         QCOMPARE(batch.value("added").toInt(), count);
@@ -795,7 +804,7 @@ private slots:
     void missingEncoderReportsRepair()
     {
         QTemporaryDir folder;
-        WebmConverter job(folder.filePath("missing"));
+        WebmConverter job(folder.filePath("missing"), QStringLiteral(":disabled:"));
         job.prepare(inspect(movie));
         job.start(0, 1, destination(folder));
         QCOMPARE(job.state(), WebmConverter::Failed);

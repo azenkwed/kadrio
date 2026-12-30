@@ -202,6 +202,10 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name -of csv=p=0 check.webm | tr -d '\r' > codecs.txt
           diff -u <(printf 'vp9\nopus\n') codecs.txt
           "$tool" -v error -xerror -i check.webm -f null -
+          # CTest runs from the build tree. Pass the installed encoder's absolute path.
+          encoder="$PWD/$tool"
+          if [ "$RUNNER_OS" = Windows ]; then encoder="$(cygpath -m "$encoder")"; fi
+          KADRIO_TEST_PACKAGE_ENCODER="$encoder" QT_FORCE_STDERR_LOGGING=1 ctest --preset pro -R '^converter$' --no-tests=error
       - name: Include capability manifest in package
         shell: bash
         run: |
