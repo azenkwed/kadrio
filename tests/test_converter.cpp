@@ -425,6 +425,46 @@ private slots:
         QTRY_VERIFY(QDir(folder.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
     }
 
+    void retryKeepsPendingJobAndPublishesOnlyOnce_data()
+    {
+        QTest::addColumn<bool>("cancel");
+        QTest::newRow("cancel during encoding") << true;
+        QTest::newRow("correct invalid track") << false;
+    }
+
+    void retryKeepsPendingJobAndPublishesOnlyOnce()
+    {
+        QFETCH(bool, cancel);
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto first = destination(folder);
+        const auto next = destination(folder, "next.webm");
+        const auto source = inspect(movie);
+        WebmConverter job;
+        job.prepare(source);
+        const auto connection = connect(&job, &WebmConverter::changed, this, [&] {
+            if (cancel && job.state() == WebmConverter::Encoding)
+                job.cancel();
+        });
+        job.start(0, cancel ? 2 : 999, first);
+        QVERIFY(job.enqueue(source, 0, -1, next).isEmpty());
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), cancel ? WebmConverter::Cancelled : WebmConverter::Failed, 15000);
+        disconnect(connection);
+        QVERIFY(job.completedJobs().isEmpty());
+        QCOMPARE(job.pendingJobs().size(), 1);
+        QVERIFY(!QFile::exists(first.toLocalFile()));
+        QVERIFY(!QFile::exists(next.toLocalFile()));
+        job.start(0, 2, first);
+        QCOMPARE(job.progress(), 0);
+        QVERIFY(job.message().isEmpty());
+        QTRY_COMPARE_WITH_TIMEOUT(job.completedJobs().size(), 2, 20000);
+        QVERIFY(job.pendingJobs().isEmpty());
+        QCOMPARE(job.completedJobs().first().toMap().value("destination").toUrl(), first);
+        QCOMPARE(job.completedJobs().last().toMap().value("destination").toUrl(), next);
+        verifyDecoded(first, 32, true);
+        verifyDecoded(next, 32, false);
+    }
+
     void pendingConversionsKeepSubmissionOrder()
     {
         QTemporaryDir folder;
