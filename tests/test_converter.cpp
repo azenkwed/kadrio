@@ -120,6 +120,59 @@ private slots:
         QCOMPARE(job.completedJobs().size(), 2);
     }
 
+    void videoProfilesPreservePictureAndDuration()
+    {
+        QTemporaryDir folder;
+        const auto source = inspect(movie);
+        const auto collect = [](const kadrio_frame *frame, void *data) {
+            if (frame->kind != KADRIO_VIDEO || !frame->rgba)
+                return true;
+            QByteArray pixels;
+            for (int row = 0; row < frame->height; ++row)
+                pixels.append(reinterpret_cast<const char *>(frame->rgba + row * frame->stride),
+                              frame->width * 4);
+            static_cast<QList<QByteArray> *>(data)->append(pixels);
+            return true;
+        };
+        QList<QByteArray> reference;
+        kadrio_media_info input{};
+        QVERIFY(kadrio_read_file(movie.toUtf8().constData(), &input, collect, &reference, nullptr));
+        QCOMPARE(reference.size(), 32);
+        WebmConverter job;
+        for (const auto profile : {WebmConverter::MP4, WebmConverter::WebM, WebmConverter::MkvCopy}) {
+            const auto target = job.withExtension(destination(folder), profile);
+            job.prepareProfile(source, profile);
+            job.startProfile(profile, 0, 1, -1, target);
+            QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 20000);
+            QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+            QList<QByteArray> frames;
+            kadrio_media_info output{};
+            QVERIFY(kadrio_read_file(target.toLocalFile().toUtf8().constData(), &output, collect,
+                                     &frames, nullptr));
+            QCOMPARE(output.tracks[0].width, input.tracks[0].width);
+            QCOMPARE(output.tracks[0].height, input.tracks[0].height);
+            QCOMPARE(frames.size(), reference.size());
+            QVERIFY(qAbs(output.duration_us - input.duration_us) < 50000);
+            for (int i = 0; i < frames.size(); ++i) {
+                const auto &expected = reference.at(i);
+                const auto &actual = frames.at(i);
+                QCOMPARE(actual.size(), expected.size());
+                if (profile == WebmConverter::MkvCopy) {
+                    QVERIFY(actual == expected);
+                    continue;
+                }
+                // Per-frame mean absolute RGB error on the 8-bit fixture, excluding alpha.
+                qint64 difference = 0;
+                for (int pixel = 0; pixel < actual.size(); pixel += 4)
+                    for (int channel = 0; channel < 3; ++channel)
+                        difference += qAbs(int(uchar(actual.at(pixel + channel)))
+                                           - int(uchar(expected.at(pixel + channel))));
+                const double mean = double(difference) / (actual.size() / 4 * 3);
+                QVERIFY2(mean < 12.0, qPrintable(QString("Frame %1: mean RGB error %2").arg(i).arg(mean)));
+            }
+        }
+    }
+
     void exportedTracksKeepLateAudioAndItsTail()
     {
         QTemporaryDir folder;
