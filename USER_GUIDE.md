@@ -276,6 +276,7 @@ Switching playlist items leaves an active conversion running. If the app exits d
 | Missing subtitles | Check **Video → Subtitles**, press **V** if hidden, or open the file manually. External text files are limited to 8 MiB and SUP files to 128 MiB. |
 | Timeline disabled | Seeking requires a known duration. |
 | App fails to launch | Extract the complete package again. On macOS, check whether the system blocked the unnotarized build. |
+| Export cannot be saved | If the destination disappears or has too little space, use **Save as** to save the verified result elsewhere without encoding again. Keep Pro open until the save finishes. |
 | Conversion will not start | Check the source, destination, free space and filename. If the bundled encoder is missing, reinstall the complete Pro package. |
 
 See [missing features by priority](README.md#missing-features-by-priority) for proposed improvements. For build instructions, tests and sample files, see the [README](README.md) and [fixture guide](tests/fixtures/README.md).

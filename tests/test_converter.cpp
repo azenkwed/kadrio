@@ -344,6 +344,48 @@ private slots:
         QCOMPARE(result.audio_index, -1);
     }
 
+    void missingSourceFailsBeforeEncoding()
+    {
+        QTemporaryDir folder;
+        const auto input = folder.filePath("missing.mp4");
+        QVERIFY(QFile::copy(movie, input));
+        WebmConverter job;
+        job.prepare(inspect(input));
+        QVERIFY(QFile::remove(input));
+        const auto target = destination(folder);
+        job.start(0, 1, target);
+        QTRY_COMPARE(job.state(), WebmConverter::Failed);
+        QVERIFY(job.message().contains("Cannot read the source"));
+        QVERIFY(!QFile::exists(target.toLocalFile()));
+        QCOMPARE(job.progress(), 0);
+    }
+
+    void lostDestinationCanBeChangedWithoutReencoding()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto directory = folder.filePath("offline");
+        const auto target = destination(folder, "offline/movie.webm");
+        const auto alternate = destination(folder);
+        WebmConverter job;
+        job.prepare(inspect(movie));
+        job.start(0, 2, target);
+        QCOMPARE(job.state(), WebmConverter::Failed);
+        QVERIFY(QDir().mkdir(directory));
+        connect(&job, &WebmConverter::changed, this, [&] {
+            if (job.state() == WebmConverter::Saving && job.destination() == target)
+                QVERIFY(QDir().rmdir(directory));
+        });
+        job.start(0, 2, target);
+        QTRY_COMPARE_WITH_TIMEOUT(job.state(), WebmConverter::AwaitingDestination, 15000);
+        QVERIFY(job.progress() < 100);
+        QVERIFY(!QFile::exists(target.toLocalFile()));
+        job.saveAs(alternate);
+        QCOMPARE(job.state(), WebmConverter::Saving);
+        QTRY_COMPARE(job.state(), WebmConverter::Finished);
+        verifyDecoded(alternate, 32, true);
+    }
+
     void rejectsExistingOutputAndChangedSource()
     {
         QTemporaryDir folder;

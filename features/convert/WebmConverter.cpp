@@ -15,6 +15,7 @@
 #include <QJsonObject>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QSet>
 #include <QTextLayout>
 #include <QtConcurrentRun>
@@ -1116,6 +1117,12 @@ void WebmConverter::publish()
             return tr("Cancelled");
         if (!input.open(QIODevice::ReadOnly))
             return input.errorString();
+        // The verified file now has a known size. Still handle short writes and
+        // flush failures because available space can change during the copy.
+        const QStorageInfo storage(QFileInfo(target).dir());
+        if (storage.isValid() && storage.isReady() && storage.bytesAvailable() >= 0
+            && storage.bytesAvailable() < input.size())
+            return tr("Not enough free space in the destination folder.");
         const auto staging = QFileInfo(target).dir().filePath(
             ".kadrio-" + QUuid::createUuid().toString(QUuid::WithoutBraces) + ".part");
         QFile output(staging);
