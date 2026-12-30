@@ -500,6 +500,39 @@ private slots:
         QCOMPARE(job.withExtension(video, WebmConverter::WebM).toLocalFile(), path + "/video/movie-converted.webm");
     }
 
+    void largeFolderBatchFinishesEveryVideoInOrder()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto input = folder.filePath("season");
+        QVERIFY(QDir().mkpath(input));
+        constexpr int count = 50;
+        const auto stem = [](int number) {
+            return QStringLiteral("Episode-%1").arg(number, 2, 10, QLatin1Char('0'));
+        };
+        for (int i = count; i > 0; --i)
+            QVERIFY(QFile::copy(movie, QDir(input).filePath(stem(i) + ".mp4")));
+
+        WebmConverter job;
+        job.setProperty("folders", QVariantMap{{"video", folder.path()}});
+        const auto batch = job.enqueueFolder(QUrl::fromLocalFile(input));
+        QCOMPARE(batch.value("added").toInt(), count);
+        QCOMPARE(batch.value("skipped").toInt(), 0);
+        QCOMPARE(job.pendingJobs().size(), count - 1);
+        QTRY_VERIFY_WITH_TIMEOUT(job.completedJobs().size() == count
+                                 || job.state() == WebmConverter::Failed
+                                 || job.state() == WebmConverter::AwaitingDestination, 90000);
+        QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+        QVERIFY(job.pendingJobs().isEmpty());
+        const auto completed = job.completedJobs();
+        QCOMPARE(completed.size(), count);
+        for (int i = 0; i < count; ++i) {
+            const auto output = completed.at(i).toMap().value("destination").toUrl();
+            QCOMPARE(output, destination(folder, stem(i + 1) + "-converted.webm"));
+            verifyDecoded(output, 32, true);
+        }
+    }
+
     void folderBatchQueuesPlayableVideos()
     {
         QTemporaryDir folder;
