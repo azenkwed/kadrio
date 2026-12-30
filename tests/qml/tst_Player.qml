@@ -242,6 +242,34 @@ TestCase {
         tryCompare(player, "paused", true)
     }
 
+    function test_sleepTimerPausesOnceAcrossItemsAndCanBeCancelled() {
+        const window = launch()
+        const player = window.playback
+        const menu = findChild(window, "sleepMenu")
+        const timer = findChild(window, "sleepTimer")
+        player.playDemo()
+        menu.itemAt(2).click()
+        compare(timer.minutes, 30)
+        verify(timer.running)
+        const expiry = timer.deadline
+        player.playDemo()
+        timer.check(expiry - 60000)
+        compare(timer.remaining, 1)
+        verify(player.playing)
+        timer.check(expiry)
+        verify(player.paused)
+        verify(!timer.running)
+        menu.itemAt(1).click()
+        timer.check(timer.deadline)
+        verify(player.paused)
+        player.togglePlayback()
+        menu.itemAt(3).click()
+        menu.itemAt(0).click()
+        timer.check(timer.deadline + 1)
+        verify(menu.itemAt(0).checked)
+        verify(player.playing)
+    }
+
     function test_aspectRatioChoicesPreservePauseAndResetForNewFile() {
         const window = launch()
         const player = window.playback

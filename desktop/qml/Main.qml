@@ -1194,6 +1194,27 @@ ApplicationWindow {
         }
         CommandMenu {
             title: qsTr("Playback")
+            CommandMenu {
+                id: sleepMenu
+                objectName: "sleepMenu"
+                readonly property string glyph: "M12 2A10 10 0 1 0 22 12A8 8 0 0 1 12 2Z"
+                title: sleepTimer.minutes ? qsTr("Sleep timer (%1 min)").arg(sleepTimer.remaining)
+                                          : qsTr("Sleep timer")
+                Instantiator {
+                    model: [0, 15, 30, 45, 60, 90, 120]
+                    delegate: CommandItem {
+                        required property int modelData
+                        glyph: sleepMenu.glyph
+                        text: modelData ? qsTr("%1 min").arg(modelData) : qsTr("Off")
+                        checkable: true
+                        checked: sleepTimer.minutes === modelData
+                        onToggled: checked = Qt.binding(() => sleepTimer.minutes === modelData)
+                        onTriggered: sleepTimer.schedule(modelData)
+                    }
+                    onObjectAdded: (index, item) => sleepMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => sleepMenu.removeItem(item)
+                }
+            }
             CommandItem { action: playAction }
             CommandItem { action: stopAction }
             CommandItem { action: previousAction }
@@ -1422,6 +1443,30 @@ ApplicationWindow {
     }
 
     Timer { id: reveal; interval: 1000 }
+    Timer {
+        id: sleepTimer
+        objectName: "sleepTimer"
+        property int minutes: 0
+        property double deadline: 0
+        property int remaining: 0
+        interval: 1000
+        repeat: true
+        running: minutes > 0
+        function schedule(duration) {
+            deadline = Date.now() + duration * 60000
+            remaining = duration
+            minutes = duration
+        }
+        function check(now) {
+            if (!minutes) return
+            remaining = Math.max(0, Math.ceil((deadline - now) / 60000))
+            if (remaining > 0) return
+            minutes = 0
+            if (player.opening) player.stop()
+            else if (player.playing) player.togglePlayback()
+        }
+        onTriggered: check(Date.now())
+    }
     onFullScreenChanged: {
         reveal.stop()
         if (fullScreen)

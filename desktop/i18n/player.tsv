@@ -303,3 +303,6 @@ Aspect ratio	Relación de aspecto	宽高比	畫面比例	アスペクト比	Prop
 Original	Original	原始比例	原始比例	オリジナル	Original	Originale	Исходное	Origineel	Original
 Fill	Rellenar	填充	填滿	画面いっぱい	Preencher	Riempi	Заполнить	Vullen	Ausfüllen
 Stretch	Estirar	拉伸	拉伸	引き伸ばす	Esticar	Estendi	Растянуть	Uitrekken	Strecken
+Sleep timer	Temporizador de apagado	睡眠定时器	睡眠計時器	スリープタイマー	Temporizador de suspensão	Timer di spegnimento	Таймер сна	Slaaptimer	Schlaftimer
+Sleep timer (%1 min)	Temporizador (%1 min)	睡眠定时器（%1 分钟）	睡眠計時器（%1 分鐘）	スリープタイマー（%1 分）	Temporizador (%1 min)	Timer (%1 min)	Таймер сна (%1 мин)	Slaaptimer (%1 min)	Schlaftimer (%1 Min.)
+%1 min	%1 min	%1 分钟	%1 分鐘	%1 分	%1 min	%1 min	%1 мин	%1 min	%1 Min.
