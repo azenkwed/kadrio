@@ -15,10 +15,12 @@ void main()
     vec2 dx = vec2(stepSize.x, 0.0);
     vec2 dy = vec2(0.0, stepSize.y);
     vec4 center = texture(source, uv);
-    vec3 mean = 0.25 * (texture(source, uv - dx).rgb + texture(source, uv + dx).rgb
-                      + texture(source, uv - dy).rgb + texture(source, uv + dy).rgb);
+    vec4 mean = 0.25 * (texture(source, uv - dx) + texture(source, uv + dx)
+                      + texture(source, uv - dy) + texture(source, uv + dy));
+    // Transparent samples in the letterbox must not brighten the picture edges.
+    mean.rgb += center.rgb * (1.0 - mean.a);
     // Limit overshoot and sharpen luminance without boosting chroma noise.
-    float detail = dot(center.rgb - mean, vec3(0.2126, 0.7152, 0.0722));
-    float boost = clamp(0.45 * detail, -0.035, 0.035);
+    float detail = dot(center.rgb - mean.rgb, vec3(0.2126, 0.7152, 0.0722));
+    float boost = clamp(1.6 * detail, -0.10, 0.10);
     fragColor = qt_Opacity * vec4(clamp(center.rgb + boost, vec3(0.0), vec3(center.a)), center.a);
 }

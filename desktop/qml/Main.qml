@@ -1333,9 +1333,15 @@ ApplicationWindow {
                 action: Action {
                     id: sharpenAction
                     objectName: "sharpenAction"
-                    text: qsTr("Sharpen enlarged video")
+                    text: qsTr("Sharpen video")
                     checkable: true
-                    enabled: !surface.softwareRendering
+                    enabled: surface.canSharpen
+                    checked: surface.enhancing
+                    onTriggered: {
+                        surface.sharpen = !surface.enhancing
+                        surface.bypassSharpen = false
+                        checked = Qt.binding(() => surface.enhancing)
+                    }
                 }
             }
             CommandMenu {
@@ -1429,7 +1435,6 @@ ApplicationWindow {
 
             PlayerSurface {
                 id: surface
-                sharpen: sharpenAction.checked
                 objectName: "playerSurface"
                 TapHandler {
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad

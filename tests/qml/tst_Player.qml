@@ -713,6 +713,50 @@ TestCase {
         window.close()
     }
 
+    function test_sharpenChangesEdgesAndRestoresPicture_data() {
+        return [{tag: "enlarged", file: "long-seek.mp4"}, {tag: "solid", file: "hd.mp4"}]
+    }
+
+    function test_sharpenChangesEdgesAndRestoresPicture(data) {
+        const window = launch()
+        const surface = findChild(window, "playerSurface")
+        const action = findChild(window, "sharpenAction")
+        const picture = findChild(window, "videoPicture")
+        verify(!action.enabled)
+        const player = window.playback
+        player.openFiles([Qt.resolvedUrl("../fixtures/" + data.file)])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        if (surface.softwareRendering) {
+            verify(!action.enabled)
+            verify(!surface.enhancing)
+            return
+        }
+        tryCompare(action, "enabled", true)
+        waitForRendering(picture)
+        const original = grabImage(picture)
+        action.trigger()
+        tryCompare(surface, "enhancing", true)
+        verify(action.checked)
+        waitForRendering(picture)
+        const sharpened = grabImage(picture)
+        let visibleChanges = 0
+        for (let y = 100; y < original.height - 100; y += 3) {
+            for (let x = 100; x < original.width - 100; x += 3) {
+                if (Math.abs(original.red(x, y) - sharpened.red(x, y)) >= 8)
+                    ++visibleChanges
+            }
+        }
+        if (data.tag === "solid")
+            compare(visibleChanges, 0)
+        else
+            verify(visibleChanges > 100, data.tag + ": changed samples " + visibleChanges)
+        action.trigger()
+        verify(!surface.enhancing && !action.checked)
+        tryVerify(() => original.equals(grabImage(picture)))
+        window.close()
+    }
+
     function test_playbackStatisticsShortcut() {
         const window = launch()
         const player = findChild(window, "player")

@@ -21,8 +21,7 @@ Rectangle {
     property bool bypassSharpen: false
     readonly property bool canSharpen: !softwareRendering && controller.hasVideo
         && video.sourceRect.width > 0 && video.sourceRect.height > 0
-        && video.contentRect.width > video.sourceRect.width
-        && video.contentRect.height > video.sourceRect.height
+        && video.contentRect.width > 0 && video.contentRect.height > 0
         && !!controller.fileDetails.tracks?.some(t => t.video && t.selected && !t.hdr)
     readonly property bool enhancing: sharpen && canSharpen && !bypassSharpen
     onSharpenChanged: bypassSharpen = false
@@ -98,7 +97,11 @@ Rectangle {
             anchors.fill: video
             visible: stage.enhancing
             property variant source: scaledVideo
-            readonly property vector2d stepSize: Qt.vector2d(1 / Math.max(1, width), 1 / Math.max(1, height))
+            // Sample across the interpolation blur, not just adjacent display pixels.
+            readonly property real radius: Math.max(1, Math.min(4,
+                0.85 * video.contentRect.width / Math.max(1, video.sourceRect.width)))
+            readonly property vector2d stepSize: Qt.vector2d(radius / Math.max(1, width),
+                                                             radius / Math.max(1, height))
             fragmentShader: stage.enhancing ? Qt.resolvedUrl("sharpen.frag.qsb") : ""
             onStatusChanged: {
                 if (status === ShaderEffect.Error)
