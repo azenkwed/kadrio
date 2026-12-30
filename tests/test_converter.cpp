@@ -9,6 +9,7 @@
 #include <QScopeGuard>
 #include <QtTest>
 #include <cstdio>
+#include <cstdlib>
 
 namespace {
 QVariantMap inspect(const QString &path)
@@ -72,6 +73,23 @@ int fakeEncoder(const QString &output)
         return 1;
     }
     return 0;
+}
+int interruptQueue(const QString &folder)
+{
+    // Exit without destructors once the test encoder has written a partial file.
+    qputenv("KADRIO_TEST_ENCODER_MODE", "cancel-job");
+    WebmConverter job(QCoreApplication::applicationFilePath(), QString());
+    const auto source = inspect(QStringLiteral(FIXTURE_DIR "tracks.mp4"));
+    const auto first = QUrl::fromLocalFile(QDir(folder).filePath("first.webm"));
+    const auto second = QUrl::fromLocalFile(QDir(folder).filePath("second.mp3"));
+    QObject::connect(&job, &WebmConverter::progressChanged, &job, [&] {
+        if (job.progress() == 50 && job.pendingJobs().size() == 1)
+            std::_Exit(42);
+    });
+    if (!job.enqueue(source, 0, 2, first).isEmpty()
+        || !job.enqueueProfile(source, WebmConverter::Mp3Audio, -1, 1, -1, second).isEmpty())
+        return 1;
+    return QCoreApplication::exec();
 }
 } // namespace
 
@@ -430,6 +448,41 @@ private slots:
         QVERIFY(job.pendingJobs().isEmpty());
     }
 
+    void abruptExitRestartsInterruptedJobBeforeQueuedAudio()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        QProcess child;
+        child.start(QCoreApplication::applicationFilePath(), {"--interrupt-queue", folder.path()});
+        QVERIFY(child.waitForFinished(15000));
+        QCOMPARE(child.exitCode(), 42);
+        const auto first = destination(folder, "first.webm");
+        const auto second = destination(folder, "second.mp3");
+        QVERIFY(!QFile::exists(first.toLocalFile()));
+        QVERIFY(!QFile::exists(second.toLocalFile()));
+        QFile journal(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                          .filePath("pro-conversions.json"));
+        QVERIFY(journal.open(QIODevice::ReadOnly));
+        const auto active = QJsonDocument::fromJson(journal.readAll()).object().value("active").toObject();
+        journal.close();
+        const auto temporary = active.value("temporaryPath").toString();
+        QVERIFY(!temporary.isEmpty());
+        QVERIFY(QFileInfo::exists(QDir(temporary).filePath("output.webm")));
+
+        WebmConverter recovered;
+        QVERIFY(!QFileInfo::exists(temporary));
+        QCOMPARE(recovered.pendingJobs().size(), 2);
+        recovered.next();
+        QTRY_COMPARE_WITH_TIMEOUT(recovered.completedJobs().size(), 2, 20000);
+        QCOMPARE(recovered.completedJobs().at(0).toMap().value("destination").toUrl(), first);
+        QCOMPARE(recovered.completedJobs().at(1).toMap().value("destination").toUrl(), second);
+        verifyDecoded(first, 32, true);
+        verifyDecoded(second, 0, true);
+        WebmConverter reopened;
+        QVERIFY(reopened.pendingJobs().isEmpty());
+        QCOMPARE(reopened.completedJobs().size(), 2);
+    }
+
     void interruptedAndQueuedConversionsRecoverInOrder()
     {
         QTemporaryDir folder;
@@ -577,6 +630,8 @@ int main(int argc, char **argv)
     QStandardPaths::setTestModeEnabled(true);
     if (app.arguments().value(1) == "-hide_banner")
         return fakeEncoder(app.arguments().last());
+    if (app.arguments().value(1) == "--interrupt-queue")
+        return interruptQueue(app.arguments().value(2));
     ConverterTest test;
     return QTest::qExec(&test, argc, argv);
 }
