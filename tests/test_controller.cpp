@@ -347,6 +347,7 @@ private slots:
     void interfaceLanguageFollowsSystemUnlessOverridden()
     {
         QCOMPARE(PlayerLibrary::resolveLanguage("system", "fr-CA"), "en");
+        QCOMPARE(PlayerLibrary::resolveLanguage("system", "de-AT"), "de");
         QCOMPARE(PlayerLibrary::resolveLanguage("system", "es-MX"), "es");
         QCOMPARE(PlayerLibrary::resolveLanguage("system", "pt_BR"), "pt");
         QCOMPARE(PlayerLibrary::resolveLanguage("system", "zh-Hans-CN"), "zh_CN");

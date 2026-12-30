@@ -10,7 +10,7 @@
 #include <QtConcurrentRun>
 
 namespace {
-const QStringList languageCodes{"system", "en", "es", "zh_CN", "zh_HK", "ja", "pt", "it", "ru", "nl"};
+const QStringList languageCodes{"system", "en", "es", "zh_CN", "zh_HK", "ja", "pt", "it", "ru", "nl", "de"};
 
 // Each edition embeds its own vocabulary. Shared labels use the same translation
 // in QML and in the controller that reports the corresponding state.
@@ -75,6 +75,8 @@ QString PlayerLibrary::languageName(const QString &code) const
         return tr("System default");
     if (code == "en")
         return QStringLiteral("English (International)");
+    if (code == "es")
+        return QStringLiteral("Español");
     if (code == "zh_CN")
         return QStringLiteral("普通话（简体中文）");
     if (code == "zh_HK")

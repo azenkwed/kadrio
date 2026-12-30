@@ -1365,29 +1365,6 @@ ApplicationWindow {
         }
         CommandMenu {
             title: qsTr("View")
-            CommandMenu {
-                id: languageMenu
-                objectName: "languageMenu"
-                title: qsTr("Language")
-                readonly property string glyph: "M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12 M3 12H21 M12 3Q4 12 12 21Q20 12 12 3"
-                Instantiator {
-                    model: player.library.languages
-                    delegate: CommandItem {
-                        required property string modelData
-                        glyph: languageMenu.glyph
-                        text: modelData === "system" ? qsTr("System default")
-                                                     : player.library.languageName(modelData)
-                        checkable: true
-                        readonly property bool selected: (player.library.options.language || "system") === modelData
-                        checked: selected
-                        onToggled: checked = Qt.binding(() => selected)
-                        onTriggered: player.library.options = Object.assign({}, player.library.options,
-                                                                          {language: modelData})
-                    }
-                    onObjectAdded: (index, item) => languageMenu.insertItem(index, item)
-                    onObjectRemoved: (index, item) => languageMenu.removeItem(item)
-                }
-            }
             CommandItem { action: pictureInPictureAction }
             CommandItem { action: playlistAction }
             CommandItem { action: detailsAction }

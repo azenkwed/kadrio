@@ -1,301 +1,301 @@
-en	es	zh_CN	zh_HK	ja	pt	it	ru	nl
-This folder is unavailable or read-only:\n%1	Carpeta no disponible o de solo lectura:\n%1	文件夹不可用或只读:\n%1	資料夾無法使用或唯讀:\n%1	フォルダーが使用不可または読み取り専用です:\n%1	Pasta indisponível ou só de leitura:\n%1	Cartella non disponibile o di sola lettura:\n%1	Папка недоступна или только для чтения:\n%1	Map niet beschikbaar of alleen-lezen:\n%1
-Save location unavailable	Destino no disponible	保存位置不可用	儲存位置無法使用	保存先を利用できません	Destino indisponível	Destinazione non disponibile	Папка сохранения недоступна	Opslaglocatie niet beschikbaar
-Retry the folder or choose Ignore to browse elsewhere.	Reintenta o elige Ignorar para buscar otra carpeta.	请重试或选择“忽略”以浏览其他文件夹。	請重試或選擇「略過」以瀏覽其他資料夾。	再試行するか「無視」で別の場所を選んでください。	Tente novamente ou escolha Ignorar para procurar outra pasta.	Riprova o scegli Ignora per cercare altrove.	Повторите попытку или выберите «Пропустить», чтобы найти другую папку.	Probeer opnieuw of kies Negeren om een andere map te zoeken.
-File details	Detalles del archivo	文件详情	檔案詳情	ファイル情報	Detalhes do ficheiro	Dettagli file	Сведения о файле	Bestandsdetails
-Tracks	Pistas	轨道	軌道	トラック	Faixas	Tracce	Дорожки	Sporen
-Selected	Seleccionada	已选择	已選取	選択中	Selecionada	Selezionata	Выбрано	Geselecteerd
-Checking GitHub Releases…	Buscando versiones en GitHub…	正在检查 GitHub 版本…	正在檢查 GitHub 版本…	GitHub のリリースを確認中…	A verificar versões no GitHub…	Verifica versioni su GitHub…	Проверка выпусков на GitHub…	GitHub-releases controleren…
-Could not check for updates. Open the releases page to check manually.	No se pudieron buscar actualizaciones. Consulta la página de versiones.	无法检查更新。请前往发布页面手动检查。	無法檢查更新。請到發佈頁面自行檢查。	更新を確認できません。リリースページで確認してください。	Não foi possível verificar atualizações. Consulte a página de versões.	Impossibile verificare gli aggiornamenti. Consulta la pagina delle versioni.	Не удалось проверить обновления. Откройте страницу выпусков.	Controle mislukt. Kijk op de releasepagina voor updates.
-Update available: %1	Actualización disponible: %1	有可用更新：%1	有更新可用：%1	更新があります：%1	Atualização disponível: %1	Aggiornamento disponibile: %1	Доступно обновление: %1	Update beschikbaar: %1
-You have the latest release (%1).	Tienes la última versión (%1).	已是最新版本 (%1)。	已是最新版本 (%1)。	最新バージョンです (%1)。	Tem a versão mais recente (%1).	Hai la versione più recente (%1).	Установлена последняя версия (%1).	Je hebt de nieuwste versie (%1).
-Could not read the latest release information.	No se pudo leer la información de la última versión.	无法读取最新版本信息。	無法讀取最新版本資訊。	最新のリリース情報を取得できません。	Não foi possível ler os dados da última versão.	Impossibile leggere i dati dell’ultima versione.	Не удалось прочитать сведения о последней версии.	Kan de nieuwste versiegegevens niet lezen.
-Add to playlist	Añadir a la lista	添加到播放列表	加入播放清單	再生リストに追加	Adicionar à lista	Aggiungi alla playlist	Добавить в плейлист	Aan afspeellijst toevoegen
-Open files	Abrir archivos	打开文件	開啟檔案	ファイルを開く	Abrir ficheiros	Apri file	Открыть файлы	Bestanden openen
-Media files (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Archivos multimedia (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	媒体文件 (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	媒體檔案 (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	メディアファイル (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Ficheiros multimédia (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	File multimediali (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Медиафайлы (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Mediabestanden (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)
-All files (*)	Todos los archivos (*)	所有文件 (*)	所有檔案 (*)	すべてのファイル (*)	Todos os ficheiros (*)	Tutti i file (*)	Все файлы (*)	Alle bestanden (*)
-Open network stream	Abrir emisión de red	打开网络流	開啟網絡串流	ネットワークストリームを開く	Abrir fluxo de rede	Apri flusso di rete	Открыть сетевой поток	Netwerkstream openen
-Enter an HTTP or HTTPS URL for a media file, HLS playlist or DASH manifest.	Introduce una URL HTTP o HTTPS de un archivo, lista HLS o manifiesto DASH.	输入媒体文件、HLS 播放列表或 DASH 清单的 HTTP 或 HTTPS 地址。	輸入媒體檔案、HLS 播放清單或 DASH 清單的 HTTP 或 HTTPS 網址。	メディア、HLS リスト、DASH マニフェストの HTTP または HTTPS URL を入力してください。	Introduza um URL HTTP ou HTTPS de um ficheiro, lista HLS ou manifesto DASH.	Inserisci un URL HTTP o HTTPS di un file, playlist HLS o manifest DASH.	Введите HTTP- или HTTPS-адрес файла, плейлиста HLS или манифеста DASH.	Voer een HTTP- of HTTPS-URL in voor een mediabestand, HLS-lijst of DASH-manifest.
-Open subtitles	Abrir subtítulos	打开字幕	開啟字幕	字幕を開く	Abrir legendas	Apri sottotitoli	Открыть субтитры	Ondertiteling openen
-Subtitle files (*.srt *.vtt *.ass *.sup)	Archivos de subtítulos (*.srt *.vtt *.ass *.sup)	字幕文件 (*.srt *.vtt *.ass *.sup)	字幕檔案 (*.srt *.vtt *.ass *.sup)	字幕ファイル (*.srt *.vtt *.ass *.sup)	Ficheiros de legendas (*.srt *.vtt *.ass *.sup)	File di sottotitoli (*.srt *.vtt *.ass *.sup)	Файлы субтитров (*.srt *.vtt *.ass *.sup)	Ondertitelbestanden (*.srt *.vtt *.ass *.sup)
-Bookmark this moment	Marcar este momento	为此刻添加书签	將此刻加入書籤	ここにブックマークを追加	Marcar este momento	Aggiungi segnalibro qui	Добавить закладку	Dit moment markeren
-Bookmark saved at %1	Marcador guardado en %1	书签已保存于 %1	書籤已儲存於 %1	%1 にブックマークを保存しました	Marcador guardado em %1	Segnalibro salvato a %1	Закладка сохранена на %1	Bladwijzer opgeslagen op %1
-Already bookmarked	Ya está marcado	已添加书签	已加入書籤	登録済みです	Já marcado	Già nei segnalibri	Закладка уже есть	Al gemarkeerd
-Rename bookmark	Renombrar marcador	重命名书签	重新命名書籤	ブックマーク名の変更	Mudar nome do marcador	Rinomina segnalibro	Переименовать закладку	Bladwijzer hernoemen
-Name (optional)	Nombre (opcional)	名称（可选）	名稱（選填）	名前（任意）	Nome (opcional)	Nome (facoltativo)	Название (необязательно)	Naam (optioneel)
-Bookmark %1	Marcador %1	书签 %1	書籤 %1	ブックマーク %1	Marcador %1	Segnalibro %1	Закладка %1	Bladwijzer %1
-Create meme clip from this bookmark	Crear un meme desde este marcador	从此书签制作表情片段	由此書籤製作迷因短片	ここからミーム動画を作成	Criar meme a partir deste marcador	Crea meme da questo segnalibro	Создать мем с этой закладки	Meme maken vanaf deze bladwijzer
-Delete bookmark	Eliminar marcador	删除书签	刪除書籤	ブックマークを削除	Eliminar marcador	Elimina segnalibro	Удалить закладку	Bladwijzer verwijderen
-No bookmarks yet. Press Ctrl+B to save a moment.	Sin marcadores. Pulsa Ctrl+B para añadir uno.	暂无书签。按 Ctrl+B 添加。	未有書籤。按 Ctrl+B 新增。	ブックマークはありません。Ctrl+B で追加できます。	Sem marcadores. Prima Ctrl+B para adicionar.	Nessun segnalibro. Premi Ctrl+B per aggiungerne uno.	Нет закладок. Нажмите Ctrl+B для добавления.	Geen bladwijzers. Druk op Ctrl+B om er een toe te voegen.
-Open a local file to see its bookmarks.	Abre un archivo local para ver sus marcadores.	打开本地文件以查看书签。	開啟本機檔案以查看書籤。	ローカルファイルを開くとブックマークが表示されます。	Abra um ficheiro local para ver os marcadores.	Apri un file locale per vedere i segnalibri.	Откройте локальный файл для просмотра закладок.	Open een lokaal bestand om de bladwijzers te zien.
-Save screenshot	Guardar captura	保存截图	儲存截圖	スクリーンショットを保存	Guardar captura	Salva schermata	Сохранить снимок	Schermafbeelding opslaan
-PNG image (*.png)	Imagen PNG (*.png)	PNG 图片 (*.png)	PNG 圖片 (*.png)	PNG 画像 (*.png)	Imagem PNG (*.png)	Immagine PNG (*.png)	Изображение PNG (*.png)	PNG-afbeelding (*.png)
-Screenshot saved.	Captura guardada.	截图已保存。	截圖已儲存。	保存しました。	Captura guardada.	Schermata salvata.	Снимок сохранён.	Schermafbeelding opgeslagen.
-Could not save the current video frame.	No se pudo guardar el fotograma.	无法保存当前帧。	無法儲存目前畫格。	現在のフレームを保存できません。	Não foi possível guardar a imagem atual.	Impossibile salvare il fotogramma.	Не удалось сохранить кадр.	Kan het huidige beeld niet opslaan.
-Screenshot	Captura	截图	截圖	スクリーンショット	Captura	Schermata	Снимок	Schermafbeelding
-Open subtitles…	Abrir subtítulos…	打开字幕…	開啟字幕…	字幕を開く…	Abrir legendas…	Apri sottotitoli…	Открыть субтитры…	Ondertiteling openen…
-Hide subtitles	Ocultar subtítulos	隐藏字幕	隱藏字幕	字幕を隠す	Ocultar legendas	Nascondi sottotitoli	Скрыть субтитры	Ondertiteling verbergen
-Show subtitles	Mostrar subtítulos	显示字幕	顯示字幕	字幕を表示	Mostrar legendas	Mostra sottotitoli	Показать субтитры	Ondertiteling tonen
-Save screenshot…	Guardar captura…	保存截图…	儲存截圖…	スクリーンショットを保存…	Guardar captura…	Salva schermata…	Сохранить снимок…	Schermafbeelding opslaan…
-Picture controls…	Controles de imagen…	画面调整…	畫面調校…	映像調整…	Ajustes de imagem…	Regolazioni immagine…	Настройки изображения…	Beeldinstellingen…
-Picture controls	Controles de imagen	画面调整	畫面調校	映像調整	Ajustes de imagem	Regolazioni immagine	Настройки изображения	Beeldinstellingen
-Brightness	Brillo	亮度	亮度	明るさ	Brilho	Luminosità	Яркость	Helderheid
-Contrast	Contraste	对比度	對比度	コントラスト	Contraste	Contrasto	Контраст	Contrast
-Saturation	Saturación	饱和度	飽和度	彩度	Saturação	Saturazione	Насыщенность	Verzadiging
-Reset picture controls	Restablecer imagen	重置画面	重設畫面	映像調整をリセット	Repor imagem	Ripristina immagine	Сбросить настройки изображения	Beeld herstellen
-Picture adjustments use software processing and may increase CPU use.	Los ajustes de imagen pueden aumentar el uso de CPU.	画面调整采用软件处理，可能增加 CPU 占用。	畫面調校以軟件處理，可能增加 CPU 用量。	ソフトウェア処理により CPU 負荷が上がる場合があります。	Os ajustes por software podem aumentar o uso do CPU.	Le regolazioni software possono aumentare l’uso della CPU.	Программная обработка может увеличить нагрузку на процессор.	Beeldbewerking via software kan het CPU-gebruik verhogen.
-Subtitle timing and style…	Sincronización y estilo de subtítulos…	字幕同步和样式…	字幕同步及樣式…	字幕の同期とスタイル…	Sincronização e estilo das legendas…	Sincronizzazione e stile sottotitoli…	Синхронизация и стиль субтитров…	Timing en stijl van ondertitels…
-Subtitle timing and style	Sincronización y estilo de subtítulos	字幕同步和样式	字幕同步及樣式	字幕の同期とスタイル	Sincronização e estilo das legendas	Sincronizzazione e stile sottotitoli	Синхронизация и стиль субтитров	Timing en stijl van ondertitels
-Delay for this video (ms)	Retardo del vídeo (ms)	此视频的延迟 (ms)	此影片的延遲 (ms)	この動画の遅延 (ms)	Atraso neste vídeo (ms)	Ritardo per il video (ms)	Задержка для видео (мс)	Vertraging voor deze video (ms)
-Subtitle delay in milliseconds	Retardo de subtítulos en milisegundos	字幕延迟（毫秒）	字幕延遲（毫秒）	字幕遅延（ミリ秒）	Atraso das legendas em milissegundos	Ritardo sottotitoli in millisecondi	Задержка субтитров в миллисекундах	Ondertitelvertraging in milliseconden
-− earlier / + later	− antes / + después	− 提前 / + 推迟	− 提早 / + 延後	− 早く / + 遅く	− antes / + depois	− prima / + dopo	− раньше / + позже	− eerder / + later
-Plain text size and style	Tamaño y estilo del texto	纯文本大小和样式	純文字大小及樣式	テキストのサイズとスタイル	Tamanho e estilo do texto	Dimensioni e stile del testo	Размер и стиль текста	Tekstgrootte en stijl
-Subtitle size in percent	Tamaño de subtítulos en porcentaje	字幕大小百分比	字幕大小百分比	字幕サイズ（%）	Tamanho das legendas em percentagem	Dimensione sottotitoli in percentuale	Размер субтитров в процентах	Ondertitelgrootte in procenten
-Subtitle style	Estilo de subtítulos	字幕样式	字幕樣式	字幕スタイル	Estilo das legendas	Stile sottotitoli	Стиль субтитров	Ondertitelstijl
-White on dark	Blanco sobre oscuro	深色背景白字	深色底白字	暗い背景に白文字	Branco sobre escuro	Bianco su scuro	Белый на тёмном	Wit op donker
-White outline	Contorno blanco	白色描边	白色描邊	白い縁取り	Contorno branco	Bordo bianco	Белая обводка	Witte rand
-Yellow outline	Contorno amarillo	黄色描边	黃色描邊	黄色の縁取り	Contorno amarelo	Bordo giallo	Жёлтая обводка	Gele rand
-ASS and bitmap subtitles keep their original appearance.	Los subtítulos ASS y de mapa de bits conservan su aspecto.	ASS 和位图字幕保留原始外观。	ASS 及點陣圖字幕保留原貌。	ASS と画像字幕は元の外観を維持します。	Legendas ASS e de imagem mantêm o aspeto original.	I sottotitoli ASS e bitmap mantengono lo stile originale.	ASS и графические субтитры сохраняют исходный вид.	ASS- en bitmapondertitels behouden hun opmaak.
-Reset timing and style	Restablecer sincronización y estilo	重置同步和样式	重設同步及樣式	同期とスタイルをリセット	Repor sincronização e estilo	Ripristina sincronizzazione e stile	Сбросить синхронизацию и стиль	Timing en stijl herstellen
-Open DVD or Blu-ray folder	Abrir carpeta de DVD o Blu-ray	打开 DVD 或蓝光文件夹	開啟 DVD 或藍光資料夾	DVD・Blu-ray フォルダーを開く	Abrir pasta de DVD ou Blu-ray	Apri cartella DVD o Blu-ray	Открыть папку DVD или Blu-ray	Dvd- of blu-raymap openen
-Add folder and subfolders to playlist	Añadir carpeta y subcarpetas a la lista	添加文件夹及子文件夹到播放列表	將資料夾及子資料夾加入播放清單	サブフォルダーも再生リストに追加	Adicionar pasta e subpastas à lista	Aggiungi cartella e sottocartelle alla playlist	Добавить папку с подпапками в плейлист	Map en submappen aan afspeellijst toevoegen
-Adding folder…	Añadiendo carpeta…	正在添加文件夹…	正在加入資料夾…	フォルダーを追加中…	A adicionar pasta…	Aggiunta cartella…	Добавление папки…	Map toevoegen…
-Add folder…	Añadir carpeta…	添加文件夹…	加入資料夾…	フォルダーを追加…	Adicionar pasta…	Aggiungi cartella…	Добавить папку…	Map toevoegen…
-Open files…	Abrir archivos…	打开文件…	開啟檔案…	ファイルを開く…	Abrir ficheiros…	Apri file…	Открыть файлы…	Bestanden openen…
-Add files…	Añadir archivos…	添加文件…	加入檔案…	ファイルを追加…	Adicionar ficheiros…	Aggiungi file…	Добавить файлы…	Bestanden toevoegen…
-Open network stream…	Abrir emisión de red…	打开网络流…	開啟網絡串流…	ネットワークストリームを開く…	Abrir fluxo de rede…	Apri flusso di rete…	Открыть сетевой поток…	Netwerkstream openen…
-Play demo	Reproducir demo	播放演示	播放示範	デモを再生	Reproduzir demonstração	Riproduci demo	Запустить демо	Demo afspelen
-Retry	Reintentar	重试	重試	再試行	Tentar novamente	Riprova	Повторить попытку	Opnieuw proberen
-Pause	Pausar	暂停	暫停	一時停止	Pausa	Pausa	Пауза	Pauzeren
-Play	Reproducir	播放	播放	再生	Reproduzir	Riproduci	Воспроизвести	Afspelen
-Stop	Detener	停止	停止	停止	Parar	Ferma	Остановить	Stoppen
-Previous item	Anterior	上一项	上一項	前の項目	Anterior	Precedente	Предыдущий элемент	Vorig item
-Next item	Siguiente	下一项	下一項	次の項目	Seguinte	Successivo	Следующий элемент	Volgend item
-Clear playlist	Vaciar lista	清空播放列表	清空播放清單	再生リストを消去	Limpar lista	Svuota playlist	Очистить плейлист	Afspeellijst wissen
-Previous frame	Fotograma anterior	上一帧	上一格	前のフレーム	Fotograma anterior	Fotogramma precedente	Предыдущий кадр	Vorig beeld
-Next frame	Fotograma siguiente	下一帧	下一格	次のフレーム	Fotograma seguinte	Fotogramma successivo	Следующий кадр	Volgend beeld
-Shuffle	Aleatorio	随机播放	隨機播放	シャッフル	Aleatório	Casuale	Вперемешку	Willekeurig
-Go to time	Ir al instante	跳转到时间	跳至時間	時間を指定	Ir para o tempo	Vai al tempo	Перейти ко времени	Naar tijdstip
-Minutes:seconds or hours:minutes:seconds	Minutos:segundos u horas:minutos:segundos	分:秒或时:分:秒	分:秒或時:分:秒	分:秒 または 時:分:秒	Minutos:segundos ou horas:minutos:segundos	Minuti:secondi o ore:minuti:secondi	Минуты:секунды или часы:минуты:секунды	Minuten:seconden of uren:minuten:seconden
-Target time	Tiempo de destino	目标时间	目標時間	移動先	Tempo de destino	Tempo desiderato	Время перехода	Doeltijd
-Optional milliseconds, e.g. 1:23:45.678	Milisegundos opcionales, p. ej. 1:23:45.678	可选毫秒，如 1:23:45.678	可加毫秒，例如 1:23:45.678	ミリ秒も指定可（例 1:23:45.678）	Milissegundos opcionais, ex. 1:23:45.678	Millisecondi facoltativi, es. 1:23:45.678	Можно указать миллисекунды, например 1:23:45.678	Milliseconden optioneel, bijv. 1:23:45.678
-Go	Ir	跳转	前往	移動	Ir	Vai	Перейти	Ga
-Back 5 seconds	Retroceder 5 segundos	后退 5 秒	倒退 5 秒	5 秒戻る	Recuar 5 segundos	Indietro di 5 secondi	Назад на 5 секунд	5 seconden terug
-Forward 5 seconds	Avanzar 5 segundos	前进 5 秒	前進 5 秒	5 秒進む	Avançar 5 segundos	Avanti di 5 secondi	Вперёд на 5 секунд	5 seconden vooruit
-Unmute	Activar sonido	取消静音	取消靜音	ミュート解除	Ativar som	Riattiva audio	Включить звук	Geluid aan
-Mute	Silenciar	静音	靜音	ミュート	Silenciar	Disattiva audio	Выключить звук	Dempen
-Exit fullscreen	Salir de pantalla completa	退出全屏	退出全螢幕	全画面を終了	Sair do ecrã inteiro	Esci da schermo intero	Выйти из полноэкранного режима	Volledig scherm verlaten
-Fullscreen	Pantalla completa	全屏	全螢幕	全画面	Ecrã inteiro	Schermo intero	Во весь экран	Volledig scherm
-Close picture-in-picture	Cerrar imagen en imagen	关闭画中画	關閉畫中畫	ピクチャーインピクチャーを閉じる	Fechar imagem na imagem	Chiudi immagine nell’immagine	Закрыть картинку в картинке	Beeld-in-beeld sluiten
-Picture-in-picture	Imagen en imagen	画中画	畫中畫	ピクチャーインピクチャー	Imagem na imagem	Immagine nell’immagine	Картинка в картинке	Beeld-in-beeld
-%1 — Picture-in-picture	%1 — Imagen en imagen	%1 — 画中画	%1 — 畫中畫	%1 — ピクチャーインピクチャー	%1 — Imagem na imagem	%1 — Immagine nell’immagine	%1 — Картинка в картинке	%1 — Beeld-in-beeld
-Output device and sync…	Dispositivo y sincronización…	输出设备和同步…	輸出裝置及同步…	出力機器と同期…	Dispositivo e sincronização…	Dispositivo e sincronizzazione…	Устройство и синхронизация…	Uitvoerapparaat en synchronisatie…
-Audio output and sync	Salida de audio y sincronización	音频输出和同步	音訊輸出及同步	音声出力と同期	Saída de áudio e sincronização	Uscita audio e sincronizzazione	Вывод звука и синхронизация	Audio-uitvoer en synchronisatie
-Use surround output when available	Usar sonido envolvente si está disponible	可用时使用环绕声	可用時使用環迴立體聲	可能な場合はサラウンドを使用	Usar som envolvente se disponível	Usa surround se disponibile	Использовать объёмный звук, если доступен	Surround gebruiken indien beschikbaar
-Uses a supported 5.1 or 7.1 format on the selected device; otherwise playback falls back to stereo or mono.	Usa 5.1 o 7.1 si es compatible. En caso contrario, estéreo o mono.	设备支持时使用 5.1 或 7.1，否则使用立体声或单声道。	裝置支援時使用 5.1 或 7.1，否則使用立體聲或單聲道。	対応機器では 5.1 または 7.1、それ以外はステレオかモノラルを使います。	Usa 5.1 ou 7.1 se suportado, senão estéreo ou mono.	Usa 5.1 o 7.1 se supportato, altrimenti stereo o mono.	Используется 5.1 или 7.1 при поддержке устройством, иначе стерео или моно.	Gebruikt 5.1 of 7.1 indien ondersteund, anders stereo of mono.
-Output device	Dispositivo de salida	输出设备	輸出裝置	出力機器	Dispositivo de saída	Dispositivo di uscita	Устройство вывода	Uitvoerapparaat
-Equalizer (dB)	Ecualizador (dB)	均衡器 (dB)	等化器 (dB)	イコライザー (dB)	Equalizador (dB)	Equalizzatore (dB)	Эквалайзер (дБ)	Equalizer (dB)
-Bass	Graves	低音	低音	低音	Graves	Bassi	Низкие	Laag
-Mid	Medios	中音	中音	中音	Médios	Medi	Средние	Midden
-Treble	Agudos	高音	高音	高音	Agudos	Alti	Высокие	Hoog
-Reset equalizer	Restablecer ecualizador	重置均衡器	重設等化器	イコライザーをリセット	Repor equalizador	Ripristina equalizzatore	Сбросить эквалайзер	Equalizer herstellen
-Audio delay (ms)	Retardo de audio (ms)	音频延迟 (ms)	音訊延遲 (ms)	音声遅延 (ms)	Atraso do áudio (ms)	Ritardo audio (ms)	Задержка звука (мс)	Audiovertraging (ms)
-Audio delay in milliseconds	Retardo de audio en milisegundos	音频延迟（毫秒）	音訊延遲（毫秒）	音声遅延（ミリ秒）	Atraso do áudio em milissegundos	Ritardo audio in millisecondi	Задержка звука в миллисекундах	Audiovertraging in milliseconden
-Reset	Restablecer	重置	重設	リセット	Repor	Ripristina	Сбросить	Herstellen
-If sound comes too early, increase the delay. If it comes too late, use a negative value.	Si el sonido se adelanta, aumenta el retardo. Si se retrasa, usa un valor negativo.	声音过早请增加延迟，过晚请使用负值。	聲音過早請增加延遲，過遲請使用負值。	音が早い場合は遅延を増やし、遅い場合は負の値を指定します。	Se o som chegar cedo, aumente o atraso. Se chegar tarde, use um valor negativo.	Se l’audio è in anticipo aumenta il ritardo, se è in ritardo usa un valore negativo.	Если звук опережает видео, увеличьте задержку. Если отстаёт, укажите отрицательное значение.	Verhoog de vertraging als het geluid te vroeg komt. Gebruik een negatieve waarde als het te laat komt.
-File details…	Detalles del archivo…	文件详情…	檔案詳情…	ファイル情報…	Detalhes do ficheiro…	Dettagli file…	Сведения о файле…	Bestandsdetails…
-Playback statistics	Estadísticas de reproducción	播放统计	播放統計	再生統計	Estatísticas de reprodução	Statistiche di riproduzione	Статистика воспроизведения	Afspeelstatistieken
-Software	Software	软件	軟件	ソフトウェア	Software	Software	Программный	Software
-Unknown	Desconocido	未知	未知	不明	Desconhecido	Sconosciuto	Неизвестно	Onbekend
-Renderer: %1	Renderizador: %1	渲染器：%1	算繪器：%1	レンダラー：%1	Renderizador: %1	Renderer: %1	Отрисовка: %1	Renderer: %1
-Copy diagnostics	Copiar diagnóstico	复制诊断信息	複製診斷資訊	診断情報をコピー	Copiar diagnóstico	Copia diagnostica	Копировать диагностику	Diagnose kopiëren
-About Kadrio…	Acerca de Kadrio…	关于 Kadrio…	關於 Kadrio…	Kadrio について…	Sobre o Kadrio…	Informazioni su Kadrio…	О Kadrio…	Over Kadrio…
-Check for updates…	Buscar actualizaciones…	检查更新…	檢查更新…	更新を確認…	Procurar atualizações…	Verifica aggiornamenti…	Проверить обновления…	Controleren op updates…
-About %1	Acerca de %1	关于 %1	關於 %1	%1 について	Sobre %1	Informazioni su %1	О программе %1	Over %1
-Version %1	Versión %1	版本 %1	版本 %1	バージョン %1	Versão %1	Versione %1	Версия %1	Versie %1
-A desktop audio and video player for Windows, macOS and Linux.	Reproductor de audio y vídeo para Windows, macOS y Linux.	适用于 Windows、macOS 和 Linux 的桌面音视频播放器。	適用於 Windows、macOS 及 Linux 的桌面影音播放器。	Windows、macOS、Linux 用の音声・動画プレーヤーです。	Leitor de áudio e vídeo para Windows, macOS e Linux.	Lettore audio e video per Windows, macOS e Linux.	Аудио- и видеоплеер для Windows, macOS и Linux.	Audio- en videospeler voor Windows, macOS en Linux.
-Check for updates	Buscar actualizaciones	检查更新	檢查更新	更新を確認	Procurar atualizações	Verifica aggiornamenti	Проверить обновления	Controleren op updates
-Open releases page	Abrir página de versiones	打开发布页面	開啟發佈頁面	リリースページを開く	Abrir página de versões	Apri pagina delle versioni	Открыть страницу выпусков	Releasepagina openen
-Unknown duration	Duración desconocida	时长未知	片長未知	長さ不明	Duração desconhecida	Durata sconosciuta	Длительность неизвестна	Duur onbekend
-Playlist	Lista de reproducción	播放列表	播放清單	再生リスト	Lista de reprodução	Playlist	Плейлист	Afspeellijst
-Show bookmarks	Mostrar marcadores	显示书签	顯示書籤	ブックマークを表示	Mostrar marcadores	Mostra segnalibri	Показать закладки	Bladwijzers tonen
-Saved playlists	Listas guardadas	已保存的播放列表	已儲存的播放清單	保存済みの再生リスト	Listas guardadas	Playlist salvate	Сохранённые плейлисты	Opgeslagen afspeellijsten
-Save the files in the current queue	Guardar los archivos de la cola actual	保存当前队列中的文件	儲存目前佇列中的檔案	現在のキューのファイルを保存	Guardar ficheiros da fila atual	Salva i file nella coda attuale	Сохранить файлы текущей очереди	Bestanden in de wachtrij opslaan
-Playlist name	Nombre de la lista	播放列表名称	播放清單名稱	再生リスト名	Nome da lista	Nome playlist	Название плейлиста	Naam afspeellijst
-Save	Guardar	保存	儲存	保存	Guardar	Salva	Сохранить	Opslaan
-Choose a new name.	Elige otro nombre.	请选择新名称。	請選擇新名稱。	新しい名前を指定してください。	Escolha outro nome.	Scegli un altro nome.	Укажите другое имя.	Kies een andere naam.
-Add files or network streams to save a playlist.	Añade archivos o emisiones para guardar una lista.	添加文件或网络流以保存播放列表。	加入檔案或網絡串流以儲存播放清單。	ファイルかストリームを追加してリストを保存します。	Adicione ficheiros ou fluxos para guardar uma lista.	Aggiungi file o flussi per salvare una playlist.	Добавьте файлы или потоки для сохранения плейлиста.	Voeg bestanden of streams toe om een lijst op te slaan.
-No saved playlists	No hay listas guardadas	暂无已保存的列表	未有已儲存的清單	保存済みリストはありません	Sem listas guardadas	Nessuna playlist salvata	Нет сохранённых плейлистов	Geen opgeslagen lijsten
-Add to queue	Añadir a la cola	添加到队列	加入佇列	キューに追加	Adicionar à fila	Aggiungi alla coda	Добавить в очередь	In wachtrij zetten
-Delete…	Eliminar…	删除…	刪除…	削除…	Eliminar…	Elimina…	Удалить…	Verwijderen…
-Delete saved playlist?	¿Eliminar la lista guardada?	删除已保存的播放列表？	刪除已儲存的播放清單？	保存済みリストを削除しますか？	Eliminar lista guardada?	Eliminare la playlist salvata?	Удалить сохранённый плейлист?	Opgeslagen afspeellijst verwijderen?
-Your media files will stay on disk.	Los archivos se conservarán en el disco.	媒体文件仍会保留在磁盘上。	媒體檔案會保留在磁碟上。	メディアファイルはディスクに残ります。	Os ficheiros permanecem no disco.	I file rimarranno sul disco.	Медиафайлы останутся на диске.	De bestanden blijven op de schijf staan.
-Speed (%1×)	Velocidad (%1×)	速度 (%1×)	速度 (%1×)	速度 (%1×)	Velocidade (%1×)	Velocità (%1×)	Скорость (%1×)	Snelheid (%1×)
-Normal (1×)	Normal (1×)	正常 (1×)	正常 (1×)	標準 (1×)	Normal (1×)	Normale (1×)	Обычная (1×)	Normaal (1×)
-Audio track	Pista de audio	音轨	音軌	音声トラック	Faixa de áudio	Traccia audio	Звуковая дорожка	Audiospoor
-Subtitles	Subtítulos	字幕	字幕	字幕	Legendas	Sottotitoli	Субтитры	Ondertiteling
-Loading…	Cargando…	加载中…	載入中…	読み込み中…	A carregar…	Caricamento…	Загрузка…	Laden…
-Media	Medios	媒体	媒體	メディア	Multimédia	Media	Медиа	Media
-Open recent	Abrir recientes	打开最近文件	開啟最近使用的檔案	最近のファイル	Abrir recentes	Apri recenti	Недавние файлы	Recent openen
-Open disc folder…	Abrir carpeta de disco…	打开光盘文件夹…	開啟光碟資料夾…	ディスクフォルダーを開く…	Abrir pasta de disco…	Apri cartella disco…	Открыть папку диска…	Schijfmap openen…
-Saved playlists…	Listas guardadas…	已保存的播放列表…	已儲存的播放清單…	保存済みの再生リスト…	Listas guardadas…	Playlist salvate…	Сохранённые плейлисты…	Opgeslagen afspeellijsten…
-Playback	Reproducción	播放	播放	再生	Reprodução	Riproduzione	Воспроизведение	Afspelen
-Chapters	Capítulos	章节	章節	チャプター	Capítulos	Capitoli	Главы	Hoofdstukken
-Chapter %1	Capítulo %1	第 %1 章	第 %1 章	チャプター %1	Capítulo %1	Capitolo %1	Глава %1	Hoofdstuk %1
-Go to time…	Ir al instante…	跳转到时间…	跳至時間…	時間を指定…	Ir para o tempo…	Vai al tempo…	Перейти ко времени…	Naar tijdstip…
-A–B repeat (on)	Repetición A–B (activa)	A–B 循环（开）	A–B 循環（開）	A–B リピート（オン）	Repetição A–B (ativa)	Ripetizione A–B (attiva)	Повтор A–B (вкл.)	A–B herhalen (aan)
-A–B repeat	Repetición A–B	A–B 循环	A–B 循環	A–B リピート	Repetição A–B	Ripetizione A–B	Повтор A–B	A–B herhalen
-Set start A	Fijar inicio A	设置起点 A	設定起點 A	開始点 A を設定	Definir início A	Imposta inizio A	Задать начало A	Begin A instellen
-Set start A (%1)	Fijar inicio A (%1)	设置起点 A (%1)	設定起點 A (%1)	開始点 A を設定 (%1)	Definir início A (%1)	Imposta inizio A (%1)	Задать начало A (%1)	Begin A instellen (%1)
-Set end B	Fijar fin B	设置终点 B	設定終點 B	終了点 B を設定	Definir fim B	Imposta fine B	Задать конец B	Einde B instellen
-Set end B (%1)	Fijar fin B (%1)	设置终点 B (%1)	設定終點 B (%1)	終了点 B を設定 (%1)	Definir fim B (%1)	Imposta fine B (%1)	Задать конец B (%1)	Einde B instellen (%1)
-Clear A–B repeat	Borrar repetición A–B	清除 A–B 循环	清除 A–B 循環	A–B リピートを解除	Limpar repetição A–B	Annulla ripetizione A–B	Сбросить повтор A–B	A–B wissen
-Repeat	Repetir	重复	重複	リピート	Repetir	Ripeti	Повтор	Herhalen
-Off	Desactivado	关闭	關閉	オフ	Desligado	Disattivato	Выкл.	Uit
-Current item	Elemento actual	当前项	目前項目	現在の項目	Item atual	Elemento corrente	Текущий элемент	Huidig item
-All items	Todos los elementos	所有项	所有項目	すべての項目	Todos os itens	Tutti gli elementi	Все элементы	Alle items
-Audio	Audio	音频	音訊	音声	Áudio	Audio	Звук	Audio
-Video	Vídeo	视频	影片	映像	Vídeo	Video	Видео	Video
-Sharpen enlarged video	Realzar vídeo ampliado	锐化放大的视频	銳化放大的影片	拡大映像を鮮明化	Aumentar nitidez ao ampliar	Aumenta nitidezza con zoom	Резкость при увеличении	Vergroot beeld verscherpen
-Video track	Pista de vídeo	视频轨道	影片軌道	映像トラック	Faixa de vídeo	Traccia video	Видеодорожка	Videospoor
-View	Ver	视图	檢視	表示	Ver	Visualizza	Вид	Beeld
-Playback statistics…	Estadísticas de reproducción…	播放统计…	播放統計…	再生統計…	Estatísticas de reprodução…	Statistiche di riproduzione…	Статистика воспроизведения…	Afspeelstatistieken…
-Preferences…	Preferencias…	偏好设置…	偏好設定…	環境設定…	Preferências…	Preferenze…	Настройки…	Voorkeuren…
-Help	Ayuda	帮助	說明	ヘルプ	Ajuda	Aiuto	Справка	Help
-Create meme clip…	Crear meme…	制作表情片段…	製作迷因短片…	ミーム動画を作成…	Criar meme…	Crea meme…	Создать мем…	Meme maken…
-Volume %1%	Volumen %1%	音量 %1%	音量 %1%	音量 %1%	Volume %1%	Volume %1%	Громкость %1%	Volume %1%
-Buffering… %1%	Almacenando… %1%	缓冲中… %1%	緩衝中… %1%	バッファ中… %1%	A carregar… %1%	Buffering… %1%	Буферизация… %1%	Bufferen… %1%
-Seeking to %1…	Saltando a %1…	正在跳转至 %1…	正在跳至 %1…	%1 に移動中…	A avançar para %1…	Passaggio a %1…	Переход к %1…	Naar %1…
-Playback position	Posición de reproducción	播放位置	播放位置	再生位置	Posição de reprodução	Posizione di riproduzione	Позиция воспроизведения	Afspeelpositie
-Volume	Volumen	音量	音量	音量	Volume	Volume	Громкость	Volume
-%1%	%1%	%1%	%1%	%1%	%1%	%1%	%1%	%1%
-Bookmarks	Marcadores	书签	書籤	ブックマーク	Marcadores	Segnalibri	Закладки	Bladwijzers
-Close panel	Cerrar panel	关闭面板	關閉面板	パネルを閉じる	Fechar painel	Chiudi pannello	Закрыть панель	Paneel sluiten
-Drop a video or audio file here to play it.	Suelta aquí un archivo de vídeo o audio para reproducirlo.	将视频或音频文件拖到此处播放。	將影片或音訊檔案拖到這裏播放。	動画や音声ファイルをここにドロップして再生します。	Largue aqui um ficheiro de vídeo ou áudio para o reproduzir.	Trascina qui un file video o audio per riprodurlo.	Перетащите сюда видео или аудиофайл для воспроизведения.	Sleep hier een video- of audiobestand naartoe om af te spelen.
-OPENING…	ABRIENDO…	正在打开…	正在開啟…	開いています…	A ABRIR…	APERTURA…	ОТКРЫТИЕ…	OPENEN…
-PLAYBACK FAILED	ERROR DE REPRODUCCIÓN	播放失败	播放失敗	再生失敗	FALHA NA REPRODUÇÃO	RIPRODUZIONE NON RIUSCITA	ОШИБКА ВОСПРОИЗВЕДЕНИЯ	AFSPELEN MISLUKT
-NOW PLAYING	EN REPRODUCCIÓN	正在播放	正在播放	再生中	EM REPRODUÇÃO	IN RIPRODUZIONE	ВОСПРОИЗВЕДЕНИЕ	WORDT AFGESPEELD
-PAUSED	EN PAUSA	已暂停	已暫停	一時停止中	EM PAUSA	IN PAUSA	ПАУЗА	GEPAUZEERD
-FINISHED	FINALIZADO	播放结束	播放完畢	再生終了	CONCLUÍDO	TERMINATO	ЗАВЕРШЕНО	AFGELOPEN
-STOPPED	DETENIDO	已停止	已停止	停止中	PARADO	ARRESTATO	ОСТАНОВЛЕНО	GESTOPT
-Skip	Omitir	跳过	略過	スキップ	Saltar	Salta	Пропустить	Overslaan
-Play without audio	Reproducir sin audio	无声播放	靜音播放	音声なしで再生	Reproduzir sem áudio	Riproduci senza audio	Воспроизвести без звука	Zonder geluid afspelen
-Dismiss	Descartar	关闭	關閉	閉じる	Dispensar	Ignora	Закрыть	Sluiten
-Search	Buscar	搜索	搜尋	検索	Pesquisar	Cerca	Поиск	Zoeken
-Search playlist	Buscar en la lista	搜索播放列表	搜尋播放清單	再生リストを検索	Pesquisar na lista	Cerca nella playlist	Поиск в плейлисте	Afspeellijst doorzoeken
-Filter by file extension	Filtrar por extensión	按扩展名筛选	按副檔名篩選	拡張子で絞り込み	Filtrar por extensão	Filtra per estensione	Фильтр по расширению	Filteren op extensie
-All files	Todos los archivos	所有文件	所有檔案	すべてのファイル	Todos os ficheiros	Tutti i file	Все файлы	Alle bestanden
-Sort playlist by name	Ordenar lista por nombre	按名称排序播放列表	按名稱排列播放清單	再生リストを名前順に並べ替え	Ordenar lista por nome	Ordina playlist per nome	Сортировать по имени	Afspeellijst op naam sorteren
-Name A–Z	Nombre A–Z	名称 A–Z	名稱 A–Z	名前 A–Z	Nome A–Z	Nome A–Z	Имя А–Я	Naam A–Z
-Name Z–A	Nombre Z–A	名称 Z–A	名稱 Z–A	名前 Z–A	Nome Z–A	Nome Z–A	Имя Я–А	Naam Z–A
-%1 · %2 of %3	%1 · %2 de %3	%1 · %2 / %3	%1 · %2 / %3	%1 · %2 / %3	%1 · %2 de %3	%1 · %2 di %3	%1 · %2 из %3	%1 · %2 van %3
-Show all files	Mostrar todos los archivos	显示所有文件	顯示所有檔案	全ファイルを表示	Mostrar todos os ficheiros	Mostra tutti i file	Показать все файлы	Alle bestanden tonen
-%1 moved to position %2 of %3.	%1 se movió a %2 de %3.	%1 已移至第 %2 项，共 %3 项。	%1 已移至第 %2 項，共 %3 項。	%1 を %3 件中 %2 番目に移動しました。	%1 movido para %2 de %3.	%1 spostato a %2 di %3.	%1 перемещён на позицию %2 из %3.	%1 verplaatst naar positie %2 van %3.
-Drag to reorder (%1+↑ / %1+↓)	Arrastra para reordenar (%1+↑ / %1+↓)	拖动排序 (%1+↑ / %1+↓)	拖曳排序 (%1+↑ / %1+↓)	ドラッグで並べ替え (%1+↑ / %1+↓)	Arraste para ordenar (%1+↑ / %1+↓)	Trascina per riordinare (%1+↑ / %1+↓)	Перетащите для сортировки (%1+↑ / %1+↓)	Sleep om te ordenen (%1+↑ / %1+↓)
-No matches	Sin coincidencias	无匹配项	沒有符合項目	該当なし	Sem resultados	Nessun risultato	Нет совпадений	Geen resultaten
-No files yet	Sin archivos	暂无文件	未有檔案	ファイルなし	Sem ficheiros	Nessun file	Нет файлов	Nog geen bestanden
-Drag to reorder %1	Arrastra %1 para reordenar	拖动 %1 排序	拖曳 %1 排序	%1 をドラッグで並べ替え	Arraste %1 para ordenar	Trascina %1 per riordinare	Перетащите %1 для сортировки	Sleep %1 om te ordenen
-Options for %1	Opciones de %1	%1 的选项	%1 的選項	%1 のオプション	Opções de %1	Opzioni per %1	Параметры %1	Opties voor %1
-Move up    %1+↑	Subir    %1+↑	上移    %1+↑	上移    %1+↑	上へ    %1+↑	Mover acima    %1+↑	Sposta su    %1+↑	Вверх    %1+↑	Omhoog    %1+↑
-Move down    %1+↓	Bajar    %1+↓	下移    %1+↓	下移    %1+↓	下へ    %1+↓	Mover abaixo    %1+↓	Sposta giù    %1+↓	Вниз    %1+↓	Omlaag    %1+↓
-Remove from playlist	Quitar de la lista	从播放列表移除	從播放清單移除	再生リストから削除	Remover da lista	Rimuovi dalla playlist	Убрать из плейлиста	Uit afspeellijst verwijderen
-Scanning folder…	Explorando carpeta…	正在扫描文件夹…	正在掃描資料夾…	フォルダーを検索中…	A analisar pasta…	Scansione cartella…	Поиск в папке…	Map scannen…
-Files found: %1	Archivos encontrados: %1	找到 %1 个文件	找到 %1 個檔案	検出ファイル数：%1	Ficheiros encontrados: %1	File trovati: %1	Найдено файлов: %1	Bestanden gevonden: %1
-Cancel folder scan	Cancelar exploración	取消扫描	取消掃描	検索を中止	Cancelar análise	Annulla scansione	Отменить поиск	Scannen annuleren
-General	General	常规	一般	一般	Geral	Generali	Общие	Algemeen
-Appearance	Apariencia	外观	外觀	外観	Aspeto	Aspetto	Внешний вид	Uiterlijk
-Save locations	Carpetas de destino	保存位置	儲存位置	保存先	Locais de gravação	Percorsi	Папки сохранения	Opslaglocaties
-Meme clips	Memes	表情片段	迷因短片	ミーム動画	Memes	Meme	Мемы	Memes
-Preferences	Preferencias	偏好设置	偏好設定	環境設定	Preferências	Preferenze	Настройки	Voorkeuren
-Choose a save folder	Elegir carpeta de destino	选择保存文件夹	選擇儲存資料夾	保存先を選択	Escolher pasta de destino	Scegli cartella di destinazione	Выбрать папку сохранения	Opslagmap kiezen
-Delete history?	¿Borrar historial?	删除历史记录？	刪除記錄？	履歴を削除しますか？	Eliminar histórico?	Eliminare la cronologia?	Удалить историю?	Geschiedenis wissen?
-Delete all recent files and resume positions from history?	¿Borrar del historial los archivos recientes y las posiciones guardadas?	清除最近文件记录及播放进度？	清除最近使用的檔案記錄及播放進度？	最近のファイル履歴と再生位置を消去しますか？	Limpar ficheiros recentes e posições guardadas do histórico?	Cancellare file recenti e posizioni dalla cronologia?	Очистить список недавних файлов и позиции воспроизведения?	Recente bestanden en afspeelposities uit de geschiedenis wissen?
-Turning off history or resume deletes the corresponding records. Apply these settings?	Desactivar el historial o la reanudación borra sus registros. ¿Aplicar cambios?	关闭历史记录或续播将删除相应记录。应用设置？	關閉記錄或續播會刪除相關資料。套用設定？	履歴や再開をオフにすると該当記録が削除されます。適用しますか？	Desativar o histórico ou a retoma apaga os respetivos registos. Aplicar?	Disattivando cronologia o ripresa si cancellano i relativi dati. Applicare?	Отключение истории или продолжения удалит записи. Применить настройки?	Uitschakelen wist de bijbehorende geschiedenis of posities. Toepassen?
-Resume unfinished files	Reanudar archivos sin terminar	从上次位置继续播放	由上次位置繼續播放	前回の続きから再生	Retomar ficheiros inacabados	Riprendi file interrotti	Продолжать с места остановки	Verdergaan waar je stopte
-Remember the last 10 files	Recordar los últimos 10 archivos	记住最近 10 个文件	記住最近 10 個檔案	最近の 10 件を記憶	Memorizar os últimos 10 ficheiros	Ricorda gli ultimi 10 file	Помнить последние 10 файлов	Laatste 10 bestanden onthouden
-Clear recent files and resume positions	Borrar recientes y posiciones	清除最近记录和播放进度	清除最近記錄及播放進度	履歴と再生位置を消去	Limpar recentes e posições	Cancella recenti e posizioni	Очистить историю и позиции	Recente bestanden en posities wissen
-Language	Idioma	语言	語言	言語	Idioma	Lingua	Язык	Taal
-Theme	Tema	主题	主題	テーマ	Tema	Tema	Тема	Thema
-Preferred audio language	Idioma de audio preferido	首选音频语言	偏好音訊語言	優先する音声言語	Idioma de áudio preferido	Lingua audio preferita	Предпочитаемый язык звука	Voorkeurstaal voor audio
-File default	Predeterminado del archivo	文件默认值	檔案預設	ファイルの既定値	Predefinição do ficheiro	Predefinita del file	По умолчанию в файле	Bestandsstandaard
-Preferred subtitle language	Idioma de subtítulos preferido	首选字幕语言	偏好字幕語言	優先する字幕言語	Idioma de legendas preferido	Lingua sottotitoli preferita	Предпочитаемый язык субтитров	Voorkeurstaal voor ondertitels
-Automatic	Automático	自动	自動	自動	Automático	Automatica	Автоматически	Automatisch
-Language choices apply when you open a file.	Los idiomas se aplican al abrir un archivo.	打开文件时应用语言选择。	開啟檔案時套用語言選擇。	ファイルを開くときに適用されます。	Os idiomas aplicam-se ao abrir um ficheiro.	Le lingue si applicano all’apertura di un file.	Выбор языка применяется при открытии файла.	De taalkeuze geldt bij het openen van een bestand.
-Use hardware decoding for HD video	Usar decodificación por hardware para vídeo HD	对高清视频使用硬件解码	高清影片使用硬件解碼	HD 動画でハードウェアデコードを使用	Usar descodificação por hardware em vídeo HD	Usa decodifica hardware per video HD	Аппаратное декодирование HD-видео	Hardwaredecodering voor HD-video
-Current decoder: %1	Decodificador actual: %1	当前解码器：%1	目前解碼器：%1	現在のデコーダー：%1	Descodificador atual: %1	Decoder attuale: %1	Текущий декодер: %1	Huidige decoder: %1
-Audio output and sync…	Salida de audio y sincronización…	音频输出和同步…	音訊輸出及同步…	音声出力と同期…	Saída de áudio e sincronização…	Uscita audio e sincronizzazione…	Вывод звука и синхронизация…	Audio-uitvoer en synchronisatie…
-Subtitles…	Subtítulos…	字幕…	字幕…	字幕…	Legendas…	Sottotitoli…	Субтитры…	Ondertiteling…
-Screenshots	Capturas	截图	截圖	スクリーンショット	Capturas	Schermate	Снимки	Schermafbeeldingen
-Pictures	Imágenes	图片	圖片	ピクチャ	Imagens	Immagini	Изображения	Afbeeldingen
-Video folder	Carpeta de vídeos	视频文件夹	影片資料夾	動画フォルダー	Pasta de vídeos	Cartella video	Папка видео	Videomap
-Default export folder	Carpeta de exportación	默认导出文件夹	預設匯出資料夾	既定の書き出し先	Pasta de exportação	Cartella di esportazione	Папка экспорта	Standaard exportmap
-Beside source	Junto al original	与源文件同目录	原始檔案所在位置	元ファイルと同じ場所	Junto ao original	Accanto all’originale	Рядом с оригиналом	Naast bronbestand
-Choose folder…	Elegir carpeta…	选择文件夹…	選擇資料夾…	フォルダーを選択…	Escolher pasta…	Scegli cartella…	Выбрать папку…	Map kiezen…
-Browse…	Examinar…	浏览…	瀏覽…	参照…	Procurar…	Sfoglia…	Обзор…	Bladeren…
-Choose folder for %1	Elegir carpeta para %1	为 %1 选择文件夹	為 %1 選擇資料夾	%1 のフォルダーを選択	Escolher pasta para %1	Scegli cartella per %1	Выбрать папку для %1	Map kiezen voor %1
-Open folder	Abrir carpeta	打开文件夹	開啟資料夾	フォルダーを開く	Abrir pasta	Apri cartella	Открыть папку	Map openen
-Folder unavailable or read-only: %1	Carpeta no disponible o de solo lectura: %1	文件夹不可用或只读: %1	資料夾無法使用或唯讀: %1	フォルダーが使用不可または読み取り専用です: %1	Pasta indisponível ou só de leitura: %1	Cartella non disponibile o di sola lettura: %1	Папка недоступна или только для чтения: %1	Map niet beschikbaar of alleen-lezen: %1
-Restore section defaults	Restablecer sección	恢复本页默认值	還原本頁預設值	この項目を初期化	Repor secção	Ripristina sezione	Сбросить раздел	Sectie herstellen
-Cancel	Cancelar	取消	取消	キャンセル	Cancelar	Annulla	Отмена	Annuleren
-Apply	Aplicar	应用	套用	適用	Aplicar	Applica	Применить	Toepassen
-OK	Aceptar	确定	確定	OK	OK	OK	ОК	OK
-Could not allocate playback buffers.	No se pudo reservar memoria para reproducir.	无法分配播放缓冲区。	無法分配播放緩衝區。	再生バッファを確保できません。	Memória insuficiente para reprodução.	Impossibile allocare i buffer di riproduzione.	Не удалось выделить буферы воспроизведения.	Kan geen afspeelbuffers toewijzen.
-Choose an unencrypted DVD or Blu-ray folder containing VIDEO_TS or BDMV/STREAM.	Elige una carpeta DVD o Blu-ray sin cifrar con VIDEO_TS o BDMV/STREAM.	请选择含 VIDEO_TS 或 BDMV/STREAM 的未加密 DVD 或蓝光文件夹。	請選擇包含 VIDEO_TS 或 BDMV/STREAM 的未加密 DVD 或藍光資料夾。	VIDEO_TS または BDMV/STREAM を含む暗号化されていない DVD・Blu-ray フォルダーを選択してください。	Escolha uma pasta DVD ou Blu-ray sem encriptação com VIDEO_TS ou BDMV/STREAM.	Scegli una cartella DVD o Blu-ray non cifrata con VIDEO_TS o BDMV/STREAM.	Выберите незашифрованную папку DVD или Blu-ray с VIDEO_TS или BDMV/STREAM.	Kies een onversleutelde dvd- of blu-raymap met VIDEO_TS of BDMV/STREAM.
-No readable media files found. Choose a folder with supported audio or video files.	No hay archivos legibles. Elige una carpeta con audio o vídeo compatible.	未找到可读媒体。请选择包含支持的音视频文件的文件夹。	找不到可讀媒體。請選擇包含支援影音檔案的資料夾。	再生可能なファイルがありません。対応する音声・動画のフォルダーを選んでください。	Sem ficheiros legíveis. Escolha uma pasta com áudio ou vídeo compatível.	Nessun file leggibile. Scegli una cartella con audio o video supportati.	Нет доступных файлов. Выберите папку с поддерживаемыми аудио или видео.	Geen leesbare bestanden. Kies een map met ondersteunde audio of video.
-Enter an HTTP or HTTPS media URL without embedded credentials.	Introduce una URL HTTP o HTTPS sin credenciales.	请输入不含登录凭据的 HTTP 或 HTTPS 媒体地址。	請輸入不含登入資料的 HTTP 或 HTTPS 媒體網址。	認証情報のない HTTP または HTTPS の URL を入力してください。	Introduza um URL HTTP ou HTTPS sem credenciais.	Inserisci un URL HTTP o HTTPS senza credenziali.	Введите HTTP- или HTTPS-адрес без учётных данных.	Voer een HTTP- of HTTPS-URL zonder inloggegevens in.
-Choose a readable local file.	Elige un archivo local legible.	请选择可读的本地文件。	請選擇可讀的本機檔案。	読み込めるローカルファイルを選択してください。	Escolha um ficheiro local legível.	Scegli un file locale leggibile.	Выберите доступный локальный файл.	Kies een leesbaar lokaal bestand.
-Cannot open %1. For HTTP or HTTPS, use Open network stream.	No se puede abrir %1. Para HTTP o HTTPS usa Abrir emisión de red.	无法打开 %1。HTTP 或 HTTPS 请使用“打开网络流”。	無法開啟 %1。HTTP 或 HTTPS 請使用「開啟網絡串流」。	%1 を開けません。HTTP・HTTPS にはネットワークストリームを使ってください。	Não foi possível abrir %1. Para HTTP ou HTTPS use Abrir fluxo de rede.	Impossibile aprire %1. Per HTTP o HTTPS usa Apri flusso di rete.	Не удалось открыть %1. Для HTTP и HTTPS откройте сетевой поток.	Kan %1 niet openen. Gebruik voor HTTP of HTTPS Netwerkstream openen.
-Alpine dusk	Atardecer alpino	阿尔卑斯黄昏	阿爾卑斯黃昏	アルプスの夕暮れ	Crepúsculo alpino	Tramonto alpino	Сумерки в Альпах	Alpenschemering
-Track %1 · %2	Pista %1 · %2	轨道 %1 · %2	軌道 %1 · %2	トラック %1 · %2	Faixa %1 · %2	Traccia %1 · %2	Дорожка %1 · %2	Spoor %1 · %2
-Subtitle	Subtítulo	字幕	字幕	字幕	Legenda	Sottotitolo	Субтитры	Ondertitel
-Other	Otro	其他	其他	その他	Outro	Altro	Другое	Overig
-Artwork	Portada	封面	封面	カバー	Capa	Copertina	Обложка	Hoes
-%1 × %2 pixels	%1 × %2 píxeles	%1 × %2 像素	%1 × %2 像素	%1 × %2 ピクセル	%1 × %2 píxeis	%1 × %2 pixel	%1 × %2 пикс.	%1 × %2 pixels
-HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ
-HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG
-Decoder: %1	Decodificador: %1	解码器：%1	解碼器：%1	デコーダー：%1	Descodificador: %1	Decoder: %1	Декодер: %1	Decoder: %1
-Mono	Mono	单声道	單聲道	モノラル	Mono	Mono	Моно	Mono
-Stereo	Estéreo	立体声	立體聲	ステレオ	Estéreo	Stereo	Стерео	Stereo
-%1 channels	%1 canales	%1 声道	%1 聲道	%1 チャンネル	%1 canais	%1 canali	Каналов: %1	%1 kanalen
-%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz
-Default	Predeterminado	默认	預設	既定	Predefinido	Predefinita	По умолчанию	Standaard
-Unsupported subtitle format	Formato de subtítulos no compatible	不支持的字幕格式	不支援的字幕格式	非対応の字幕形式	Formato de legendas não suportado	Formato sottotitoli non supportato	Формат субтитров не поддерживается	Niet-ondersteund ondertitelformaat
-Decoder unavailable	Decodificador no disponible	解码器不可用	解碼器無法使用	デコーダーなし	Descodificador indisponível	Decoder non disponibile	Декодер недоступен	Decoder niet beschikbaar
-%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2
-Network stream	Emisión de red	网络流	網絡串流	ネットワークストリーム	Fluxo de rede	Flusso di rete	Сетевой поток	Netwerkstream
-Unknown language	Idioma desconocido	未知语言	未知語言	言語不明	Idioma desconhecido	Lingua sconosciuta	Неизвестный язык	Onbekende taal
-%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2
-%1 Hz · %2 ch	%1 Hz · %2 canales	%1 Hz · %2 声道	%1 Hz · %2 聲道	%1 Hz · %2 ch	%1 Hz · %2 canais	%1 Hz · %2 canali	%1 Гц · %2 кан.	%1 Hz · %2 kanalen
-%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4
- (decoder unavailable)	 (decodificador no disponible)	 (解码器不可用)	 (解碼器無法使用)	 (デコーダーなし)	 (descodificador indisponível)	 (decoder non disponibile)	 (декодер недоступен)	 (decoder niet beschikbaar)
- (default)	 (predeterminado)	 (默认)	 (預設)	 (既定)	 (predefinido)	 (predefinita)	 (по умолчанию)	 (standaard)
-System default	Predeterminado del sistema	跟随系统	跟隨系統	システム既定	Predefinição do sistema	Predefinita di sistema	Как в системе	Systeemstandaard
-System default (%1)	Predeterminado del sistema (%1)	跟随系统 (%1)	跟隨系統 (%1)	システム既定 (%1)	Predefinição do sistema (%1)	Predefinita di sistema (%1)	Как в системе (%1)	Systeemstandaard (%1)
-%1 (disconnected)	%1 (desconectado)	%1（已断开）	%1（已中斷）	%1（切断）	%1 (desligado)	%1 (disconnesso)	%1 (отключено)	%1 (niet verbonden)
-Could not play %1. %2	No se pudo reproducir %1. %2	无法播放 %1。%2	無法播放 %1。%2	%1 を再生できません。%2	Não foi possível reproduzir %1. %2	Impossibile riprodurre %1. %2	Не удалось воспроизвести %1. %2	Kan %1 niet afspelen. %2
-Video: %1 · %2 × %3	Vídeo: %1 · %2 × %3	视频: %1 · %2 × %3	影片: %1 · %2 × %3	映像: %1 · %2 × %3	Vídeo: %1 · %2 × %3	Video: %1 · %2 × %3	Видео: %1 · %2 × %3	Video: %1 · %2 × %3
-Last video timestamp: %1	Última marca de vídeo: %1	最近视频时间戳：%1	最近影片時間戳：%1	最新の映像時刻：%1	Última marca de vídeo: %1	Ultimo timestamp video: %1	Последняя метка видео: %1	Laatste videotijdstempel: %1
-Unavailable	No disponible	不可用	無法使用	利用不可	Indisponível	Non disponibile	Недоступно	Niet beschikbaar
-%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms
-Source average: %1 fps	Media de origen: %1 fps	源平均帧率：%1 fps	來源平均幀率：%1 fps	元の平均：%1 fps	Média da origem: %1 fps	Media sorgente: %1 fps	Средняя частота: %1 кадр/с	Brongemiddelde: %1 fps
-Frame time minus playback clock: %1 ms	Diferencia entre fotograma y reloj: %1 ms	帧与播放时钟之差：%1 ms	畫格與播放時鐘之差：%1 ms	フレームと再生時計の差：%1 ms	Diferença entre fotograma e relógio: %1 ms	Differenza fotogramma e orologio: %1 ms	Разница времени кадра и часов: %1 мс	Beeldtijd min afspeelklok: %1 ms
-Source: %1	Origen: %1	来源：%1	來源：%1	ソース：%1	Origem: %1	Origine: %1	Источник: %1	Bron: %1
-File	Archivo	文件	檔案	ファイル	Ficheiro	File	Файл	Bestand
-Playback position: %1 ms	Posición de reproducción: %1 ms	播放位置: %1 ms	播放位置: %1 ms	再生位置: %1 ms	Posição de reprodução: %1 ms	Posizione di riproduzione: %1 ms	Позиция воспроизведения: %1 ms	Afspeelpositie: %1 ms
-Queued video frames: %1	Fotogramas en cola: %1	排队帧数：%1	佇列畫格：%1	待機フレーム：%1	Fotogramas em fila: %1	Fotogrammi in coda: %1	Кадров в очереди: %1	Beelden in wachtrij: %1
-Queued audio: %1 ms	Audio en cola: %1 ms	排队音频：%1 ms	佇列音訊：%1 ms	待機音声：%1 ms	Áudio em fila: %1 ms	Audio in coda: %1 ms	Звук в очереди: %1 мс	Audio in wachtrij: %1 ms
-Skipped video frames: %1	Fotogramas omitidos: %1	跳过帧数：%1	略過畫格：%1	スキップフレーム：%1	Fotogramas ignorados: %1	Fotogrammi saltati: %1	Пропущено кадров: %1	Overgeslagen beelden: %1
-Video delivered: %1 fps	Vídeo mostrado: %1 fps	显示帧率：%1 fps	顯示幀率：%1 fps	表示速度：%1 fps	Vídeo apresentado: %1 fps	Video mostrato: %1 fps	Выведено: %1 кадр/с	Weergave: %1 fps
-Combined file reads: %1 MB/s	Lectura total: %1 MB/s	总读取速度：%1 MB/s	總讀取速度：%1 MB/s	合計読込速度：%1 MB/s	Leitura total: %1 MB/s	Lettura totale: %1 MB/s	Скорость чтения: %1 МБ/с	Totale leessnelheid: %1 MB/s
-Video recovery attempts: %1	Intentos de recuperación: %1	视频恢复尝试次数：%1	影片復原嘗試次數：%1	映像復旧試行：%1	Tentativas de recuperação: %1	Tentativi di recupero: %1	Попыток восстановления: %1	Herstelpogingen: %1
-Hardware decoding disabled for this item after a failure.	Decodificación por hardware desactivada tras un fallo.	出现故障，已为此项目禁用硬件解码。	發生故障，已為此項目停用硬件解碼。	エラーによりこの項目のハードウェアデコードを無効にしました。	Descodificação por hardware desativada após falha neste item.	Decodifica hardware disattivata per questo elemento dopo un errore.	Аппаратное декодирование отключено для этого файла после сбоя.	Hardwaredecodering voor dit item uitgeschakeld na een fout.
-Could not switch tracks. %1	No se pudo cambiar de pista. %1	无法切换轨道。%1	無法切換軌道。%1	トラックを変更できません。%1	Não foi possível mudar de faixa. %1	Impossibile cambiare traccia. %1	Не удалось сменить дорожку. %1	Kan spoor niet wisselen. %1
-Audio unavailable. Reconnect the device, choose another output in Audio or press Play to retry.	Audio no disponible. Reconecta el dispositivo, cambia la salida en Audio o pulsa Reproducir.	音频不可用。请重新连接设备、更改音频输出或按播放重试。	音訊無法使用。請重新連接裝置、更改音訊輸出或按播放重試。	音声が利用できません。機器を再接続するか、出力先を変えるか、再生を押してください。	Áudio indisponível. Volte a ligar o dispositivo, altere a saída ou prima Reproduzir.	Audio non disponibile. Ricollega il dispositivo, cambia uscita o premi Riproduci.	Звук недоступен. Переподключите устройство, смените выход или нажмите «Воспроизвести».	Geen audio. Sluit het apparaat opnieuw aan, kies een andere uitgang of druk op Afspelen.
-Video did not resume after reopening the file. Retry playback.	El vídeo no se reanudó al reabrir el archivo. Reintenta.	重新打开后视频未恢复，请重试。	重新開啟後影片未恢復，請重試。	再度開いても映像が戻りません。再試行してください。	O vídeo não retomou após reabrir. Tente novamente.	Il video non è ripartito dopo la riapertura. Riprova.	После открытия видео не возобновилось. Повторите попытку.	Video hervatte niet na heropenen. Probeer opnieuw.
-Video stopped advancing while audio continued. Retry playback.	El vídeo se detuvo y el audio siguió. Reintenta.	视频卡住但音频仍在播放，请重试。	影片停頓但音訊仍在播放，請重試。	音声のみ再生されています。再試行してください。	O vídeo parou mas o áudio continuou. Tente novamente.	Il video si è fermato mentre l’audio continuava. Riprova.	Видео остановилось, звук продолжается. Повторите попытку.	Beeld gestopt terwijl audio doorging. Probeer opnieuw.
-Could not load subtitles from %1. %2	No se pudieron cargar los subtítulos de %1. %2	无法加载 %1 的字幕。%2	無法載入 %1 的字幕。%2	%1 の字幕を読み込めません。%2	Não foi possível carregar legendas de %1. %2	Impossibile caricare i sottotitoli da %1. %2	Не удалось загрузить субтитры из %1. %2	Kan ondertitels uit %1 niet laden. %2
-Choose a local SRT, WebVTT, ASS or SUP subtitle file.	Elige un archivo local SRT, WebVTT, ASS o SUP.	请选择本地 SRT、WebVTT、ASS 或 SUP 字幕文件。	請選擇本機 SRT、WebVTT、ASS 或 SUP 字幕檔。	ローカルの SRT、WebVTT、ASS、SUP を選んでください。	Escolha um ficheiro local SRT, WebVTT, ASS ou SUP.	Scegli un file locale SRT, WebVTT, ASS o SUP.	Выберите локальный файл SRT, WebVTT, ASS или SUP.	Kies een lokaal SRT-, WebVTT-, ASS- of SUP-bestand.
-Queue following episodes from the same folder	Añadir a la cola los siguientes episodios de la misma carpeta	将同一文件夹中的后续剧集加入队列	將同一資料夾內嘅後續集數加入佇列	同じフォルダーの続きのエピソードをキューに追加	Adicionar à fila os episódios seguintes da mesma pasta	Accoda gli episodi successivi della stessa cartella	Добавлять в очередь следующие серии из той же папки	Volgende afleveringen uit dezelfde map in de wachtrij zetten
-Zoom in	Acercar	放大	放大	拡大	Aumentar zoom	Ingrandisci	Увеличить	Inzoomen
-Zoom out	Alejar	缩小	縮小	縮小	Diminuir zoom	Riduci	Уменьшить	Uitzoomen
-Reset zoom (%1%)	Restablecer zoom (%1%)	重置缩放 (%1%)	重設縮放 (%1%)	ズームをリセット (%1%)	Repor zoom (%1%)	Reimposta zoom (%1%)	Сбросить масштаб (%1%)	Zoom herstellen (%1%)
+en	es	zh_CN	zh_HK	ja	pt	it	ru	nl	de
+This folder is unavailable or read-only:\n%1	Carpeta no disponible o de solo lectura:\n%1	文件夹不可用或只读:\n%1	資料夾無法使用或唯讀:\n%1	フォルダーが使用不可または読み取り専用です:\n%1	Pasta indisponível ou só de leitura:\n%1	Cartella non disponibile o di sola lettura:\n%1	Папка недоступна или только для чтения:\n%1	Map niet beschikbaar of alleen-lezen:\n%1	Dieser Ordner ist nicht verfügbar oder schreibgeschützt:\n%1
+Save location unavailable	Destino no disponible	保存位置不可用	儲存位置無法使用	保存先を利用できません	Destino indisponível	Destinazione non disponibile	Папка сохранения недоступна	Opslaglocatie niet beschikbaar	Speicherort nicht verfügbar
+Retry the folder or choose Ignore to browse elsewhere.	Reintenta o elige Ignorar para buscar otra carpeta.	请重试或选择“忽略”以浏览其他文件夹。	請重試或選擇「略過」以瀏覽其他資料夾。	再試行するか「無視」で別の場所を選んでください。	Tente novamente ou escolha Ignorar para procurar outra pasta.	Riprova o scegli Ignora per cercare altrove.	Повторите попытку или выберите «Пропустить», чтобы найти другую папку.	Probeer opnieuw of kies Negeren om een andere map te zoeken.	Erneut versuchen oder mit „Ignorieren“ einen anderen Ordner suchen.
+File details	Detalles del archivo	文件详情	檔案詳情	ファイル情報	Detalhes do ficheiro	Dettagli file	Сведения о файле	Bestandsdetails	Dateidetails
+Tracks	Pistas	轨道	軌道	トラック	Faixas	Tracce	Дорожки	Sporen	Spuren
+Selected	Seleccionada	已选择	已選取	選択中	Selecionada	Selezionata	Выбрано	Geselecteerd	Ausgewählt
+Checking GitHub Releases…	Buscando versiones en GitHub…	正在检查 GitHub 版本…	正在檢查 GitHub 版本…	GitHub のリリースを確認中…	A verificar versões no GitHub…	Verifica versioni su GitHub…	Проверка выпусков на GitHub…	GitHub-releases controleren…	GitHub-Releases werden geprüft…
+Could not check for updates. Open the releases page to check manually.	No se pudieron buscar actualizaciones. Consulta la página de versiones.	无法检查更新。请前往发布页面手动检查。	無法檢查更新。請到發佈頁面自行檢查。	更新を確認できません。リリースページで確認してください。	Não foi possível verificar atualizações. Consulte a página de versões.	Impossibile verificare gli aggiornamenti. Consulta la pagina delle versioni.	Не удалось проверить обновления. Откройте страницу выпусков.	Controle mislukt. Kijk op de releasepagina voor updates.	Suche nach Updates fehlgeschlagen. Prüfen Sie die Releases manuell.
+Update available: %1	Actualización disponible: %1	有可用更新：%1	有更新可用：%1	更新があります：%1	Atualização disponível: %1	Aggiornamento disponibile: %1	Доступно обновление: %1	Update beschikbaar: %1	Update verfügbar: %1
+You have the latest release (%1).	Tienes la última versión (%1).	已是最新版本 (%1)。	已是最新版本 (%1)。	最新バージョンです (%1)。	Tem a versão mais recente (%1).	Hai la versione più recente (%1).	Установлена последняя версия (%1).	Je hebt de nieuwste versie (%1).	Sie verwenden die neueste Version (%1).
+Could not read the latest release information.	No se pudo leer la información de la última versión.	无法读取最新版本信息。	無法讀取最新版本資訊。	最新のリリース情報を取得できません。	Não foi possível ler os dados da última versão.	Impossibile leggere i dati dell’ultima versione.	Не удалось прочитать сведения о последней версии.	Kan de nieuwste versiegegevens niet lezen.	Informationen zur aktuellen Version konnten nicht gelesen werden.
+Add to playlist	Añadir a la lista	添加到播放列表	加入播放清單	再生リストに追加	Adicionar à lista	Aggiungi alla playlist	Добавить в плейлист	Aan afspeellijst toevoegen	Zur Wiedergabeliste hinzufügen
+Open files	Abrir archivos	打开文件	開啟檔案	ファイルを開く	Abrir ficheiros	Apri file	Открыть файлы	Bestanden openen	Dateien öffnen
+Media files (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Archivos multimedia (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	媒体文件 (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	媒體檔案 (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	メディアファイル (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Ficheiros multimédia (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	File multimediali (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Медиафайлы (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Mediabestanden (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)	Mediendateien (*.mp4 *.m4v *.mov *.mkv *.mka *.webm *.m4a *.3gp *.3g2 *.avi *.ts *.mts *.m2ts *.mpg *.mpeg *.mp3 *.wav *.flac *.ogg *.oga *.opus *.aac *.asf *.wmv *.wma *.ogv *.flv *.aiff *.aif *.caf *.wv *.ac3 *.eac3 *.nut *.gif)
+All files (*)	Todos los archivos (*)	所有文件 (*)	所有檔案 (*)	すべてのファイル (*)	Todos os ficheiros (*)	Tutti i file (*)	Все файлы (*)	Alle bestanden (*)	Alle Dateien (*)
+Open network stream	Abrir emisión de red	打开网络流	開啟網絡串流	ネットワークストリームを開く	Abrir fluxo de rede	Apri flusso di rete	Открыть сетевой поток	Netwerkstream openen	Netzwerkstream öffnen
+Enter an HTTP or HTTPS URL for a media file, HLS playlist or DASH manifest.	Introduce una URL HTTP o HTTPS de un archivo, lista HLS o manifiesto DASH.	输入媒体文件、HLS 播放列表或 DASH 清单的 HTTP 或 HTTPS 地址。	輸入媒體檔案、HLS 播放清單或 DASH 清單的 HTTP 或 HTTPS 網址。	メディア、HLS リスト、DASH マニフェストの HTTP または HTTPS URL を入力してください。	Introduza um URL HTTP ou HTTPS de um ficheiro, lista HLS ou manifesto DASH.	Inserisci un URL HTTP o HTTPS di un file, playlist HLS o manifest DASH.	Введите HTTP- или HTTPS-адрес файла, плейлиста HLS или манифеста DASH.	Voer een HTTP- of HTTPS-URL in voor een mediabestand, HLS-lijst of DASH-manifest.	HTTP- oder HTTPS-URL einer Mediendatei, HLS-Wiedergabeliste oder eines DASH-Manifests eingeben.
+Open subtitles	Abrir subtítulos	打开字幕	開啟字幕	字幕を開く	Abrir legendas	Apri sottotitoli	Открыть субтитры	Ondertiteling openen	Untertitel öffnen
+Subtitle files (*.srt *.vtt *.ass *.sup)	Archivos de subtítulos (*.srt *.vtt *.ass *.sup)	字幕文件 (*.srt *.vtt *.ass *.sup)	字幕檔案 (*.srt *.vtt *.ass *.sup)	字幕ファイル (*.srt *.vtt *.ass *.sup)	Ficheiros de legendas (*.srt *.vtt *.ass *.sup)	File di sottotitoli (*.srt *.vtt *.ass *.sup)	Файлы субтитров (*.srt *.vtt *.ass *.sup)	Ondertitelbestanden (*.srt *.vtt *.ass *.sup)	Untertiteldateien (*.srt *.vtt *.ass *.sup)
+Bookmark this moment	Marcar este momento	为此刻添加书签	將此刻加入書籤	ここにブックマークを追加	Marcar este momento	Aggiungi segnalibro qui	Добавить закладку	Dit moment markeren	Lesezeichen setzen
+Bookmark saved at %1	Marcador guardado en %1	书签已保存于 %1	書籤已儲存於 %1	%1 にブックマークを保存しました	Marcador guardado em %1	Segnalibro salvato a %1	Закладка сохранена на %1	Bladwijzer opgeslagen op %1	Lesezeichen bei %1 gespeichert
+Already bookmarked	Ya está marcado	已添加书签	已加入書籤	登録済みです	Já marcado	Già nei segnalibri	Закладка уже есть	Al gemarkeerd	Lesezeichen bereits vorhanden
+Rename bookmark	Renombrar marcador	重命名书签	重新命名書籤	ブックマーク名の変更	Mudar nome do marcador	Rinomina segnalibro	Переименовать закладку	Bladwijzer hernoemen	Lesezeichen umbenennen
+Name (optional)	Nombre (opcional)	名称（可选）	名稱（選填）	名前（任意）	Nome (opcional)	Nome (facoltativo)	Название (необязательно)	Naam (optioneel)	Name (optional)
+Bookmark %1	Marcador %1	书签 %1	書籤 %1	ブックマーク %1	Marcador %1	Segnalibro %1	Закладка %1	Bladwijzer %1	Lesezeichen %1
+Create meme clip from this bookmark	Crear un meme desde este marcador	从此书签制作表情片段	由此書籤製作迷因短片	ここからミーム動画を作成	Criar meme a partir deste marcador	Crea meme da questo segnalibro	Создать мем с этой закладки	Meme maken vanaf deze bladwijzer	Meme-Clip ab diesem Lesezeichen erstellen
+Delete bookmark	Eliminar marcador	删除书签	刪除書籤	ブックマークを削除	Eliminar marcador	Elimina segnalibro	Удалить закладку	Bladwijzer verwijderen	Lesezeichen löschen
+No bookmarks yet. Press Ctrl+B to save a moment.	Sin marcadores. Pulsa Ctrl+B para añadir uno.	暂无书签。按 Ctrl+B 添加。	未有書籤。按 Ctrl+B 新增。	ブックマークはありません。Ctrl+B で追加できます。	Sem marcadores. Prima Ctrl+B para adicionar.	Nessun segnalibro. Premi Ctrl+B per aggiungerne uno.	Нет закладок. Нажмите Ctrl+B для добавления.	Geen bladwijzers. Druk op Ctrl+B om er een toe te voegen.	Noch keine Lesezeichen. Mit Strg+B ein Lesezeichen setzen.
+Open a local file to see its bookmarks.	Abre un archivo local para ver sus marcadores.	打开本地文件以查看书签。	開啟本機檔案以查看書籤。	ローカルファイルを開くとブックマークが表示されます。	Abra um ficheiro local para ver os marcadores.	Apri un file locale per vedere i segnalibri.	Откройте локальный файл для просмотра закладок.	Open een lokaal bestand om de bladwijzers te zien.	Öffnen Sie eine lokale Datei, um ihre Lesezeichen zu sehen.
+Save screenshot	Guardar captura	保存截图	儲存截圖	スクリーンショットを保存	Guardar captura	Salva schermata	Сохранить снимок	Schermafbeelding opslaan	Bildschirmfoto speichern
+PNG image (*.png)	Imagen PNG (*.png)	PNG 图片 (*.png)	PNG 圖片 (*.png)	PNG 画像 (*.png)	Imagem PNG (*.png)	Immagine PNG (*.png)	Изображение PNG (*.png)	PNG-afbeelding (*.png)	PNG-Bild (*.png)
+Screenshot saved.	Captura guardada.	截图已保存。	截圖已儲存。	保存しました。	Captura guardada.	Schermata salvata.	Снимок сохранён.	Schermafbeelding opgeslagen.	Bildschirmfoto gespeichert.
+Could not save the current video frame.	No se pudo guardar el fotograma.	无法保存当前帧。	無法儲存目前畫格。	現在のフレームを保存できません。	Não foi possível guardar a imagem atual.	Impossibile salvare il fotogramma.	Не удалось сохранить кадр.	Kan het huidige beeld niet opslaan.	Das aktuelle Videobild konnte nicht gespeichert werden.
+Screenshot	Captura	截图	截圖	スクリーンショット	Captura	Schermata	Снимок	Schermafbeelding	Bildschirmfoto
+Open subtitles…	Abrir subtítulos…	打开字幕…	開啟字幕…	字幕を開く…	Abrir legendas…	Apri sottotitoli…	Открыть субтитры…	Ondertiteling openen…	Untertitel öffnen…
+Hide subtitles	Ocultar subtítulos	隐藏字幕	隱藏字幕	字幕を隠す	Ocultar legendas	Nascondi sottotitoli	Скрыть субтитры	Ondertiteling verbergen	Untertitel ausblenden
+Show subtitles	Mostrar subtítulos	显示字幕	顯示字幕	字幕を表示	Mostrar legendas	Mostra sottotitoli	Показать субтитры	Ondertiteling tonen	Untertitel einblenden
+Save screenshot…	Guardar captura…	保存截图…	儲存截圖…	スクリーンショットを保存…	Guardar captura…	Salva schermata…	Сохранить снимок…	Schermafbeelding opslaan…	Bildschirmfoto speichern…
+Picture controls…	Controles de imagen…	画面调整…	畫面調校…	映像調整…	Ajustes de imagem…	Regolazioni immagine…	Настройки изображения…	Beeldinstellingen…	Bildeinstellungen…
+Picture controls	Controles de imagen	画面调整	畫面調校	映像調整	Ajustes de imagem	Regolazioni immagine	Настройки изображения	Beeldinstellingen	Bildeinstellungen
+Brightness	Brillo	亮度	亮度	明るさ	Brilho	Luminosità	Яркость	Helderheid	Helligkeit
+Contrast	Contraste	对比度	對比度	コントラスト	Contraste	Contrasto	Контраст	Contrast	Kontrast
+Saturation	Saturación	饱和度	飽和度	彩度	Saturação	Saturazione	Насыщенность	Verzadiging	Sättigung
+Reset picture controls	Restablecer imagen	重置画面	重設畫面	映像調整をリセット	Repor imagem	Ripristina immagine	Сбросить настройки изображения	Beeld herstellen	Bildeinstellungen zurücksetzen
+Picture adjustments use software processing and may increase CPU use.	Los ajustes de imagen pueden aumentar el uso de CPU.	画面调整采用软件处理，可能增加 CPU 占用。	畫面調校以軟件處理，可能增加 CPU 用量。	ソフトウェア処理により CPU 負荷が上がる場合があります。	Os ajustes por software podem aumentar o uso do CPU.	Le regolazioni software possono aumentare l’uso della CPU.	Программная обработка может увеличить нагрузку на процессор.	Beeldbewerking via software kan het CPU-gebruik verhogen.	Bildanpassungen erfolgen per Software und können die CPU stärker belasten.
+Subtitle timing and style…	Sincronización y estilo de subtítulos…	字幕同步和样式…	字幕同步及樣式…	字幕の同期とスタイル…	Sincronização e estilo das legendas…	Sincronizzazione e stile sottotitoli…	Синхронизация и стиль субтитров…	Timing en stijl van ondertitels…	Untertitelzeit und -stil…
+Subtitle timing and style	Sincronización y estilo de subtítulos	字幕同步和样式	字幕同步及樣式	字幕の同期とスタイル	Sincronização e estilo das legendas	Sincronizzazione e stile sottotitoli	Синхронизация и стиль субтитров	Timing en stijl van ondertitels	Untertitelzeit und -stil
+Delay for this video (ms)	Retardo del vídeo (ms)	此视频的延迟 (ms)	此影片的延遲 (ms)	この動画の遅延 (ms)	Atraso neste vídeo (ms)	Ritardo per il video (ms)	Задержка для видео (мс)	Vertraging voor deze video (ms)	Verzögerung für dieses Video (ms)
+Subtitle delay in milliseconds	Retardo de subtítulos en milisegundos	字幕延迟（毫秒）	字幕延遲（毫秒）	字幕遅延（ミリ秒）	Atraso das legendas em milissegundos	Ritardo sottotitoli in millisecondi	Задержка субтитров в миллисекундах	Ondertitelvertraging in milliseconden	Untertitelverzögerung in Millisekunden
+− earlier / + later	− antes / + después	− 提前 / + 推迟	− 提早 / + 延後	− 早く / + 遅く	− antes / + depois	− prima / + dopo	− раньше / + позже	− eerder / + later	− früher / + später
+Plain text size and style	Tamaño y estilo del texto	纯文本大小和样式	純文字大小及樣式	テキストのサイズとスタイル	Tamanho e estilo do texto	Dimensioni e stile del testo	Размер и стиль текста	Tekstgrootte en stijl	Größe und Stil für Klartext
+Subtitle size in percent	Tamaño de subtítulos en porcentaje	字幕大小百分比	字幕大小百分比	字幕サイズ（%）	Tamanho das legendas em percentagem	Dimensione sottotitoli in percentuale	Размер субтитров в процентах	Ondertitelgrootte in procenten	Untertitelgröße in Prozent
+Subtitle style	Estilo de subtítulos	字幕样式	字幕樣式	字幕スタイル	Estilo das legendas	Stile sottotitoli	Стиль субтитров	Ondertitelstijl	Untertitelstil
+White on dark	Blanco sobre oscuro	深色背景白字	深色底白字	暗い背景に白文字	Branco sobre escuro	Bianco su scuro	Белый на тёмном	Wit op donker	Weiß auf dunklem Grund
+White outline	Contorno blanco	白色描边	白色描邊	白い縁取り	Contorno branco	Bordo bianco	Белая обводка	Witte rand	Weiß mit Kontur
+Yellow outline	Contorno amarillo	黄色描边	黃色描邊	黄色の縁取り	Contorno amarelo	Bordo giallo	Жёлтая обводка	Gele rand	Gelb mit Kontur
+ASS and bitmap subtitles keep their original appearance.	Los subtítulos ASS y de mapa de bits conservan su aspecto.	ASS 和位图字幕保留原始外观。	ASS 及點陣圖字幕保留原貌。	ASS と画像字幕は元の外観を維持します。	Legendas ASS e de imagem mantêm o aspeto original.	I sottotitoli ASS e bitmap mantengono lo stile originale.	ASS и графические субтитры сохраняют исходный вид.	ASS- en bitmapondertitels behouden hun opmaak.	ASS- und Bitmap-Untertitel behalten ihr ursprüngliches Aussehen.
+Reset timing and style	Restablecer sincronización y estilo	重置同步和样式	重設同步及樣式	同期とスタイルをリセット	Repor sincronização e estilo	Ripristina sincronizzazione e stile	Сбросить синхронизацию и стиль	Timing en stijl herstellen	Zeit und Stil zurücksetzen
+Open DVD or Blu-ray folder	Abrir carpeta de DVD o Blu-ray	打开 DVD 或蓝光文件夹	開啟 DVD 或藍光資料夾	DVD・Blu-ray フォルダーを開く	Abrir pasta de DVD ou Blu-ray	Apri cartella DVD o Blu-ray	Открыть папку DVD или Blu-ray	Dvd- of blu-raymap openen	DVD- oder Blu-ray-Ordner öffnen
+Add folder and subfolders to playlist	Añadir carpeta y subcarpetas a la lista	添加文件夹及子文件夹到播放列表	將資料夾及子資料夾加入播放清單	サブフォルダーも再生リストに追加	Adicionar pasta e subpastas à lista	Aggiungi cartella e sottocartelle alla playlist	Добавить папку с подпапками в плейлист	Map en submappen aan afspeellijst toevoegen	Ordner und Unterordner zur Wiedergabeliste hinzufügen
+Adding folder…	Añadiendo carpeta…	正在添加文件夹…	正在加入資料夾…	フォルダーを追加中…	A adicionar pasta…	Aggiunta cartella…	Добавление папки…	Map toevoegen…	Ordner wird hinzugefügt…
+Add folder…	Añadir carpeta…	添加文件夹…	加入資料夾…	フォルダーを追加…	Adicionar pasta…	Aggiungi cartella…	Добавить папку…	Map toevoegen…	Ordner hinzufügen…
+Open files…	Abrir archivos…	打开文件…	開啟檔案…	ファイルを開く…	Abrir ficheiros…	Apri file…	Открыть файлы…	Bestanden openen…	Dateien öffnen…
+Add files…	Añadir archivos…	添加文件…	加入檔案…	ファイルを追加…	Adicionar ficheiros…	Aggiungi file…	Добавить файлы…	Bestanden toevoegen…	Dateien hinzufügen…
+Open network stream…	Abrir emisión de red…	打开网络流…	開啟網絡串流…	ネットワークストリームを開く…	Abrir fluxo de rede…	Apri flusso di rete…	Открыть сетевой поток…	Netwerkstream openen…	Netzwerkstream öffnen…
+Play demo	Reproducir demo	播放演示	播放示範	デモを再生	Reproduzir demonstração	Riproduci demo	Запустить демо	Demo afspelen	Demo abspielen
+Retry	Reintentar	重试	重試	再試行	Tentar novamente	Riprova	Повторить попытку	Opnieuw proberen	Erneut versuchen
+Pause	Pausar	暂停	暫停	一時停止	Pausa	Pausa	Пауза	Pauzeren	Pause
+Play	Reproducir	播放	播放	再生	Reproduzir	Riproduci	Воспроизвести	Afspelen	Wiedergabe
+Stop	Detener	停止	停止	停止	Parar	Ferma	Остановить	Stoppen	Stopp
+Previous item	Anterior	上一项	上一項	前の項目	Anterior	Precedente	Предыдущий элемент	Vorig item	Vorheriger Titel
+Next item	Siguiente	下一项	下一項	次の項目	Seguinte	Successivo	Следующий элемент	Volgend item	Nächster Titel
+Clear playlist	Vaciar lista	清空播放列表	清空播放清單	再生リストを消去	Limpar lista	Svuota playlist	Очистить плейлист	Afspeellijst wissen	Wiedergabeliste leeren
+Previous frame	Fotograma anterior	上一帧	上一格	前のフレーム	Fotograma anterior	Fotogramma precedente	Предыдущий кадр	Vorig beeld	Vorheriges Bild
+Next frame	Fotograma siguiente	下一帧	下一格	次のフレーム	Fotograma seguinte	Fotogramma successivo	Следующий кадр	Volgend beeld	Nächstes Bild
+Shuffle	Aleatorio	随机播放	隨機播放	シャッフル	Aleatório	Casuale	Вперемешку	Willekeurig	Zufallswiedergabe
+Go to time	Ir al instante	跳转到时间	跳至時間	時間を指定	Ir para o tempo	Vai al tempo	Перейти ко времени	Naar tijdstip	Zu Zeitpunkt springen
+Minutes:seconds or hours:minutes:seconds	Minutos:segundos u horas:minutos:segundos	分:秒或时:分:秒	分:秒或時:分:秒	分:秒 または 時:分:秒	Minutos:segundos ou horas:minutos:segundos	Minuti:secondi o ore:minuti:secondi	Минуты:секунды или часы:минуты:секунды	Minuten:seconden of uren:minuten:seconden	Minuten:Sekunden oder Stunden:Minuten:Sekunden
+Target time	Tiempo de destino	目标时间	目標時間	移動先	Tempo de destino	Tempo desiderato	Время перехода	Doeltijd	Zielzeit
+Optional milliseconds, e.g. 1:23:45.678	Milisegundos opcionales, p. ej. 1:23:45.678	可选毫秒，如 1:23:45.678	可加毫秒，例如 1:23:45.678	ミリ秒も指定可（例 1:23:45.678）	Milissegundos opcionais, ex. 1:23:45.678	Millisecondi facoltativi, es. 1:23:45.678	Можно указать миллисекунды, например 1:23:45.678	Milliseconden optioneel, bijv. 1:23:45.678	Optional mit Millisekunden, z. B. 1:23:45.678
+Go	Ir	跳转	前往	移動	Ir	Vai	Перейти	Ga	Springen
+Back 5 seconds	Retroceder 5 segundos	后退 5 秒	倒退 5 秒	5 秒戻る	Recuar 5 segundos	Indietro di 5 secondi	Назад на 5 секунд	5 seconden terug	5 Sekunden zurück
+Forward 5 seconds	Avanzar 5 segundos	前进 5 秒	前進 5 秒	5 秒進む	Avançar 5 segundos	Avanti di 5 secondi	Вперёд на 5 секунд	5 seconden vooruit	5 Sekunden vor
+Unmute	Activar sonido	取消静音	取消靜音	ミュート解除	Ativar som	Riattiva audio	Включить звук	Geluid aan	Ton einschalten
+Mute	Silenciar	静音	靜音	ミュート	Silenciar	Disattiva audio	Выключить звук	Dempen	Stummschalten
+Exit fullscreen	Salir de pantalla completa	退出全屏	退出全螢幕	全画面を終了	Sair do ecrã inteiro	Esci da schermo intero	Выйти из полноэкранного режима	Volledig scherm verlaten	Vollbild verlassen
+Fullscreen	Pantalla completa	全屏	全螢幕	全画面	Ecrã inteiro	Schermo intero	Во весь экран	Volledig scherm	Vollbild
+Close picture-in-picture	Cerrar imagen en imagen	关闭画中画	關閉畫中畫	ピクチャーインピクチャーを閉じる	Fechar imagem na imagem	Chiudi immagine nell’immagine	Закрыть картинку в картинке	Beeld-in-beeld sluiten	Bild im Bild schließen
+Picture-in-picture	Imagen en imagen	画中画	畫中畫	ピクチャーインピクチャー	Imagem na imagem	Immagine nell’immagine	Картинка в картинке	Beeld-in-beeld	Bild im Bild
+%1 — Picture-in-picture	%1 — Imagen en imagen	%1 — 画中画	%1 — 畫中畫	%1 — ピクチャーインピクチャー	%1 — Imagem na imagem	%1 — Immagine nell’immagine	%1 — Картинка в картинке	%1 — Beeld-in-beeld	%1 — Bild im Bild
+Output device and sync…	Dispositivo y sincronización…	输出设备和同步…	輸出裝置及同步…	出力機器と同期…	Dispositivo e sincronização…	Dispositivo e sincronizzazione…	Устройство и синхронизация…	Uitvoerapparaat en synchronisatie…	Ausgabegerät und Synchronisation…
+Audio output and sync	Salida de audio y sincronización	音频输出和同步	音訊輸出及同步	音声出力と同期	Saída de áudio e sincronização	Uscita audio e sincronizzazione	Вывод звука и синхронизация	Audio-uitvoer en synchronisatie	Audioausgabe und Synchronisation
+Use surround output when available	Usar sonido envolvente si está disponible	可用时使用环绕声	可用時使用環迴立體聲	可能な場合はサラウンドを使用	Usar som envolvente se disponível	Usa surround se disponibile	Использовать объёмный звук, если доступен	Surround gebruiken indien beschikbaar	Surround-Ton verwenden, wenn verfügbar
+Uses a supported 5.1 or 7.1 format on the selected device; otherwise playback falls back to stereo or mono.	Usa 5.1 o 7.1 si es compatible. En caso contrario, estéreo o mono.	设备支持时使用 5.1 或 7.1，否则使用立体声或单声道。	裝置支援時使用 5.1 或 7.1，否則使用立體聲或單聲道。	対応機器では 5.1 または 7.1、それ以外はステレオかモノラルを使います。	Usa 5.1 ou 7.1 se suportado, senão estéreo ou mono.	Usa 5.1 o 7.1 se supportato, altrimenti stereo o mono.	Используется 5.1 или 7.1 при поддержке устройством, иначе стерео или моно.	Gebruikt 5.1 of 7.1 indien ondersteund, anders stereo of mono.	Verwendet ein unterstütztes 5.1- oder 7.1-Format des gewählten Geräts, andernfalls Stereo oder Mono.
+Output device	Dispositivo de salida	输出设备	輸出裝置	出力機器	Dispositivo de saída	Dispositivo di uscita	Устройство вывода	Uitvoerapparaat	Ausgabegerät
+Equalizer (dB)	Ecualizador (dB)	均衡器 (dB)	等化器 (dB)	イコライザー (dB)	Equalizador (dB)	Equalizzatore (dB)	Эквалайзер (дБ)	Equalizer (dB)	Equalizer (dB)
+Bass	Graves	低音	低音	低音	Graves	Bassi	Низкие	Laag	Bässe
+Mid	Medios	中音	中音	中音	Médios	Medi	Средние	Midden	Mitten
+Treble	Agudos	高音	高音	高音	Agudos	Alti	Высокие	Hoog	Höhen
+Reset equalizer	Restablecer ecualizador	重置均衡器	重設等化器	イコライザーをリセット	Repor equalizador	Ripristina equalizzatore	Сбросить эквалайзер	Equalizer herstellen	Equalizer zurücksetzen
+Audio delay (ms)	Retardo de audio (ms)	音频延迟 (ms)	音訊延遲 (ms)	音声遅延 (ms)	Atraso do áudio (ms)	Ritardo audio (ms)	Задержка звука (мс)	Audiovertraging (ms)	Audioverzögerung (ms)
+Audio delay in milliseconds	Retardo de audio en milisegundos	音频延迟（毫秒）	音訊延遲（毫秒）	音声遅延（ミリ秒）	Atraso do áudio em milissegundos	Ritardo audio in millisecondi	Задержка звука в миллисекундах	Audiovertraging in milliseconden	Audioverzögerung in Millisekunden
+Reset	Restablecer	重置	重設	リセット	Repor	Ripristina	Сбросить	Herstellen	Zurücksetzen
+If sound comes too early, increase the delay. If it comes too late, use a negative value.	Si el sonido se adelanta, aumenta el retardo. Si se retrasa, usa un valor negativo.	声音过早请增加延迟，过晚请使用负值。	聲音過早請增加延遲，過遲請使用負值。	音が早い場合は遅延を増やし、遅い場合は負の値を指定します。	Se o som chegar cedo, aumente o atraso. Se chegar tarde, use um valor negativo.	Se l’audio è in anticipo aumenta il ritardo, se è in ritardo usa un valore negativo.	Если звук опережает видео, увеличьте задержку. Если отстаёт, укажите отрицательное значение.	Verhoog de vertraging als het geluid te vroeg komt. Gebruik een negatieve waarde als het te laat komt.	Kommt der Ton zu früh, erhöhen Sie die Verzögerung. Kommt er zu spät, verwenden Sie einen negativen Wert.
+File details…	Detalles del archivo…	文件详情…	檔案詳情…	ファイル情報…	Detalhes do ficheiro…	Dettagli file…	Сведения о файле…	Bestandsdetails…	Dateidetails…
+Playback statistics	Estadísticas de reproducción	播放统计	播放統計	再生統計	Estatísticas de reprodução	Statistiche di riproduzione	Статистика воспроизведения	Afspeelstatistieken	Wiedergabestatistik
+Software	Software	软件	軟件	ソフトウェア	Software	Software	Программный	Software	Software
+Unknown	Desconocido	未知	未知	不明	Desconhecido	Sconosciuto	Неизвестно	Onbekend	Unbekannt
+Renderer: %1	Renderizador: %1	渲染器：%1	算繪器：%1	レンダラー：%1	Renderizador: %1	Renderer: %1	Отрисовка: %1	Renderer: %1	Renderer: %1
+Copy diagnostics	Copiar diagnóstico	复制诊断信息	複製診斷資訊	診断情報をコピー	Copiar diagnóstico	Copia diagnostica	Копировать диагностику	Diagnose kopiëren	Diagnosedaten kopieren
+About Kadrio…	Acerca de Kadrio…	关于 Kadrio…	關於 Kadrio…	Kadrio について…	Sobre o Kadrio…	Informazioni su Kadrio…	О Kadrio…	Over Kadrio…	Über Kadrio…
+Check for updates…	Buscar actualizaciones…	检查更新…	檢查更新…	更新を確認…	Procurar atualizações…	Verifica aggiornamenti…	Проверить обновления…	Controleren op updates…	Nach Updates suchen…
+About %1	Acerca de %1	关于 %1	關於 %1	%1 について	Sobre %1	Informazioni su %1	О программе %1	Over %1	Über %1
+Version %1	Versión %1	版本 %1	版本 %1	バージョン %1	Versão %1	Versione %1	Версия %1	Versie %1	Version %1
+A desktop audio and video player for Windows, macOS and Linux.	Reproductor de audio y vídeo para Windows, macOS y Linux.	适用于 Windows、macOS 和 Linux 的桌面音视频播放器。	適用於 Windows、macOS 及 Linux 的桌面影音播放器。	Windows、macOS、Linux 用の音声・動画プレーヤーです。	Leitor de áudio e vídeo para Windows, macOS e Linux.	Lettore audio e video per Windows, macOS e Linux.	Аудио- и видеоплеер для Windows, macOS и Linux.	Audio- en videospeler voor Windows, macOS en Linux.	Ein Audio- und Videoplayer für Windows, macOS und Linux.
+Check for updates	Buscar actualizaciones	检查更新	檢查更新	更新を確認	Procurar atualizações	Verifica aggiornamenti	Проверить обновления	Controleren op updates	Nach Updates suchen
+Open releases page	Abrir página de versiones	打开发布页面	開啟發佈頁面	リリースページを開く	Abrir página de versões	Apri pagina delle versioni	Открыть страницу выпусков	Releasepagina openen	Release-Seite öffnen
+Unknown duration	Duración desconocida	时长未知	片長未知	長さ不明	Duração desconhecida	Durata sconosciuta	Длительность неизвестна	Duur onbekend	Dauer unbekannt
+Playlist	Lista de reproducción	播放列表	播放清單	再生リスト	Lista de reprodução	Playlist	Плейлист	Afspeellijst	Wiedergabeliste
+Show bookmarks	Mostrar marcadores	显示书签	顯示書籤	ブックマークを表示	Mostrar marcadores	Mostra segnalibri	Показать закладки	Bladwijzers tonen	Lesezeichen anzeigen
+Saved playlists	Listas guardadas	已保存的播放列表	已儲存的播放清單	保存済みの再生リスト	Listas guardadas	Playlist salvate	Сохранённые плейлисты	Opgeslagen afspeellijsten	Gespeicherte Wiedergabelisten
+Save the files in the current queue	Guardar los archivos de la cola actual	保存当前队列中的文件	儲存目前佇列中的檔案	現在のキューのファイルを保存	Guardar ficheiros da fila atual	Salva i file nella coda attuale	Сохранить файлы текущей очереди	Bestanden in de wachtrij opslaan	Dateien der aktuellen Warteschlange speichern
+Playlist name	Nombre de la lista	播放列表名称	播放清單名稱	再生リスト名	Nome da lista	Nome playlist	Название плейлиста	Naam afspeellijst	Name der Wiedergabeliste
+Save	Guardar	保存	儲存	保存	Guardar	Salva	Сохранить	Opslaan	Speichern
+Choose a new name.	Elige otro nombre.	请选择新名称。	請選擇新名稱。	新しい名前を指定してください。	Escolha outro nome.	Scegli un altro nome.	Укажите другое имя.	Kies een andere naam.	Wählen Sie einen neuen Namen.
+Add files or network streams to save a playlist.	Añade archivos o emisiones para guardar una lista.	添加文件或网络流以保存播放列表。	加入檔案或網絡串流以儲存播放清單。	ファイルかストリームを追加してリストを保存します。	Adicione ficheiros ou fluxos para guardar uma lista.	Aggiungi file o flussi per salvare una playlist.	Добавьте файлы или потоки для сохранения плейлиста.	Voeg bestanden of streams toe om een lijst op te slaan.	Fügen Sie Dateien oder Netzwerkstreams hinzu, um eine Wiedergabeliste zu speichern.
+No saved playlists	No hay listas guardadas	暂无已保存的列表	未有已儲存的清單	保存済みリストはありません	Sem listas guardadas	Nessuna playlist salvata	Нет сохранённых плейлистов	Geen opgeslagen lijsten	Keine gespeicherten Wiedergabelisten
+Add to queue	Añadir a la cola	添加到队列	加入佇列	キューに追加	Adicionar à fila	Aggiungi alla coda	Добавить в очередь	In wachtrij zetten	Zur Warteschlange hinzufügen
+Delete…	Eliminar…	删除…	刪除…	削除…	Eliminar…	Elimina…	Удалить…	Verwijderen…	Löschen…
+Delete saved playlist?	¿Eliminar la lista guardada?	删除已保存的播放列表？	刪除已儲存的播放清單？	保存済みリストを削除しますか？	Eliminar lista guardada?	Eliminare la playlist salvata?	Удалить сохранённый плейлист?	Opgeslagen afspeellijst verwijderen?	Gespeicherte Wiedergabeliste löschen?
+Your media files will stay on disk.	Los archivos se conservarán en el disco.	媒体文件仍会保留在磁盘上。	媒體檔案會保留在磁碟上。	メディアファイルはディスクに残ります。	Os ficheiros permanecem no disco.	I file rimarranno sul disco.	Медиафайлы останутся на диске.	De bestanden blijven op de schijf staan.	Ihre Mediendateien bleiben auf dem Laufwerk.
+Speed (%1×)	Velocidad (%1×)	速度 (%1×)	速度 (%1×)	速度 (%1×)	Velocidade (%1×)	Velocità (%1×)	Скорость (%1×)	Snelheid (%1×)	Geschwindigkeit (%1×)
+Normal (1×)	Normal (1×)	正常 (1×)	正常 (1×)	標準 (1×)	Normal (1×)	Normale (1×)	Обычная (1×)	Normaal (1×)	Normal (1×)
+Audio track	Pista de audio	音轨	音軌	音声トラック	Faixa de áudio	Traccia audio	Звуковая дорожка	Audiospoor	Tonspur
+Subtitles	Subtítulos	字幕	字幕	字幕	Legendas	Sottotitoli	Субтитры	Ondertiteling	Untertitel
+Loading…	Cargando…	加载中…	載入中…	読み込み中…	A carregar…	Caricamento…	Загрузка…	Laden…	Wird geladen…
+Media	Medios	媒体	媒體	メディア	Multimédia	Media	Медиа	Media	Medien
+Open recent	Abrir recientes	打开最近文件	開啟最近使用的檔案	最近のファイル	Abrir recentes	Apri recenti	Недавние файлы	Recent openen	Zuletzt geöffnet
+Open disc folder…	Abrir carpeta de disco…	打开光盘文件夹…	開啟光碟資料夾…	ディスクフォルダーを開く…	Abrir pasta de disco…	Apri cartella disco…	Открыть папку диска…	Schijfmap openen…	Disc-Ordner öffnen…
+Saved playlists…	Listas guardadas…	已保存的播放列表…	已儲存的播放清單…	保存済みの再生リスト…	Listas guardadas…	Playlist salvate…	Сохранённые плейлисты…	Opgeslagen afspeellijsten…	Gespeicherte Wiedergabelisten…
+Playback	Reproducción	播放	播放	再生	Reprodução	Riproduzione	Воспроизведение	Afspelen	Wiedergabe
+Chapters	Capítulos	章节	章節	チャプター	Capítulos	Capitoli	Главы	Hoofdstukken	Kapitel
+Chapter %1	Capítulo %1	第 %1 章	第 %1 章	チャプター %1	Capítulo %1	Capitolo %1	Глава %1	Hoofdstuk %1	Kapitel %1
+Go to time…	Ir al instante…	跳转到时间…	跳至時間…	時間を指定…	Ir para o tempo…	Vai al tempo…	Перейти ко времени…	Naar tijdstip…	Zu Zeitpunkt springen…
+A–B repeat (on)	Repetición A–B (activa)	A–B 循环（开）	A–B 循環（開）	A–B リピート（オン）	Repetição A–B (ativa)	Ripetizione A–B (attiva)	Повтор A–B (вкл.)	A–B herhalen (aan)	A–B-Wiederholung (ein)
+A–B repeat	Repetición A–B	A–B 循环	A–B 循環	A–B リピート	Repetição A–B	Ripetizione A–B	Повтор A–B	A–B herhalen	A–B-Wiederholung
+Set start A	Fijar inicio A	设置起点 A	設定起點 A	開始点 A を設定	Definir início A	Imposta inizio A	Задать начало A	Begin A instellen	Start A setzen
+Set start A (%1)	Fijar inicio A (%1)	设置起点 A (%1)	設定起點 A (%1)	開始点 A を設定 (%1)	Definir início A (%1)	Imposta inizio A (%1)	Задать начало A (%1)	Begin A instellen (%1)	Start A setzen (%1)
+Set end B	Fijar fin B	设置终点 B	設定終點 B	終了点 B を設定	Definir fim B	Imposta fine B	Задать конец B	Einde B instellen	Ende B setzen
+Set end B (%1)	Fijar fin B (%1)	设置终点 B (%1)	設定終點 B (%1)	終了点 B を設定 (%1)	Definir fim B (%1)	Imposta fine B (%1)	Задать конец B (%1)	Einde B instellen (%1)	Ende B setzen (%1)
+Clear A–B repeat	Borrar repetición A–B	清除 A–B 循环	清除 A–B 循環	A–B リピートを解除	Limpar repetição A–B	Annulla ripetizione A–B	Сбросить повтор A–B	A–B wissen	A–B-Wiederholung löschen
+Repeat	Repetir	重复	重複	リピート	Repetir	Ripeti	Повтор	Herhalen	Wiederholen
+Off	Desactivado	关闭	關閉	オフ	Desligado	Disattivato	Выкл.	Uit	Aus
+Current item	Elemento actual	当前项	目前項目	現在の項目	Item atual	Elemento corrente	Текущий элемент	Huidig item	Aktueller Titel
+All items	Todos los elementos	所有项	所有項目	すべての項目	Todos os itens	Tutti gli elementi	Все элементы	Alle items	Alle Titel
+Audio	Audio	音频	音訊	音声	Áudio	Audio	Звук	Audio	Audio
+Video	Vídeo	视频	影片	映像	Vídeo	Video	Видео	Video	Video
+Sharpen enlarged video	Realzar vídeo ampliado	锐化放大的视频	銳化放大的影片	拡大映像を鮮明化	Aumentar nitidez ao ampliar	Aumenta nitidezza con zoom	Резкость при увеличении	Vergroot beeld verscherpen	Vergrößertes Video schärfen
+Video track	Pista de vídeo	视频轨道	影片軌道	映像トラック	Faixa de vídeo	Traccia video	Видеодорожка	Videospoor	Videospur
+View	Ver	视图	檢視	表示	Ver	Visualizza	Вид	Beeld	Ansicht
+Playback statistics…	Estadísticas de reproducción…	播放统计…	播放統計…	再生統計…	Estatísticas de reprodução…	Statistiche di riproduzione…	Статистика воспроизведения…	Afspeelstatistieken…	Wiedergabestatistik…
+Preferences…	Preferencias…	偏好设置…	偏好設定…	環境設定…	Preferências…	Preferenze…	Настройки…	Voorkeuren…	Einstellungen…
+Help	Ayuda	帮助	說明	ヘルプ	Ajuda	Aiuto	Справка	Help	Hilfe
+Create meme clip…	Crear meme…	制作表情片段…	製作迷因短片…	ミーム動画を作成…	Criar meme…	Crea meme…	Создать мем…	Meme maken…	Meme-Clip erstellen…
+Volume %1%	Volumen %1%	音量 %1%	音量 %1%	音量 %1%	Volume %1%	Volume %1%	Громкость %1%	Volume %1%	Lautstärke %1 %
+Buffering… %1%	Almacenando… %1%	缓冲中… %1%	緩衝中… %1%	バッファ中… %1%	A carregar… %1%	Buffering… %1%	Буферизация… %1%	Bufferen… %1%	Puffern… %1 %
+Seeking to %1…	Saltando a %1…	正在跳转至 %1…	正在跳至 %1…	%1 に移動中…	A avançar para %1…	Passaggio a %1…	Переход к %1…	Naar %1…	Sprung zu %1…
+Playback position	Posición de reproducción	播放位置	播放位置	再生位置	Posição de reprodução	Posizione di riproduzione	Позиция воспроизведения	Afspeelpositie	Wiedergabeposition
+Volume	Volumen	音量	音量	音量	Volume	Volume	Громкость	Volume	Lautstärke
+%1%	%1%	%1%	%1%	%1%	%1%	%1%	%1%	%1%	%1 %
+Bookmarks	Marcadores	书签	書籤	ブックマーク	Marcadores	Segnalibri	Закладки	Bladwijzers	Lesezeichen
+Close panel	Cerrar panel	关闭面板	關閉面板	パネルを閉じる	Fechar painel	Chiudi pannello	Закрыть панель	Paneel sluiten	Seitenleiste schließen
+Drop a video or audio file here to play it.	Suelta aquí un archivo de vídeo o audio para reproducirlo.	将视频或音频文件拖到此处播放。	將影片或音訊檔案拖到這裏播放。	動画や音声ファイルをここにドロップして再生します。	Largue aqui um ficheiro de vídeo ou áudio para o reproduzir.	Trascina qui un file video o audio per riprodurlo.	Перетащите сюда видео или аудиофайл для воспроизведения.	Sleep hier een video- of audiobestand naartoe om af te spelen.	Video- oder Audiodatei zum Abspielen hier ablegen.
+OPENING…	ABRIENDO…	正在打开…	正在開啟…	開いています…	A ABRIR…	APERTURA…	ОТКРЫТИЕ…	OPENEN…	WIRD GEÖFFNET…
+PLAYBACK FAILED	ERROR DE REPRODUCCIÓN	播放失败	播放失敗	再生失敗	FALHA NA REPRODUÇÃO	RIPRODUZIONE NON RIUSCITA	ОШИБКА ВОСПРОИЗВЕДЕНИЯ	AFSPELEN MISLUKT	WIEDERGABE FEHLGESCHLAGEN
+NOW PLAYING	EN REPRODUCCIÓN	正在播放	正在播放	再生中	EM REPRODUÇÃO	IN RIPRODUZIONE	ВОСПРОИЗВЕДЕНИЕ	WORDT AFGESPEELD	WIEDERGABE
+PAUSED	EN PAUSA	已暂停	已暫停	一時停止中	EM PAUSA	IN PAUSA	ПАУЗА	GEPAUZEERD	PAUSIERT
+FINISHED	FINALIZADO	播放结束	播放完畢	再生終了	CONCLUÍDO	TERMINATO	ЗАВЕРШЕНО	AFGELOPEN	BEENDET
+STOPPED	DETENIDO	已停止	已停止	停止中	PARADO	ARRESTATO	ОСТАНОВЛЕНО	GESTOPT	GESTOPPT
+Skip	Omitir	跳过	略過	スキップ	Saltar	Salta	Пропустить	Overslaan	Überspringen
+Play without audio	Reproducir sin audio	无声播放	靜音播放	音声なしで再生	Reproduzir sem áudio	Riproduci senza audio	Воспроизвести без звука	Zonder geluid afspelen	Ohne Ton abspielen
+Dismiss	Descartar	关闭	關閉	閉じる	Dispensar	Ignora	Закрыть	Sluiten	Schließen
+Search	Buscar	搜索	搜尋	検索	Pesquisar	Cerca	Поиск	Zoeken	Suchen
+Search playlist	Buscar en la lista	搜索播放列表	搜尋播放清單	再生リストを検索	Pesquisar na lista	Cerca nella playlist	Поиск в плейлисте	Afspeellijst doorzoeken	Wiedergabeliste durchsuchen
+Filter by file extension	Filtrar por extensión	按扩展名筛选	按副檔名篩選	拡張子で絞り込み	Filtrar por extensão	Filtra per estensione	Фильтр по расширению	Filteren op extensie	Nach Dateiendung filtern
+All files	Todos los archivos	所有文件	所有檔案	すべてのファイル	Todos os ficheiros	Tutti i file	Все файлы	Alle bestanden	Alle Dateien
+Sort playlist by name	Ordenar lista por nombre	按名称排序播放列表	按名稱排列播放清單	再生リストを名前順に並べ替え	Ordenar lista por nome	Ordina playlist per nome	Сортировать по имени	Afspeellijst op naam sorteren	Wiedergabeliste nach Namen sortieren
+Name A–Z	Nombre A–Z	名称 A–Z	名稱 A–Z	名前 A–Z	Nome A–Z	Nome A–Z	Имя А–Я	Naam A–Z	Name A–Z
+Name Z–A	Nombre Z–A	名称 Z–A	名稱 Z–A	名前 Z–A	Nome Z–A	Nome Z–A	Имя Я–А	Naam Z–A	Name Z–A
+%1 · %2 of %3	%1 · %2 de %3	%1 · %2 / %3	%1 · %2 / %3	%1 · %2 / %3	%1 · %2 de %3	%1 · %2 di %3	%1 · %2 из %3	%1 · %2 van %3	%1 · %2 von %3
+Show all files	Mostrar todos los archivos	显示所有文件	顯示所有檔案	全ファイルを表示	Mostrar todos os ficheiros	Mostra tutti i file	Показать все файлы	Alle bestanden tonen	Alle Dateien anzeigen
+%1 moved to position %2 of %3.	%1 se movió a %2 de %3.	%1 已移至第 %2 项，共 %3 项。	%1 已移至第 %2 項，共 %3 項。	%1 を %3 件中 %2 番目に移動しました。	%1 movido para %2 de %3.	%1 spostato a %2 di %3.	%1 перемещён на позицию %2 из %3.	%1 verplaatst naar positie %2 van %3.	%1 an Position %2 von %3 verschoben.
+Drag to reorder (%1+↑ / %1+↓)	Arrastra para reordenar (%1+↑ / %1+↓)	拖动排序 (%1+↑ / %1+↓)	拖曳排序 (%1+↑ / %1+↓)	ドラッグで並べ替え (%1+↑ / %1+↓)	Arraste para ordenar (%1+↑ / %1+↓)	Trascina per riordinare (%1+↑ / %1+↓)	Перетащите для сортировки (%1+↑ / %1+↓)	Sleep om te ordenen (%1+↑ / %1+↓)	Zum Sortieren ziehen (%1+↑ / %1+↓)
+No matches	Sin coincidencias	无匹配项	沒有符合項目	該当なし	Sem resultados	Nessun risultato	Нет совпадений	Geen resultaten	Keine Treffer
+No files yet	Sin archivos	暂无文件	未有檔案	ファイルなし	Sem ficheiros	Nessun file	Нет файлов	Nog geen bestanden	Noch keine Dateien
+Drag to reorder %1	Arrastra %1 para reordenar	拖动 %1 排序	拖曳 %1 排序	%1 をドラッグで並べ替え	Arraste %1 para ordenar	Trascina %1 per riordinare	Перетащите %1 для сортировки	Sleep %1 om te ordenen	%1 zum Sortieren ziehen
+Options for %1	Opciones de %1	%1 的选项	%1 的選項	%1 のオプション	Opções de %1	Opzioni per %1	Параметры %1	Opties voor %1	Optionen für %1
+Move up    %1+↑	Subir    %1+↑	上移    %1+↑	上移    %1+↑	上へ    %1+↑	Mover acima    %1+↑	Sposta su    %1+↑	Вверх    %1+↑	Omhoog    %1+↑	Nach oben    %1+↑
+Move down    %1+↓	Bajar    %1+↓	下移    %1+↓	下移    %1+↓	下へ    %1+↓	Mover abaixo    %1+↓	Sposta giù    %1+↓	Вниз    %1+↓	Omlaag    %1+↓	Nach unten    %1+↓
+Remove from playlist	Quitar de la lista	从播放列表移除	從播放清單移除	再生リストから削除	Remover da lista	Rimuovi dalla playlist	Убрать из плейлиста	Uit afspeellijst verwijderen	Aus Wiedergabeliste entfernen
+Scanning folder…	Explorando carpeta…	正在扫描文件夹…	正在掃描資料夾…	フォルダーを検索中…	A analisar pasta…	Scansione cartella…	Поиск в папке…	Map scannen…	Ordner wird durchsucht…
+Files found: %1	Archivos encontrados: %1	找到 %1 个文件	找到 %1 個檔案	検出ファイル数：%1	Ficheiros encontrados: %1	File trovati: %1	Найдено файлов: %1	Bestanden gevonden: %1	Gefundene Dateien: %1
+Cancel folder scan	Cancelar exploración	取消扫描	取消掃描	検索を中止	Cancelar análise	Annulla scansione	Отменить поиск	Scannen annuleren	Ordnersuche abbrechen
+General	General	常规	一般	一般	Geral	Generali	Общие	Algemeen	Allgemein
+Appearance	Apariencia	外观	外觀	外観	Aspeto	Aspetto	Внешний вид	Uiterlijk	Darstellung
+Save locations	Carpetas de destino	保存位置	儲存位置	保存先	Locais de gravação	Percorsi	Папки сохранения	Opslaglocaties	Speicherorte
+Meme clips	Memes	表情片段	迷因短片	ミーム動画	Memes	Meme	Мемы	Memes	Meme-Clips
+Preferences	Preferencias	偏好设置	偏好設定	環境設定	Preferências	Preferenze	Настройки	Voorkeuren	Einstellungen
+Choose a save folder	Elegir carpeta de destino	选择保存文件夹	選擇儲存資料夾	保存先を選択	Escolher pasta de destino	Scegli cartella di destinazione	Выбрать папку сохранения	Opslagmap kiezen	Speicherordner wählen
+Delete history?	¿Borrar historial?	删除历史记录？	刪除記錄？	履歴を削除しますか？	Eliminar histórico?	Eliminare la cronologia?	Удалить историю?	Geschiedenis wissen?	Verlauf löschen?
+Delete all recent files and resume positions from history?	¿Borrar del historial los archivos recientes y las posiciones guardadas?	清除最近文件记录及播放进度？	清除最近使用的檔案記錄及播放進度？	最近のファイル履歴と再生位置を消去しますか？	Limpar ficheiros recentes e posições guardadas do histórico?	Cancellare file recenti e posizioni dalla cronologia?	Очистить список недавних файлов и позиции воспроизведения?	Recente bestanden en afspeelposities uit de geschiedenis wissen?	Alle zuletzt geöffneten Dateien und Wiedergabepositionen aus dem Verlauf löschen?
+Turning off history or resume deletes the corresponding records. Apply these settings?	Desactivar el historial o la reanudación borra sus registros. ¿Aplicar cambios?	关闭历史记录或续播将删除相应记录。应用设置？	關閉記錄或續播會刪除相關資料。套用設定？	履歴や再開をオフにすると該当記録が削除されます。適用しますか？	Desativar o histórico ou a retoma apaga os respetivos registos. Aplicar?	Disattivando cronologia o ripresa si cancellano i relativi dati. Applicare?	Отключение истории или продолжения удалит записи. Применить настройки?	Uitschakelen wist de bijbehorende geschiedenis of posities. Toepassen?	Beim Deaktivieren des Verlaufs oder der Fortsetzung werden die zugehörigen Einträge gelöscht. Einstellungen übernehmen?
+Resume unfinished files	Reanudar archivos sin terminar	从上次位置继续播放	由上次位置繼續播放	前回の続きから再生	Retomar ficheiros inacabados	Riprendi file interrotti	Продолжать с места остановки	Verdergaan waar je stopte	An letzter Position fortsetzen
+Remember the last 10 files	Recordar los últimos 10 archivos	记住最近 10 个文件	記住最近 10 個檔案	最近の 10 件を記憶	Memorizar os últimos 10 ficheiros	Ricorda gli ultimi 10 file	Помнить последние 10 файлов	Laatste 10 bestanden onthouden	Letzte 10 Dateien merken
+Clear recent files and resume positions	Borrar recientes y posiciones	清除最近记录和播放进度	清除最近記錄及播放進度	履歴と再生位置を消去	Limpar recentes e posições	Cancella recenti e posizioni	Очистить историю и позиции	Recente bestanden en posities wissen	Verlauf und Wiedergabepositionen löschen
+Language	Idioma	语言	語言	言語	Idioma	Lingua	Язык	Taal	Sprache
+Theme	Tema	主题	主題	テーマ	Tema	Tema	Тема	Thema	Design
+Preferred audio language	Idioma de audio preferido	首选音频语言	偏好音訊語言	優先する音声言語	Idioma de áudio preferido	Lingua audio preferita	Предпочитаемый язык звука	Voorkeurstaal voor audio	Bevorzugte Audiosprache
+File default	Predeterminado del archivo	文件默认值	檔案預設	ファイルの既定値	Predefinição do ficheiro	Predefinita del file	По умолчанию в файле	Bestandsstandaard	Dateivorgabe
+Preferred subtitle language	Idioma de subtítulos preferido	首选字幕语言	偏好字幕語言	優先する字幕言語	Idioma de legendas preferido	Lingua sottotitoli preferita	Предпочитаемый язык субтитров	Voorkeurstaal voor ondertitels	Bevorzugte Untertitelsprache
+Automatic	Automático	自动	自動	自動	Automático	Automatica	Автоматически	Automatisch	Automatisch
+Language choices apply when you open a file.	Los idiomas se aplican al abrir un archivo.	打开文件时应用语言选择。	開啟檔案時套用語言選擇。	ファイルを開くときに適用されます。	Os idiomas aplicam-se ao abrir um ficheiro.	Le lingue si applicano all’apertura di un file.	Выбор языка применяется при открытии файла.	De taalkeuze geldt bij het openen van een bestand.	Die Sprachauswahl gilt beim Öffnen einer Datei.
+Use hardware decoding for HD video	Usar decodificación por hardware para vídeo HD	对高清视频使用硬件解码	高清影片使用硬件解碼	HD 動画でハードウェアデコードを使用	Usar descodificação por hardware em vídeo HD	Usa decodifica hardware per video HD	Аппаратное декодирование HD-видео	Hardwaredecodering voor HD-video	Hardwaredekodierung für HD-Videos verwenden
+Current decoder: %1	Decodificador actual: %1	当前解码器：%1	目前解碼器：%1	現在のデコーダー：%1	Descodificador atual: %1	Decoder attuale: %1	Текущий декодер: %1	Huidige decoder: %1	Aktueller Decoder: %1
+Audio output and sync…	Salida de audio y sincronización…	音频输出和同步…	音訊輸出及同步…	音声出力と同期…	Saída de áudio e sincronização…	Uscita audio e sincronizzazione…	Вывод звука и синхронизация…	Audio-uitvoer en synchronisatie…	Audioausgabe und Synchronisation…
+Subtitles…	Subtítulos…	字幕…	字幕…	字幕…	Legendas…	Sottotitoli…	Субтитры…	Ondertiteling…	Untertitel…
+Screenshots	Capturas	截图	截圖	スクリーンショット	Capturas	Schermate	Снимки	Schermafbeeldingen	Bildschirmfotos
+Pictures	Imágenes	图片	圖片	ピクチャ	Imagens	Immagini	Изображения	Afbeeldingen	Bilder
+Video folder	Carpeta de vídeos	视频文件夹	影片資料夾	動画フォルダー	Pasta de vídeos	Cartella video	Папка видео	Videomap	Videoordner
+Default export folder	Carpeta de exportación	默认导出文件夹	預設匯出資料夾	既定の書き出し先	Pasta de exportação	Cartella di esportazione	Папка экспорта	Standaard exportmap	Standard-Exportordner
+Beside source	Junto al original	与源文件同目录	原始檔案所在位置	元ファイルと同じ場所	Junto ao original	Accanto all’originale	Рядом с оригиналом	Naast bronbestand	Neben der Quelldatei
+Choose folder…	Elegir carpeta…	选择文件夹…	選擇資料夾…	フォルダーを選択…	Escolher pasta…	Scegli cartella…	Выбрать папку…	Map kiezen…	Ordner wählen…
+Browse…	Examinar…	浏览…	瀏覽…	参照…	Procurar…	Sfoglia…	Обзор…	Bladeren…	Durchsuchen…
+Choose folder for %1	Elegir carpeta para %1	为 %1 选择文件夹	為 %1 選擇資料夾	%1 のフォルダーを選択	Escolher pasta para %1	Scegli cartella per %1	Выбрать папку для %1	Map kiezen voor %1	Ordner für %1 wählen
+Open folder	Abrir carpeta	打开文件夹	開啟資料夾	フォルダーを開く	Abrir pasta	Apri cartella	Открыть папку	Map openen	Ordner öffnen
+Folder unavailable or read-only: %1	Carpeta no disponible o de solo lectura: %1	文件夹不可用或只读: %1	資料夾無法使用或唯讀: %1	フォルダーが使用不可または読み取り専用です: %1	Pasta indisponível ou só de leitura: %1	Cartella non disponibile o di sola lettura: %1	Папка недоступна или только для чтения: %1	Map niet beschikbaar of alleen-lezen: %1	Ordner nicht verfügbar oder schreibgeschützt: %1
+Restore section defaults	Restablecer sección	恢复本页默认值	還原本頁預設值	この項目を初期化	Repor secção	Ripristina sezione	Сбросить раздел	Sectie herstellen	Abschnitt zurücksetzen
+Cancel	Cancelar	取消	取消	キャンセル	Cancelar	Annulla	Отмена	Annuleren	Abbrechen
+Apply	Aplicar	应用	套用	適用	Aplicar	Applica	Применить	Toepassen	Übernehmen
+OK	Aceptar	确定	確定	OK	OK	OK	ОК	OK	OK
+Could not allocate playback buffers.	No se pudo reservar memoria para reproducir.	无法分配播放缓冲区。	無法分配播放緩衝區。	再生バッファを確保できません。	Memória insuficiente para reprodução.	Impossibile allocare i buffer di riproduzione.	Не удалось выделить буферы воспроизведения.	Kan geen afspeelbuffers toewijzen.	Wiedergabepuffer konnten nicht reserviert werden.
+Choose an unencrypted DVD or Blu-ray folder containing VIDEO_TS or BDMV/STREAM.	Elige una carpeta DVD o Blu-ray sin cifrar con VIDEO_TS o BDMV/STREAM.	请选择含 VIDEO_TS 或 BDMV/STREAM 的未加密 DVD 或蓝光文件夹。	請選擇包含 VIDEO_TS 或 BDMV/STREAM 的未加密 DVD 或藍光資料夾。	VIDEO_TS または BDMV/STREAM を含む暗号化されていない DVD・Blu-ray フォルダーを選択してください。	Escolha uma pasta DVD ou Blu-ray sem encriptação com VIDEO_TS ou BDMV/STREAM.	Scegli una cartella DVD o Blu-ray non cifrata con VIDEO_TS o BDMV/STREAM.	Выберите незашифрованную папку DVD или Blu-ray с VIDEO_TS или BDMV/STREAM.	Kies een onversleutelde dvd- of blu-raymap met VIDEO_TS of BDMV/STREAM.	Wählen Sie einen unverschlüsselten DVD- oder Blu-ray-Ordner mit VIDEO_TS oder BDMV/STREAM.
+No readable media files found. Choose a folder with supported audio or video files.	No hay archivos legibles. Elige una carpeta con audio o vídeo compatible.	未找到可读媒体。请选择包含支持的音视频文件的文件夹。	找不到可讀媒體。請選擇包含支援影音檔案的資料夾。	再生可能なファイルがありません。対応する音声・動画のフォルダーを選んでください。	Sem ficheiros legíveis. Escolha uma pasta com áudio ou vídeo compatível.	Nessun file leggibile. Scegli una cartella con audio o video supportati.	Нет доступных файлов. Выберите папку с поддерживаемыми аудио или видео.	Geen leesbare bestanden. Kies een map met ondersteunde audio of video.	Keine lesbaren Medien gefunden. Wählen Sie einen Ordner mit unterstützten Audio- oder Videodateien.
+Enter an HTTP or HTTPS media URL without embedded credentials.	Introduce una URL HTTP o HTTPS sin credenciales.	请输入不含登录凭据的 HTTP 或 HTTPS 媒体地址。	請輸入不含登入資料的 HTTP 或 HTTPS 媒體網址。	認証情報のない HTTP または HTTPS の URL を入力してください。	Introduza um URL HTTP ou HTTPS sem credenciais.	Inserisci un URL HTTP o HTTPS senza credenziali.	Введите HTTP- или HTTPS-адрес без учётных данных.	Voer een HTTP- of HTTPS-URL zonder inloggegevens in.	Geben Sie eine HTTP- oder HTTPS-Medienadresse ohne Zugangsdaten ein.
+Choose a readable local file.	Elige un archivo local legible.	请选择可读的本地文件。	請選擇可讀的本機檔案。	読み込めるローカルファイルを選択してください。	Escolha um ficheiro local legível.	Scegli un file locale leggibile.	Выберите доступный локальный файл.	Kies een leesbaar lokaal bestand.	Wählen Sie eine lesbare lokale Datei.
+Cannot open %1. For HTTP or HTTPS, use Open network stream.	No se puede abrir %1. Para HTTP o HTTPS usa Abrir emisión de red.	无法打开 %1。HTTP 或 HTTPS 请使用“打开网络流”。	無法開啟 %1。HTTP 或 HTTPS 請使用「開啟網絡串流」。	%1 を開けません。HTTP・HTTPS にはネットワークストリームを使ってください。	Não foi possível abrir %1. Para HTTP ou HTTPS use Abrir fluxo de rede.	Impossibile aprire %1. Per HTTP o HTTPS usa Apri flusso di rete.	Не удалось открыть %1. Для HTTP и HTTPS откройте сетевой поток.	Kan %1 niet openen. Gebruik voor HTTP of HTTPS Netwerkstream openen.	%1 kann nicht geöffnet werden. Für HTTP oder HTTPS „Netzwerkstream öffnen“ verwenden.
+Alpine dusk	Atardecer alpino	阿尔卑斯黄昏	阿爾卑斯黃昏	アルプスの夕暮れ	Crepúsculo alpino	Tramonto alpino	Сумерки в Альпах	Alpenschemering	Abenddämmerung in den Alpen
+Track %1 · %2	Pista %1 · %2	轨道 %1 · %2	軌道 %1 · %2	トラック %1 · %2	Faixa %1 · %2	Traccia %1 · %2	Дорожка %1 · %2	Spoor %1 · %2	Spur %1 · %2
+Subtitle	Subtítulo	字幕	字幕	字幕	Legenda	Sottotitolo	Субтитры	Ondertitel	Untertitel
+Other	Otro	其他	其他	その他	Outro	Altro	Другое	Overig	Sonstiges
+Artwork	Portada	封面	封面	カバー	Capa	Copertina	Обложка	Hoes	Coverbild
+%1 × %2 pixels	%1 × %2 píxeles	%1 × %2 像素	%1 × %2 像素	%1 × %2 ピクセル	%1 × %2 píxeis	%1 × %2 pixel	%1 × %2 пикс.	%1 × %2 pixels	%1 × %2 Pixel
+HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ	HDR · PQ
+HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG	HDR · HLG
+Decoder: %1	Decodificador: %1	解码器：%1	解碼器：%1	デコーダー：%1	Descodificador: %1	Decoder: %1	Декодер: %1	Decoder: %1	Decoder: %1
+Mono	Mono	单声道	單聲道	モノラル	Mono	Mono	Моно	Mono	Mono
+Stereo	Estéreo	立体声	立體聲	ステレオ	Estéreo	Stereo	Стерео	Stereo	Stereo
+%1 channels	%1 canales	%1 声道	%1 聲道	%1 チャンネル	%1 canais	%1 canali	Каналов: %1	%1 kanalen	%1 Kanäle
+%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz	%1 Hz
+Default	Predeterminado	默认	預設	既定	Predefinido	Predefinita	По умолчанию	Standaard	Standard
+Unsupported subtitle format	Formato de subtítulos no compatible	不支持的字幕格式	不支援的字幕格式	非対応の字幕形式	Formato de legendas não suportado	Formato sottotitoli non supportato	Формат субтитров не поддерживается	Niet-ondersteund ondertitelformaat	Untertitelformat nicht unterstützt
+Decoder unavailable	Decodificador no disponible	解码器不可用	解碼器無法使用	デコーダーなし	Descodificador indisponível	Decoder non disponibile	Декодер недоступен	Decoder niet beschikbaar	Decoder nicht verfügbar
+%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2	%1 · %2
+Network stream	Emisión de red	网络流	網絡串流	ネットワークストリーム	Fluxo de rede	Flusso di rete	Сетевой поток	Netwerkstream	Netzwerkstream
+Unknown language	Idioma desconocido	未知语言	未知語言	言語不明	Idioma desconhecido	Lingua sconosciuta	Неизвестный язык	Onbekende taal	Unbekannte Sprache
+%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2	%1 × %2
+%1 Hz · %2 ch	%1 Hz · %2 canales	%1 Hz · %2 声道	%1 Hz · %2 聲道	%1 Hz · %2 ch	%1 Hz · %2 canais	%1 Hz · %2 canali	%1 Гц · %2 кан.	%1 Hz · %2 kanalen	%1 Hz · %2 Kanäle
+%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4	%1. %2 · %3 · %4
+ (decoder unavailable)	 (decodificador no disponible)	 (解码器不可用)	 (解碼器無法使用)	 (デコーダーなし)	 (descodificador indisponível)	 (decoder non disponibile)	 (декодер недоступен)	 (decoder niet beschikbaar)	 (Decoder nicht verfügbar)
+ (default)	 (predeterminado)	 (默认)	 (預設)	 (既定)	 (predefinido)	 (predefinita)	 (по умолчанию)	 (standaard)	 (Standard)
+System default	Predeterminado del sistema	跟随系统	跟隨系統	システム既定	Predefinição do sistema	Predefinita di sistema	Как в системе	Systeemstandaard	Systemstandard
+System default (%1)	Predeterminado del sistema (%1)	跟随系统 (%1)	跟隨系統 (%1)	システム既定 (%1)	Predefinição do sistema (%1)	Predefinita di sistema (%1)	Как в системе (%1)	Systeemstandaard (%1)	Systemstandard (%1)
+%1 (disconnected)	%1 (desconectado)	%1（已断开）	%1（已中斷）	%1（切断）	%1 (desligado)	%1 (disconnesso)	%1 (отключено)	%1 (niet verbonden)	%1 (getrennt)
+Could not play %1. %2	No se pudo reproducir %1. %2	无法播放 %1。%2	無法播放 %1。%2	%1 を再生できません。%2	Não foi possível reproduzir %1. %2	Impossibile riprodurre %1. %2	Не удалось воспроизвести %1. %2	Kan %1 niet afspelen. %2	%1 konnte nicht wiedergegeben werden. %2
+Video: %1 · %2 × %3	Vídeo: %1 · %2 × %3	视频: %1 · %2 × %3	影片: %1 · %2 × %3	映像: %1 · %2 × %3	Vídeo: %1 · %2 × %3	Video: %1 · %2 × %3	Видео: %1 · %2 × %3	Video: %1 · %2 × %3	Video: %1 · %2 × %3
+Last video timestamp: %1	Última marca de vídeo: %1	最近视频时间戳：%1	最近影片時間戳：%1	最新の映像時刻：%1	Última marca de vídeo: %1	Ultimo timestamp video: %1	Последняя метка видео: %1	Laatste videotijdstempel: %1	Letzter Videozeitstempel: %1
+Unavailable	No disponible	不可用	無法使用	利用不可	Indisponível	Non disponibile	Недоступно	Niet beschikbaar	Nicht verfügbar
+%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms	%1 ms
+Source average: %1 fps	Media de origen: %1 fps	源平均帧率：%1 fps	來源平均幀率：%1 fps	元の平均：%1 fps	Média da origem: %1 fps	Media sorgente: %1 fps	Средняя частота: %1 кадр/с	Brongemiddelde: %1 fps	Quelldurchschnitt: %1 Bilder/s
+Frame time minus playback clock: %1 ms	Diferencia entre fotograma y reloj: %1 ms	帧与播放时钟之差：%1 ms	畫格與播放時鐘之差：%1 ms	フレームと再生時計の差：%1 ms	Diferença entre fotograma e relógio: %1 ms	Differenza fotogramma e orologio: %1 ms	Разница времени кадра и часов: %1 мс	Beeldtijd min afspeelklok: %1 ms	Bildzeit minus Wiedergabezeit: %1 ms
+Source: %1	Origen: %1	来源：%1	來源：%1	ソース：%1	Origem: %1	Origine: %1	Источник: %1	Bron: %1	Quelle: %1
+File	Archivo	文件	檔案	ファイル	Ficheiro	File	Файл	Bestand	Datei
+Playback position: %1 ms	Posición de reproducción: %1 ms	播放位置: %1 ms	播放位置: %1 ms	再生位置: %1 ms	Posição de reprodução: %1 ms	Posizione di riproduzione: %1 ms	Позиция воспроизведения: %1 ms	Afspeelpositie: %1 ms	Wiedergabeposition: %1 ms
+Queued video frames: %1	Fotogramas en cola: %1	排队帧数：%1	佇列畫格：%1	待機フレーム：%1	Fotogramas em fila: %1	Fotogrammi in coda: %1	Кадров в очереди: %1	Beelden in wachtrij: %1	Gepufferte Videobilder: %1
+Queued audio: %1 ms	Audio en cola: %1 ms	排队音频：%1 ms	佇列音訊：%1 ms	待機音声：%1 ms	Áudio em fila: %1 ms	Audio in coda: %1 ms	Звук в очереди: %1 мс	Audio in wachtrij: %1 ms	Gepufferter Ton: %1 ms
+Skipped video frames: %1	Fotogramas omitidos: %1	跳过帧数：%1	略過畫格：%1	スキップフレーム：%1	Fotogramas ignorados: %1	Fotogrammi saltati: %1	Пропущено кадров: %1	Overgeslagen beelden: %1	Übersprungene Videobilder: %1
+Video delivered: %1 fps	Vídeo mostrado: %1 fps	显示帧率：%1 fps	顯示幀率：%1 fps	表示速度：%1 fps	Vídeo apresentado: %1 fps	Video mostrato: %1 fps	Выведено: %1 кадр/с	Weergave: %1 fps	Ausgegebene Bilder: %1 Bilder/s
+Combined file reads: %1 MB/s	Lectura total: %1 MB/s	总读取速度：%1 MB/s	總讀取速度：%1 MB/s	合計読込速度：%1 MB/s	Leitura total: %1 MB/s	Lettura totale: %1 MB/s	Скорость чтения: %1 МБ/с	Totale leessnelheid: %1 MB/s	Gesamte Leserate: %1 MB/s
+Video recovery attempts: %1	Intentos de recuperación: %1	视频恢复尝试次数：%1	影片復原嘗試次數：%1	映像復旧試行：%1	Tentativas de recuperação: %1	Tentativi di recupero: %1	Попыток восстановления: %1	Herstelpogingen: %1	Versuche zur Videowiederherstellung: %1
+Hardware decoding disabled for this item after a failure.	Decodificación por hardware desactivada tras un fallo.	出现故障，已为此项目禁用硬件解码。	發生故障，已為此項目停用硬件解碼。	エラーによりこの項目のハードウェアデコードを無効にしました。	Descodificação por hardware desativada após falha neste item.	Decodifica hardware disattivata per questo elemento dopo un errore.	Аппаратное декодирование отключено для этого файла после сбоя.	Hardwaredecodering voor dit item uitgeschakeld na een fout.	Hardwaredekodierung nach einem Fehler für diesen Titel deaktiviert.
+Could not switch tracks. %1	No se pudo cambiar de pista. %1	无法切换轨道。%1	無法切換軌道。%1	トラックを変更できません。%1	Não foi possível mudar de faixa. %1	Impossibile cambiare traccia. %1	Не удалось сменить дорожку. %1	Kan spoor niet wisselen. %1	Spurwechsel fehlgeschlagen. %1
+Audio unavailable. Reconnect the device, choose another output in Audio or press Play to retry.	Audio no disponible. Reconecta el dispositivo, cambia la salida en Audio o pulsa Reproducir.	音频不可用。请重新连接设备、更改音频输出或按播放重试。	音訊無法使用。請重新連接裝置、更改音訊輸出或按播放重試。	音声が利用できません。機器を再接続するか、出力先を変えるか、再生を押してください。	Áudio indisponível. Volte a ligar o dispositivo, altere a saída ou prima Reproduzir.	Audio non disponibile. Ricollega il dispositivo, cambia uscita o premi Riproduci.	Звук недоступен. Переподключите устройство, смените выход или нажмите «Воспроизвести».	Geen audio. Sluit het apparaat opnieuw aan, kies een andere uitgang of druk op Afspelen.	Ton nicht verfügbar. Gerät erneut anschließen, eine andere Audioausgabe wählen oder Wiedergabe erneut starten.
+Video did not resume after reopening the file. Retry playback.	El vídeo no se reanudó al reabrir el archivo. Reintenta.	重新打开后视频未恢复，请重试。	重新開啟後影片未恢復，請重試。	再度開いても映像が戻りません。再試行してください。	O vídeo não retomou após reabrir. Tente novamente.	Il video non è ripartito dopo la riapertura. Riprova.	После открытия видео не возобновилось. Повторите попытку.	Video hervatte niet na heropenen. Probeer opnieuw.	Nach erneutem Öffnen wurde das Video nicht fortgesetzt. Wiedergabe erneut versuchen.
+Video stopped advancing while audio continued. Retry playback.	El vídeo se detuvo y el audio siguió. Reintenta.	视频卡住但音频仍在播放，请重试。	影片停頓但音訊仍在播放，請重試。	音声のみ再生されています。再試行してください。	O vídeo parou mas o áudio continuou. Tente novamente.	Il video si è fermato mentre l’audio continuava. Riprova.	Видео остановилось, звук продолжается. Повторите попытку.	Beeld gestopt terwijl audio doorging. Probeer opnieuw.	Das Video blieb bei laufendem Ton stehen. Wiedergabe erneut versuchen.
+Could not load subtitles from %1. %2	No se pudieron cargar los subtítulos de %1. %2	无法加载 %1 的字幕。%2	無法載入 %1 的字幕。%2	%1 の字幕を読み込めません。%2	Não foi possível carregar legendas de %1. %2	Impossibile caricare i sottotitoli da %1. %2	Не удалось загрузить субтитры из %1. %2	Kan ondertitels uit %1 niet laden. %2	Untertitel aus %1 konnten nicht geladen werden. %2
+Choose a local SRT, WebVTT, ASS or SUP subtitle file.	Elige un archivo local SRT, WebVTT, ASS o SUP.	请选择本地 SRT、WebVTT、ASS 或 SUP 字幕文件。	請選擇本機 SRT、WebVTT、ASS 或 SUP 字幕檔。	ローカルの SRT、WebVTT、ASS、SUP を選んでください。	Escolha um ficheiro local SRT, WebVTT, ASS ou SUP.	Scegli un file locale SRT, WebVTT, ASS o SUP.	Выберите локальный файл SRT, WebVTT, ASS или SUP.	Kies een lokaal SRT-, WebVTT-, ASS- of SUP-bestand.	Wählen Sie eine lokale SRT-, WebVTT-, ASS- oder SUP-Untertiteldatei.
+Queue following episodes from the same folder	Añadir a la cola los siguientes episodios de la misma carpeta	将同一文件夹中的后续剧集加入队列	將同一資料夾內嘅後續集數加入佇列	同じフォルダーの続きのエピソードをキューに追加	Adicionar à fila os episódios seguintes da mesma pasta	Accoda gli episodi successivi della stessa cartella	Добавлять в очередь следующие серии из той же папки	Volgende afleveringen uit dezelfde map in de wachtrij zetten	Folgeepisoden aus demselben Ordner einreihen
+Zoom in	Acercar	放大	放大	拡大	Aumentar zoom	Ingrandisci	Увеличить	Inzoomen	Vergrößern
+Zoom out	Alejar	缩小	縮小	縮小	Diminuir zoom	Riduci	Уменьшить	Uitzoomen	Verkleinern
+Reset zoom (%1%)	Restablecer zoom (%1%)	重置缩放 (%1%)	重設縮放 (%1%)	ズームをリセット (%1%)	Repor zoom (%1%)	Reimposta zoom (%1%)	Сбросить масштаб (%1%)	Zoom herstellen (%1%)	Zoom zurücksetzen (%1 %)

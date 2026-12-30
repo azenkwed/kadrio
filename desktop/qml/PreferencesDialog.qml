@@ -203,12 +203,21 @@ Dialog {
                         objectName: "languagePicker"
                         Accessible.name: qsTr("Language")
                         Layout.fillWidth: true
-                        model: prefs.library.languages.map(code => ({code, name: code === "system"
-                            ? qsTr("System default") : prefs.library.languageName(code)}))
-                        textRole: "name"
-                        valueRole: "code"
-                        currentIndex: Math.max(0, prefs.library.languages.indexOf(prefs.draft.language))
-                        onActivated: prefs.change("language", currentValue)
+                        id: languagePicker
+                        model: prefs.library.languages
+                        function label(code) {
+                            return code === "system" ? qsTr("System default") : prefs.library.languageName(code)
+                        }
+                        displayText: label(currentText)
+                        delegate: ItemDelegate {
+                            required property string modelData
+                            required property int index
+                            width: languagePicker.width
+                            text: languagePicker.label(modelData)
+                            highlighted: languagePicker.highlightedIndex === index
+                        }
+                        currentIndex: Math.max(0, model.indexOf(prefs.draft.language))
+                        onActivated: index => prefs.change("language", model[index])
                     }
                     Label { text: qsTr("Theme") }
                     ComboBox {
