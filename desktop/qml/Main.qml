@@ -1297,6 +1297,36 @@ ApplicationWindow {
         CommandMenu {
             title: qsTr("Video")
             CommandItem { action: screenshotAction }
+            CommandItem {
+                glyph: "M16 16L22 22 M10 2A8 8 0 1 0 10 18A8 8 0 1 0 10 2 M6 10H14 M10 6V14"
+                action: Action {
+                    objectName: "zoomIn"
+                    text: qsTr("Zoom in")
+                    shortcut: "Ctrl+="
+                    enabled: player.hasVideo && surface.zoom < 4
+                    onTriggered: surface.zoom += 0.25
+                }
+            }
+            CommandItem {
+                glyph: "M16 16L22 22 M10 2A8 8 0 1 0 10 18A8 8 0 1 0 10 2 M6 10H14"
+                action: Action {
+                    objectName: "zoomOut"
+                    text: qsTr("Zoom out")
+                    shortcut: "Ctrl+-"
+                    enabled: player.hasVideo && surface.zoom > 1
+                    onTriggered: surface.zoom -= 0.25
+                }
+            }
+            CommandItem {
+                glyph: "M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 9H17V15H7Z"
+                action: Action {
+                    objectName: "resetZoom"
+                    text: qsTr("Reset zoom (%1%)").arg(Math.round(100 * surface.zoom))
+                    shortcut: "Ctrl+0"
+                    enabled: player.hasVideo && surface.zoom > 1
+                    onTriggered: surface.resetZoom()
+                }
+            }
             CommandItem { action: pictureSettingsAction }
             CommandItem {
                 glyph: "M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M8 12H16 M12 8V16"

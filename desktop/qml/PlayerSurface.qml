@@ -28,7 +28,10 @@ Rectangle {
     onSharpenChanged: bypassSharpen = false
     Connections {
         target: stage.controller
-        function onCurrentIndexChanged() { stage.bypassSharpen = false }
+        function onCurrentIndexChanged() {
+            stage.bypassSharpen = false
+            stage.resetZoom()
+        }
     }
     FrameAnimation {
         property real slowSeconds: 0
@@ -51,37 +54,75 @@ Rectangle {
         visible: !stage.controller.hasVideo
         progress: stage.progress
     }
-    VideoOutput {
-        id: video
-        objectName: "videoOutput"
-        anchors.fill: parent
-        visible: stage.controller.hasVideo && !stage.softwareRendering
-        fillMode: VideoOutput.PreserveAspectFit
+    readonly property size frameSize: controller.videoSink ? controller.videoSink.videoSize : Qt.size(0, 0)
+    readonly property real fit: frameSize.width > 0 && frameSize.height > 0
+                                ? Math.min(width / frameSize.width, height / frameSize.height) : 0
+    readonly property real fittedWidth: frameSize.width * fit
+    readonly property real fittedHeight: frameSize.height * fit
+    property real zoom: 1
+    function resetZoom() {
+        zoom = 1
+        picture.horizontal = 0
+        picture.vertical = 0
     }
-    ShaderEffectSource {
-        id: scaledVideo
-        anchors.fill: video
-        visible: false
-        sourceItem: stage.enhancing ? video : null
-        hideSource: stage.enhancing
-        smooth: true
-    }
-    ShaderEffect {
-        anchors.fill: video
-        visible: stage.enhancing
-        property variant source: scaledVideo
-        readonly property vector2d stepSize: Qt.vector2d(1 / Math.max(1, width), 1 / Math.max(1, height))
-        fragmentShader: stage.enhancing ? Qt.resolvedUrl("sharpen.frag.qsb") : ""
-        onStatusChanged: {
-            if (status === ShaderEffect.Error)
-                Qt.callLater(() => { stage.bypassSharpen = true })
+    onZoomChanged: if (zoom === 1) resetZoom()
+    Item {
+        id: picture
+        objectName: "videoPicture"
+        width: stage.width
+        height: stage.height
+        scale: stage.zoom
+        // Store fractions of the available travel so resizing cannot expose an edge.
+        property real horizontal: 0
+        property real vertical: 0
+        readonly property real limitX: Math.max(0, (stage.fittedWidth * scale - width) / 2)
+        readonly property real limitY: Math.max(0, (stage.fittedHeight * scale - height) / 2)
+        x: horizontal * limitX
+        y: vertical * limitY
+        VideoOutput {
+            id: video
+            objectName: "videoOutput"
+            anchors.fill: parent
+            visible: stage.controller.hasVideo && !stage.softwareRendering
+            fillMode: VideoOutput.PreserveAspectFit
+        }
+        ShaderEffectSource {
+            id: scaledVideo
+            anchors.fill: video
+            visible: false
+            sourceItem: stage.enhancing ? video : null
+            hideSource: stage.enhancing
+            smooth: true
+        }
+        ShaderEffect {
+            anchors.fill: video
+            visible: stage.enhancing
+            property variant source: scaledVideo
+            readonly property vector2d stepSize: Qt.vector2d(1 / Math.max(1, width), 1 / Math.max(1, height))
+            fragmentShader: stage.enhancing ? Qt.resolvedUrl("sharpen.frag.qsb") : ""
+            onStatusChanged: {
+                if (status === ShaderEffect.Error)
+                    Qt.callLater(() => { stage.bypassSharpen = true })
+            }
+        }
+        SoftwareVideo {
+            id: software
+            objectName: "softwareVideo"
+            anchors.fill: parent
+            visible: stage.controller.hasVideo && stage.softwareRendering
         }
     }
-    SoftwareVideo {
-        id: software
-        objectName: "softwareVideo"
-        anchors.fill: parent
-        visible: stage.controller.hasVideo && stage.softwareRendering
+    DragHandler {
+        target: null
+        enabled: stage.controller.hasVideo && stage.zoom > 1
+        cursorShape: active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        onActiveChanged: if (active) videoClick.pending = false
+        onTranslationChanged: delta => {
+            if (picture.limitX > 0)
+                picture.horizontal = Math.max(-1, Math.min(1, picture.horizontal + delta.x / picture.limitX))
+            if (picture.limitY > 0)
+                picture.vertical = Math.max(-1, Math.min(1, picture.vertical + delta.y / picture.limitY))
+        }
     }
     Rectangle {
         width: parent.width
@@ -222,13 +263,9 @@ Rectangle {
     SubtitleLayer {
         objectName: "subtitleLayer"
         source: stage.controller.subtitles
-        readonly property size frameSize: stage.controller.videoSink
-                                          ? stage.controller.videoSink.videoSize : Qt.size(0, 0)
-        readonly property real fit: frameSize.width > 0 && frameSize.height > 0
-                                    ? Math.min(stage.width / frameSize.width, stage.height / frameSize.height) : 0
         anchors.centerIn: parent
-        width: frameSize.width * fit
-        height: frameSize.height * fit
+        width: stage.fittedWidth
+        height: stage.fittedHeight
         visible: stage.controller.hasVideo && source.graphical && source.enabled
     }
     Label {

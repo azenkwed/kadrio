@@ -54,7 +54,7 @@ All [six packaged builds](QUALIFICATION.md#local-compatibility-milestone-29-dece
 
 ### Playback controls in v0.4.0
 
-Basic and Pro now support preferred audio and subtitle languages, timeline thumbnails and optional [automatic episode queuing](USER_GUIDE.md#playlists) for numbered local videos.
+Basic and Pro now support preferred audio and subtitle languages, timeline thumbnails, [video zoom and pan](USER_GUIDE.md#open-and-play-media) and optional [automatic episode queuing](USER_GUIDE.md#playlists) for numbered local videos.
 
 ## Proposed milestones
 
@@ -63,7 +63,7 @@ Version numbers indicate a suggested order. Release dates are open. Both edition
 | Target | Work remaining | How to verify it |
 | --- | --- | --- |
 | v0.3.0 | Maintain chapter navigation, A–B repeat, multi-item playback, seeking and large playlist imports. Track DASH availability per platform. | Repeat the [local regression checks](QUALIFICATION.md#v030-local-regression-checks-29-december-2026) on each build. The current macOS FFmpeg build skips DASH. |
-| v0.4.0 | Add zoom and pan, aspect ratio overrides (Original, 16:9, 4:3, Fill, Stretch), a sleep timer and configurable wheel controls for volume or seeking. Expand subtitles. | Check track fallback, preview accuracy, episode order, framing, timer and wheel actions. Check text and bitmap timing, styling and forced tracks. |
+| v0.4.0 | Add aspect ratio overrides (Original, 16:9, 4:3, Fill, Stretch), a sleep timer and configurable wheel controls for volume or seeking. Expand subtitles. | Check track fallback, preview accuracy, episode order, framing, timer and wheel actions. Check text and bitmap timing, styling and forced tracks. |
 | v0.5.0 | Verify Pro exports, batch jobs and recovery with each bundled FFmpeg build. | Check every enabled profile and repeat failure and recovery tests on each platform using local fixtures. |
 | v0.9.0 | Qualify release candidates on clean machines, run external service and hardware checks, and complete distribution review. | Record results for both editions against the checklist below. |
 | v1.0.0 | Publish stable Basic and Pro builds. | Match the downloads, checksums, supported features and known limitations to the tested packages. |

@@ -61,6 +61,7 @@ The player retries temporary HTTP 502, 503 and 504 responses. If a download stop
 | Jump to a chapter | Choose **Playback → Chapters** and select a title or timestamp. The menu lists up to 512 embedded chapters on seekable media, including MP4 and MKV. |
 | Repeat a section | Under **Playback → A–B repeat**, choose **Set start A**, move forward, then choose **Set end B**. The player returns to A. If paused, press Play to begin repeating. Choose **Clear A–B repeat** to continue normally. Stopping, changing files or seeking outside the active range also clears it. |
 | Stop | Choose **Playback → Stop**. The position resets and the item stays selected. |
+| Zoom and pan | Choose **Video → Zoom in** (**Ctrl+=**) or **Zoom out** (**Ctrl+−**) to adjust the picture from 100% to 400% in 25-point steps. Drag the enlarged video to pan. **Video → Reset zoom** (**Ctrl+0**) centres the picture at 100%. Changing files resets zoom and pan. |
 | Change video angle | Choose **Video → Video track**. The menu shows language, codec, resolution and the default track. Switching preserves your position and pause state. |
 | Change language | Choose **Audio → Audio track**. Switching tracks keeps your position. |
 | Set preferred languages | In **Preferences → Playback**, choose audio and subtitle languages independently. They apply the next time you open media. If no playable track matches, Kadrio uses the file’s default audio and looks for a same-name subtitle file. |

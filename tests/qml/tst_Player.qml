@@ -223,7 +223,7 @@ TestCase {
     function test_pendingClickDoesNotPauseNextItem() {
         const window = launch()
         const player = window.playback
-        const surface = findChild(window, "softwareVideo").parent
+        const surface = findChild(window, "playerSurface")
         player.playDemo()
         player.playDemo()
         player.previous()
@@ -236,6 +236,40 @@ TestCase {
         tryCompare(player, "paused", true)
     }
 
+    function test_zoomAndPanPreservePauseAndResetOnFileChange() {
+        const window = launch()
+        const player = window.playback
+        const surface = findChild(window, "playerSurface")
+        const picture = findChild(window, "videoPicture")
+        const zoomIn = findChild(window, "zoomIn")
+        verify(!zoomIn.enabled)
+        player.openFiles([Qt.resolvedUrl("../fixtures/av.mp4")])
+        tryCompare(player, "opening", false)
+        if (player.audioUnavailable)
+            player.playSilently()
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        tryVerify(() => player.videoSink.videoSize.width > 0)
+        zoomIn.trigger()
+        compare(picture.scale, 1.25)
+        findChild(window, "zoomOut").trigger()
+        compare(picture.scale, 1)
+        for (let i = 0; i < 12; ++i) zoomIn.trigger()
+        compare(picture.scale, 4)
+        verify(!zoomIn.enabled)
+        mouseDrag(surface, 120, 120, 180, 90, Qt.LeftButton)
+        verify(picture.x > 0 && picture.x <= picture.limitX)
+        verify(picture.y > 0 && picture.y <= picture.limitY)
+        verify(player.paused)
+        keyClick(Qt.Key_0, Qt.ControlModifier)
+        tryCompare(picture, "scale", 1)
+        compare(picture.x, 0)
+        compare(picture.y, 0)
+        zoomIn.trigger()
+        player.playDemo()
+        compare(picture.scale, 1)
+    }
+
     function test_doubleTapVideoKeepsPauseAndClosesPlaylist() {
         const window = launch()
         const player = window.playback
@@ -245,7 +279,7 @@ TestCase {
         mouseClick(findChild(window, "playlistButton"))
         const list = findChild(window, "playlist")
         verify(list.visible)
-        const surface = findChild(window, "softwareVideo").parent
+        const surface = findChild(window, "playerSurface")
         waitForRendering(surface)
         const taps = touchEvent(surface)
         taps.press(0, surface, 120, 120).commit()
@@ -287,7 +321,7 @@ TestCase {
     function test_fullscreenControlsFollowMouseMovement() {
         const window = launch()
         const timeline = findChild(window, "timeline")
-        const surface = findChild(window, "softwareVideo").parent
+        const surface = findChild(window, "playerSurface")
         verify(timeline.visible)
         mouseMove(surface, 120, 120)
         keyClick(Qt.Key_F)
