@@ -242,6 +242,34 @@ TestCase {
         tryCompare(player, "paused", true)
     }
 
+    function test_aspectRatioChoicesPreservePauseAndResetForNewFile() {
+        const window = launch()
+        const player = window.playback
+        const menu = findChild(window, "aspectMenu")
+        const surface = findChild(window, "playerSurface")
+        verify(!menu.enabled)
+        player.openFiles([Qt.resolvedUrl("../fixtures/long-seek.mp4")])
+        tryCompare(player, "playing", true)
+        player.togglePlayback()
+        tryVerify(() => surface.fittedWidth > 0)
+        for (let i = 1; i <= 4; ++i) {
+            menu.itemAt(i).click()
+            verify(menu.itemAt(i).checked)
+            verify(!menu.itemAt(i - 1).checked)
+            if (i < 3)
+                fuzzyCompare(surface.displayWidth / surface.displayHeight, i === 1 ? 16/9 : 4/3, 0.001)
+            if (i === 3) {
+                verify(surface.displayWidth >= surface.width && surface.displayHeight >= surface.height)
+                fuzzyCompare(surface.displayWidth / surface.displayHeight, 4/3, 0.001)
+            }
+            verify(player.paused)
+        }
+        compare(surface.displayWidth, surface.width)
+        compare(surface.displayHeight, surface.height)
+        player.playDemo()
+        compare(surface.aspectMode, 0)
+    }
+
     function test_zoomAndPanPreservePauseAndResetOnFileChange() {
         const window = launch()
         const player = window.playback

@@ -29,6 +29,7 @@ Rectangle {
         target: stage.controller
         function onCurrentIndexChanged() {
             stage.bypassSharpen = false
+            stage.aspectMode = 0
             stage.resetZoom()
         }
     }
@@ -58,6 +59,15 @@ Rectangle {
                                 ? Math.min(width / frameSize.width, height / frameSize.height) : 0
     readonly property real fittedWidth: frameSize.width * fit
     readonly property real fittedHeight: frameSize.height * fit
+    // Original, 16:9, 4:3, Fill (crop), Stretch.
+    property int aspectMode: 0
+    readonly property real ratio: aspectMode === 1 ? 16 / 9 : aspectMode === 2 ? 4 / 3
+                                  : fittedWidth / Math.max(1, fittedHeight)
+    readonly property real displayWidth: aspectMode === 0 ? fittedWidth : aspectMode === 4 ? width
+        : aspectMode === 3 ? Math.max(width, height * ratio) : Math.min(width, height * ratio)
+    readonly property real displayHeight: aspectMode === 0 ? fittedHeight : aspectMode === 4 ? height
+        : displayWidth / Math.max(0.001, ratio)
+    onAspectModeChanged: resetZoom()
     property real zoom: 1
     function resetZoom() {
         zoom = 1
@@ -71,11 +81,17 @@ Rectangle {
         width: stage.width
         height: stage.height
         scale: stage.zoom
+        transform: Scale {
+            origin.x: picture.width / 2
+            origin.y: picture.height / 2
+            xScale: stage.fittedWidth > 0 ? stage.displayWidth / stage.fittedWidth : 1
+            yScale: stage.fittedHeight > 0 ? stage.displayHeight / stage.fittedHeight : 1
+        }
         // Store fractions of the available travel so resizing cannot expose an edge.
         property real horizontal: 0
         property real vertical: 0
-        readonly property real limitX: Math.max(0, (stage.fittedWidth * scale - width) / 2)
-        readonly property real limitY: Math.max(0, (stage.fittedHeight * scale - height) / 2)
+        readonly property real limitX: Math.max(0, (stage.displayWidth * scale - width) / 2)
+        readonly property real limitY: Math.max(0, (stage.displayHeight * scale - height) / 2)
         x: horizontal * limitX
         y: vertical * limitY
         VideoOutput {

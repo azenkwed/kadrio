@@ -1296,6 +1296,28 @@ ApplicationWindow {
         }
         CommandMenu {
             title: qsTr("Video")
+            CommandMenu {
+                id: aspectMenu
+                objectName: "aspectMenu"
+                readonly property string glyph: "M2 5H22V19H2Z M6 5V19 M18 5V19"
+                title: qsTr("Aspect ratio")
+                enabled: player.hasVideo
+                Instantiator {
+                    model: [qsTr("Original"), "16:9", "4:3", qsTr("Fill"), qsTr("Stretch")]
+                    delegate: CommandItem {
+                        required property string modelData
+                        required property int index
+                        glyph: aspectMenu.glyph
+                        text: modelData
+                        checkable: true
+                        checked: surface.aspectMode === index
+                        onToggled: checked = Qt.binding(() => surface.aspectMode === index)
+                        onTriggered: surface.aspectMode = index
+                    }
+                    onObjectAdded: (index, item) => aspectMenu.insertItem(index, item)
+                    onObjectRemoved: (index, item) => aspectMenu.removeItem(item)
+                }
+            }
             CommandItem { action: screenshotAction }
             CommandItem {
                 glyph: "M16 16L22 22 M10 2A8 8 0 1 0 10 18A8 8 0 1 0 10 2 M6 10H14 M10 6V14"
