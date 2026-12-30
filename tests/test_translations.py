@@ -16,7 +16,7 @@ class TranslationTests(unittest.TestCase):
             table = directory / "i18n" / ("player.tsv" if folder == "desktop" else "convert.tsv")
             header, *rows = table.read_text(encoding="utf-8").splitlines()
             languages = header.split("\t")
-            self.assertEqual(languages, ["en", "es", "zh_CN", "zh_HK", "ja", "pt", "it", "ru", "nl", "de"])
+            self.assertEqual(languages, ["en", "es", "zh_CN", "zh_HK", "ja", "pt", "it", "ru", "nl", "de", "fr"])
             self.assertTrue(rows)
             for number, row in enumerate(rows, 2):
                 fields = row.split("\t")

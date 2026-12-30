@@ -26,7 +26,7 @@ Choosing a language explicitly overrides the system setting and persists across 
 
 Translate the app UI, menus, dialogs, settings, validation errors, export status and accessibility labels. Keep paths, filenames, codec names, technical values and user-authored captions unchanged. Format dates, numbers and durations with the chosen locale where that improves readability. Preserve keyboard shortcuts and make translated shortcuts conflict-free.
 
-Both editions support English (International), Spanish, German, Mandarin (Simplified Chinese), Cantonese (Hong Kong Traditional Chinese), Japanese, Portuguese (Portugal), Italian, Russian and Dutch. Maintain shared strings in `desktop/i18n/player.tsv` and Pro additions in `features/convert/i18n/convert.tsv`. Each row contains an English source string followed by its translations in header order. Missing translation strings fall back to English. Test right-to-left layout before listing a right-to-left language as supported. Changing language must not change the theme, export paths, playback state, queue or job snapshots.
+Both editions support English (International), Spanish, French, German, Mandarin (Simplified Chinese), Cantonese (Hong Kong Traditional Chinese), Japanese, Portuguese (Portugal), Italian, Russian and Dutch. Maintain shared strings in `desktop/i18n/player.tsv` and Pro additions in `features/convert/i18n/convert.tsv`. Each row contains an English source string followed by its translations in header order. Missing translation strings fall back to English. Test right-to-left layout before listing a right-to-left language as supported. Changing language must not change the theme, export paths, playback state, queue or job snapshots.
 
 ## Save locations
 

@@ -43,18 +43,27 @@ TestCase {
         prefs.section = 1
         const picker = findChild(window, "languagePicker")
         const apply = findChild(window, "applyPreferences")
-        const labels = ["Language", "Idioma", "语言", "語言", "言語", "Idioma", "Lingua", "Язык", "Taal", "Sprache"]
-        compare(picker.count, labels.length + 1)
-        compare(picker.label(picker.textAt(1)), "English (International)")
-        compare(picker.label(picker.textAt(2)), "Español")
-        compare(picker.label(picker.textAt(10)), "Deutsch")
-        for (let i = labels.length; i >= 0; --i) {
+        const labels = {en: "Language", es: "Idioma", zh_CN: "语言", zh_HK: "語言", ja: "言語",
+                        pt: "Idioma", it: "Lingua", ru: "Язык", nl: "Taal", de: "Sprache", fr: "Langue"}
+        compare(picker.count, Object.keys(labels).length + 1)
+        compare(picker.textAt(0), "system")
+        let previous = ""
+        for (let i = 1; i < picker.count; ++i) {
+            const name = picker.label(picker.textAt(i))
+            compare(name[0], name[0].toUpperCase())
+            verify(previous < name.toLowerCase())
+            previous = name.toLowerCase()
+        }
+        compare(picker.label("en"), "English (International)")
+        compare(picker.label("es"), "Español")
+        compare(picker.label("fr"), "Français")
+        for (let i = picker.count - 1; i >= 0; --i) {
             picker.activated(i)
             apply.click()
             compare(player.library.options.language, player.library.languages[i])
-            if (i > 0) compare(picker.Accessible.name, labels[i - 1])
+            if (i > 0) compare(picker.Accessible.name, labels[picker.textAt(i)])
             compare(picker.currentIndex, i)
-            if (i === 10) compare(picker.displayText, "Deutsch")
+            compare(picker.displayText, picker.label(picker.textAt(i)))
             verify(player.playing)
         }
         window.close()

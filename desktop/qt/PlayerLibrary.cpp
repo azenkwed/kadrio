@@ -1,5 +1,6 @@
 #include "PlayerLibrary.h"
 #include <QCoreApplication>
+#include <algorithm>
 #include <QDir>
 #include <QFile>
 #include <QFutureWatcher>
@@ -10,7 +11,7 @@
 #include <QtConcurrentRun>
 
 namespace {
-const QStringList languageCodes{"system", "en", "es", "zh_CN", "zh_HK", "ja", "pt", "it", "ru", "nl", "de"};
+const QStringList languageCodes{"system", "en", "es", "zh_CN", "zh_HK", "ja", "pt", "it", "ru", "nl", "de", "fr"};
 
 // Each edition embeds its own vocabulary. Shared labels use the same translation
 // in QML and in the controller that reports the corresponding state.
@@ -51,7 +52,11 @@ private:
 
 QStringList PlayerLibrary::languages() const
 {
-    return languageCodes;
+    auto codes = languageCodes;
+    std::sort(codes.begin() + 1, codes.end(), [this](const QString &a, const QString &b) {
+        return languageName(a).compare(languageName(b), Qt::CaseInsensitive) < 0;
+    });
+    return codes;
 }
 
 QVariantList PlayerLibrary::trackLanguages() const
@@ -81,7 +86,10 @@ QString PlayerLibrary::languageName(const QString &code) const
         return QStringLiteral("普通话（简体中文）");
     if (code == "zh_HK")
         return QStringLiteral("廣東話（繁體中文）");
-    return QLocale(code).nativeLanguageName();
+    auto name = QLocale(code).nativeLanguageName();
+    if (!name.isEmpty())
+        name[0] = name[0].toUpper();
+    return name;
 }
 
 QString PlayerLibrary::resolveLanguage(const QString &choice, const QString &systemTag)
@@ -126,7 +134,7 @@ void PlayerLibrary::applyLanguage(QObject *root)
 void PlayerLibrary::setOptions(const QVariantMap &options)
 {
     m_options = options;
-    if (!languages().contains(m_options.value("language").toString()))
+    if (!languageCodes.contains(m_options.value("language").toString()))
         m_options["language"] = "system";
     m_options["theme"] = "kadrio-dark";
     auto validate = [this](const QString &key, int low, int high) {
