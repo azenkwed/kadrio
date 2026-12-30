@@ -12,7 +12,7 @@ Basic and Pro share a side panel with **Playlist** and **Bookmarks** tabs. The B
 
 ## Preferences, editor and playlist work
 
-- [Preferences, export folders and themes](docs/preferences.md) includes Kadrio Dark, system language selection with English fallback and a screenshot folder. Pro adds export folders and meme clip defaults. Additional themes and translation catalogs are future work.
+- [Preferences, export folders and themes](docs/preferences.md) includes Kadrio Dark, nine interface languages with a View menu override and International English fallback and a screenshot folder. Pro adds export folders and meme clip defaults. Additional themes are future work.
 
 - [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 1–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
 - [Manual playlist ordering](docs/playlist-reordering.md) supports dragging a row by its grip, keyboard shortcuts and the row menu in both editions.

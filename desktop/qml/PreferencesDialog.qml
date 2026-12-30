@@ -202,7 +202,8 @@ Dialog {
                         objectName: "languagePicker"
                         Accessible.name: qsTr("Language")
                         Layout.fillWidth: true
-                        model: prefs.library.languages.map(code => ({code, name: prefs.library.languageName(code)}))
+                        model: prefs.library.languages.map(code => ({code, name: code === "system"
+                            ? qsTr("System default") : prefs.library.languageName(code)}))
                         textRole: "name"
                         valueRole: "code"
                         currentIndex: Math.max(0, prefs.library.languages.indexOf(prefs.draft.language))

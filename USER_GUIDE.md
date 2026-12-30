@@ -143,7 +143,9 @@ Open **View → Preferences** (`Ctrl+,`). Choose **Apply** to save and keep edit
 
 For example, to keep GIFs from a network drive on your computer, select **Browse…** beside **Animated GIFs**, choose a local folder and click **Apply**. Changing the destination when saving an individual file leaves your defaults intact. Jobs already queued keep their destinations.
 
-**Appearance** offers System default or English and a preview of Kadrio Dark. English is the first available language and is used when the system language has no translation. **Playback** contains hardware decoding and links to audio, picture and subtitle controls.
+**View → Language** or **Preferences → Appearance → Language** changes the interface without stopping playback. Kadrio remembers your choice. **System default** follows your preferred system language at launch and uses English (International) if it is unsupported. You can also choose English (International), Spanish, Mandarin (Simplified Chinese), Cantonese (Hong Kong Traditional Chinese), Japanese, Portuguese (Portugal), Italian, Russian or Dutch. Audio and subtitle preferences are independent.
+
+**Appearance** also previews Kadrio Dark. **Playback** contains hardware decoding and links to audio, picture and subtitle controls.
 
 **Meme clips** in Pro sets the format, crop shape, duration (2–10 seconds), quality and MP4 audio for new clips. GIFs are always silent. Editing a queued clip retains its saved settings.
 

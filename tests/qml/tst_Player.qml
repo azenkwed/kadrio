@@ -33,6 +33,27 @@ TestCase {
         }
     }
 
+    function test_languageMenuRetranslatesWithoutStoppingPlayback() {
+        const window = launch()
+        const player = window.playback
+        const menu = findChild(window, "languageMenu")
+        const labels = ["Language", "Idioma", "语言", "語言", "言語", "Idioma", "Lingua", "Язык", "Taal"]
+        compare(menu.count, labels.length + 1)
+        compare(menu.itemAt(1).text, "English (International)")
+        player.playDemo()
+        for (let i = labels.length; i > 0; --i) {
+            menu.itemAt(i).click()
+            compare(player.library.options.language, player.library.languages[i])
+            tryCompare(menu, "title", labels[i - 1])
+            verify(menu.itemAt(i).checked)
+            verify(player.playing)
+        }
+        menu.itemAt(0).click()
+        compare(player.library.options.language, "system")
+        verify(menu.itemAt(0).checked)
+        window.close()
+    }
+
     function test_menuCommandsHaveVectorIcons() {
         const window = launch()
         for (let i = 0; i < window.menuBar.count; ++i)

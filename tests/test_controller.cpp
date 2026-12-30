@@ -344,6 +344,18 @@ private slots:
         QCOMPARE(player.playlist().size(), 3);
     }
 
+    void interfaceLanguageFollowsSystemUnlessOverridden()
+    {
+        QCOMPARE(PlayerLibrary::resolveLanguage("system", "fr-CA"), "en");
+        QCOMPARE(PlayerLibrary::resolveLanguage("system", "es-MX"), "es");
+        QCOMPARE(PlayerLibrary::resolveLanguage("system", "pt_BR"), "pt");
+        QCOMPARE(PlayerLibrary::resolveLanguage("system", "zh-Hans-CN"), "zh_CN");
+        QCOMPARE(PlayerLibrary::resolveLanguage("system", "zh-Hant-HK"), "zh_HK");
+        QCOMPARE(PlayerLibrary::resolveLanguage("system", "yue-Hant"), "zh_HK");
+        QCOMPARE(PlayerLibrary::resolveLanguage("nl", "es-MX"), "nl");
+        QCOMPARE(PlayerLibrary::resolveLanguage("en", "ja-JP"), "en");
+    }
+
     void preferencesSurviveRestartAndRejectInvalidValues()
     {
         QTemporaryDir directory;

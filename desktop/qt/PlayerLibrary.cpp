@@ -1,21 +1,57 @@
 #include "PlayerLibrary.h"
+#include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFutureWatcher>
 #include <QLocale>
+#include <QQmlEngine>
 #include <QStandardPaths>
 #include <QUuid>
 #include <QtConcurrentRun>
 
+namespace {
+const QStringList languageCodes{"system", "en", "es", "zh_CN", "zh_HK", "ja", "pt", "it", "ru", "nl"};
+
+// Each edition embeds its own vocabulary. Shared labels use the same translation
+// in QML and in the controller that reports the corresponding state.
+class InterfaceTranslator final : public QTranslator
+{
+public:
+    explicit InterfaceTranslator(const QString &language)
+    {
+        for (const auto &name : {"player.tsv", "convert.tsv"}) {
+            QFile file(QStringLiteral(":/qt/qml/Kadrio/i18n/") + name);
+            if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+                continue;
+            const auto header = file.readLine().trimmed().split('\t');
+            const auto column = header.indexOf(language.toUtf8());
+            if (column < 0)
+                continue;
+            while (!file.atEnd()) {
+                auto line = file.readLine();
+                if (line.endsWith('\n'))
+                    line.chop(1);
+                const auto fields = line.replace("\\n", "\n").split('\t');
+                if (fields.size() == header.size() && !fields.at(column).isEmpty())
+                    m_labels.insert(fields.first(), QString::fromUtf8(fields.at(column)));
+            }
+        }
+    }
+
+    bool isEmpty() const override { return m_labels.isEmpty(); }
+    QString translate(const char *, const char *source, const char *, int) const override
+    {
+        return m_labels.value(source);
+    }
+
+private:
+    QHash<QByteArray, QString> m_labels;
+};
+}
+
 QStringList PlayerLibrary::languages() const
 {
-    // QQmlApplicationEngine loads qml_<locale>.qm beside the root QML module.
-    QStringList result{"system", "en"};
-    for (const auto &file : QDir(":/qt/qml/Kadrio/i18n").entryList({"qml_*.qm"}, QDir::Files)) {
-        const auto code = QFileInfo(file).baseName().mid(4);
-        if (QLocale(code).language() != QLocale::C && !result.contains(code))
-            result.append(code);
-    }
-    return result;
+    return languageCodes;
 }
 
 QVariantList PlayerLibrary::trackLanguages() const
@@ -37,26 +73,52 @@ QString PlayerLibrary::languageName(const QString &code) const
 {
     if (code == "system")
         return tr("System default");
-    const QLocale locale(code);
-    return code.contains('_') ? locale.nativeLanguageName() + " (" + locale.nativeTerritoryName() + ")"
-                              : locale.nativeLanguageName();
+    if (code == "en")
+        return QStringLiteral("English (International)");
+    if (code == "zh_CN")
+        return QStringLiteral("普通话（简体中文）");
+    if (code == "zh_HK")
+        return QStringLiteral("廣東話（繁體中文）");
+    return QLocale(code).nativeLanguageName();
+}
+
+QString PlayerLibrary::resolveLanguage(const QString &choice, const QString &systemTag)
+{
+    if (choice != "system")
+        return languageCodes.contains(choice) ? choice : QStringLiteral("en");
+    const auto parts = systemTag.toLower().replace('_', '-').split('-');
+    const auto base = parts.first();
+    if (base == "yue" || (base == "zh" && (parts.contains("hk") || parts.contains("mo")
+                                           || parts.contains("yue"))))
+        return "zh_HK";
+    if (base == "zh" || base == "cmn")
+        return "zh_CN";
+    return languageCodes.contains(base) && base != "system" ? base : QStringLiteral("en");
 }
 
 QString PlayerLibrary::uiLanguage() const
 {
-    const auto available = languages();
-    const auto choice = m_options.value("language", "system").toString();
-    if (choice != "system" && available.contains(choice))
-        return choice;
-    for (QString code : QLocale::system().uiLanguages()) {
-        code.replace('-', '_');
-        if (available.contains(code))
-            return code;
-        const auto base = code.section('_', 0, 0);
-        if (available.contains(base))
-            return base;
+    const auto system = QLocale::system();
+    return resolveLanguage(m_options.value("language", "system").toString(),
+                           system.uiLanguages().value(0, system.name()));
+}
+
+void PlayerLibrary::applyLanguage(QObject *root)
+{
+    const auto language = uiLanguage();
+    if (language == m_appliedLanguage)
+        return;
+    m_appliedLanguage = language;
+    if (m_translator) {
+        QCoreApplication::removeTranslator(m_translator.get());
+        m_translator.reset();
     }
-    return "en";
+    if (language != "en") {
+        m_translator = std::make_unique<InterfaceTranslator>(language);
+        QCoreApplication::installTranslator(m_translator.get());
+    }
+    if (auto *engine = qmlEngine(root))
+        engine->retranslate();
 }
 
 void PlayerLibrary::setOptions(const QVariantMap &options)

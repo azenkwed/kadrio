@@ -1,0 +1,145 @@
+en	es	zh_CN	zh_HK	ja	pt	it	ru	nl
+Default format	Formato predeterminado	默认格式	預設格式	既定の形式	Formato predefinido	Formato predefinito	Формат по умолчанию	Standaardformaat
+Crop shape	Forma de recorte	裁剪形状	裁剪形狀	切り抜きの形	Forma de recorte	Forma ritaglio	Форма обрезки	Bijsnijdvorm
+Full frame	Fotograma completo	完整画面	完整畫面	フレーム全体	Fotograma inteiro	Fotogramma intero	Весь кадр	Volledig beeld
+Freeform	Libre	自由裁剪	自由裁剪	自由形式	Livre	Libera	Произвольно	Vrij
+Quality	Calidad	质量	畫質	品質	Qualidade	Qualità	Качество	Kwaliteit
+Smaller file	Archivo más pequeño	更小文件	較小檔案	サイズ優先	Ficheiro menor	File più piccolo	Меньший размер	Kleiner bestand
+Balanced	Equilibrada	均衡	平衡	バランス	Equilibrada	Bilanciata	Баланс	Evenwichtig
+Higher quality	Mayor calidad	更高质量	較高畫質	高画質	Maior qualidade	Qualità superiore	Выше качество	Hogere kwaliteit
+Duration in seconds	Duración en segundos	时长（秒）	片長（秒）	長さ（秒）	Duração em segundos	Durata in secondi	Длительность в секундах	Duur in seconden
+Include selected audio in MP4	Incluir audio seleccionado en MP4	在 MP4 中包含所选音频	在 MP4 包含所選音訊	MP4 に選択した音声を含める	Incluir áudio selecionado no MP4	Includi audio scelto in MP4	Включить выбранный звук в MP4	Gekozen audio opnemen in MP4
+WebM · VP9	WebM · VP9	WebM · VP9	WebM · VP9	WebM · VP9	WebM · VP9	WebM · VP9	WebM · VP9	WebM · VP9
+MP4 · H.264	MP4 · H.264	MP4 · H.264	MP4 · H.264	MP4 · H.264	MP4 · H.264	MP4 · H.264	MP4 · H.264	MP4 · H.264
+MKV · Copy streams	MKV · Copiar pistas	MKV · 复制流	MKV · 複製串流	MKV · ストリームをコピー	MKV · Copiar fluxos	MKV · Copia flussi	MKV · Копировать потоки	MKV · Streams kopiëren
+MP3 · Extract audio	MP3 · Extraer audio	MP3 · 提取音频	MP3 · 擷取音訊	MP3 · 音声を抽出	MP3 · Extrair áudio	MP3 · Estrai audio	MP3 · Извлечь звук	MP3 · Audio extraheren
+SRT · Export subtitles	SRT · Exportar subtítulos	SRT · 导出字幕	SRT · 匯出字幕	SRT · 字幕を書き出す	SRT · Exportar legendas	SRT · Esporta sottotitoli	SRT · Экспорт субтитров	SRT · Ondertitels exporteren
+SUP · Export bitmap subtitles	SUP · Exportar subtítulos gráficos	SUP · 导出位图字幕	SUP · 匯出點陣圖字幕	SUP · 画像字幕を書き出す	SUP · Exportar legendas gráficas	SUP · Esporta sottotitoli bitmap	SUP · Экспорт графических субтитров	SUP · Bitmapondertitels exporteren
+Folder unavailable or read-only: %1. Use Browse to choose another folder or retry.	Carpeta no disponible o de solo lectura: %1. Elige otra carpeta con Examinar o reintenta.	文件夹不可用或只读: %1. 请浏览其他文件夹或重试。	資料夾無法使用或唯讀: %1. 請瀏覽其他資料夾或重試。	フォルダーが使用不可または読み取り専用です: %1. 別のフォルダーを参照するか再試行してください。	Pasta indisponível ou só de leitura: %1. Escolha outra pasta ou tente novamente.	Cartella non disponibile o di sola lettura: %1. Scegli un’altra cartella o riprova.	Папка недоступна или только для чтения: %1. Выберите другую папку или повторите попытку.	Map niet beschikbaar of alleen-lezen: %1. Kies een andere map of probeer opnieuw.
+Export media	Exportar multimedia	导出媒体	匯出媒體	メディアの書き出し	Exportar multimédia	Esporta media	Экспорт медиа	Media exporteren
+Choose an export file	Elegir archivo de exportación	选择导出文件	選擇匯出檔案	書き出し先を選択	Escolher ficheiro de exportação	Scegli file di esportazione	Выбрать файл экспорта	Exportbestand kiezen
+Export file (*.%1)	Archivo de exportación (*.%1)	导出文件 (*.%1)	匯出檔案 (*.%1)	書き出しファイル (*.%1)	Ficheiro de exportação (*.%1)	File di esportazione (*.%1)	Файл экспорта (*.%1)	Exportbestand (*.%1)
+Meme clip	Meme	表情片段	迷因短片	ミーム動画	Meme	Meme	Мем	Meme
+No export profile is available for this file in the bundled FFmpeg.	El FFmpeg incluido no ofrece perfiles para este archivo.	内置 FFmpeg 没有适合此文件的导出配置。	內置 FFmpeg 沒有適合此檔案的匯出設定。	付属の FFmpeg にこのファイル用の設定がありません。	O FFmpeg incluído não tem perfis para este ficheiro.	FFmpeg incluso non offre profili per questo file.	В комплектном FFmpeg нет профиля для этого файла.	Geen geschikt profiel in de meegeleverde FFmpeg.
+Choose a file with a supported video track.	Elige un archivo con vídeo compatible.	请选择包含支持的视频轨道的文件。	請選擇包含支援影片軌道的檔案。	対応する映像トラックのあるファイルを選んでください。	Escolha um ficheiro com vídeo compatível.	Scegli un file con video supportato.	Выберите файл с поддерживаемым видео.	Kies een bestand met ondersteunde video.
+WebM · VP9 video · Opus stereo at 128 kb/s	WebM · VP9 Vídeo · Opus Estéreo 128 kb/s	WebM · VP9 视频 · Opus 立体声 128 kb/s	WebM · VP9 影片 · Opus 立體聲 128 kb/s	WebM · VP9 映像 · Opus ステレオ 128 kb/s	WebM · VP9 Vídeo · Opus Estéreo 128 kb/s	WebM · VP9 Video · Opus Stereo 128 kb/s	WebM · VP9 Видео · Opus Стерео 128 kb/s	WebM · VP9 Video · Opus Stereo 128 kb/s
+WebM · VP9 video · No audio	WebM · VP9 Vídeo · Sin audio	WebM · VP9 视频 · 无音频	WebM · VP9 影片 · 沒有音訊	WebM · VP9 映像 · 音声なし	WebM · VP9 Vídeo · Sem áudio	WebM · VP9 Video · Senza audio	WebM · VP9 Видео · Без звука	WebM · VP9 Video · Geen audio
+MP4 · H.264 video · AAC stereo at 160 kb/s	MP4 · H.264 Vídeo · AAC Estéreo 160 kb/s	MP4 · H.264 视频 · AAC 立体声 160 kb/s	MP4 · H.264 影片 · AAC 立體聲 160 kb/s	MP4 · H.264 映像 · AAC ステレオ 160 kb/s	MP4 · H.264 Vídeo · AAC Estéreo 160 kb/s	MP4 · H.264 Video · AAC Stereo 160 kb/s	MP4 · H.264 Видео · AAC Стерео 160 kb/s	MP4 · H.264 Video · AAC Stereo 160 kb/s
+MP4 · H.264 video · No audio	MP4 · H.264 Vídeo · Sin audio	MP4 · H.264 视频 · 无音频	MP4 · H.264 影片 · 沒有音訊	MP4 · H.264 映像 · 音声なし	MP4 · H.264 Vídeo · Sem áudio	MP4 · H.264 Video · Senza audio	MP4 · H.264 Видео · Без звука	MP4 · H.264 Video · Geen audio
+MKV · Selected streams copied without re-encoding	MKV · Pistas copiadas sin recodificar	MKV · 复制所选流，不重新编码	MKV · 複製所選串流，無需重新編碼	MKV · 選択したストリームを再エンコードせずコピー	MKV · Fluxos copiados sem recodificar	MKV · Flussi copiati senza ricodifica	MKV · Копирование без перекодирования	MKV · Streams kopiëren zonder hercodering
+MP3 · Stereo audio at 192 kb/s	MP3 · Estéreo 192 kb/s	MP3 · 立体声 192 kb/s	MP3 · 立體聲 192 kb/s	MP3 · ステレオ 192 kb/s	MP3 · Estéreo 192 kb/s	MP3 · Stereo 192 kb/s	MP3 · Стерео 192 kb/s	MP3 · Stereo 192 kb/s
+SRT · Text subtitles	SRT · Subtítulos de texto	SRT · 文本字幕	SRT · 文字字幕	SRT · テキスト字幕	SRT · Legendas de texto	SRT · Sottotitoli di testo	SRT · Текстовые субтитры	SRT · Tekstondertitels
+SUP · Bitmap subtitles	SUP · Subtítulos gráficos	SUP · 位图字幕	SUP · 點陣圖字幕	SUP · 画像字幕	SUP · Legendas gráficas	SUP · Sottotitoli bitmap	SUP · Графические субтитры	SUP · Bitmapondertitels
+New meme clip…	Nuevo meme…	新建表情片段…	新增迷因短片…	新しいミーム動画…	Novo meme…	Nuovo meme…	Новый мем…	Nieuwe meme…
+Export meme clip…	Exportar meme…	导出表情片段…	匯出迷因短片…	ミーム動画を書き出す…	Exportar meme…	Esporta meme…	Экспорт мема…	Meme exporteren…
+Reveal file	Mostrar archivo	显示文件	顯示檔案	ファイルを表示	Mostrar ficheiro	Mostra file	Показать файл	Bestand tonen
+Retry clip	Reintentar clip	重试片段	重試短片	クリップを再試行	Tentar clipe novamente	Riprova clip	Повторить клип	Clip opnieuw proberen
+Export profile	Perfil de exportación	导出配置	匯出設定	書き出し設定	Perfil de exportação	Profilo di esportazione	Профиль экспорта	Exportprofiel
+No supported video	Sin vídeo compatible	无支持的视频	沒有支援的影片	対応映像なし	Sem vídeo compatível	Nessun video supportato	Нет подходящего видео	Geen ondersteunde video
+No audio	Sin audio	无音频	沒有音訊	音声なし	Sem áudio	Senza audio	Без звука	Geen audio
+Omitted tracks	Pistas omitidas	忽略的轨道	略過的軌道	除外トラック	Faixas omitidas	Tracce omesse	Пропущенные дорожки	Overgeslagen sporen
+Destination	Destino	目标位置	目的地	保存先	Destino	Destinazione	Путь сохранения	Bestemming
+Save as…	Guardar como…	另存为…	另存新檔…	名前を付けて保存…	Guardar como…	Salva con nome…	Сохранить как…	Opslaan als…
+Queued conversions	Conversiones en cola	转换队列	轉換佇列	変換キュー	Conversões em fila	Conversioni in coda	Очередь конвертации	Conversiewachtrij
+Edit	Editar	编辑	編輯	編集	Editar	Modifica	Изменить	Bewerken
+Remove	Quitar	移除	移除	削除	Remover	Rimuovi	Убрать	Verwijderen
+Checking source…	Comprobando origen…	正在检查源文件…	正在檢查原始檔案…	元ファイルを確認中…	A verificar origem…	Verifica origine…	Проверка источника…	Bron controleren…
+Converting · %1%	Convirtiendo · %1%	正在转换 · %1%	正在轉換 · %1%	変換中 · %1%	A converter · %1%	Conversione · %1%	Конвертация · %1%	Converteren · %1%
+Converted %1 seconds	%1 segundos convertidos	已转换 %1 秒	已轉換 %1 秒	%1 秒変換済み	%1 segundos convertidos	Convertiti %1 secondi	Обработано секунд: %1	%1 seconden geconverteerd
+Checking the converted file…	Comprobando archivo convertido…	正在检查转换后的文件…	正在檢查轉換後的檔案…	変換ファイルを確認中…	A verificar ficheiro convertido…	Verifica file convertito…	Проверка результата…	Resultaat controleren…
+Saving the verified file…	Guardando archivo verificado…	正在保存已验证文件…	正在儲存已驗證檔案…	確認済みファイルを保存中…	A guardar ficheiro verificado…	Salvataggio file verificato…	Сохранение проверенного файла…	Gecontroleerd bestand opslaan…
+Cancelling…	Cancelando…	正在取消…	正在取消…	キャンセル中…	A cancelar…	Annullamento…	Отмена…	Annuleren…
+Conversion cancelled	Conversión cancelada	转换已取消	已取消轉換	変換をキャンセルしました	Conversão cancelada	Conversione annullata	Конвертация отменена	Conversie geannuleerd
+Conversion complete	Conversión completa	转换完成	轉換完成	変換完了	Conversão concluída	Conversione completata	Конвертация завершена	Conversie voltooid
+Hide	Ocultar	隐藏	隱藏	隠す	Ocultar	Nascondi	Скрыть	Verbergen
+Close	Cerrar	关闭	關閉	閉じる	Fechar	Chiudi	Закрыть	Sluiten
+Start next	Iniciar siguiente	开始下一项	開始下一項	次を開始	Iniciar seguinte	Avvia successiva	Запустить следующую	Volgende starten
+New conversion	Nueva conversión	新建转换	新增轉換	新規変換	Nova conversão	Nuova conversione	Новая конвертация	Nieuwe conversie
+Queue export	Añadir a la cola	加入导出队列	加入匯出佇列	書き出しキューに追加	Adicionar à fila	Accoda esportazione	В очередь экспорта	Export in wachtrij
+Added to the conversion queue.	Añadido a la cola de conversión.	已加入转换队列。	已加入轉換佇列。	変換キューに追加しました。	Adicionado à fila de conversão.	Aggiunto alla coda di conversione.	Добавлено в очередь конвертации.	Toegevoegd aan conversiewachtrij.
+Discard	Descartar	放弃	捨棄	破棄	Descartar	Scarta	Отбросить	Verwerpen
+Cancel conversion	Cancelar conversión	取消转换	取消轉換	変換を中止	Cancelar conversão	Annulla conversione	Отменить конвертацию	Conversie annuleren
+Export	Exportar	导出	匯出	書き出す	Exportar	Esporta	Экспорт	Exporteren
+Play result	Reproducir resultado	播放结果	播放結果	結果を再生	Reproduzir resultado	Riproduci risultato	Воспроизвести результат	Resultaat afspelen
+Choose a local SDR video track.	Elige una pista de vídeo SDR local.	请选择本地 SDR 视频轨道。	請選擇本機 SDR 影片軌道。	ローカルの SDR 映像を選択してください。	Escolha vídeo SDR local.	Scegli una traccia video SDR locale.	Выберите локальное SDR-видео.	Kies een lokaal SDR-videospoor.
+At least one second of video is required.	Se necesita al menos un segundo de vídeo.	视频至少需要一秒。	影片最少需要一秒。	1 秒以上の動画が必要です。	O vídeo deve ter pelo menos um segundo.	Serve almeno un secondo di video.	Нужна хотя бы секунда видео.	Minstens één seconde video vereist.
+This format is unavailable in the bundled encoder.	El codificador incluido no admite este formato.	内置编码器不支持此格式。	內置編碼器不支援此格式。	付属のエンコーダーはこの形式に対応していません。	O codificador incluído não suporta este formato.	Il codificatore incluso non supporta questo formato.	Встроенный кодировщик не поддерживает формат.	De meegeleverde encoder ondersteunt dit formaat niet.
+Select between 1 and %1 seconds.	Selecciona entre 1 y %1 segundos.	请选择 1 到 %1 秒。	請選擇 1 至 %1 秒。	1～%1 秒を選んでください。	Escolha entre 1 e %1 segundos.	Seleziona da 1 a %1 secondi.	Выберите от 1 до %1 секунд.	Kies tussen 1 en %1 seconden.
+Waiting for a usable picture…	Esperando imagen válida…	正在等待可用画面…	正在等候可用畫面…	映像を待機中…	A aguardar imagem…	In attesa di un’immagine…	Ожидание изображения…	Wachten op beeld…
+Caption does not fit. Shorten the text or reduce the font size.	El texto no cabe. Acórtalo o reduce el tamaño de letra.	文字放不下。请缩短文字或减小字号。	文字過長。請縮短文字或減小字體。	文字が収まりません。短くするかフォントを小さくしてください。	O texto não cabe. Encurte-o ou reduza o tamanho da letra.	Il testo non entra. Accorcialo o riduci il carattere.	Текст не помещается. Сократите его или уменьшите шрифт.	Tekst past niet. Kort de tekst in of verklein het lettertype.
+Export meme clip	Exportar meme	导出表情片段	匯出迷因短片	ミーム動画を書き出す	Exportar meme	Esporta meme	Экспорт мема	Meme exporteren
+Your preferred format is unavailable. Check the selected format before exporting.	Formato preferido no disponible. Revisa el formato antes de exportar.	首选格式不可用。导出前请检查所选格式。	偏好格式無法使用。匯出前請檢查所選格式。	優先形式が利用できません。書き出し前に形式を確認してください。	Formato preferido indisponível. Confirme o formato antes de exportar.	Formato preferito non disponibile. Controlla il formato prima di esportare.	Предпочитаемый формат недоступен. Проверьте формат перед экспортом.	Voorkeursformaat niet beschikbaar. Controleer het formaat voor export.
+Save meme clip	Guardar meme	保存表情片段	儲存迷因短片	ミーム動画を保存	Guardar meme	Salva meme	Сохранить мем	Meme opslaan
+Format and framing	Formato y encuadre	格式和构图	格式及構圖	形式と構図	Formato e enquadramento	Formato e inquadratura	Формат и кадрирование	Formaat en kadrering
+Reset crop	Restablecer recorte	重置裁剪	重設裁剪	切り抜きをリセット	Repor recorte	Ripristina ritaglio	Сбросить обрезку	Bijsnijden herstellen
+Allow longer MP4 clips	Permitir clips MP4 más largos	允许更长的 MP4 片段	允許較長的 MP4 短片	長い MP4 クリップを許可	Permitir clipes MP4 mais longos	Consenti clip MP4 più lunghe	Разрешить длинные MP4-клипы	Langere MP4-clips toestaan
+Include selected audio	Incluir audio seleccionado	包含所选音频	包含所選音訊	選択した音声を含める	Incluir áudio selecionado	Includi audio selezionato	Включить выбранный звук	Gekozen audio opnemen
+Caption	Texto	配文	文字	キャプション	Texto	Didascalia	Подпись	Bijschrift
+Add text…	Añadir texto…	添加文字…	加入文字…	文字を追加…	Adicionar texto…	Aggiungi testo…	Добавить текст…	Tekst toevoegen…
+Place at top	Colocar arriba	置于顶部	置於頂部	上部に配置	Colocar no topo	Posiziona in alto	Разместить сверху	Bovenaan plaatsen
+Font	Fuente	字体	字體	フォント	Tipo de letra	Carattere	Шрифт	Lettertype
+Size %	Tamaño %	大小 %	大小 %	サイズ %	Tamanho %	Dimensione %	Размер %	Grootte %
+Color	Color	颜色	顏色	色	Cor	Colore	Цвет	Kleur
+Outline	Contorno	描边	描邊	縁取り	Contorno	Bordo	Обводка	Omtrek
+Stroke %	Grosor %	线宽 %	線寬 %	線幅 %	Espessura %	Spessore %	Толщина %	Lijndikte %
+Margin %	Margen %	边距 %	邊距 %	余白 %	Margem %	Margine %	Отступ %	Marge %
+Scrub video	Recorrer vídeo	拖动预览视频	拖曳預覽影片	動画をスクラブ	Percorrer vídeo	Scorri video	Прокрутить видео	Video doorzoeken
+Clip start	Inicio del clip	片段起点	短片起點	クリップ開始	Início do clipe	Inizio clip	Начало клипа	Begin clip
+Clip end	Fin del clip	片段终点	短片終點	クリップ終了	Fim do clipe	Fine clip	Конец клипа	Einde clip
+Play loop	Reproducir en bucle	循环播放	循環播放	ループ再生	Reproduzir em ciclo	Ripeti in ciclo	Зациклить	Herhaald afspelen
+Set start	Fijar inicio	设置起点	設定起點	開始点を設定	Definir início	Imposta inizio	Задать начало	Begin instellen
+Start (s)	Inicio (s)	开始 (秒)	開始 (秒)	開始（秒）	Início (s)	Inizio (s)	Начало (с)	Begin (s)
+End (s)	Fin (s)	结束 (秒)	結束 (秒)	終了（秒）	Fim (s)	Fine (s)	Конец (с)	Einde (s)
+   ·   Silent loop, limited colors	   ·   Bucle sin audio, colores limitados	   ·   无声循环，颜色有限	   ·   無聲循環，顏色有限	   ·   無音ループ、色数制限あり	   ·   Ciclo sem som, cores limitadas	   ·   Ciclo muto, colori limitati	   ·   Без звука, ограниченная палитра	   ·   Stille lus, beperkte kleuren
+Save changes	Guardar cambios	保存更改	儲存變更	変更を保存	Guardar alterações	Salva modifiche	Сохранить изменения	Wijzigingen opslaan
+Queue export…	Añadir a la cola…	加入导出队列…	加入匯出佇列…	書き出しキューに追加…	Adicionar à fila…	Accoda esportazione…	В очередь экспорта…	Export in wachtrij…
+Export…	Exportar…	导出…	匯出…	書き出す…	Exportar…	Esporta…	Экспорт…	Exporteren…
+Animated GIFs	GIF animados	GIF 动图	GIF 動畫	アニメ GIF	GIF animados	GIF animate	Анимированные GIF	Geanimeerde GIF's
+MP4 meme clips	Memes MP4	MP4 表情片段	MP4 迷因短片	MP4 ミーム動画	Memes MP4	Meme MP4	Мемы MP4	MP4-memes
+Conversion progress…	Progreso de conversión…	转换进度…	轉換進度…	変換の進行状況…	Progresso da conversão…	Avanzamento conversione…	Ход конвертации…	Conversievoortgang…
+Convert…	Convertir…	转换…	轉換…	変換…	Converter…	Converti…	Конвертировать…	Converteren…
+Queue current video…	Añadir vídeo actual a la cola…	当前视频加入队列…	將目前影片加入佇列…	現在の動画をキューに追加…	Pôr vídeo atual na fila…	Accoda video corrente…	Текущее видео в очередь…	Huidige video in wachtrij…
+Queue folder for WebM conversion…	Añadir carpeta para WebM…	文件夹加入 WebM 转换队列…	將資料夾加入 WebM 轉換佇列…	フォルダーを WebM 変換キューへ…	Pôr pasta na fila WebM…	Accoda cartella per WebM…	Папку в очередь WebM…	Map in WebM-wachtrij…
+Choose a folder of videos	Elegir carpeta de vídeos	选择视频文件夹	選擇影片資料夾	動画フォルダーを選択	Escolher pasta de vídeos	Scegli cartella video	Выбрать папку с видео	Videomap kiezen
+Folder batch queued	Carpeta en cola	文件夹已加入队列	資料夾已加入佇列	フォルダーを追加しました	Pasta na fila	Cartella in coda	Папка в очереди	Map in wachtrij
+Added %1 videos; skipped %2 files.	Vídeos añadidos: %1. Archivos omitidos: %2.	已添加 %1 个视频，跳过 %2 个文件。	已加入 %1 段影片，略過 %2 個檔案。	動画 %1 件を追加し、%2 件をスキップしました。	Vídeos adicionados: %1. Ficheiros ignorados: %2.	Video aggiunti: %1. File saltati: %2.	Добавлено видео: %1. Пропущено файлов: %2.	%1 video's toegevoegd, %2 bestanden overgeslagen.
+Choose an unused WebM filename	Elige un nombre WebM sin usar	选择未使用的 WebM 文件名	選擇未使用的 WebM 檔名	未使用の WebM ファイル名を指定	Escolha um nome WebM livre	Scegli un nome WebM libero	Укажите свободное имя WebM	Kies een vrije WebM-bestandsnaam
+WebM video (*.webm)	Vídeo WebM (*.webm)	WebM 视频 (*.webm)	WebM 影片 (*.webm)	WebM 動画 (*.webm)	Vídeo WebM (*.webm)	Video WebM (*.webm)	Видео WebM (*.webm)	WebM-video (*.webm)
+Could not queue conversion	No se pudo añadir la conversión	无法将转换加入队列	無法將轉換加入佇列	変換を追加できません	Não foi possível adicionar a conversão	Impossibile accodare la conversione	Не удалось добавить в очередь	Kan conversie niet toevoegen
+Conversion in progress	Conversión en curso	正在转换	正在轉換	変換中	Conversão em curso	Conversione in corso	Идёт конвертация	Conversie bezig
+The active conversion will restart from the beginning next time. Queued jobs will be saved.	La conversión activa volverá a empezar la próxima vez. La cola se guardará.	下次将从头开始当前转换，并保留排队任务。	下次會由頭開始目前的轉換，並保留佇列工作。	次回は現在の変換を最初から行います。キューは保存されます。	A conversão atual recomeçará do início na próxima vez. A fila será guardada.	La conversione attiva ripartirà da capo al prossimo avvio. La coda verrà salvata.	Текущая конвертация начнётся заново при следующем запуске. Очередь сохранится.	De actieve conversie begint volgende keer opnieuw. De wachtrij wordt opgeslagen.
+Keep open	Mantener abierto	保持打开	保持開啟	開いたままにする	Manter aberto	Mantieni aperto	Не закрывать	Open houden
+Save queue and quit	Guardar cola y salir	保存队列并退出	儲存佇列並退出	キューを保存して終了	Guardar fila e sair	Salva coda ed esci	Сохранить очередь и выйти	Wachtrij opslaan en afsluiten
+WebM	WebM	WebM	WebM	WebM	WebM	WebM	WebM	WebM
+MP4	MP4	MP4	MP4	MP4	MP4	MP4	MP4	MP4
+MKV stream copy	Copia de pistas MKV	MKV 流复制	MKV 串流複製	MKV ストリームコピー	Cópia de fluxos MKV	Copia flussi MKV	Копирование в MKV	MKV-streamkopie
+MP3 audio	Audio MP3	MP3 音频	MP3 音訊	MP3 音声	Áudio MP3	Audio MP3	Звук MP3	MP3-audio
+SRT subtitles	Subtítulos SRT	SRT 字幕	SRT 字幕	SRT 字幕	Legendas SRT	Sottotitoli SRT	Субтитры SRT	SRT-ondertitels
+SUP subtitles	Subtítulos SUP	SUP 字幕	SUP 字幕	SUP 字幕	Legendas SUP	Sottotitoli SUP	Субтитры SUP	SUP-ondertitels
+MP4 clip	Clip MP4	MP4 片段	MP4 短片	MP4 クリップ	Clipe MP4	Clip MP4	Клип MP4	MP4-clip
+Animated GIF	GIF animado	GIF 动图	GIF 動畫	アニメ GIF	GIF animado	GIF animata	Анимированный GIF	Geanimeerde GIF
+Cannot read the source file. %1	No se puede leer el original. %1	无法读取源文件。%1	無法讀取原始檔案。%1	元ファイルを読み込めません。%1	Não foi possível ler a origem. %1	Impossibile leggere l’originale. %1	Не удалось прочитать исходный файл. %1	Kan bronbestand niet lezen. %1
+The file has changed. Open it again before converting.	El archivo cambió. Vuelve a abrirlo antes de convertir.	文件已更改。转换前请重新打开。	檔案已變更。轉換前請重新開啟。	ファイルが変更されました。変換前に開き直してください。	O ficheiro mudou. Volte a abri-lo antes de converter.	File modificato. Riaprilo prima di convertire.	Файл изменён. Откройте его заново перед конвертацией.	Bestand gewijzigd. Open het opnieuw vóór de conversie.
+Choose a valid video and an available audio track or no audio.	Elige vídeo válido y una pista de audio disponible o sin audio.	请选择有效视频及可用音轨，或选择无音频。	請選擇有效影片及可用音軌，或選擇沒有音訊。	有効な動画と利用可能な音声または音声なしを選択してください。	Escolha vídeo válido e uma faixa disponível ou sem áudio.	Scegli un video valido e una traccia disponibile o senza audio.	Выберите видео и доступную дорожку или отключите звук.	Kies geldige video en een beschikbaar audiospoor of geen audio.
+Choose WebM or MKV for HDR. Video must fit within 8192 × 4320 pixels.	Para HDR elige WebM o MKV. Máximo 8192 × 4320 píxeles.	HDR 请选择 WebM 或 MKV。视频上限为 8192 × 4320 像素。	HDR 請選擇 WebM 或 MKV。影片上限為 8192 × 4320 像素。	HDR には WebM か MKV を選択してください。上限は 8192 × 4320 ピクセルです。	Para HDR escolha WebM ou MKV. Máximo de 8192 × 4320 píxeis.	Per HDR scegli WebM o MKV. Massimo 8192 × 4320 pixel.	Для HDR выберите WebM или MKV. Максимум 8192 × 4320 пикселей.	Kies WebM of MKV voor HDR. Maximaal 8192 × 4320 pixels.
+Choose a valid crop and time range on an SDR video.	Elige un recorte e intervalo válidos en vídeo SDR.	请为 SDR 视频选择有效的裁剪和时间范围。	請為 SDR 影片選擇有效裁剪及時間範圍。	SDR 動画で有効な切り抜きと時間範囲を選択してください。	Escolha recorte e intervalo válidos num vídeo SDR.	Scegli ritaglio e intervallo validi in un video SDR.	Выберите область и интервал в SDR-видео.	Kies een geldige uitsnede en tijdsduur in een SDR-video.
+Choose an available audio track to extract.	Elige una pista de audio disponible para extraer.	请选择可提取的音轨。	請選擇可擷取的音軌。	抽出する音声トラックを選択してください。	Escolha uma faixa de áudio para extrair.	Scegli una traccia audio da estrarre.	Выберите звуковую дорожку для извлечения.	Kies een audiospoor om te extraheren.
+Choose a text subtitle track to export.	Elige subtítulos de texto para exportar.	请选择要导出的文本字幕。	請選擇要匯出的文字字幕。	書き出すテキスト字幕を選択してください。	Escolha legendas de texto para exportar.	Scegli sottotitoli di testo da esportare.	Выберите текстовые субтитры для экспорта.	Kies tekstondertitels voor export.
+Choose a bitmap subtitle track to export.	Elige subtítulos gráficos para exportar.	请选择要导出的位图字幕。	請選擇要匯出的點陣圖字幕。	書き出す画像字幕を選択してください。	Escolha legendas gráficas para exportar.	Scegli sottotitoli bitmap da esportare.	Выберите графические субтитры для экспорта.	Kies bitmapondertitels voor export.
+Could not start the bundled encoder. Reinstall Kadrio Pro.	No se pudo iniciar el codificador. Reinstala Kadrio Pro.	无法启动内置编码器。请重新安装 Kadrio Pro。	無法啟動內置編碼器。請重新安裝 Kadrio Pro。	エンコーダーを起動できません。Kadrio Pro を再インストールしてください。	Não foi possível iniciar o codificador. Reinstale o Kadrio Pro.	Impossibile avviare il codificatore. Reinstalla Kadrio Pro.	Не удалось запустить кодировщик. Переустановите Kadrio Pro.	Kan encoder niet starten. Installeer Kadrio Pro opnieuw.
+This export profile is not available in the bundled FFmpeg.	El FFmpeg incluido no admite este perfil.	内置 FFmpeg 不支持此导出配置。	內置 FFmpeg 不支援此匯出設定。	付属の FFmpeg はこの設定に対応していません。	O FFmpeg incluído não suporta este perfil.	FFmpeg incluso non supporta questo profilo.	Этот профиль недоступен в комплектном FFmpeg.	Meegeleverde FFmpeg ondersteunt dit profiel niet.
+Choose valid tracks and an unused local .%1 filename.	Elige pistas válidas y un nombre local .%1 sin usar.	请选择有效轨道和未使用的本地 .%1 文件名。	請選擇有效軌道及未使用的本機 .%1 檔名。	有効なトラックと未使用のローカル .%1 ファイル名を指定してください。	Escolha faixas válidas e um nome local .%1 livre.	Scegli tracce valide e un nome locale .%1 libero.	Выберите дорожки и свободное локальное имя .%1.	Kies geldige sporen en een vrije lokale .%1-bestandsnaam.
+That filename is already reserved by a conversion.	Otra conversión ya reservó ese nombre.	该文件名已被其他转换占用。	此檔名已由其他轉換預留。	別の変換で使用予定の名前です。	Nome reservado por outra conversão.	Nome già riservato da una conversione.	Имя уже занято другой конвертацией.	Bestandsnaam al gereserveerd voor een conversie.
+Check the clip duration and crop.	Revisa la duración y el recorte.	请检查片段时长和裁剪。	請檢查短片長度及裁剪。	長さと切り抜きを確認してください。	Verifique a duração e o recorte.	Verifica durata e ritaglio.	Проверьте длительность и обрезку.	Controleer duur en uitsnede.
+Choose an existing local folder.	Elige una carpeta local existente.	请选择已有的本地文件夹。	請選擇現有本機資料夾。	既存のローカルフォルダーを選択してください。	Escolha uma pasta local existente.	Scegli una cartella locale esistente.	Выберите существующую локальную папку.	Kies een bestaande lokale map.
+Cannot write to %1. Already queued %2 videos.	No se puede escribir en %1. Ya hay %2 vídeos en cola.	无法写入 %1。已有 %2 个视频排队。	無法寫入 %1。已有 %2 段影片排隊。	%1 に書き込めません。%2 件追加済みです。	Não é possível gravar em %1. Já há %2 vídeos na fila.	Impossibile scrivere in %1. Già accodati %2 video.	Запись в %1 невозможна. В очереди уже %2 видео.	Kan niet schrijven naar %1. Al %2 video's in de wachtrij.
+This job has left the queue. Open a new clip to make another copy.	La tarea salió de la cola. Abre otro clip para crear una copia.	任务已离开队列。请打开新片段以创建副本。	工作已離開佇列。請開啟新短片製作副本。	キューにないため、新規クリップからコピーを作成してください。	A tarefa saiu da fila. Abra novo clipe para criar outra cópia.	Attività rimossa dalla coda. Apri una nuova clip per creare una copia.	Задания нет в очереди. Откройте новый клип для создания копии.	Taak uit wachtrij. Open een nieuwe clip voor een kopie.
+Choose a new .%1 filename in an existing local folder.	Elige un nombre .%1 nuevo en una carpeta local existente.	请在已有的本地文件夹中选择新的 .%1 文件名。	請在現有本機資料夾選擇新的 .%1 檔名。	既存のローカルフォルダーで新しい .%1 名を指定してください。	Escolha um novo nome .%1 numa pasta local existente.	Scegli un nuovo nome .%1 in una cartella locale esistente.	Задайте новое имя .%1 в существующей папке.	Kies een nieuwe .%1-naam in een bestaande lokale map.
+The bundled encoder is missing. Reinstall Kadrio Pro.	Falta el codificador. Reinstala Kadrio Pro.	缺少内置编码器。请重新安装 Kadrio Pro。	缺少內置編碼器。請重新安裝 Kadrio Pro。	エンコーダーがありません。Kadrio Pro を再インストールしてください。	Falta o codificador. Reinstale o Kadrio Pro.	Codificatore mancante. Reinstalla Kadrio Pro.	Нет кодировщика. Переустановите Kadrio Pro.	Encoder ontbreekt. Installeer Kadrio Pro opnieuw.
+Cannot create a temporary file. %1	No se puede crear el archivo temporal. %1	无法创建临时文件。%1	無法建立暫存檔。%1	一時ファイルを作成できません。%1	Não foi possível criar ficheiro temporário. %1	Impossibile creare file temporaneo. %1	Не удалось создать временный файл. %1	Kan tijdelijk bestand niet maken. %1
+Could not save the caption layer.	No se pudo guardar la capa de texto.	无法保存配文图层。	無法儲存文字圖層。	文字レイヤーを保存できません。	Não foi possível guardar a camada de texto.	Impossibile salvare il livello di testo.	Не удалось сохранить слой подписи.	Kan tekstlaag niet opslaan.
+Encoding failed. %1	Error de codificación. %1	编码失败。%1	編碼失敗。%1	エンコード失敗。%1	Falha de codificação. %1	Codifica non riuscita. %1	Ошибка кодирования. %1	Coderen mislukt. %1
+The output failed its playback checks.	El resultado no superó las pruebas de reproducción.	输出未通过播放检查。	輸出未通過播放檢查。	出力の再生確認に失敗しました。	A verificação de reprodução falhou.	Il risultato non ha superato i controlli di riproduzione.	Результат не прошёл проверку воспроизведения.	Resultaat is niet geslaagd voor de afspeeltest.
+Could not save the export. %1 Choose Save as to retry.	No se pudo guardar. %1 Usa Guardar como para reintentar.	无法保存。%1 请用“另存为”重试。	無法儲存。%1 請用「另存新檔」重試。	保存できません。%1「名前を付けて保存」で再試行してください。	Falha ao guardar. %1 Use Guardar como para tentar novamente.	Salvataggio non riuscito. %1 Riprova con Salva con nome.	Ошибка сохранения. %1 Повторите через «Сохранить как».	Opslaan mislukt. %1 Probeer Opslaan als.
+Cancelled	Cancelado	已取消	已取消	キャンセル済み	Cancelado	Annullato	Отменено	Geannuleerd
+Choose an unused .%1 filename.	Elige un nombre .%1 sin usar.	请选择未使用的 .%1 文件名。	請選擇未使用的 .%1 檔名。	未使用の .%1 ファイル名を指定してください。	Escolha um nome .%1 livre.	Scegli un nome .%1 libero.	Укажите свободное имя .%1.	Kies een vrije .%1-bestandsnaam.

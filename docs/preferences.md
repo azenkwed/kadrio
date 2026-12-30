@@ -20,13 +20,13 @@ Use **Apply**, **OK** and **Cancel**. Apply saves and stays open. OK saves and c
 
 ## Language
 
-Offer a **Language** dropdown in General or Appearance. Include **System default** and each language Kadrio ships with. On first launch, detect the operating system's preferred UI language and use the best available translation. Fall back to English when that language is unavailable. Do not select a language from the media filename or content.
+Use **View → Language** or the **Language** dropdown in **Preferences → Appearance**. Include **System default** and each language Kadrio ships with. On first launch, detect the operating system's preferred UI language and use the best available translation. Fall back to English when that language is unavailable. Do not select a language from the media filename or content.
 
 Choosing a language explicitly overrides the system setting and persists across launches. Selecting **System default** tracks the operating system's current preferred language on the next launch. Apply updates translated labels and messages without restarting where Qt supports safe translator replacement. If a restart is required for a translation pack, say so before Apply and offer **Restart now** and **Later**. Never interrupt playback or an export to change language.
 
 Translate the app UI, menus, dialogs, settings, validation errors, export status and accessibility labels. Keep paths, filenames, codec names, technical values and user-authored captions unchanged. Format dates, numbers and durations with the chosen locale where that improves readability. Preserve keyboard shortcuts and make translated shortcuts conflict-free.
 
-Ship English first. Add translations as maintained translation catalogs, and show only complete or supported languages in the dropdown. Missing translation strings fall back to English. Test right-to-left layout before listing a right-to-left language as supported. Changing language must not change the theme, export paths, playback state, queue or job snapshots.
+Both editions support English (International), Spanish, Mandarin (Simplified Chinese), Cantonese (Hong Kong Traditional Chinese), Japanese, Portuguese (Portugal), Italian, Russian and Dutch. Maintain shared strings in `desktop/i18n/player.tsv` and Pro additions in `features/convert/i18n/convert.tsv`. Each row contains an English source string followed by its translations in header order. Missing translation strings fall back to English. Test right-to-left layout before listing a right-to-left language as supported. Changing language must not change the theme, export paths, playback state, queue or job snapshots.
 
 ## Save locations
 

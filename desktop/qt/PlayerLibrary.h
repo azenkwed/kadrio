@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QSettings>
+#include <QTranslator>
 #include <QUrl>
 #include <QJSValue>
 #include <QtQml/qqmlregistration.h>
@@ -27,6 +28,8 @@ public:
     QStringList languages() const;
     QVariantList trackLanguages() const;
     QString uiLanguage() const;
+    static QString resolveLanguage(const QString &choice, const QString &systemTag);
+    Q_INVOKABLE void applyLanguage(QObject *root);
     QString picturesFolder() const;
     Q_INVOKABLE QString languageName(const QString &code) const;
     Q_INVOKABLE QString sourceFolder(const QString &path) const;
@@ -65,6 +68,8 @@ signals:
     void bookmarksChanged();
 
 private:
+    std::unique_ptr<QTranslator> m_translator;
+    QString m_appliedLanguage;
     QVariantMap m_options;
     std::unique_ptr<QSettings> m_settings;
     QStringList m_recent;

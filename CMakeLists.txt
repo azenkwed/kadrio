@@ -53,7 +53,9 @@ set(player_qml
 )
 set(product_name "Kadrio")
 set(entry_point Main)
+set(language_tables desktop/i18n/player.tsv)
 if(KADRIO_PRO)
+    list(APPEND language_tables features/convert/i18n/convert.tsv)
     set(product_name "Kadrio Pro")
     set(entry_point Pro)
     add_subdirectory(features/convert)
@@ -66,13 +68,18 @@ foreach(file IN LISTS player_qml)
     set_source_files_properties("${file}" PROPERTIES QT_RESOURCE_ALIAS "${name}")
 endforeach()
 
+foreach(table IN LISTS language_tables)
+    get_filename_component(name "${table}" NAME)
+    set_source_files_properties("${table}" PROPERTIES QT_RESOURCE_ALIAS "i18n/${name}")
+endforeach()
+
 set_source_files_properties(desktop/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(desktop/qml/sharpen.frag.qsb PROPERTIES QT_RESOURCE_ALIAS sharpen.frag.qsb)
 qt_add_qml_module(kadrio_ui STATIC
     URI Kadrio
     OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/qml/Kadrio"
     QML_FILES ${player_qml}
-    RESOURCES desktop/qml/sharpen.frag.qsb
+    RESOURCES desktop/qml/sharpen.frag.qsb ${language_tables}
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
             desktop/qt/PlayerLibrary.h desktop/qt/PlayerLibrary.cpp
             desktop/qt/Subtitles.h desktop/qt/Subtitles.cpp
