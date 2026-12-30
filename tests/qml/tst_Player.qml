@@ -370,7 +370,13 @@ TestCase {
         const panel = findChild(window, "sidePanel")
         const divider = findChild(window, "panelDivider")
         tryCompare(panel, "width", 320)
-        mouseDrag(divider, 4, 140, -350, 0, Qt.LeftButton)
+        // Qt Test interpolates drag points relative to its target. Use a fixed
+        // coordinate system because the divider moves during the drag.
+        function dragBy(distance) {
+            const start = divider.mapToItem(window.contentItem, 4, 140)
+            mouseDrag(window.contentItem, start.x, start.y, distance, 0, Qt.LeftButton)
+        }
+        dragBy(-350)
         tryCompare(panel, "width", 640)
         mouseClick(findChild(window, "bookmarksTab"))
         compare(window.sideTab, 1)
@@ -382,7 +388,7 @@ TestCase {
         verify(next.mapToItem(mute, next.width, 0).x <= 0)
         window.width = 1040
         tryCompare(panel, "width", 640)
-        mouseDrag(divider, 4, 140, 120, 0, Qt.LeftButton)
+        dragBy(120)
         tryCompare(panel, "width", 520)
         mouseDoubleClickSequence(divider, 4, 140, Qt.LeftButton)
         tryCompare(panel, "width", 320)
