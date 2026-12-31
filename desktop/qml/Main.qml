@@ -1945,6 +1945,28 @@ ApplicationWindow {
                 z: 2
                 hoverEnabled: true
                 cursorShape: Qt.SizeHorCursor
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Grip
+                Accessible.focusable: true
+                Accessible.name: qsTr("Panel width: %1 px").arg(Math.round(sidePanel.width))
+                Accessible.description: qsTr("Use Left or Right to resize. Enter resets the width.")
+                Accessible.onIncreaseAction: resizePanel(sidePanel.width + 20)
+                Accessible.onDecreaseAction: resizePanel(sidePanel.width - 20)
+                function resizePanel(value) {
+                    sidePanel.requestedWidth = Math.max(230, Math.min(sidePanel.maxWidth, value))
+                }
+                Keys.onShortcutOverride: event => {
+                    if (!event.modifiers && [Qt.Key_Left, Qt.Key_Right, Qt.Key_Return, Qt.Key_Enter].includes(event.key))
+                        event.accepted = true
+                }
+                Keys.onPressed: event => {
+                    if (event.modifiers) return
+                    if (event.key === Qt.Key_Left) resizePanel(sidePanel.width + 20)
+                    else if (event.key === Qt.Key_Right) resizePanel(sidePanel.width - 20)
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) sidePanel.requestedWidth = 0
+                    else return
+                    event.accepted = true
+                }
                 property real startX
                 property real startWidth
                 onPressed: mouse => {
@@ -1954,15 +1976,16 @@ ApplicationWindow {
                 onPositionChanged: mouse => {
                     if (!pressed) return
                     const x = mapToItem(workspace, mouse.x, mouse.y).x
-                    sidePanel.requestedWidth = Math.max(230, Math.min(sidePanel.maxWidth, startWidth + startX - x))
+                    resizePanel(startWidth + startX - x)
                 }
                 onDoubleClicked: sidePanel.requestedWidth = 0
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 3
-                    height: 44
+                    width: divider.activeFocus ? 5 : 3
+                    height: divider.activeFocus ? 72 : 44
                     radius: 1.5
-                    color: divider.containsMouse || divider.pressed ? Theme.colors.accent : Theme.colors.divider
+                    color: divider.activeFocus ? Theme.colors.text
+                          : divider.containsMouse || divider.pressed ? Theme.colors.accent : Theme.colors.divider
                 }
             }
             RowLayout {

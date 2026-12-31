@@ -559,6 +559,35 @@ TestCase {
         verify(player.paused)
     }
 
+    function test_panelDividerResizesWithoutSeeking() {
+        const window = launch()
+        const player = window.playback
+        player.playDemo()
+        player.togglePlayback()
+        mouseClick(findChild(window, "playlistButton"))
+        const panel = findChild(window, "sidePanel")
+        const divider = findChild(window, "panelDivider")
+        tryCompare(panel, "width", 320)
+        const position = player.positionMs
+        findChild(window, "fullscreenButton").forceActiveFocus(Qt.TabFocusReason)
+        keyClick(Qt.Key_Tab)
+        tryCompare(divider, "activeFocus", true)
+        keyClick(Qt.Key_Left)
+        tryCompare(panel, "width", 340)
+        verify(divider.Accessible.name.includes("340"))
+        keyClick(Qt.Key_Right)
+        tryCompare(panel, "width", 320)
+        window.width = window.minimumWidth
+        tryCompare(panel, "maxWidth", 320)
+        keyClick(Qt.Key_Left)
+        compare(panel.requestedWidth, 320)
+        keyClick(Qt.Key_Return)
+        compare(panel.requestedWidth, 0)
+        tryVerify(() => Math.abs(panel.width - panel.defaultWidth) < 1)
+        compare(player.positionMs, position)
+        verify(player.paused)
+    }
+
     function test_playlistDividerDoublesWidthAndFitsSmallWindows() {
         const window = launch()
         window.playback.playDemo()
