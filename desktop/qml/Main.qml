@@ -28,8 +28,11 @@ ApplicationWindow {
     palette.base: Theme.colors.base
     palette.text: Theme.colors.text
     palette.highlight: Theme.colors.highlight
-    palette.highlightedText: "white"
-    palette.placeholderText: "#b9bac7"
+    palette.highlightedText: Theme.colors.text
+    palette.dark: Theme.colors.muted
+    palette.mid: Theme.colors.midlight
+    palette.link: Theme.colors.accent
+    palette.placeholderText: Theme.colors.muted
 
     Connections {
         target: player.library
@@ -237,7 +240,7 @@ ApplicationWindow {
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                     }
-                    Label { text: mark.timestamp; color: "#b9bac7"; font.pixelSize: 12 }
+                    Label { text: mark.timestamp; color: Theme.colors.muted; font.pixelSize: 12 }
                 }
                 onClicked: player.jumpToBookmark(index)
                 Row {
@@ -399,7 +402,7 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                color: "#b9bac7"
+                color: Theme.colors.muted
                 text: qsTr("Picture adjustments use software processing and may increase CPU use.")
             }
         }
@@ -436,7 +439,7 @@ ApplicationWindow {
                     value: player.subtitles.delayMs
                     onValueModified: player.subtitles.delayMs = value
                 }
-                Label { text: qsTr("− earlier / + later"); color: "#b9bac7" }
+                Label { text: qsTr("− earlier / + later"); color: Theme.colors.muted }
             }
             Label { Layout.topMargin: 6; text: qsTr("Plain text size and style") }
             RowLayout {
@@ -463,7 +466,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 text: qsTr("ASS and bitmap subtitles keep their original appearance.")
-                color: "#b9bac7"
+                color: Theme.colors.muted
             }
             Button {
                 objectName: "resetSubtitles"
@@ -757,7 +760,7 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                color: "#b9bac7"
+                color: Theme.colors.muted
                 text: qsTr("Uses a supported 5.1 or 7.1 format on the selected device; otherwise playback falls back to stereo or mono.")
             }
             Label { text: qsTr("Output device") }
@@ -833,7 +836,7 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                color: "#b9bac7"
+                color: Theme.colors.muted
                 text: qsTr("If sound comes too early, increase the delay. If it comes too late, use a negative value.")
             }
         }
@@ -926,7 +929,7 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                color: "#b9bac7"
+                color: Theme.colors.muted
                 text: qsTr("A desktop audio and video player for Windows, macOS and Linux.")
             }
             Label {
@@ -1022,7 +1025,7 @@ ApplicationWindow {
             Label {
                 visible: !player.canSavePlaylist || player.library.names.includes(listName.text.trim())
                 text: player.canSavePlaylist ? qsTr("Choose a new name.") : qsTr("Add files or network streams to save a playlist.")
-                color: "#b9bac7"
+                color: Theme.colors.muted
             }
             Label { Layout.topMargin: 8; text: qsTr("Saved playlists") }
             ComboBox {
@@ -1581,7 +1584,7 @@ ApplicationWindow {
                     text: qsTr("Volume %1%").arg(Math.round(player.volume * 100))
                     font.pixelSize: 18
                     font.weight: Font.DemiBold
-                    color: player.volume > 1 ? Theme.colors.accent : "white"
+                    color: player.volume > 1 ? Theme.darkPalette.accent : "white"
                     padding: 12
                     background: Rectangle { color: "#dc101118"; radius: 8 }
                 }
@@ -1635,7 +1638,7 @@ ApplicationWindow {
                 Rectangle {
                     anchors.fill: parent
                     visible: window.fullScreen
-                    color: "#b314151e"
+                    color: Theme.colors.overlay
                 }
                 ColumnLayout {
                     anchors { fill: parent; leftMargin: 24; rightMargin: 24; topMargin: 8; bottomMargin: 16 }
@@ -1644,7 +1647,7 @@ ApplicationWindow {
                         spacing: 10
                         Label {
                             text: window.timeLabel(timeline.pressed ? timeline.position * timeline.to : player.positionMs)
-                            color: "#eeedf3"
+                            color: Theme.colors.text
                         }
                         TrackSlider {
                             id: timeline
@@ -1724,7 +1727,7 @@ ApplicationWindow {
                         Label {
                             visible: player.durationMs > 0
                             text: window.timeLabel(player.durationMs)
-                            color: "#b9bac7"
+                            color: Theme.colors.muted
                         }
                     }
                     Item {
@@ -1829,7 +1832,7 @@ ApplicationWindow {
                                     width: 2
                                     height: 10
                                     radius: 1
-                                    color: "white"
+                                    color: Theme.colors.text
                                     visible: Math.abs(volume.visualPosition - 0.5) > 0.1
                                 }
                                 Binding on value {
@@ -1851,7 +1854,7 @@ ApplicationWindow {
                                 width: 40
                                 horizontalAlignment: Text.AlignHCenter
                                 font.pixelSize: 12
-                                color: volume.value > 1 ? Theme.colors.accent : "#eeeef5"
+                                color: volume.value > 1 ? Theme.colors.accent : Theme.colors.text
                                 text: qsTr("%1%").arg(Math.round(volume.value * 100))
                             }
                             IconButton {
@@ -1869,7 +1872,7 @@ ApplicationWindow {
             id: sidePanel
             objectName: "sidePanel"
             visible: window.sideTab >= 0
-            color: "#1d1e29"
+            color: Theme.colors.window
             readonly property real defaultWidth: Math.min(320, window.width * 0.32)
             readonly property real maxWidth: Math.min(640, window.width - 400)
             property real requestedWidth: 0
@@ -1900,7 +1903,7 @@ ApplicationWindow {
                     width: 3
                     height: 44
                     radius: 1.5
-                    color: divider.containsMouse || divider.pressed ? Theme.colors.accent : "#727484"
+                    color: divider.containsMouse || divider.pressed ? Theme.colors.accent : Theme.colors.divider
                 }
             }
             RowLayout {
@@ -1917,7 +1920,7 @@ ApplicationWindow {
                         background: Rectangle {
                             radius: 5
                             color: parent.checked ? Theme.colors.highlight
-                                                  : parent.hovered ? "#22232e" : "#181923"
+                                                  : parent.hovered ? Theme.colors.hover : Theme.colors.base
                             border.width: parent.checked ? 1 : 0
                             border.color: Theme.colors.accent
                         }
@@ -1925,7 +1928,7 @@ ApplicationWindow {
                             text: parent.text
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
-                            color: parent.checked ? Theme.colors.accent : "#c7c7d2"
+                            color: parent.checked ? Theme.colors.accent : Theme.colors.muted
                         }
                     }
                     TabButton {
@@ -1934,7 +1937,7 @@ ApplicationWindow {
                         background: Rectangle {
                             radius: 5
                             color: parent.checked ? Theme.colors.highlight
-                                                  : parent.hovered ? "#22232e" : "#181923"
+                                                  : parent.hovered ? Theme.colors.hover : Theme.colors.base
                             border.width: parent.checked ? 1 : 0
                             border.color: Theme.colors.accent
                         }
@@ -1942,7 +1945,7 @@ ApplicationWindow {
                             text: parent.text
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
-                            color: parent.checked ? Theme.colors.accent : "#c7c7d2"
+                            color: parent.checked ? Theme.colors.accent : Theme.colors.muted
                         }
                     }
                 }

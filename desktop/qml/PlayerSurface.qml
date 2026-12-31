@@ -213,11 +213,11 @@ Rectangle {
                 action: stage.openFilesAction
                 horizontalPadding: 20
                 implicitHeight: 42
-                palette.buttonText: "#201d28"
+                palette.buttonText: Theme.colors.onAccent
                 font.weight: Font.DemiBold
                 background: Rectangle {
                     radius: 8
-                    color: openButton.hovered ? "#ffc19d" : Theme.colors.accent
+                    color: openButton.hovered ? Theme.colors.accentHover : Theme.colors.accent
                     border.width: openButton.visualFocus ? 2 : 0
                     border.color: "white"
                 }
@@ -226,6 +226,7 @@ Rectangle {
                 id: demoButton
                 objectName: "demoButton"
                 action: stage.playDemoAction
+                palette.buttonText: "white"
                 horizontalPadding: 20
                 implicitHeight: 42
                 background: Rectangle {
@@ -331,7 +332,7 @@ Rectangle {
         anchors.bottomMargin: stage.overlayHeight + 16
         height: Math.max(48, errorText.implicitHeight + 20)
         radius: 8
-        color: "#36242b"
+        color: Theme.colors.errorBackground
         visible: stage.controller.error.length > 0
         RowLayout {
             anchors { fill: parent; margins: 6; leftMargin: 14 }
@@ -343,7 +344,7 @@ Rectangle {
                 elide: Text.ElideRight
                 textFormat: Text.PlainText
                 text: stage.controller.error
-                color: "#ffcab7"
+                color: Theme.colors.error
             }
             Button {
                 objectName: "retryButton"

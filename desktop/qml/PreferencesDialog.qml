@@ -229,7 +229,10 @@ Dialog {
                         textRole: "name"
                         valueRole: "id"
                         currentIndex: Math.max(0, model.findIndex(t => t.id === prefs.draft.theme))
-                        onActivated: { prefs.change("theme", currentValue); Theme.selected = currentValue }
+                        onActivated: index => {
+                            prefs.change("theme", model[index].id)
+                            Theme.selected = model[index].id
+                        }
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -356,7 +359,7 @@ Dialog {
                                 textFormat: Text.PlainText
                                 text: row.path || qsTr("Beside source")
                                 elide: Text.ElideMiddle
-                                color: "#b9bac7"
+                                color: Theme.colors.muted
                                 ToolTip.visible: activeFocus || hover.hovered
                                 ToolTip.text: text
                                 HoverHandler { id: hover }

@@ -7,7 +7,7 @@ ToolButton {
     required property string path
     property bool primary: false
     property bool filled: false
-    property color ink: primary ? "#13151d" : checked ? "#ffae85" : "#f1f1f6"
+    property color ink: primary ? Theme.colors.onAccent : checked ? Theme.colors.accent : Theme.colors.text
 
     implicitWidth: primary ? 48 : 36
     implicitHeight: implicitWidth
@@ -18,10 +18,10 @@ ToolButton {
     ToolTip.text: text
     background: Rectangle {
         radius: width / 2
-        color: control.primary ? (control.down ? "#ec936a" : control.hovered ? "#ffc3a0" : Theme.colors.accent)
-                               : control.down ? "#464755" : control.hovered ? "#30323e" : "transparent"
+        color: control.primary ? (control.down ? Theme.colors.accentPressed : control.hovered ? Theme.colors.accentHover : Theme.colors.accent)
+                               : control.down ? Theme.colors.pressed : control.hovered ? Theme.colors.hover : "transparent"
         border.width: control.visualFocus ? 2 : 0
-        border.color: "white"
+        border.color: Theme.colors.text
     }
     contentItem: Item {
         VectorIcon {

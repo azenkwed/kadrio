@@ -1,6 +1,6 @@
 # Preferences, export folders and themes
 
-**Status** — Implemented in Basic and Pro with Kadrio Dark and English. Additional translation catalogs, themes and cross-platform acceptance checks remain open.
+Basic and Pro share eleven interface languages and three appearance choices.
 
 Someone watching a film on a network drive should be able to save GIFs to a local folder, send audio to Music and keep video exports beside the film. They should set these choices once and still be able to change the destination for a single export.
 
@@ -55,9 +55,9 @@ Each Pro export row offers its initial choice, **Beside source** and **Choose fo
 
 ## Appearance
 
-Show an enabled **Theme** dropdown containing exactly **Kadrio Dark**, the existing appearance. Use the stable ID `kadrio-dark`. Show the current choice on first launch and fall back to it if a saved ID is missing or unknown.
+The **Theme** dropdown offers **Kadrio Dark** (`kadrio-dark`), **Kadrio Light** (`kadrio-light`) and **Follow system appearance** (`system`). System mode follows Qt’s colour scheme changes. Dark is the default and the fallback for unknown schemes or saved IDs.
 
-Populate the dropdown from a shared theme list. Define colors for backgrounds, text, controls, selection, focus, accents and errors in one palette used by the player and Pro dialogs. Future selections preview immediately and revert on Cancel. Themes affect the interface only. Video color, subtitles, exported captions and native system dialogs keep their own appearance.
+Populate the dropdown from a shared theme list. Define colors for backgrounds, text, controls, selection, focus, accents and errors in one palette used by the player and Pro dialogs. Selections preview immediately and revert on Cancel. Themes affect the interface only. Video color, subtitles, exported captions and native system dialogs keep their own appearance.
 
 ## Meme clip defaults
 
@@ -76,4 +76,4 @@ Persist validated values per user through the existing Qt settings store. Store 
 - Switch between GIF and MP4, change the Video default and test a separate MP4 clip override. Confirm inherited paths update and explicit choices survive.
 - Test duplicate batch names, a disconnected share, a read-only folder and a destination taken during transfer. Playback stays responsive, existing files survive and Save As reuses the verified result.
 - Change preferences with a job running and another queued. Restart with the queue journal and verify both original destinations and clip settings are preserved.
-- Navigate by keyboard at high display scaling. Confirm the only available theme matches the current player and exported media is visually unchanged.
+- Navigate by keyboard at high display scaling. Switch between Dark, Light and system appearance. Verify that controls remain readable and exported media is visually unchanged.

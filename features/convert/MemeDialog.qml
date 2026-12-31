@@ -518,7 +518,7 @@ Dialog {
                 width: Math.max(1, range.availableWidth - range.first.handle.width)
                 height: 18
                 radius: 4
-                color: "#393745"
+                color: Theme.colors.track
                 Rectangle {
                     x: range.first.visualPosition * parent.width
                     width: (range.second.visualPosition-range.first.visualPosition)*parent.width
@@ -596,7 +596,7 @@ Dialog {
         }
         Label {
             Layout.fillWidth: true
-            color: "#ffb78f"
+            color: Theme.colors.error
             wrapMode: Text.Wrap
             text: editor.problem || editor.reason || (editor.outW + " × " + editor.outH
                 + "   ·   ≈ " + editor.estimate.toFixed(2) + " MB"

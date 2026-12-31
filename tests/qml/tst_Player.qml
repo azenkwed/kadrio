@@ -33,6 +33,61 @@ TestCase {
         }
     }
 
+    function test_themePreviewCancelApplyAndSystemChanges() {
+        const window = launch()
+        const player = window.playback
+        const prefs = findChild(window, "preferences")
+        const picker = findChild(window, "themePicker")
+        const panel = findChild(window, "sidePanel")
+        player.library.options = {theme: "kadrio-dark", language: "en"}
+        player.playDemo()
+        prefs.open()
+        tryCompare(prefs, "opened", true)
+        prefs.section = 1
+        compare(picker.count, 3)
+        compare(picker.currentText, "Kadrio Dark")
+        const dark = Qt.color(Theme.darkPalette.background)
+        compare(window.color, dark)
+        picker.activated(1)
+        compare(picker.currentText, "Kadrio Light")
+        const light = Qt.color(Theme.lightPalette.background)
+        compare(window.color, light)
+        verify(light.r > 0.9 && dark.r < 0.2)
+        verify(window.palette.text.r < 0.2 && panel.color.r > 0.9)
+        compare(player.library.options.theme, "kadrio-dark")
+        keyClick(Qt.Key_Escape)
+        tryCompare(prefs, "visible", false)
+        tryCompare(window, "color", dark)
+
+        prefs.open()
+        tryCompare(prefs, "opened", true)
+        picker.activated(1)
+        findChild(window, "applyPreferences").click()
+        compare(player.library.options.theme, "kadrio-light")
+        try {
+            Theme.systemScheme = Qt.ColorScheme.Dark
+            compare(window.color, light)
+            picker.activated(2)
+            compare(window.color, dark)
+            findChild(window, "applyPreferences").click()
+            compare(player.library.options.theme, "system")
+            Theme.systemScheme = Qt.ColorScheme.Light
+            compare(window.color, light)
+            Theme.systemScheme = Qt.ColorScheme.Unknown
+            compare(window.color, dark)
+            Theme.systemScheme = Qt.ColorScheme.Light
+            prefs.resetSection()
+            compare(window.color, dark)
+            prefs.close()
+            tryCompare(prefs, "visible", false)
+            tryCompare(window, "color", light)
+            verify(player.playing)
+        } finally {
+            Theme.systemScheme = Qt.binding(() => Qt.styleHints.colorScheme)
+            player.library.options = {theme: "kadrio-dark", language: "system"}
+        }
+    }
+
     function test_languagePreferencesRetranslateWithoutStoppingPlayback() {
         const window = launch()
         const player = window.playback

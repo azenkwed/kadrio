@@ -43,7 +43,7 @@ Dialog {
                 text: dialog.media.path ?? ""
                 textFormat: Text.PlainText
                 wrapMode: Text.WrapAnywhere
-                color: "#b9bac7"
+                color: Theme.colors.muted
             }
             Label {
                 Layout.fillWidth: true
@@ -55,7 +55,7 @@ Dialog {
             Label {
                 Layout.topMargin: 14
                 text: qsTr("Tracks")
-                color: "#ffb78f"
+                color: Theme.colors.error
                 font.weight: Font.DemiBold
             }
             Repeater {
@@ -68,7 +68,7 @@ Dialog {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 1
-                        color: "#3d3f51"
+                        color: Theme.colors.midlight
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -82,7 +82,7 @@ Dialog {
                         Label {
                             visible: track.modelData.selected
                             text: qsTr("Selected")
-                            color: "#ffb78f"
+                            color: Theme.colors.error
                         }
                     }
                     Label {
@@ -91,7 +91,7 @@ Dialog {
                         textFormat: Text.PlainText
                         wrapMode: Text.Wrap
                         visible: text.length > 0
-                        color: "#b9bac7"
+                        color: Theme.colors.muted
                     }
                 }
             }

@@ -13,7 +13,7 @@ Slider {
         width: Math.max(0, slider.availableWidth - slider.handle.width)
         height: 4
         radius: 2
-        color: "#424351"
+        color: Theme.colors.track
 
         Rectangle {
             width: slider.visualPosition * parent.width
@@ -28,7 +28,7 @@ Slider {
         width: 12
         height: 12
         radius: 6
-        color: slider.pressed || slider.visualFocus ? "white" : Theme.colors.accent
+        color: slider.pressed || slider.visualFocus ? Theme.colors.text : Theme.colors.accent
         scale: slider.hovered || slider.visualFocus ? 1.3 : 1
         visible: slider.enabled
     }

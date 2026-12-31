@@ -385,6 +385,24 @@ private slots:
         QCOMPARE(restored.fileUrl(folder, "movie.gif").toLocalFile(), folder + "/movie.gif");
     }
 
+    void appearanceChoiceSurvivesRestart()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto settings = folder.filePath("player.ini");
+        for (const QString &theme : QStringList{"kadrio-light", "system", "kadrio-dark"}) {
+            {
+                PlayerLibrary library;
+                library.load(settings);
+                library.setOptions({{"theme", theme}, {"language", "fr"}});
+            }
+            PlayerLibrary restored;
+            restored.load(settings);
+            QCOMPARE(restored.options().value("theme").toString(), theme);
+            QCOMPARE(restored.uiLanguage(), "fr");
+        }
+    }
+
     void historyOptionsAreIndependent()
     {
         QTemporaryDir directory;

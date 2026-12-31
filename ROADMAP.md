@@ -12,7 +12,7 @@ Basic and Pro share a resizable side panel with **Playlist** and **Bookmarks** t
 
 ## Preferences, editor and playlist work
 
-- [Preferences, export folders and themes](docs/preferences.md) includes Kadrio Dark, eleven interface languages with International English fallback and a screenshot folder. Pro adds export folders and meme clip defaults. Additional themes are future work.
+- [Preferences, export folders and themes](docs/preferences.md) includes Kadrio Dark, Kadrio Light, automatic system appearance, eleven interface languages with International English fallback and a screenshot folder. Pro adds export folders and meme clip defaults. Additional themes are future work.
 
 - [Meme clip export](docs/animated-gif-export.md) gives Pro users one editor for 1–10 second GIFs and MP4 clips with an optional longer range, including movable crop and trim handles, 9:16, 1:1, 16:9 and freeform crops, platform presets, optional captions, quality and file-size choices, MP4 audio control, and result preview.
 - [Manual playlist ordering](docs/playlist-reordering.md) supports dragging a row by its grip, keyboard shortcuts and the row menu in both editions.
@@ -67,7 +67,7 @@ Desktop assigns one version per push to `main`. A commit subject starting with `
 | v0.3.0 | Maintain chapter navigation, A–B repeat, multi-item playback, seeking and large playlist imports. Track DASH availability per platform. | Repeat the [local regression checks](QUALIFICATION.md#v030-local-regression-checks-29-december-2026) on each build. The current macOS FFmpeg build skips DASH. |
 | v0.4.0 | Maintain playback controls and forced subtitle selection. | Check track fallback, preview accuracy, episode order, framing, timer and wheel actions. Check text and bitmap timing, styling and forced tracks. |
 | v0.5.0 | Maintain Pro export and recovery coverage. | Repeat the [packaged encoder checks](QUALIFICATION.md#pro-conversion-checks-for-v050) on all three platforms. |
-| v0.6.0 | Refine the interface, add themes and improve accessibility. | Check keyboard navigation, focus indicators, screen-reader labels, contrast and translated layouts in both editions. |
+| v0.6.0 | Refine the interface, expand theme choices and improve accessibility. | Check keyboard navigation, focus indicators, screen-reader labels, contrast and translated layouts in both editions. |
 | v0.7.0 | Improve performance, memory use and hardware acceleration. | Measure startup, seek latency, memory growth and frame drops with hardware decoding on and off. Verify software fallback. |
 | v0.8.0 | Expand playback controls and Pro conversion workflows. | Select features against user feedback, add playback and export fixtures, and repeat queue recovery and Basic edition boundary checks. |
 | v0.9.0 | Qualify release candidates on clean machines, run external service and hardware checks, and complete distribution review. | Record results for both editions against the checklist below. |

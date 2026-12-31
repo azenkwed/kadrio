@@ -155,7 +155,7 @@ Dialog {
                       : panel.job.profile === WebmConverter.Mp3Audio ? qsTr("MP3 · Stereo audio at 192 kb/s")
                       : panel.job.profile === WebmConverter.SrtSubtitle ? qsTr("SRT · Text subtitles")
                                                                          : qsTr("SUP · Bitmap subtitles")
-                color: "#ffb78f"
+                color: Theme.colors.error
             }
             Button {
                 visible: panel.player.currentSourceLocal && panel.player.hasVideo
@@ -198,7 +198,7 @@ Dialog {
                     visible: panel.videoProfile
                     Accessible.name: qsTr("Video track")
                     enabled: panel.editable && count > 1
-                    palette.dark: "#b9bac7"
+                    palette.dark: Theme.colors.muted
                     model: panel.tracks.filter(t => t.video
                                                     && (panel.job.profile === WebmConverter.MkvCopy
                                                         || (t.available && (panel.job.profile === WebmConverter.WebM || !t.hdr))))
@@ -215,7 +215,7 @@ Dialog {
                     visible: panel.videoProfile || panel.job.profile === WebmConverter.Mp3Audio
                     Accessible.name: qsTr("Audio track")
                     enabled: panel.editable && count > 1
-                    palette.dark: "#b9bac7"
+                    palette.dark: Theme.colors.muted
                     model: [{ label: qsTr("No audio"), index: -1 }].concat(
                         panel.tracks.filter(t => t.audio
                                                 && (panel.job.profile === WebmConverter.MkvCopy || t.available))
@@ -241,7 +241,7 @@ Dialog {
                 visible: panel.videoProfile && panel.omitted.length > 0
                 text: qsTr("Omitted tracks") + "\n" + panel.omitted.map(t => panel.trackLabel(t)).join("\n")
                 textFormat: Text.PlainText
-                color: "#b9bac7"
+                color: Theme.colors.muted
                 wrapMode: Text.Wrap
             }
             Label {
@@ -269,7 +269,7 @@ Dialog {
                 Layout.fillWidth: true
                 visible: panel.queueMessage.length > 0
                 text: panel.queueMessage
-                color: "#ffb78f"
+                color: Theme.colors.error
                 wrapMode: Text.Wrap
             }
             Label {
@@ -312,7 +312,7 @@ Dialog {
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
                 visible: text.length > 0
-                color: panel.job.message.length ? "#ffb78f" : "#eeedf3"
+                color: panel.job.message.length ? Theme.colors.error : Theme.colors.text
                 text: {
                     switch (panel.job.state) {
                     case WebmConverter.Checking: return qsTr("Checking source…")
@@ -333,7 +333,7 @@ Dialog {
 
     component PrimaryButton: Button {
         palette.button: Theme.colors.accent
-        palette.buttonText: "#201d28"
+        palette.buttonText: Theme.colors.onAccent
         font.weight: Font.DemiBold
         opacity: enabled ? 1 : 0.45
     }

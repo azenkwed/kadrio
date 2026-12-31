@@ -39,7 +39,7 @@ MenuItem {
         Label {
             visible: text.length > 0
             text: command.hint
-            color: "#b9bac7"
+            color: Theme.colors.muted
             font.pixelSize: 12
         }
     }

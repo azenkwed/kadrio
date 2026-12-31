@@ -11,7 +11,7 @@ Rectangle {
     required property Action addFolderAction
     required property Action clearPlaylistAction
 
-    color: "#1d1e29"
+    color: Theme.colors.window
     property string kind: ""
     readonly property bool filtered: search.text.trim().length > 0 || kind !== ""
     function applyFilter() {
@@ -110,7 +110,7 @@ Rectangle {
             Layout.fillWidth: true
             Label {
                 Layout.fillWidth: true
-                color: "#b9bac7"
+                color: Theme.colors.muted
                 elide: Text.ElideRight
                 text: qsTr("%1 · %2 of %3").arg(pane.kind === "audio" ? qsTr("Audio")
                     : pane.kind === "video" ? qsTr("Video") : qsTr("All files"))
@@ -298,7 +298,7 @@ Rectangle {
             Label {
                 visible: playlist.count === 0 && !pane.controller.addingFolder && !folderError.visible
                 text: pane.filtered ? qsTr("No matches") : qsTr("No files yet")
-                color: "#b9bac7"
+                color: Theme.colors.muted
             }
             delegate: ItemDelegate {
                 id: entry
@@ -323,7 +323,7 @@ Rectangle {
                         spacing: 3
                         Repeater {
                             model: 6
-                            Rectangle { width: 3; height: 3; radius: 1.5; color: "#b9bac7" }
+                            Rectangle { width: 3; height: 3; radius: 1.5; color: Theme.colors.muted }
                         }
                     }
                 }
@@ -341,7 +341,7 @@ Rectangle {
                 Accessible.name: fileName
                 background: Rectangle {
                     radius: 6
-                    color: entry.highlighted ? "#3d3034" : entry.hovered ? "#292b39" : "transparent"
+                    color: entry.highlighted ? Theme.colors.selection : entry.hovered ? Theme.colors.hover : "transparent"
                     border.width: entry.ListView.isCurrentItem && playlist.activeFocus ? 1 : 0
                     border.color: Theme.colors.accent
                 }
@@ -352,7 +352,7 @@ Rectangle {
                         text: entry.text
                         textFormat: Text.PlainText
                         elide: Text.ElideMiddle
-                        color: entry.highlighted ? "#ffb78f" : "#eeeef5"
+                        color: entry.highlighted ? Theme.colors.accent : Theme.colors.text
                     }
                     Label {
                         Layout.fillWidth: true
@@ -360,7 +360,7 @@ Rectangle {
                         text: entry.summary
                         textFormat: Text.PlainText
                         font.pixelSize: 11
-                        color: "#b9bac7"
+                        color: Theme.colors.muted
                         elide: Text.ElideRight
                     }
                 }
@@ -411,14 +411,14 @@ Rectangle {
                 spacing: 2
                 Label {
                     text: qsTr("Scanning folder…")
-                    color: "white"
+                    color: Theme.colors.text
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                 }
                 Label {
                     objectName: "folderCount"
                     text: qsTr("Files found: %1").arg(pane.controller.folderCount)
-                    color: "#b9bac7"
+                    color: Theme.colors.muted
                 }
             }
             IconButton {
@@ -433,7 +433,7 @@ Rectangle {
             Layout.fillWidth: true
             visible: text.length > 0
             text: pane.controller.folderError
-            color: "#ffcab7"
+            color: Theme.colors.error
             wrapMode: Text.Wrap
         }
         RowLayout {
