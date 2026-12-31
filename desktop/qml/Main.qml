@@ -30,6 +30,7 @@ ApplicationWindow {
     palette.highlight: Theme.colors.highlight
     palette.highlightedText: Theme.colors.text
     palette.dark: Theme.colors.muted
+    palette.brightText: Theme.colors.onAccent
     palette.mid: Theme.colors.midlight
     palette.link: Theme.colors.accent
     palette.placeholderText: Theme.colors.muted

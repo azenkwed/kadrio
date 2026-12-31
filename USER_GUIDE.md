@@ -150,7 +150,9 @@ For example, to keep GIFs from a network drive on your computer, select **Browse
 
 **Preferences → Appearance → Language** changes the interface without stopping playback. Kadrio remembers your choice. **System default** follows your preferred system language at launch and uses English (International) if it is unsupported. You can also choose English (International), Spanish, French, German, Mandarin (Simplified Chinese), Cantonese (Hong Kong Traditional Chinese), Japanese, Portuguese (Portugal), Italian, Russian or Dutch. Audio and subtitle preferences are independent.
 
-Under **Preferences → Appearance → Theme**, choose **Kadrio Dark** (the default), **Kadrio Light** or **Follow system appearance**. The player previews your choice immediately. **Apply** saves it and **Cancel** restores your last saved theme. System mode follows changes reported by the operating system and uses Dark if no preference is available. The theme leaves video, subtitles and exported clips unchanged.
+Under **Preferences → Appearance → Theme**, choose **Kadrio Dark** (the default), **Kadrio Light**, **Follow system appearance**, **Midnight Black**, **Ocean Blue** or **High Contrast**. The player previews your choice immediately. **Apply** saves it and **Cancel** restores your last saved theme. System mode follows changes reported by the operating system and uses Dark if no preference is available. The theme leaves video, subtitles and exported clips unchanged.
+
+**Midnight Black** pairs black surfaces with warm orange controls. **Ocean Blue** uses navy panels and turquoise controls. **High Contrast** uses white text, yellow accents and opaque black playback controls.
 
 **Playback** contains hardware decoding and links to audio, picture and subtitle controls.
 

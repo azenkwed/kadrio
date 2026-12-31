@@ -55,7 +55,7 @@ Each Pro export row offers its initial choice, **Beside source** and **Choose fo
 
 ## Appearance
 
-The **Theme** dropdown offers **Kadrio Dark** (`kadrio-dark`), **Kadrio Light** (`kadrio-light`) and **Follow system appearance** (`system`). System mode follows Qt’s colour scheme changes. Dark is the default and the fallback for unknown schemes or saved IDs.
+The **Theme** dropdown offers **Kadrio Dark** (`kadrio-dark`), **Kadrio Light** (`kadrio-light`), **Follow system appearance** (`system`), **Midnight Black** (`midnight-black`), **Ocean Blue** (`ocean-blue`) and **High Contrast** (`high-contrast`). System mode follows Qt’s colour scheme changes. Dark is the default and the fallback for unknown schemes or saved IDs.
 
 Populate the dropdown from a shared theme list. Define colors for backgrounds, text, controls, selection, focus, accents and errors in one palette used by the player and Pro dialogs. Selections preview immediately and revert on Cancel. Themes affect the interface only. Video color, subtitles, exported captions and native system dialogs keep their own appearance.
 
@@ -76,4 +76,4 @@ Persist validated values per user through the existing Qt settings store. Store 
 - Switch between GIF and MP4, change the Video default and test a separate MP4 clip override. Confirm inherited paths update and explicit choices survive.
 - Test duplicate batch names, a disconnected share, a read-only folder and a destination taken during transfer. Playback stays responsive, existing files survive and Save As reuses the verified result.
 - Change preferences with a job running and another queued. Restart with the queue journal and verify both original destinations and clip settings are preserved.
-- Navigate by keyboard at high display scaling. Switch between Dark, Light and system appearance. Verify that controls remain readable and exported media is visually unchanged.
+- Navigate by keyboard at high display scaling. Switch between all six theme options. Verify that controls remain readable and exported media is visually unchanged.

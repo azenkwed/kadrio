@@ -137,7 +137,9 @@ void PlayerLibrary::setOptions(const QVariantMap &options)
     if (!languageCodes.contains(m_options.value("language").toString()))
         m_options["language"] = "system";
     const auto theme = m_options.value("theme").toString();
-    if (theme != "kadrio-dark" && theme != "kadrio-light" && theme != "system")
+    static const QStringList themes{"kadrio-dark", "kadrio-light", "system",
+                                    "midnight-black", "ocean-blue", "high-contrast"};
+    if (!themes.contains(theme))
         m_options["theme"] = "kadrio-dark";
     auto validate = [this](const QString &key, int low, int high) {
         bool ok = false;

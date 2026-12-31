@@ -44,10 +44,26 @@ TestCase {
         prefs.open()
         tryCompare(prefs, "opened", true)
         prefs.section = 1
-        compare(picker.count, 3)
+        compare(picker.count, 6)
         compare(picker.currentText, "Kadrio Dark")
         const dark = Qt.color(Theme.darkPalette.background)
         compare(window.color, dark)
+        for (const [id, name, background, accent] of [
+            ["midnight-black", "Midnight Black", "#000000", "#ffae77"],
+            ["ocean-blue", "Ocean Blue", "#06182c", "#65f0ed"],
+            ["high-contrast", "High Contrast", "#000000", "#ffff00"]
+        ]) {
+            const index = picker.indexOfValue(id)
+            verify(index >= 0)
+            picker.activated(index)
+            compare(picker.currentText, name)
+            compare(window.color, Qt.color(background))
+            compare(window.palette.link, Qt.color(accent))
+            verify(window.palette.brightText.r < 0.2 && window.palette.dark.r > 0.7)
+            compare(player.library.options.theme, "kadrio-dark")
+        }
+        compare(window.palette.text, Qt.color("#ffffff"))
+        compare(panel.color, Qt.color("#000000"))
         picker.activated(1)
         compare(picker.currentText, "Kadrio Light")
         const light = Qt.color(Theme.lightPalette.background)

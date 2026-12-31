@@ -390,7 +390,8 @@ private slots:
         QTemporaryDir folder;
         QVERIFY(folder.isValid());
         const auto settings = folder.filePath("player.ini");
-        for (const QString &theme : QStringList{"kadrio-light", "system", "kadrio-dark"}) {
+        for (const QString &theme : QStringList{"kadrio-light", "system", "kadrio-dark",
+                                                "midnight-black", "ocean-blue", "high-contrast"}) {
             {
                 PlayerLibrary library;
                 library.load(settings);
