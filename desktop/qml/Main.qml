@@ -49,6 +49,7 @@ ApplicationWindow {
     readonly property string clipGlyph: "M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M9 18A3 3 0 1 1 3 18A3 3 0 1 1 9 18 M8 8L21 20 M8 16L21 4"
     property list<Action> extraMediaActions
     readonly property alias playback: player
+    readonly property var bindings: Object.assign({}, ShortcutKeys.defaults, player.library.options.shortcuts)
     readonly property bool hasItem: player.currentIndex >= 0
     readonly property bool fullScreen: visibility === Window.FullScreen
     readonly property bool showControls: !fullScreen || reveal.running || volume.pressed || timeline.pressed
@@ -161,7 +162,7 @@ ApplicationWindow {
         objectName: "bookmarkAction"
         text: qsTr("Bookmark this moment")
         enabled: player.canBookmark
-        shortcut: "Ctrl+B"
+        shortcut: window.bindings.bookmark
         onTriggered: window.saveMoment(player.positionMs)
     }
     function saveMoment(position: real) {
@@ -282,8 +283,10 @@ ApplicationWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                text: player.canBookmark ? qsTr("No bookmarks yet. Press Ctrl+B to save a moment.")
-                                         : qsTr("Open a local file to see its bookmarks.")
+                text: !player.canBookmark ? qsTr("Open a local file to see its bookmarks.")
+                    : !window.bindings.bookmark ? qsTr("No bookmarks yet.")
+                    : qsTr("No bookmarks yet. Press %1 to save a moment.")
+                        .arg(ShortcutKeys.display(window.bindings.bookmark))
             }
         }
         Button {
@@ -319,7 +322,7 @@ ApplicationWindow {
         readonly property string glyph: "M3 5H16V10 M3 5V19H21V14 M6 13H10 M6 16H15 M16 7H22 M19 4V10"
         text: qsTr("Open subtitles…")
         enabled: player.loaded && player.hasVideo
-        shortcut: "Ctrl+Shift+S"
+        shortcut: window.bindings.openSubs
         onTriggered: {
             subtitlePicker.prepareFolder()
             subtitlePicker.open()
@@ -331,7 +334,7 @@ ApplicationWindow {
         objectName: "toggleSubtitles"
         text: player.subtitles.enabled ? qsTr("Hide subtitles") : qsTr("Show subtitles")
         enabled: player.subtitles.name.length > 0
-        shortcut: "V"
+        shortcut: window.bindings.subtitles
         onTriggered: player.subtitles.enabled = !player.subtitles.enabled
     }
     Action {
@@ -340,7 +343,7 @@ ApplicationWindow {
         objectName: "screenshotAction"
         text: qsTr("Save screenshot…")
         enabled: player.hasVideo && !player.opening
-        shortcut: "Ctrl+Alt+S"
+        shortcut: window.bindings.screenshot
         onTriggered: {
             const library = player.library
             const options = library.options
@@ -418,7 +421,7 @@ ApplicationWindow {
         id: subtitleSettingsAction
         readonly property string glyph: "M3 5H15 M9 5V19 M6 19H12 M16 11H22 M19 8V14 M15 18H21"
         text: qsTr("Subtitle timing and style…")
-        shortcut: "Ctrl+Shift+T"
+        shortcut: window.bindings.subtitleSettings
         onTriggered: subtitleSettings.open()
     }
     Dialog {
@@ -508,14 +511,14 @@ ApplicationWindow {
         objectName: "addFolderAction"
         text: player.addingFolder ? qsTr("Adding folder…") : qsTr("Add folder…")
         enabled: !player.addingFolder
-        shortcut: "Ctrl+Shift+F"
+        shortcut: window.bindings.folder
         onTriggered: folderPicker.open()
     }
     Action {
         id: openAction
         readonly property string glyph: "M3 19V5H10L12 8H21V10 M3 19L6 11H22L19 19Z"
         text: qsTr("Open files…")
-        shortcut: StandardKey.Open
+        shortcut: window.bindings.open
         onTriggered: {
             picker.enqueue = false
             picker.open()
@@ -525,7 +528,7 @@ ApplicationWindow {
         id: enqueueAction
         readonly property string glyph: "M5 21V3H14L19 8V21Z M14 3V8H19 M9 14H15 M12 11V17"
         text: qsTr("Add files…")
-        shortcut: "Ctrl+Shift+O"
+        shortcut: window.bindings.enqueue
         onTriggered: {
             picker.enqueue = true
             picker.open()
@@ -550,11 +553,12 @@ ApplicationWindow {
         text: !window.hasItem ? demoAction.text : player.failed ? qsTr("Retry")
               : player.playing ? qsTr("Pause") : qsTr("Play")
         enabled: !player.opening
-        shortcut: "Space"
+        shortcut: window.bindings.play
         onTriggered: player.togglePlayback()
     }
     Action {
         id: stopAction
+        shortcut: window.bindings.stop
         readonly property string glyph: "M6 6H18V18H6Z"
         text: qsTr("Stop")
         enabled: window.hasItem
@@ -564,7 +568,7 @@ ApplicationWindow {
         id: previousAction
         readonly property string glyph: "M5 5V19 M19 5L8 12L19 19Z"
         text: qsTr("Previous item")
-        shortcut: "Ctrl+Left"
+        shortcut: window.bindings.previous
         enabled: player.hasPrevious
         onTriggered: player.previous()
     }
@@ -572,7 +576,7 @@ ApplicationWindow {
         id: nextAction
         readonly property string glyph: "M5 5L16 12L5 19Z M19 5V19"
         text: qsTr("Next item")
-        shortcut: "Ctrl+Right"
+        shortcut: window.bindings.next
         enabled: player.hasNext
         onTriggered: player.next()
     }
@@ -586,24 +590,24 @@ ApplicationWindow {
     }
     readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
     Shortcut {
-        sequence: "["
+        sequence: window.bindings.slower
         enabled: player.speed > 0.5
         onActivated: player.speed -= 0.25
     }
     Shortcut {
-        sequence: "]"
+        sequence: window.bindings.faster
         enabled: player.speed < 2
         onActivated: player.speed += 0.25
     }
     Shortcut {
-        sequence: "="
+        sequence: window.bindings.normal
         onActivated: player.speed = 1
     }
     Action {
         id: stepBack
         readonly property string glyph: "M4 4V20 M17 6L11 12L17 18"
         text: qsTr("Previous frame")
-        shortcut: ","
+        shortcut: window.bindings.stepBack
         enabled: player.canStep
         onTriggered: player.stepFrame(-1)
     }
@@ -611,7 +615,7 @@ ApplicationWindow {
         id: stepForward
         readonly property string glyph: "M20 4V20 M7 6L13 12L7 18"
         text: qsTr("Next frame")
-        shortcut: "."
+        shortcut: window.bindings.stepForward
         enabled: player.canStep
         onTriggered: player.stepFrame(1)
     }
@@ -619,7 +623,7 @@ ApplicationWindow {
         id: shuffleAction
         readonly property string glyph: "M3 6H6C12 6 12 18 18 18H21 M18 15L21 18L18 21 M3 18H6Q8 18 10 15 M14 9Q16 6 18 6H21 M18 3L21 6L18 9"
         text: qsTr("Shuffle")
-        shortcut: "S"
+        shortcut: window.bindings.shuffle
         checkable: true
         checked: player.shuffle
         onTriggered: player.shuffle = checked
@@ -680,7 +684,7 @@ ApplicationWindow {
         id: backAction
         readonly property string glyph: "M12 5L3 12L12 19Z M21 5L12 12L21 19Z"
         text: qsTr("Back 5 seconds")
-        shortcut: "Left"
+        shortcut: window.bindings.back
         enabled: player.durationMs > 0
         onTriggered: player.seek(player.positionMs - 5000)
     }
@@ -688,7 +692,7 @@ ApplicationWindow {
         id: forwardAction
         readonly property string glyph: "M3 5L12 12L3 19Z M12 5L21 12L12 19Z"
         text: qsTr("Forward 5 seconds")
-        shortcut: "Right"
+        shortcut: window.bindings.forward
         enabled: player.durationMs > 0
         onTriggered: player.seek(player.positionMs + 5000)
     }
@@ -696,7 +700,7 @@ ApplicationWindow {
         id: muteAction
         readonly property string glyph: "M3 9H7L12 5V19L7 15H3Z M16 10L21 15 M16 15L21 10"
         text: checked ? qsTr("Unmute") : qsTr("Mute")
-        shortcut: "M"
+        shortcut: window.bindings.mute
         checkable: true
         checked: player.muted
         onTriggered: player.muted = checked
@@ -706,11 +710,12 @@ ApplicationWindow {
         readonly property string glyph: window.fullScreen ? "M4 9H9V4 M15 4V9H20 M4 15H9V20 M15 20V15H20"
                                                           : "M4 9V4H9 M15 4H20V9 M4 15V20H9 M15 20H20V15"
         text: window.fullScreen ? qsTr("Exit fullscreen") : qsTr("Fullscreen")
-        shortcut: "F"
+        shortcut: window.bindings.fullscreen
         onTriggered: window.fullScreen ? window.showNormal() : window.showFullScreen()
     }
     Action {
         id: pictureInPictureAction
+        shortcut: window.bindings.pip
         readonly property string glyph: "M2 4H22V20H2Z M12 11H19V17H12Z"
         objectName: "pictureInPictureAction"
         text: pipWindow.visible ? qsTr("Close picture-in-picture") : qsTr("Picture-in-picture")
@@ -744,7 +749,7 @@ ApplicationWindow {
         id: audioSettingsAction
         readonly property string glyph: "M3 17V12A9 9 0 0 1 21 12V17 M3 13H7V20H5Q3 20 3 17 M21 13H17V20H19Q21 20 21 17"
         text: qsTr("Output device and sync…")
-        shortcut: "Ctrl+Shift+A"
+        shortcut: window.bindings.audio
         onTriggered: audioSettings.open()
     }
     Dialog {
@@ -855,7 +860,7 @@ ApplicationWindow {
         id: detailsAction
         readonly property string glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 11V16 M12 7V8"
         text: qsTr("File details…")
-        shortcut: "Ctrl+I"
+        shortcut: window.bindings.details
         enabled: !!inspector.media.name
         onTriggered: inspector.open()
     }
@@ -975,14 +980,14 @@ ApplicationWindow {
         id: playlistAction
         readonly property string glyph: "M3 6H21 M3 12H12 M3 18H12 M16 11L22 15L16 19Z"
         text: qsTr("Playlist")
-        shortcut: "Ctrl+L"
+        shortcut: window.bindings.playlist
         onTriggered: window.sideTab = window.sideTab === 0 ? -1 : 0
     }
     Action {
         id: bookmarksAction
         readonly property string glyph: "M3 4H11V17L7 14L3 17Z M15 6H21 M15 11H21 M15 16H21"
         text: qsTr("Show bookmarks")
-        shortcut: "Ctrl+Shift+B"
+        shortcut: window.bindings.bookmarks
         onTriggered: window.sideTab = 1
     }
     PreferencesDialog {
@@ -1178,7 +1183,7 @@ ApplicationWindow {
             id: mediaMenu
             objectName: "mediaMenu"
             title: qsTr("Media")
-            CommandItem { action: openAction; hint: Qt.platform.os === "osx" ? "⌘O" : "Ctrl+O" }
+            CommandItem { action: openAction }
             CommandItem { action: networkStreamAction }
             CommandMenu {
                 id: recentMenu
@@ -1210,7 +1215,7 @@ ApplicationWindow {
                 glyph: playlistAction.glyph
                 action: Action {
                     text: qsTr("Saved playlists…")
-                    shortcut: "Ctrl+Shift+L"
+                    shortcut: window.bindings.savedLists
                     onTriggered: savedLists.open()
                 }
             }
@@ -1277,7 +1282,7 @@ ApplicationWindow {
                 glyph: "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 6V12L16 14"
                 action: Action {
                     text: qsTr("Go to time…")
-                    shortcut: "Ctrl+G"
+                    shortcut: window.bindings.jump
                     enabled: player.loaded && player.durationMs > 0
                     onTriggered: jumpDialog.open()
                 }
@@ -1377,7 +1382,7 @@ ApplicationWindow {
                 action: Action {
                     objectName: "zoomIn"
                     text: qsTr("Zoom in")
-                    shortcut: "Ctrl+="
+                    shortcut: window.bindings.zoomIn
                     enabled: player.hasVideo && surface.zoom < 4
                     onTriggered: surface.zoom += 0.25
                 }
@@ -1387,7 +1392,7 @@ ApplicationWindow {
                 action: Action {
                     objectName: "zoomOut"
                     text: qsTr("Zoom out")
-                    shortcut: "Ctrl+-"
+                    shortcut: window.bindings.zoomOut
                     enabled: player.hasVideo && surface.zoom > 1
                     onTriggered: surface.zoom -= 0.25
                 }
@@ -1397,7 +1402,7 @@ ApplicationWindow {
                 action: Action {
                     objectName: "resetZoom"
                     text: qsTr("Reset zoom (%1%)").arg(Math.round(100 * surface.zoom))
-                    shortcut: "Ctrl+0"
+                    shortcut: window.bindings.resetZoom
                     enabled: player.hasVideo && surface.zoom > 1
                     onTriggered: surface.resetZoom()
                 }
@@ -1453,7 +1458,7 @@ ApplicationWindow {
                 glyph: "M5 19V12 M12 19V5 M19 19V9"
                 action: Action {
                     text: qsTr("Playback statistics…")
-                    shortcut: "Ctrl+J"
+                    shortcut: window.bindings.statistics
                     enabled: player.loaded
                     onTriggered: statistics.open()
                 }
@@ -1462,7 +1467,7 @@ ApplicationWindow {
                 glyph: "M3 6H8 M12 6H21 M8 4H12V8H8Z M3 17H13 M17 17H21 M13 15H17V19H13Z"
                 action: Action {
                     text: qsTr("Preferences…")
-                    shortcut: "Ctrl+,"
+                    shortcut: window.bindings.preferences
                     onTriggered: preferences.open()
                 }
             }
@@ -1570,7 +1575,7 @@ ApplicationWindow {
                     CommandItem {
                         objectName: "contextBookmark"
                         text: bookmarkAction.text
-                        hint: bookmarkAction.shortcut
+                        hint: ShortcutKeys.display(window.bindings.bookmark)
                         glyph: bookmarkAction.glyph
                         enabled: player.canBookmark
                         onTriggered: window.saveMoment(videoMenu.positionMs)

@@ -1,4 +1,5 @@
 #include "PlayerController.h"
+#include "ShortcutKeys.h"
 #include "VideoStall.h"
 
 #include <cmath>
@@ -383,6 +384,29 @@ private slots:
         QCOMPARE(options.value("gifMode").toString(), "custom");
         QCOMPARE(options.value("gifPath").toString(), folder);
         QCOMPARE(restored.fileUrl(folder, "movie.gif").toLocalFile(), folder + "/movie.gif");
+    }
+
+    void shortcutOverridesSurviveRestartAndRejectCollisions()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto path = folder.filePath("player.ini");
+        const QVariantMap overrides{{"mute", "Space"}, {"play", "M"}, {"fullscreen", ""}};
+        {
+            PlayerLibrary library;
+            library.load(path);
+            library.setOptions({{"shortcuts", overrides}});
+        }
+        PlayerLibrary restored;
+        restored.load(path);
+        QCOMPARE(restored.options().value("shortcuts").toMap(), overrides);
+        for (const QString &invalid : QStringList{"m", "Esc", "Tab", "Alt+Up", "Ctrl+K, Ctrl+C", "invalid"}) {
+            restored.setOptions({{"shortcuts", QVariantMap{{"play", invalid}}}});
+            QVERIFY(restored.options().value("shortcuts").toMap().isEmpty());
+        }
+        ShortcutKeys keys;
+        QCOMPARE(keys.capture(Qt::Key_K, Qt::ControlModifier), "Ctrl+K");
+        QVERIFY(keys.capture(Qt::Key_Down, Qt::AltModifier).isEmpty());
     }
 
     void interfaceScaleValidatesAndSurvivesRestart()

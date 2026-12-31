@@ -15,7 +15,8 @@ Dialog {
     signal subtitlesRequested()
     readonly property var library: player.library
     readonly property var sections: [qsTr("General"), qsTr("Appearance"), qsTr("Playback"),
-                                     qsTr("Save locations")].concat(clipPage ? [qsTr("Meme clips")] : [])
+                                     qsTr("Save locations")].concat(clipPage ? [qsTr("Meme clips")] : [], [qsTr("Shortcuts")])
+    readonly property int shortcutSection: sections.length - 1
     property int section: 0
     property var draft: ({})
     property bool closeAfterApply: false
@@ -53,6 +54,11 @@ Dialog {
         change(key + "Path", "")
     }
     function resetSection() {
+        if (section === shortcutSection) {
+            change("shortcuts", {})
+            shortcutEditor.item?.cancelCapture()
+            return
+        }
         switch (section) {
         case 0: change("recent", true); change("resume", true); break
         case 1:
@@ -403,9 +409,27 @@ Dialog {
                     }
                 }
                 Loader {
+                    id: shortcutEditor
+                    Layout.fillWidth: true
+                    visible: prefs.section === prefs.shortcutSection
+                    active: visible && prefs.visible
+                    sourceComponent: ShortcutEditor {
+                        overrides: prefs.draft.shortcuts ?? ({})
+                        onEdited: values => prefs.change("shortcuts", values)
+                        onReveal: row => {
+                            const view = scroll.contentItem
+                            const y = row.mapToItem(view.contentItem, 0, 0).y
+                            if (y < view.contentY)
+                                view.contentY = y
+                            else if (y + row.height > view.contentY + view.height)
+                                view.contentY = y + row.height - view.height
+                        }
+                    }
+                }
+                Loader {
                     id: clipLoader
                     Layout.fillWidth: true
-                    visible: prefs.section === 4
+                    visible: !!prefs.clipPage && prefs.section === 4
                     sourceComponent: prefs.clipPage
                     onLoaded: item.dialog = prefs
                 }

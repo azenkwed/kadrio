@@ -192,7 +192,11 @@ Choose **Media → Saved playlists** to save the current queue under a new name.
 
 ## Keyboard shortcuts
 
-Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the playlist has focus.
+Open **View → Preferences → Shortcuts** to customise the 34 player commands. Select a shortcut button and press a key, optionally with modifiers. **Esc** cancels recording. **Backspace** clears a binding. If another command already uses the shortcut, Kadrio names that command and keeps both assignments unchanged. Clear the old assignment first to move a shortcut.
+
+Choose **Reset** for one command or **Restore section defaults** for all shortcuts. **Apply** or **OK** saves the changes immediately. **Cancel** discards edits since the last Apply. Stop and Picture-in-picture start unassigned.
+
+The table shows the defaults. Use **Command** instead of **Ctrl** on macOS. Escape and the playlist editing keys in the last three rows stay reserved.
 
 | Shortcut | Action |
 | --- | --- |
@@ -213,6 +217,9 @@ Use **Command** instead of **Ctrl** on macOS. The last three rows apply when the
 | Ctrl+Shift+T | Adjust subtitle timing and text appearance |
 | V | Hide or show loaded subtitles |
 | Ctrl+I | Show file details |
+| Ctrl+G | Go to time |
+| Ctrl+= / Ctrl+− / Ctrl+0 | Zoom in, zoom out or reset zoom |
+| Ctrl+J | Show playback statistics |
 | Ctrl+L | Show or hide the playlist |
 | Ctrl+B | Bookmark the current position |
 | Ctrl+Shift+B | Browse, rename or delete bookmarks |

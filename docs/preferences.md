@@ -1,6 +1,6 @@
 # Preferences, export folders and themes
 
-Basic and Pro share eleven interface languages and three appearance choices.
+Basic and Pro share eleven interface languages, six theme options and customisable keyboard shortcuts.
 
 Someone watching a film on a network drive should be able to save GIFs to a local folder, send audio to Music and keep video exports beside the film. They should set these choices once and still be able to change the destination for a single export.
 
@@ -11,10 +11,11 @@ Expand **View → Preferences…** (`Ctrl+,`) into one resizable dialog. Keep pl
 | Section | Controls |
 |---|---|
 | General | Resume unfinished files, remember the last 10 files, clear history |
-| Appearance | Language dropdown, theme dropdown and a preview of the player controls |
+| Appearance | Language, theme, interface scale and a preview of the player controls |
 | Playback | Preferred audio and subtitle languages, hardware decoding, current decoder and links to the audio, picture and subtitle controls |
 | Save locations | Screenshot folder in both editions, plus export folders in Pro |
 | Meme clips (Pro) | Starting format, crop shape, duration, quality and MP4 audio |
+| Shortcuts | Assign, clear or restore shortcuts for player commands |
 
 Use **Apply**, **OK** and **Cancel**. Apply saves and stays open. OK saves and closes. Cancel, Escape and closing the window discard changes since the last Apply. **Restore section defaults** resets the visible section in the draft. Confirm history deletion separately, including when disabling history would erase entries. Resetting preferences must never delete exported files.
 
@@ -60,6 +61,12 @@ The **Theme** dropdown offers **Kadrio Dark** (`kadrio-dark`), **Kadrio Light** 
 **Interface scale** stores a percentage from 75 to 200 in `interfaceScale`. Missing or invalid settings use 100%. The player previews the size immediately and fits its controls to a minimum logical workspace of 720 × 450. Menus and dialogs can limit enlargement independently. Resizing the window leaves the saved percentage intact. Native dialogs use the operating system’s scale.
 
 Populate the dropdown from a shared theme list. Define colors for backgrounds, text, controls, selection, focus, accents and errors in one palette used by the player and Pro dialogs. Selections preview immediately and revert on Cancel. Themes affect the interface only. Video color, subtitles, exported captions and native system dialogs keep their own appearance.
+
+## Shortcuts
+
+Use one key combination per command. The editor checks the draft for duplicate bindings, including commands that are currently disabled. Escape cancels capture and Backspace removes the current binding. Apply updates menu hints and active commands together. Restoring section defaults clears the overrides when applied.
+
+Store differences from the defaults by command ID in `shortcuts` using Qt portable key names. An empty string disables a binding. Ignore unknown command IDs. Fall back to the default set if a saved assignment is invalid or conflicts with another command.
 
 ## Meme clip defaults
 

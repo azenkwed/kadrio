@@ -50,6 +50,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 set(player_qml
     desktop/qml/Main.qml
     desktop/qml/PreferencesDialog.qml
+    desktop/qml/ShortcutEditor.qml
     desktop/qml/DestinationPicker.qml
     desktop/qml/Theme.qml
     desktop/qml/PlayerSurface.qml
@@ -92,6 +93,7 @@ qt_add_qml_module(kadrio_ui STATIC
     RESOURCES desktop/qml/sharpen.frag.qsb ${language_tables}
     SOURCES desktop/qt/PlayerController.h desktop/qt/PlayerController.cpp
             desktop/qt/PlayerLibrary.h desktop/qt/PlayerLibrary.cpp
+            desktop/qt/ShortcutKeys.h desktop/qt/ShortcutKeys.cpp
             desktop/qt/Subtitles.h desktop/qt/Subtitles.cpp
             desktop/qt/SubtitleRenderer.h desktop/qt/SubtitleRenderer.cpp desktop/qt/SubtitleLayer.h
             desktop/qt/AudioOutput.h desktop/qt/AudioOutput.cpp

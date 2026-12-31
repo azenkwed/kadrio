@@ -6,7 +6,7 @@ MenuItem {
     id: command
 
     property string glyph: subMenu?.glyph ?? action?.glyph ?? ""
-    property string hint: action?.shortcut || ""
+    property string hint: ShortcutKeys.display(action?.shortcut || "")
 
     implicitHeight: 32
     horizontalPadding: 10

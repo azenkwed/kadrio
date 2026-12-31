@@ -1,4 +1,5 @@
 #include "PlayerLibrary.h"
+#include "ShortcutKeys.h"
 #include <QCoreApplication>
 #include <algorithm>
 #include <QDir>
@@ -149,7 +150,9 @@ void PlayerLibrary::setOptions(const QVariantMap &options)
         else
             m_options[key] = value;
     };
-    validate("section", 0, 4);
+    if (m_options.contains("shortcuts"))
+        m_options["shortcuts"] = ShortcutKeys::validated(m_options.value("shortcuts").toMap());
+    validate("section", 0, 5);
     validate("interfaceScale", 75, 200);
     validate("clipSeconds", 2, 10);
     validate("clipQuality", 0, 2);
