@@ -45,6 +45,12 @@ QVariantMap ShortcutKeys::defaults()
 }
 
 namespace {
+#ifdef Q_OS_MACOS
+// Portable Ctrl maps to Command on macOS. Settings validation also runs
+// without a GUI, where platform StandardKey lookups are unavailable.
+constexpr QKeyCombination quitKey(Qt::ControlModifier, Qt::Key_Q);
+#endif
+
 QString portableShortcut(QKeyCombination combination)
 {
     const auto modifiers = combination.keyboardModifiers();
@@ -76,7 +82,7 @@ QString portableShortcut(QKeyCombination combination)
     }
     const QKeySequence sequence(combination);
 #ifdef Q_OS_MACOS
-    if (sequence == QKeySequence(QKeySequence::Quit))
+    if (combination == quitKey)
         return {};
 #endif
     const auto text = sequence.toString(QKeySequence::PortableText);
@@ -109,7 +115,7 @@ QVariantMap ShortcutKeys::validated(const QVariantMap &overrides)
             auto sequence = QKeySequence::fromString(text, QKeySequence::PortableText);
 #ifdef Q_OS_MACOS
             // Discard just the old conflicting override, preserving unrelated edits.
-            if (sequence == QKeySequence(QKeySequence::Quit)) {
+            if (sequence.count() == 1 && sequence[0] == quitKey) {
                 sequence = QKeySequence::fromString(it.value().toString(), QKeySequence::PortableText);
                 if (sequence.isEmpty())
                     continue;

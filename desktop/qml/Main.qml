@@ -599,7 +599,7 @@ ApplicationWindow {
         // Keep Quit available even when the picture-in-picture window has focus.
         objectName: "macQuitShortcut"
         context: Qt.ApplicationShortcut
-        sequence: Qt.platform.os === "osx" ? StandardKey.Quit : ""
+        sequence: Qt.platform.os === "osx" ? "Ctrl+Q" : ""
         onActivated: {
             if (window.close() && pipWindow.visible)
                 pipWindow.close()
