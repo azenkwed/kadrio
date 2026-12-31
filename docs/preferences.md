@@ -57,6 +57,8 @@ Each Pro export row offers its initial choice, **Beside source** and **Choose fo
 
 The **Theme** dropdown offers **Kadrio Dark** (`kadrio-dark`), **Kadrio Light** (`kadrio-light`), **Follow system appearance** (`system`), **Midnight Black** (`midnight-black`), **Ocean Blue** (`ocean-blue`) and **High Contrast** (`high-contrast`). System mode follows Qt’s colour scheme changes. Dark is the default and the fallback for unknown schemes or saved IDs.
 
+**Interface scale** stores a percentage from 75 to 200 in `interfaceScale`. Missing or invalid settings use 100%. The player previews the size immediately and fits its controls to a minimum logical workspace of 720 × 450. Menus and dialogs can limit enlargement independently. Resizing the window leaves the saved percentage intact. Native dialogs use the operating system’s scale.
+
 Populate the dropdown from a shared theme list. Define colors for backgrounds, text, controls, selection, focus, accents and errors in one palette used by the player and Pro dialogs. Selections preview immediately and revert on Cancel. Themes affect the interface only. Video color, subtitles, exported captions and native system dialogs keep their own appearance.
 
 ## Meme clip defaults

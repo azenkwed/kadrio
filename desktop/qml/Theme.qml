@@ -11,6 +11,15 @@ QtObject {
         { id: "high-contrast", name: qsTr("High Contrast") }
     ]
     property string selected: "kadrio-dark"
+    property int scalePercent: 100
+
+    function fitScale(area, logicalWidth, logicalHeight) {
+        if (!area || !area.width || !area.height)
+            return 1
+        return Math.min(scalePercent / 100, Math.max(1, Math.min(
+            area.width / Math.max(1, logicalWidth), area.height / Math.max(1, logicalHeight))))
+    }
+
     property int systemScheme: Qt.styleHints.colorScheme
     readonly property var colors: {
         switch (selected) {

@@ -385,6 +385,24 @@ private slots:
         QCOMPARE(restored.fileUrl(folder, "movie.gif").toLocalFile(), folder + "/movie.gif");
     }
 
+    void interfaceScaleValidatesAndSurvivesRestart()
+    {
+        QTemporaryDir folder;
+        QVERIFY(folder.isValid());
+        const auto settings = folder.filePath("player.ini");
+        for (int scale : {74, 75, 100, 125, 200, 201}) {
+            {
+                PlayerLibrary library;
+                library.load(settings);
+                library.setOptions({{"interfaceScale", scale}});
+            }
+            PlayerLibrary restored;
+            restored.load(settings);
+            QCOMPARE(restored.options().value("interfaceScale", 100).toInt(),
+                     scale < 75 || scale > 200 ? 100 : scale);
+        }
+    }
+
     void appearanceChoiceSurvivesRestart()
     {
         QTemporaryDir folder;

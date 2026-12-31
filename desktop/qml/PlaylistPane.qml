@@ -61,6 +61,8 @@ Rectangle {
                 checked: pane.kind !== ""
                 onClicked: filters.popup()
                 Menu {
+                    transformOrigin: Popup.TopLeft
+                    scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
                     id: filters
                     objectName: "playlistFilters"
                     CommandItem {
@@ -90,6 +92,8 @@ Rectangle {
                 enabled: !pane.filtered && !pane.controller.addingFolder && playlist.count > 1
                 onClicked: sorting.popup()
                 Menu {
+                    transformOrigin: Popup.TopLeft
+                    scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
                     id: sorting
                     objectName: "playlistSortMenu"
                     CommandItem {
@@ -372,6 +376,8 @@ Rectangle {
                     path: "M5 12H6 M11.5 12H12.5 M18 12H19"
                     onClicked: options.popup()
                     Menu {
+                        transformOrigin: Popup.TopLeft
+                        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
                         id: options
                         width: 240
                         objectName: "itemMenu"

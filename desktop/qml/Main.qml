@@ -11,6 +11,7 @@ ApplicationWindow {
     height: 660
     minimumWidth: 720
     minimumHeight: 450
+    readonly property real interfaceScale: Theme.fitScale(window, minimumWidth, minimumHeight)
     visible: true
     title: hasItem ? player.currentName + " — " + Qt.application.name
                    : Qt.application.name
@@ -41,6 +42,7 @@ ApplicationWindow {
             player.library.applyLanguage(window)
             Qt.uiLanguage = player.library.uiLanguage
             Theme.selected = player.library.options.theme
+            Theme.scalePercent = player.library.options.interfaceScale ?? 100
         }
     }
 
@@ -109,6 +111,7 @@ ApplicationWindow {
         onAccepted: enqueue ? player.enqueueFiles(selectedFiles) : player.openFiles(selectedFiles)
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: networkPicker
         objectName: "networkStreamDialog"
         title: qsTr("Open network stream")
@@ -173,6 +176,7 @@ ApplicationWindow {
         y: 24
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: bookmarkName
         objectName: "bookmarkNameDialog"
         property string bookmarkId
@@ -301,6 +305,7 @@ ApplicationWindow {
         }
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: screenshotResult
         title: qsTr("Screenshot")
         parent: Overlay.overlay
@@ -355,6 +360,7 @@ ApplicationWindow {
         onTriggered: pictureSettings.open()
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: pictureSettings
         objectName: "pictureSettings"
         title: qsTr("Picture controls")
@@ -416,6 +422,7 @@ ApplicationWindow {
         onTriggered: subtitleSettings.open()
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: subtitleSettings
         objectName: "subtitleSettings"
         title: qsTr("Subtitle timing and style")
@@ -618,6 +625,7 @@ ApplicationWindow {
         onTriggered: player.shuffle = checked
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: jumpDialog
         objectName: "jumpDialog"
         title: qsTr("Go to time")
@@ -740,6 +748,7 @@ ApplicationWindow {
         onTriggered: audioSettings.open()
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: audioSettings
         objectName: "audioSettings"
         title: qsTr("Audio output and sync")
@@ -851,6 +860,7 @@ ApplicationWindow {
         onTriggered: inspector.open()
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: statistics
         objectName: "playbackStatistics"
         title: qsTr("Playback statistics")
@@ -909,6 +919,7 @@ ApplicationWindow {
         }
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: aboutDialog
         objectName: "aboutDialog"
         title: qsTr("About %1").arg(Qt.application.name)
@@ -985,6 +996,7 @@ ApplicationWindow {
         onSubtitlesRequested: subtitleSettings.open()
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: savedLists
         objectName: "savedLists"
         title: qsTr("Saved playlists")
@@ -1056,6 +1068,7 @@ ApplicationWindow {
             }
         }
         Dialog {
+            scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
             id: deleteList
             implicitWidth: Math.min(window.width - 40, 440)
             parent: Overlay.overlay
@@ -1069,11 +1082,15 @@ ApplicationWindow {
         }
     }
     component CommandMenu: Menu {
+        transformOrigin: Popup.TopLeft
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         width: 304
         delegate: CommandItem {}
     }
 
     component SpeedMenu: Menu {
+        transformOrigin: Popup.TopLeft
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: speedMenu
         readonly property string glyph: "M3 18A10 10 0 1 1 21 18 M12 14L18 8 M5 18H19"
         title: qsTr("Speed (%1×)").arg(player.speed)
@@ -1147,6 +1164,15 @@ ApplicationWindow {
     }
 
     menuBar: MenuBar {
+        id: mainBar
+        height: implicitHeight * menuItems.scale
+        contentItem: Row {
+            id: menuItems
+            transformOrigin: Item.TopLeft
+            scale: Math.min(window.interfaceScale, mainBar.width / Math.max(1, implicitWidth))
+            spacing: mainBar.spacing
+            Repeater { model: mainBar.contentModel }
+        }
         visible: !window.fullScreen
         CommandMenu {
             id: mediaMenu
@@ -1291,6 +1317,8 @@ ApplicationWindow {
                 }
             }
             Menu {
+                transformOrigin: Popup.TopLeft
+                scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
                 id: repeatMenu
                 readonly property string glyph: "M4 11V8Q4 6 6 6H20L17 3 M20 13V16Q20 18 18 18H4L7 21 M20 6L17 9 M4 18L7 15"
                 objectName: "repeatMenu"
@@ -1477,7 +1505,12 @@ ApplicationWindow {
             sideTab = -1
     }
     RowLayout {
-        anchors.fill: parent
+        id: workspace
+        objectName: "playerWorkspace"
+        transformOrigin: Item.TopLeft
+        scale: window.interfaceScale
+        width: parent.width / scale
+        height: parent.height / scale
         spacing: 0
 
         PlayerViewport {
@@ -1566,9 +1599,12 @@ ApplicationWindow {
                     MenuSeparator { implicitHeight: 7 }
                     CommandItem { action: detailsAction }
                 }
-                anchors.fill: parent
-                anchors.bottomMargin: window.fullScreen ? 0 : controls.height
-                overlayHeight: window.fullScreen && window.showControls ? controls.height : 0
+                // Keep the video, sharpening texture and subtitles at viewport resolution.
+                transformOrigin: Item.TopLeft
+                scale: player.hasVideo ? 1 / workspace.scale : 1
+                width: parent.width / scale
+                height: (parent.height - (window.fullScreen ? 0 : controls.height)) / scale
+                overlayHeight: window.fullScreen && window.showControls ? controls.height / scale : 0
                 controller: player
                 openFilesAction: openAction
                 playDemoAction: demoAction
@@ -1874,8 +1910,8 @@ ApplicationWindow {
             objectName: "sidePanel"
             visible: window.sideTab >= 0
             color: Theme.colors.window
-            readonly property real defaultWidth: Math.min(320, window.width * 0.32)
-            readonly property real maxWidth: Math.min(640, window.width - 400)
+            readonly property real defaultWidth: Math.min(320, workspace.width * 0.32)
+            readonly property real maxWidth: Math.min(640, workspace.width - 400)
             property real requestedWidth: 0
             Layout.preferredWidth: Math.min(maxWidth, requestedWidth || defaultWidth)
             Layout.fillHeight: true
@@ -1890,12 +1926,12 @@ ApplicationWindow {
                 property real startX
                 property real startWidth
                 onPressed: mouse => {
-                    startX = mapToItem(window.contentItem, mouse.x, mouse.y).x
+                    startX = mapToItem(workspace, mouse.x, mouse.y).x
                     startWidth = sidePanel.width
                 }
                 onPositionChanged: mouse => {
                     if (!pressed) return
-                    const x = mapToItem(window.contentItem, mouse.x, mouse.y).x
+                    const x = mapToItem(workspace, mouse.x, mouse.y).x
                     sidePanel.requestedWidth = Math.max(230, Math.min(sidePanel.maxWidth, startWidth + startX - x))
                 }
                 onDoubleClicked: sidePanel.requestedWidth = 0

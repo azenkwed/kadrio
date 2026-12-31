@@ -150,6 +150,7 @@ void PlayerLibrary::setOptions(const QVariantMap &options)
             m_options[key] = value;
     };
     validate("section", 0, 4);
+    validate("interfaceScale", 75, 200);
     validate("clipSeconds", 2, 10);
     validate("clipQuality", 0, 2);
     validate("clipFormat", 0, 1);

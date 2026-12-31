@@ -143,6 +143,7 @@ Main {
         }
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: confirmQuit
         width: 440
         anchors.centerIn: Overlay.overlay

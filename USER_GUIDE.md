@@ -152,6 +152,8 @@ For example, to keep GIFs from a network drive on your computer, select **Browse
 
 Under **Preferences → Appearance → Theme**, choose **Kadrio Dark** (the default), **Kadrio Light**, **Follow system appearance**, **Midnight Black**, **Ocean Blue** or **High Contrast**. The player previews your choice immediately. **Apply** saves it and **Cancel** restores your last saved theme. System mode follows changes reported by the operating system and uses Dark if no preference is available. The theme leaves video, subtitles and exported clips unchanged.
 
+Under **Preferences → Appearance → Interface scale**, use **−** and **+** or the up and down arrow keys to preview sizes from 75% to 200% in steps of 5%. **Apply** saves the size, **Cancel** restores it and **Restore section defaults** resets Appearance to 100% with the default theme and language. Smaller windows and dialogs limit enlargement to keep controls in reach. Enlarge the window to make more room. Video zoom remains independent.
+
 **Midnight Black** pairs black surfaces with warm orange controls. **Ocean Blue** uses navy panels and turquoise controls. **High Contrast** uses white text, yellow accents and opaque black playback controls.
 
 **Playback** contains hardware decoding and links to audio, picture and subtitle controls.

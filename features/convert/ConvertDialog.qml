@@ -5,6 +5,7 @@ import QtQuick.Dialogs as Dialogs
 import QtQuick.Layouts
 
 Dialog {
+    scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
     id: panel
 
     required property WebmConverter job

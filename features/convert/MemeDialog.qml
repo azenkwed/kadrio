@@ -7,6 +7,7 @@ import QtQuick.Dialogs as Dialogs
 import QtMultimedia
 
 Dialog {
+    scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
     id: editor
     required property PlayerController player
     required property WebmConverter job

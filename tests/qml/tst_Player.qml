@@ -33,6 +33,57 @@ TestCase {
         }
     }
 
+    function test_interfaceScalePreviewsFitsAndRestores() {
+        const window = launch()
+        const player = window.playback
+        const prefs = findChild(window, "preferences")
+        const spin = findChild(window, "interfaceScale")
+        const workspace = findChild(window, "playerWorkspace")
+        player.library.options = {theme: "kadrio-dark", language: "en"}
+        player.playDemo()
+        prefs.open()
+        tryCompare(prefs, "opened", true)
+        prefs.section = 1
+        compare(spin.value, 100)
+        const barHeight = window.menuBar.height
+        spin.forceActiveFocus()
+        for (let i = 0; i < 6; ++i)
+            keyClick(Qt.Key_Down)
+        compare(spin.value, 75)
+        compare(workspace.scale, 0.75)
+        verify(window.menuBar.height < barHeight)
+        compare(prefs.scale, 0.75)
+        keyClick(Qt.Key_Escape)
+        tryCompare(prefs, "visible", false)
+        tryCompare(workspace, "scale", 1)
+
+        prefs.open()
+        tryCompare(prefs, "opened", true)
+        spin.forceActiveFocus()
+        for (let i = 0; i < 21; ++i)
+            keyClick(Qt.Key_Up)
+        compare(spin.value, 200)
+        findChild(window, "applyPreferences").click()
+        compare(player.library.options.interfaceScale, 200)
+        window.width = window.minimumWidth
+        window.height = window.minimumHeight
+        tryCompare(workspace, "scale", 1)
+        verify(prefs.width * prefs.scale <= window.width)
+        verify(prefs.height * prefs.scale <= window.height)
+        window.width = 1440
+        window.height = 900
+        tryCompare(workspace, "scale", 2)
+        fuzzyCompare(workspace.width * workspace.scale, window.contentItem.width, 1)
+        prefs.resetSection()
+        compare(spin.value, 100)
+        compare(workspace.scale, 1)
+        prefs.close()
+        tryCompare(prefs, "visible", false)
+        tryCompare(workspace, "scale", 2)
+        verify(player.playing)
+        player.library.options = {theme: "kadrio-dark", language: "system"}
+    }
+
     function test_themePreviewCancelApplyAndSystemChanges() {
         const window = launch()
         const player = window.playback
@@ -394,6 +445,14 @@ TestCase {
         tryVerify(() => player.videoSink.videoSize.width > 0)
         zoomIn.trigger()
         compare(picture.scale, 1.25)
+        const saved = Object.assign({}, player.library.options)
+        player.library.options = Object.assign({}, saved, {interfaceScale: 125})
+        tryCompare(surface, "scale", 0.8)
+        fuzzyCompare(surface.width, surface.parent.width * 1.25, 1)
+        compare(picture.scale, 1.25)
+        verify(player.paused)
+        player.library.options = saved
+        tryCompare(surface, "scale", 1)
         findChild(window, "zoomOut").trigger()
         compare(picture.scale, 1)
         for (let i = 0; i < 12; ++i) zoomIn.trigger()

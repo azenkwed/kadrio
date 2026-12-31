@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs as Dialogs
 
 Dialog {
+    scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
     id: prefs
     required property PlayerController player
     required property var exportRows
@@ -39,6 +40,7 @@ Dialog {
     }
     onClosed: {
         Theme.selected = library.options.theme || "kadrio-dark"
+        Theme.scalePercent = library.options.interfaceScale ?? 100
         library.options = Object.assign({}, library.options, {section: section})
     }
     function change(key, value) {
@@ -57,6 +59,8 @@ Dialog {
             change("language", "system")
             change("theme", Theme.themes[0].id)
             Theme.selected = draft.theme
+            change("interfaceScale", 100)
+            Theme.scalePercent = 100
             break
         case 2:
             change("hardware", true)
@@ -122,6 +126,7 @@ Dialog {
         }
     }
     Dialog {
+        scale: Theme.fitScale(Overlay.overlay, width + 16, height + 16)
         id: confirmHistory
         objectName: "confirmHistory"
         parent: Overlay.overlay
@@ -233,6 +238,29 @@ Dialog {
                             prefs.change("theme", model[index].id)
                             Theme.selected = model[index].id
                         }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label { text: qsTr("Interface scale"); Layout.fillWidth: true; wrapMode: Text.Wrap }
+                        SpinBox {
+                            objectName: "interfaceScale"
+                            Accessible.name: qsTr("Interface scale")
+                            from: 75
+                            to: 200
+                            stepSize: 5
+                            value: prefs.draft.interfaceScale ?? 100
+                            textFromValue: value => value + "%"
+                            onValueModified: {
+                                prefs.change("interfaceScale", value)
+                                Theme.scalePercent = value
+                            }
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        visible: Theme.scalePercent > Math.round(prefs.ApplicationWindow.window?.interfaceScale * 100)
+                        text: qsTr("Enlarge the window to use the full scale.")
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -410,8 +438,8 @@ Dialog {
                 onPositionChanged: mouse => {
                     if (!pressed) return
                     const p = mapToGlobal(mouse.x, mouse.y)
-                    prefs.preferredWidth = Math.max(690, initial.width + 2 * (p.x - origin.x))
-                    prefs.preferredHeight = Math.max(390, initial.height + 2 * (p.y - origin.y))
+                    prefs.preferredWidth = Math.max(690, initial.width + 2 * (p.x - origin.x) / prefs.scale)
+                    prefs.preferredHeight = Math.max(390, initial.height + 2 * (p.y - origin.y) / prefs.scale)
                 }
             }
         }
