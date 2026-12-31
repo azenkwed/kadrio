@@ -405,6 +405,11 @@ private slots:
             QVERIFY(restored.options().value("shortcuts").toMap().isEmpty());
         }
         ShortcutKeys keys;
+#ifdef Q_OS_MACOS
+        QVERIFY(keys.capture(Qt::Key_Q, Qt::ControlModifier).isEmpty());
+        const QVariantMap retained{{"mute", "Ctrl+K"}};
+        QCOMPARE(ShortcutKeys::validated({{"play", "Ctrl+Q"}, {"mute", "Ctrl+K"}}), retained);
+#endif
         QCOMPARE(keys.capture(Qt::Key_K, Qt::ControlModifier), "Ctrl+K");
         QVERIFY(keys.capture(Qt::Key_Down, Qt::AltModifier).isEmpty());
     }

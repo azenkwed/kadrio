@@ -646,6 +646,29 @@ TestCase {
         verify(!previous.enabled && !next.enabled)
     }
 
+    function test_macQuitFromPictureInPicture() {
+        const window = launch()
+        const quit = findChild(window, "macQuitShortcut")
+        if (Qt.platform.os !== "osx") {
+            compare(quit.sequence, "")
+            quit.sequence = "Ctrl+Q"
+        }
+        window.playback.playDemo()
+        const pip = findChild(window, "pictureInPicture")
+        pip.show()
+        pip.requestActivate()
+        tryCompare(pip, "active", true)
+        // A pending Pro queue can veto the close until the user confirms.
+        function vetoClose(event) { event.accepted = false }
+        window.closing.connect(vetoClose)
+        keyClick(Qt.Key_Q, Qt.ControlModifier)
+        verify(window.visible && pip.visible)
+        window.closing.disconnect(vetoClose)
+        keyClick(Qt.Key_Q, Qt.ControlModifier)
+        tryCompare(window, "visible", false)
+        tryCompare(pip, "visible", false)
+    }
+
     function test_fullscreenKeepsKeyboardFocusVisible() {
         const window = launch()
         window.playback.playDemo()

@@ -75,6 +75,10 @@ QString portableShortcut(QKeyCombination combination)
         break;
     }
     const QKeySequence sequence(combination);
+#ifdef Q_OS_MACOS
+    if (sequence == QKeySequence(QKeySequence::Quit))
+        return {};
+#endif
     const auto text = sequence.toString(QKeySequence::PortableText);
     return QKeySequence::fromString(text, QKeySequence::PortableText) == sequence ? text : QString{};
 }
@@ -102,7 +106,15 @@ QVariantMap ShortcutKeys::validated(const QVariantMap &overrides)
             return {};
         QString text = value.toString();
         if (!text.isEmpty()) {
-            const auto sequence = QKeySequence::fromString(text, QKeySequence::PortableText);
+            auto sequence = QKeySequence::fromString(text, QKeySequence::PortableText);
+#ifdef Q_OS_MACOS
+            // Discard just the old conflicting override, preserving unrelated edits.
+            if (sequence == QKeySequence(QKeySequence::Quit)) {
+                sequence = QKeySequence::fromString(it.value().toString(), QKeySequence::PortableText);
+                if (sequence.isEmpty())
+                    continue;
+            }
+#endif
             if (sequence.count() != 1)
                 return {};
             text = portableShortcut(sequence[0]);

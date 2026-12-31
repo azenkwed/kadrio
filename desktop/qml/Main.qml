@@ -596,6 +596,16 @@ ApplicationWindow {
     }
     readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
     Shortcut {
+        // Keep Quit available even when the picture-in-picture window has focus.
+        objectName: "macQuitShortcut"
+        context: Qt.ApplicationShortcut
+        sequence: Qt.platform.os === "osx" ? StandardKey.Quit : ""
+        onActivated: {
+            if (window.close() && pipWindow.visible)
+                pipWindow.close()
+        }
+    }
+    Shortcut {
         sequence: window.bindings.slower
         enabled: player.speed > 0.5
         onActivated: player.speed -= 0.25

@@ -192,6 +192,8 @@ Choose **Media → Saved playlists** to save the current queue under a new name.
 
 ## Keyboard shortcuts
 
+On macOS, press **⌘Q** or choose **Quit** from the Kadrio or Kadrio Pro application menu. This shortcut stays reserved, including in picture-in-picture. If Pro has unfinished conversions, choose **Keep open** or **Save queue and quit**.
+
 Open **View → Preferences → Shortcuts** to customise the 34 player commands. Select a shortcut button and press a key, optionally with modifiers. **Esc** cancels recording. **Backspace** clears a binding. If another command already uses the shortcut, Kadrio names that command and keeps both assignments unchanged. Clear the old assignment first to move a shortcut.
 
 Choose **Reset** for one command or **Restore section defaults** for all shortcuts. **Apply** or **OK** saves the changes immediately. **Cancel** discards edits since the last Apply. Stop and Picture-in-picture start unassigned.
