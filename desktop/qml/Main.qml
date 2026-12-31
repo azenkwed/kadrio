@@ -222,6 +222,8 @@ ApplicationWindow {
         ListView {
             id: bookmarkList
             objectName: "bookmarkList"
+            Accessible.role: Accessible.List
+            Accessible.name: qsTr("Bookmarks")
             Layout.fillWidth: true
             Layout.fillHeight: true
             model: player.library.bookmarks
@@ -257,12 +259,14 @@ ApplicationWindow {
                         objectName: "clipBookmark"
                         visible: window.canCreateClip
                         text: qsTr("Create meme clip from this bookmark")
+                        Accessible.name: text + ", " + mark.Accessible.name
                         path: window.clipGlyph
                         onClicked: window.createClipRequested(mark.modelData.position)
                     }
                     IconButton {
                         objectName: "renameBookmark"
                         text: qsTr("Rename bookmark")
+                        Accessible.name: text + ", " + mark.Accessible.name
                         path: "M4 20L5 15L17 3L21 7L9 19Z M14 6L18 10"
                         onClicked: {
                             bookmarkName.bookmarkId = mark.modelData.id
@@ -273,6 +277,7 @@ ApplicationWindow {
                     IconButton {
                         objectName: "deleteBookmark"
                         text: qsTr("Delete bookmark")
+                        Accessible.name: text + ", " + mark.Accessible.name
                         path: "M4 7H20 M9 7V4H15V7 M7 7L8 20H16L17 7 M10 11V17 M14 11V17"
                         onClicked: player.removeBookmark(mark.index)
                     }

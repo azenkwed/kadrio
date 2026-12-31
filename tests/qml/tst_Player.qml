@@ -786,6 +786,17 @@ TestCase {
         const list = findChild(window, "bookmarkList")
         tryCompare(list, "visible", true)
         tryVerify(() => !!list.itemAtIndex(0))
+        function verifyBookmarkActions() {
+            const mark = list.itemAtIndex(0)
+            for (const action of ["renameBookmark", "deleteBookmark", "clipBookmark"]) {
+                const button = findChild(mark, action)
+                const label = button.Accessible.name
+                verify(label.includes(button.text), action)
+                verify(label.includes(mark.text), action)
+                verify(label.includes(mark.timestamp), action)
+            }
+        }
+        verifyBookmarkActions()
         compare(findChild(list.itemAtIndex(0), "clipBookmark").visible, !!findChild(window, "memeAction"))
         findChild(list.itemAtIndex(0), "renameBookmark").click()
         const rename = findChild(window, "bookmarkNameDialog")
@@ -793,6 +804,7 @@ TestCase {
         findChild(window, "bookmarkName").text = "Scene"
         rename.accept()
         tryVerify(() => list.itemAtIndex(0)?.text.includes("Scene") === true)
+        verifyBookmarkActions()
         list.itemAtIndex(0).click()
         tryCompare(player, "positionMs", 4000)
         verify(player.paused)
