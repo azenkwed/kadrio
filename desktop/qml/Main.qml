@@ -53,6 +53,7 @@ ApplicationWindow {
     readonly property bool hasItem: player.currentIndex >= 0
     readonly property bool fullScreen: visibility === Window.FullScreen
     readonly property bool showControls: !fullScreen || reveal.running || volume.pressed || timeline.pressed
+                                         || (controls.activeFocus && activeFocusControl?.visualFocus === true)
     property string updateStatus: ""
     property string latestVersion: ""
     property string screenshotStatus: ""
@@ -1672,6 +1673,20 @@ ApplicationWindow {
                 }
             }
 
+            // Keep a place in the tab order while the transport is hidden.
+            Control {
+                visible: !window.showControls || activeFocus
+                focusPolicy: Qt.TabFocus
+                Accessible.ignored: true
+                onVisualFocusChanged: {
+                    if (!visualFocus) return
+                    const reason = focusReason
+                    reveal.restart()
+                    const first = timeline.enabled ? timeline : openButton
+                    const target = reason === Qt.BacktabFocusReason ? fullscreenButton : first
+                    target.forceActiveFocus(reason)
+                }
+            }
             FocusScope {
                 id: controls
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -1782,6 +1797,7 @@ ApplicationWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 4
                             IconButton {
+                                id: openButton
                                 visible: transport.width >= 440
                                 action: openAction
                                 path: openAction.glyph
@@ -1901,6 +1917,7 @@ ApplicationWindow {
                             }
                             IconButton {
                                 id: fullscreenButton
+                                objectName: "fullscreenButton"
                                 action: fullScreenAction
                                 path: fullScreenAction.glyph
                             }

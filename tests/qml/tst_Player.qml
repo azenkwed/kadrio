@@ -617,6 +617,35 @@ TestCase {
         verify(!previous.enabled && !next.enabled)
     }
 
+    function test_fullscreenKeepsKeyboardFocusVisible() {
+        const window = launch()
+        window.playback.playDemo()
+        const timeline = findChild(window, "timeline")
+        tryCompare(timeline, "enabled", true)
+        keyClick(Qt.Key_F)
+        tryCompare(timeline, "visible", false)
+        keyClick(Qt.Key_Tab)
+        tryCompare(timeline, "visualFocus", true)
+        wait(1200)
+        verify(timeline.visible)
+        keyClick(Qt.Key_Tab)
+        verify(!timeline.activeFocus)
+        verify(window.activeFocusControl.visualFocus)
+        verify(timeline.visible)
+        keyClick(Qt.Key_Escape)
+        tryCompare(window, "fullScreen", false)
+    }
+
+    function test_fullscreenBacktabReachesExitButton() {
+        const window = launch()
+        window.playback.playDemo()
+        const fullscreen = findChild(window, "fullscreenButton")
+        keyClick(Qt.Key_F)
+        tryCompare(fullscreen, "visible", false)
+        keyClick(Qt.Key_Backtab, Qt.ShiftModifier)
+        tryCompare(fullscreen, "visualFocus", true)
+    }
+
     function test_fullscreenControlsFollowMouseMovement() {
         const window = launch()
         const timeline = findChild(window, "timeline")
