@@ -272,6 +272,14 @@ private slots:
             QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
             verifyDecoded(url, gif ? 15 : -1, !gif);
         }
+        // MP4 meme export must also honor the explicit no-audio choice.
+        source["clip"] = clip;
+        job.prepareProfile(source, WebmConverter::MemeMp4);
+        const auto silent = destination(folder, "clip-silent.mp4");
+        job.startProfile(WebmConverter::MemeMp4, 1, -1, -1, silent);
+        QTRY_VERIFY_WITH_TIMEOUT(!job.busy(), 20000);
+        QVERIFY2(job.state() == WebmConverter::Finished, qPrintable(job.message()));
+        verifyDecoded(silent, -1, false);
         clip["end"] = 2293;
         source["clip"] = clip;
         QVERIFY(job.enqueueProfile(source, WebmConverter::MemeGif, 1, -1, -1,

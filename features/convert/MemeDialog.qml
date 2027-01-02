@@ -420,9 +420,11 @@ Dialog {
                     CheckBox { id: longer; visible: !editor.gif; text: qsTr("Allow longer MP4 clips") }
                     CheckBox {
                         id: sound
+                        objectName: "clipAudio"
                         visible: !editor.gif
                         enabled: editor.selectedAudio >= 0
-                        text: qsTr("Include selected audio")
+                        text: qsTr("Include selected audio in MP4")
+                        Accessible.name: qsTr("Include selected audio in MP4")
                     }
                     Label { text: qsTr("Caption"); font.bold: true }
                     TextField {
